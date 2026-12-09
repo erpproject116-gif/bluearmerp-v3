@@ -1,0 +1,27 @@
+employee_no,full_name,job_title,department,location_code,monthly_basic,pay_basis,pay_frequency,hire_months_ago,sss_no,philhealth_no,pagibig_no,tin,persona,status
+E0001,Mark Abella,Owner / General Manager,Admin & Finance,CEB,,monthly,semi-monthly,27,00-3085125-0,00-140438171-9,0000-9657-9017,999-610-785-00000,owner,active
+E0002,Jenny Bacalso,Bookkeeper,Admin & Finance,CEB,28000,monthly,semi-monthly,7,00-5270049-9,00-378004678-5,0000-9923-5930,999-326-260-00000,bookkeeper,active
+E0003,Rodel Cañete,Purchasing Officer,Admin & Finance,CEB,22000,monthly,semi-monthly,45,00-9922523-8,00-662508050-6,0000-8706-6337,999-216-404-00000,,active
+E0004,Kristine Durano,Branch Manager,Store Operations,CEB,26000,monthly,semi-monthly,68,00-6484328-2,00-738074521-2,0000-8193-7431,999-710-284-00000,branch_manager,active
+E0005,Jayson Enad,Branch Manager,Store Operations,MND,26000,monthly,semi-monthly,13,00-8476139-5,00-587645942-9,0000-1215-8844,999-293-721-00000,branch_manager,active
+E0006,Mary Ann Fernandez,Branch Manager,Store Operations,LLC,26000,monthly,semi-monthly,52,00-4332663-5,00-371851287-4,0000-8375-1919,999-655-131-00000,branch_manager,active
+E0007,Joel Gabuya,Cashier,Store Operations,CEB,15500,monthly,semi-monthly,53,00-9698845-4,00-341737082-3,0000-6417-8280,999-257-436-00000,cashier_stock_clerk,active
+E0008,Rhea Hermosa,Cashier,Store Operations,MND,15500,monthly,semi-monthly,39,00-2617712-1,00-664003946-9,0000-6815-6356,999-902-478-00000,cashier_stock_clerk,active
+E0009,Christian Ibañez,Cashier,Store Operations,LLC,15500,monthly,semi-monthly,42,00-2842038-7,00-419160858-9,0000-7898-8793,999-121-247-00000,cashier_stock_clerk,active
+E0010,Lovely Jumao-as,Cashier,Store Operations,CEB,15500,monthly,semi-monthly,32,00-2733401-7,00-242896205-0,0000-8298-2883,999-528-561-00000,cashier_stock_clerk,active
+E0011,Ariel Labra,Cashier,Store Operations,MND,15500,monthly,semi-monthly,23,00-5868288-4,00-708084369-9,0000-8568-2152,999-393-698-00000,cashier_stock_clerk,active
+E0012,Shiela Mabini,Cashier,Store Operations,LLC,15500,monthly,semi-monthly,33,00-2905146-0,00-146230507-9,0000-8309-4740,999-489-246-00000,cashier_stock_clerk,active
+E0013,Jomar Navarro,Stock Clerk,Store Operations,CEB,15000,monthly,semi-monthly,53,00-8483051-9,00-447895736-6,0000-1125-2993,999-781-934-00000,cashier_stock_clerk,active
+E0014,Grace Ompad,Stock Clerk,Store Operations,MND,15000,monthly,semi-monthly,51,00-8863595-0,00-726655023-9,0000-3091-2450,999-214-940-00000,cashier_stock_clerk,active
+E0015,Ronald Pacaña,Stock Clerk,Store Operations,LLC,15000,monthly,semi-monthly,15,00-6173140-8,00-644399527-6,0000-5767-3821,999-228-152-00000,cashier_stock_clerk,active
+E0016,Princess Quijano,Stock Clerk,Store Operations,CEB,15000,monthly,semi-monthly,62,00-6363847-1,00-719345669-6,0000-9955-7560,999-514-649-00000,cashier_stock_clerk,active
+E0017,Eduardo Rosales,Stock Clerk,Store Operations,MND,15000,monthly,semi-monthly,14,00-9217842-8,00-798727195-2,0000-9706-6559,999-205-766-00000,cashier_stock_clerk,active
+E0018,Joanna Sitoy,Stock Clerk,Store Operations,LLC,15000,monthly,semi-monthly,7,00-7618224-7,00-726894809-7,0000-1417-4244,999-948-800-00000,cashier_stock_clerk,active
+E0019,Ryan Tabada,Warehouse Lead,Warehouse & Delivery,WH1,19000,monthly,semi-monthly,37,00-7593355-2,00-155364780-6,0000-9086-7706,999-727-706-00000,,active
+E0020,Michelle Uy,Warehouse Helper,Warehouse & Delivery,WH1,14500,monthly,semi-monthly,27,00-4244028-1,00-831994345-7,0000-9576-8314,999-842-457-00000,,active
+E0021,Dennis Villaflor,Warehouse Helper,Warehouse & Delivery,WH1,14500,monthly,semi-monthly,53,00-7654592-2,00-125955431-4,0000-3276-2753,999-801-459-00000,,active
+E0022,April Yap,Warehouse Helper,Warehouse & Delivery,WH1,14500,monthly,semi-monthly,22,00-8234521-6,00-325638801-5,0000-3075-9946,999-346-995-00000,,active
+E0023,Noel Zamora,Delivery Driver,Warehouse & Delivery,WH1,16500,monthly,semi-monthly,28,00-5197280-1,00-305389748-4,0000-1149-2043,999-965-688-00000,,active
+E0024,Camille Bacus,Delivery Driver,Warehouse & Delivery,WH1,16500,monthly,semi-monthly,38,00-4541980-9,00-499854288-0,0000-2833-5827,999-221-757-00000,,active
+E0025,Rey Lapitan,Delivery Helper,Warehouse & Delivery,WH1,14500,monthly,semi-monthly,25,00-3992460-0,00-185498089-7,0000-7456-4307,999-861-843-00000,,active
+E0026,Diane Omega,Delivery Helper,Warehouse & Delivery,WH1,14500,monthly,semi-monthly,46,00-3821898-9,00-647757600-2,0000-5231-4342,999-584-880-00000,,resigned

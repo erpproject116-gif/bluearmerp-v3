@@ -44,6 +44,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/quality"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/quotation"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/sales"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/sampledata"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/salesorder"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/selling"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/services"
@@ -170,6 +171,7 @@ func main() {
 			approval.RegisterAmountPolicyRoutes(protected, pool)
 			docgen.RegisterRoutes(protected, pool)
 			demodata.RegisterRoutes(protected, pool, cfg)
+			sampledata.RegisterRoutes(protected, pool, cfg)
 			activitylog.RegisterRoutes(protected, pool)
 			inventory.RegisterRoutes(protected, pool)
 			quotation.RegisterRoutes(protected, pool)

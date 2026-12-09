@@ -1,0 +1,6 @@
+location_code,location_name,location_type,barangay,city,province,zip,role,opened
+CEB,Cebu City Branch,location,Lahug,Cebu City,Cebu,6000,branch,2019-03-01
+MND,Mandaue Branch,location,Subangdaku,Mandaue City,Cebu,6014,branch,2020-08-15
+LLC,Lapu-Lapu Branch,location,Pusok,Lapu-Lapu City,Cebu,6015,branch,2023-02-01
+WH1,Mandaue Warehouse,factory,Tipolo,Mandaue City,Cebu,6014,warehouse,2020-08-15
+TRN,In Transit (inter-branch),location,,,,,transit,2020-08-15
