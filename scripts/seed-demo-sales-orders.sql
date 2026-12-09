@@ -1,6 +1,16 @@
 -- Demo sales orders for DEMO000 + BLUEARM tenants
 -- Idempotent: skips each SO by (tenant_id, sales_order_no).
 -- Run after: migration 013, seed-demo-quotations.sql, seed-demo-inventory.sql
+do $$ begin
+  if nullif(current_setting('app.demo_tenant', true), '') is null then
+    raise exception 'demo seed: app.demo_tenant not set';
+  end if;
+  if not exists (select 1 from public.tenants t
+     where t.id = current_setting('app.demo_tenant')::bigint and t.is_demo) then
+    raise exception 'demo seed: target tenant is not a demo tenant';
+  end if;
+end $$;
+
 begin;
 
 do $$
@@ -20,7 +30,7 @@ declare
   v_qln bigint;
   v_item bigint;
 begin
-  foreach v_code in array array['DEMO000', 'BLUEARM']
+  foreach v_code in array (array(select company_code from public.tenants where id = current_setting('app.demo_tenant')::bigint))
   loop
     select id into v_tenant from public.tenants where company_code = v_code;
     if v_tenant is null then
@@ -151,7 +161,7 @@ declare
   v_d date;
 begin
   v_d := current_date;
-  foreach v_code in array array['DEMO000', 'BLUEARM']
+  foreach v_code in array (array(select company_code from public.tenants where id = current_setting('app.demo_tenant')::bigint))
   loop
     select id into v_tenant from public.tenants where company_code = v_code;
     if v_tenant is null then continue; end if;

@@ -222,7 +222,7 @@ func maybeEmailCRMAlert(ctx context.Context, pool *pgxpool.Pool, tenantID int64,
 		`<p><strong>%s</strong> (%s)</p><p>%s</p><p style="color:#64748b;font-size:12px">In-app: CRM → Notifications</p>`,
 		htmlEscape(title), htmlEscape(severity), htmlEscape(body),
 	)
-	if err := outbox.DeliverHTMLToMany(emails, subject, html, body); err != nil {
+	if err := outbox.DeliverHTMLToManyUnlessDemo(ctx, pool, tenantID, emails, subject, html, body); err != nil {
 		log.Printf("crm alert email: tenant=%d err=%v", tenantID, err)
 	}
 }

@@ -380,7 +380,7 @@ func DrainDailyOpsDigests(ctx context.Context, pool *pgxpool.Pool) (tenants, sen
 		company := tenantCompanyName(ctx, pool, tid)
 		metrics := collectDailyOpsMetrics(ctx, pool, tid)
 		subject, htmlBody, textBody := formatDailyOps(company, metrics, base)
-		if err := outbox.DeliverHTMLToMany(emails, subject, htmlBody, textBody); err != nil {
+		if err := outbox.DeliverHTMLToManyUnlessDemo(ctx, pool, tid, emails, subject, htmlBody, textBody); err != nil {
 			log.Printf("daily-ops: tenant=%d send: %v", tid, err)
 			details = append(details, map[string]any{"tenant_id": tid, "delivered": false, "error": err.Error()})
 			continue

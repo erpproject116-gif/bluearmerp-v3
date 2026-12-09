@@ -9,6 +9,10 @@ import { AuthAlert, AuthShell, authInputClass } from "./AuthShell";
 import { GoogleAuthButton } from "./GoogleAuthButton";
 
 const demoSignInEnabled = import.meta.env.VITE_DEMO_SIGNIN_ENABLED === true;
+const demoUserPasswordConfigured =
+  typeof import.meta.env.VITE_DEMO_USER_PASSWORD === "string" &&
+  import.meta.env.VITE_DEMO_USER_PASSWORD.trim().length > 0;
+const showDemoQuickSignIn = demoSignInEnabled && demoUserPasswordConfigured;
 
 export default function SignInPage() {
   const navigate = useNavigate();
@@ -98,7 +102,12 @@ export default function SignInPage() {
     setLoading(true);
     setError(null);
     const demoEmail = import.meta.env.VITE_DEMO_USER_EMAIL ?? "demo@demo.bluearm.local";
-    const demoPassword = import.meta.env.VITE_DEMO_USER_PASSWORD ?? "DemoBluearm2026!";
+    const demoPassword = import.meta.env.VITE_DEMO_USER_PASSWORD?.trim() ?? "";
+    if (!demoPassword) {
+      setError("Demo quick sign-in is not configured.");
+      setLoading(false);
+      return;
+    }
     const { error: err } = await supabase.auth.signInWithPassword({ email: demoEmail, password: demoPassword });
     if (err) {
       setError(err.message);
@@ -135,7 +144,7 @@ export default function SignInPage() {
               Invited by your company? Sign in with that exact Google email. One email belongs to one customer business —
               to open your own company, use a different email.
             </p>
-            <Show when={demoSignInEnabled}>
+            <Show when={showDemoQuickSignIn}>
               <button
                 type="button"
                 class="w-full rounded-lg border border-stroke bg-white px-4 py-3 text-sm font-medium text-text-primary shadow-sm transition hover:bg-slate-50 disabled:opacity-60"
@@ -222,8 +231,10 @@ export default function SignInPage() {
             </p>
           </Show>
 
-          <Show when={demoSignInEnabled}>
-            <p class="mt-6 text-xs text-text-secondary">Demo tenant DEMO000 · Platform owners may use Google sign-in</p>
+          <Show when={showDemoQuickSignIn}>
+            <p class="mt-6 text-xs text-text-secondary">
+              Demo quick sign-in · Platform owners may use Google sign-in
+            </p>
           </Show>
         </AuthShell>
       </Show>

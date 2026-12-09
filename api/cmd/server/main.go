@@ -169,7 +169,7 @@ func main() {
 			approval.RegisterRoutes(protected, pool)
 			approval.RegisterAmountPolicyRoutes(protected, pool)
 			docgen.RegisterRoutes(protected, pool)
-			demodata.RegisterRoutes(protected, pool)
+			demodata.RegisterRoutes(protected, pool, cfg)
 			activitylog.RegisterRoutes(protected, pool)
 			inventory.RegisterRoutes(protected, pool)
 			quotation.RegisterRoutes(protected, pool)

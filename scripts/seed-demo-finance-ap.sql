@@ -1,6 +1,16 @@
 -- Demo AP: supplier invoice against S3 GR + partial payment voucher (S8)
 -- Idempotent: stable invoice_no DEMO-S8-AP, payment_no DEMO-S8-PV
 -- Run after: migration 052, seed-demo-golden-scenarios.sql
+do $$ begin
+  if nullif(current_setting('app.demo_tenant', true), '') is null then
+    raise exception 'demo seed: app.demo_tenant not set';
+  end if;
+  if not exists (select 1 from public.tenants t
+     where t.id = current_setting('app.demo_tenant')::bigint and t.is_demo) then
+    raise exception 'demo seed: target tenant is not a demo tenant';
+  end if;
+end $$;
+
 begin;
 
 do $$
@@ -21,7 +31,7 @@ declare
 begin
   v_d := current_date;
 
-  foreach v_code in array array['DEMO000', 'BLUEARM']
+  foreach v_code in array (array(select company_code from public.tenants where id = current_setting('app.demo_tenant')::bigint))
   loop
     select id into v_tenant from public.tenants where company_code = v_code;
     if v_tenant is null then continue; end if;
@@ -134,7 +144,7 @@ declare
   v_max_ref_seq int;
 begin
   v_d := current_date;
-  foreach v_code in array array['DEMO000', 'BLUEARM']
+  foreach v_code in array (array(select company_code from public.tenants where id = current_setting('app.demo_tenant')::bigint))
   loop
     select id into v_tenant from public.tenants where company_code = v_code;
     if v_tenant is null then continue; end if;

@@ -1,6 +1,14 @@
 package outbox
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/tenantguard"
+)
 
 // MailConfigured reports whether invite/transactional mail can be sent
 // via Resend HTTPS and/or SMTP.
@@ -30,6 +38,15 @@ func DeliverHTML(to, subject, htmlBody, textFallback string) error {
 }
 
 // DeliverHTMLToMany sends HTML to one or more recipients. Prefers Resend, then SMTP.
+// DeliverHTMLToManyUnlessDemo skips SMTP/Resend delivery for demo tenants.
+func DeliverHTMLToManyUnlessDemo(ctx context.Context, pool *pgxpool.Pool, tenantID int64, to []string, subject, htmlBody, textFallback string) error {
+	if tenantguard.IsDemo(ctx, pool, tenantID) {
+		log.Printf("outbox mail: skip demo tenant %d", tenantID)
+		return nil
+	}
+	return DeliverHTMLToMany(to, subject, htmlBody, textFallback)
+}
+
 func DeliverHTMLToMany(to []string, subject, htmlBody, textFallback string) error {
 	to = trimNonEmpty(to)
 	if len(to) == 0 {

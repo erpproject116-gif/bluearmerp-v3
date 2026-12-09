@@ -2,6 +2,16 @@
 -- Idempotent: stable PO numbers (DEMOGR902–905), safe to re-run.
 -- Run after: migrations 040-044, seed-demo-inventory.sql
 -- Recommended: seed-demo-quotations.sql or any seed that ensures tax types exist (migration 010 also seeds tax types)
+do $$ begin
+  if nullif(current_setting('app.demo_tenant', true), '') is null then
+    raise exception 'demo seed: app.demo_tenant not set';
+  end if;
+  if not exists (select 1 from public.tenants t
+     where t.id = current_setting('app.demo_tenant')::bigint and t.is_demo) then
+    raise exception 'demo seed: target tenant is not a demo tenant';
+  end if;
+end $$;
+
 begin;
 
 do $$
@@ -25,7 +35,7 @@ declare
   v_marker text := 'SEED-PO-GR-OPEN';
   v_line_count int;
 begin
-  foreach v_code in array array['DEMO000', 'BLUEARM']
+  foreach v_code in array (array(select company_code from public.tenants where id = current_setting('app.demo_tenant')::bigint))
   loop
     select id into v_tenant from public.tenants where company_code = v_code;
     if v_tenant is null then continue; end if;

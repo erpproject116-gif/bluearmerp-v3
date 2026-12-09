@@ -2,10 +2,13 @@ package comms
 
 import (
 	"context"
+	"log"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/tenantguard"
 )
 
 // GmailConnection is a row from com_gmail_connections.
@@ -73,6 +76,10 @@ func FirstActiveGmailUserID(ctx context.Context, pool *pgxpool.Pool, tenantID in
 
 // SendHTMLViaGmail sends an HTML email using a connected Gmail account (no attachments).
 func SendHTMLViaGmail(ctx context.Context, pool *pgxpool.Pool, tenantID, senderUserID int64, to []string, subject, htmlBody string) error {
+	if tenantguard.IsDemo(ctx, pool, tenantID) {
+		log.Printf("comms: skip Gmail send for demo tenant %d", tenantID)
+		return nil
+	}
 	cfg := LoadGmailConfig()
 	_, _, err := SendViaGmail(ctx, pool, cfg, tenantID, senderUserID, to, nil, subject, htmlBody, nil)
 	return err

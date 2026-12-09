@@ -10,15 +10,16 @@ import (
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/config"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 )
 
 // RegisterRoutes mounts demo data management under /settings/demo-data.
-func RegisterRoutes(r chi.Router, pool *pgxpool.Pool) {
+func RegisterRoutes(r chi.Router, pool *pgxpool.Pool, cfg config.Config) {
 	r.Route("/settings/demo-data", func(sr chi.Router) {
 		sr.With(auth.RequirePermission("settings.demo_data", auth.AccessRead)).Get("/", getStatus(pool))
-		sr.With(auth.RequirePermission("settings.demo_data", auth.AccessWrite)).Post("/purge", postPurge(pool))
-		sr.With(auth.RequirePermission("settings.demo_data", auth.AccessWrite)).Post("/populate", postPopulate(pool))
+		sr.With(auth.RequirePermission("settings.demo_data", auth.AccessWrite)).Post("/purge", postPurge(pool, cfg))
+		sr.With(auth.RequirePermission("settings.demo_data", auth.AccessWrite)).Post("/populate", postPopulate(pool, cfg))
 	})
 }
 
@@ -51,19 +52,23 @@ type purgeRequest struct {
 	IncludeMasters bool `json:"include_masters"`
 }
 
-func postPopulate(pool *pgxpool.Pool) http.HandlerFunc {
+func postPopulate(pool *pgxpool.Pool, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tu, ok := auth.FromContext(r.Context())
 		if !ok {
 			response.Err(w, http.StatusUnauthorized, "Not authenticated.", "ERR_UNAUTHORIZED")
 			return
 		}
-		code, industry, err := assertDemoTenant(r.Context(), pool, tu.TenantID, tu.IsPlatformSuperadmin)
+		code, industry, err := assertDemoTenant(r.Context(), pool, tu.TenantID, cfg.DemoLeadgenTenantCode, cfg.CmsPublicTenantCode)
 		if err != nil {
-			if errors.Is(err, errNotDemoTenant) {
+			if errors.Is(err, errNotDemoTenant) || errors.Is(err, errReservedDemoTarget) {
 				response.Err(w, http.StatusForbidden,
 					"Demo populate is only available on demo tenants.",
 					"ERR_FORBIDDEN")
+				return
+			}
+			if errors.Is(err, errMissingDemoTarget) {
+				response.Err(w, http.StatusBadRequest, "No tenant selected.", "ERR_VALIDATION")
 				return
 			}
 			response.Err(w, http.StatusInternalServerError, "Failed to verify tenant.", "ERR_INTERNAL")
@@ -87,7 +92,7 @@ func postPopulate(pool *pgxpool.Pool) http.HandlerFunc {
 
 		steps := make([]StepResult, 0, len(PopulateScripts)+3)
 		if body.PurgeFirst {
-			purgeSteps, err := runPurge(r.Context(), pool, industry, tu.TenantID, body.IncludeMasters)
+			purgeSteps, err := runPurge(r.Context(), pool, industry, tu.TenantID, body.IncludeMasters, cfg.DemoLeadgenTenantCode, cfg.CmsPublicTenantCode)
 			steps = append(steps, purgeSteps...)
 			if err != nil {
 				response.Err(w, http.StatusInternalServerError, err.Error(), "ERR_INTERNAL")
@@ -105,7 +110,7 @@ func postPopulate(pool *pgxpool.Pool) http.HandlerFunc {
 			}
 		}
 
-		popSteps, err := runPopulate(r.Context(), pool, industry, tu.TenantID, body.IncludeVerify, false)
+		popSteps, err := runPopulate(r.Context(), pool, industry, tu.TenantID, body.IncludeVerify, false, cfg.DemoLeadgenTenantCode, cfg.CmsPublicTenantCode)
 		steps = append(steps, popSteps...)
 		if err != nil {
 			_ = audit.Log(r.Context(), pool, tu.TenantID, tu.AppUserID, "settings.demo_data.populate_failed", "demo_data", nil, map[string]any{
@@ -133,19 +138,23 @@ func postPopulate(pool *pgxpool.Pool) http.HandlerFunc {
 	}
 }
 
-func postPurge(pool *pgxpool.Pool) http.HandlerFunc {
+func postPurge(pool *pgxpool.Pool, cfg config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tu, ok := auth.FromContext(r.Context())
 		if !ok {
 			response.Err(w, http.StatusUnauthorized, "Not authenticated.", "ERR_UNAUTHORIZED")
 			return
 		}
-		code, industry, err := assertDemoTenant(r.Context(), pool, tu.TenantID, tu.IsPlatformSuperadmin)
+		code, industry, err := assertDemoTenant(r.Context(), pool, tu.TenantID, cfg.DemoLeadgenTenantCode, cfg.CmsPublicTenantCode)
 		if err != nil {
-			if errors.Is(err, errNotDemoTenant) {
+			if errors.Is(err, errNotDemoTenant) || errors.Is(err, errReservedDemoTarget) {
 				response.Err(w, http.StatusForbidden,
 					"Demo purge is only available on demo tenants.",
 					"ERR_FORBIDDEN")
+				return
+			}
+			if errors.Is(err, errMissingDemoTarget) {
+				response.Err(w, http.StatusBadRequest, "No tenant selected.", "ERR_VALIDATION")
 				return
 			}
 			response.Err(w, http.StatusInternalServerError, "Failed to verify tenant.", "ERR_INTERNAL")
@@ -160,7 +169,7 @@ func postPurge(pool *pgxpool.Pool) http.HandlerFunc {
 			}
 		}
 
-		steps, err := runPurge(r.Context(), pool, industry, tu.TenantID, body.IncludeMasters)
+		steps, err := runPurge(r.Context(), pool, industry, tu.TenantID, body.IncludeMasters, cfg.DemoLeadgenTenantCode, cfg.CmsPublicTenantCode)
 		if err != nil {
 			response.Err(w, http.StatusInternalServerError, err.Error(), "ERR_INTERNAL")
 			return
