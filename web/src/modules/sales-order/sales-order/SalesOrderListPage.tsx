@@ -94,7 +94,7 @@ export function SalesOrderListPageInner(props: PageOptions = {}) {
   }));
 
   const selectedIds = createMemo(() => {
-    const checked = lifecycle.selectedIds();
+    const checked = [...lifecycle.selectedIds()];
     if (checked.length > 0) return checked;
     const id = selectedId();
     return id != null ? [id] : [];

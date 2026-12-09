@@ -108,7 +108,7 @@ export function PurchaseRequestListPageInner(props: PageOptions = {}) {
   const taskSummaries = useCrmTaskSummaries(() => ({ purchaseRequestIds: purchaseRequestIds() }));
 
   const selectedIds = createMemo(() => {
-    const checked = lifecycle.selectedIds();
+    const checked = [...lifecycle.selectedIds()];
     if (checked.length > 0) return checked;
     const id = selectedId();
     return id != null ? [id] : [];

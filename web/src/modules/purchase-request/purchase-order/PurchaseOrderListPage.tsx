@@ -327,7 +327,7 @@ export default function PurchaseOrderListPage() {
   });
 
   const selectedIds = createMemo(() => {
-    const checked = lifecycle.selectedIds();
+    const checked = [...lifecycle.selectedIds()];
     if (checked.length > 0) return checked;
     const id = selectedId();
     return id != null ? [id] : [];
