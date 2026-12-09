@@ -134,7 +134,18 @@ export default function SignInPage() {
             </p>
           }
         >
-          <div class="mt-8 space-y-3">
+          <p class="mt-6 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2.5 text-center text-sm text-brand-900">
+            New here?{" "}
+            <button
+              type="button"
+              class="font-semibold text-brand-700 underline hover:text-brand-800"
+              onClick={() => navigate("/demo")}
+            >
+              Try the demo first
+            </button>
+          </p>
+
+          <div class="mt-6 space-y-3">
             <GoogleAuthButton
               label="Sign up or continue with Google"
               disabled={loading() || endingPreview()}

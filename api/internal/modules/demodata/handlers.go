@@ -110,9 +110,12 @@ func postPopulate(pool *pgxpool.Pool, cfg config.Config) http.HandlerFunc {
 			}
 		}
 
+		SetTenantDemoSeedStatus(r.Context(), pool, tu.TenantID, "running")
+
 		popSteps, err := runPopulate(r.Context(), pool, industry, tu.TenantID, body.IncludeVerify, false, cfg.DemoLeadgenTenantCode, cfg.CmsPublicTenantCode)
 		steps = append(steps, popSteps...)
 		if err != nil {
+			SetTenantDemoSeedStatus(r.Context(), pool, tu.TenantID, "failed")
 			_ = audit.Log(r.Context(), pool, tu.TenantID, tu.AppUserID, "settings.demo_data.populate_failed", "demo_data", nil, map[string]any{
 				"company_code": code,
 				"steps":        steps,
@@ -120,6 +123,8 @@ func postPopulate(pool *pgxpool.Pool, cfg config.Config) http.HandlerFunc {
 			response.Err(w, http.StatusInternalServerError, err.Error(), "ERR_DEMO_POPULATE")
 			return
 		}
+
+		SetTenantDemoSeedStatus(r.Context(), pool, tu.TenantID, "done")
 
 		_ = audit.Log(r.Context(), pool, tu.TenantID, tu.AppUserID, "settings.demo_data.populate", "demo_data", nil, map[string]any{
 			"company_code":    code,

@@ -1,5 +1,4 @@
 import { Show, createSignal } from "solid-js";
-import { A } from "@solidjs/router";
 import { useAuth } from "./auth-context";
 
 const DISMISS_KEY = "bluearm.demoTenantBanner.dismissed";
@@ -18,6 +17,7 @@ export function DemoTenantBanner() {
   const [dismissed, setDismissed] = createSignal(readDemoBannerDismissed());
 
   const isDemo = () => Boolean(auth.me?.tenant?.is_demo);
+  const daysLeft = () => auth.me?.entitlement?.days_remaining;
 
   const dismiss = () => {
     try {
@@ -32,15 +32,12 @@ export function DemoTenantBanner() {
     <Show when={isDemo() && !dismissed()}>
       <div class="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
         <div class="min-w-0 space-y-1">
-          <p class="font-medium">Sample / demo workspace</p>
-          <p class="text-sky-900/90">
-            This business ({auth.me?.tenant?.company_code ?? "demo"}) may include sample partners, items, and
-            documents. Do not treat them as live customer data. Clear sample documents (and optionally masters) under{" "}
-            <A href="/app/user-management/demo-data" class="underline font-medium">
-              User Management → Demo data
-            </A>
-            .
-          </p>
+          <p class="font-medium">This is a practice store. Click anything. Nothing here is real.</p>
+          <Show when={daysLeft() != null}>
+            <p class="text-sky-900/90">
+              {daysLeft()! <= 0 ? "This demo ends today." : `${daysLeft()} day${daysLeft() === 1 ? "" : "s"} left in this demo.`}
+            </p>
+          </Show>
         </div>
         <button
           type="button"

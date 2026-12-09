@@ -72,9 +72,9 @@ func (s *service) postSignup(w http.ResponseWriter, r *http.Request) {
 	if !isValidEmail(email) {
 		fieldErrs["email"] = "Enter a valid email address."
 	}
-	mobile, mobileOK := normalizePHMobile(body.Mobile)
-	if !mobileOK {
-		fieldErrs["mobile"] = "Enter a valid Philippine mobile number (e.g. 0917 123 4567)."
+	mobile, mobileErr := optionalDemoSignupMobile(body.Mobile)
+	if mobileErr != "" {
+		fieldErrs["mobile"] = mobileErr
 	}
 	if industry == "" {
 		fieldErrs["industry_code"] = "Choose an industry."

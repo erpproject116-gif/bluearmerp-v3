@@ -34,6 +34,7 @@ function isCommercialLocked(me: MeData | null | undefined): boolean {
 export function resolvePrimaryNudge(input: ResolvePrimaryNudgeInput): PrimaryNudgeKind {
   const { me, setup, onboarding, pathname } = input;
   if (!me || !pathname.startsWith("/app")) return "none";
+  if (me.tenant?.is_demo) return "none";
   if (
     pathname.startsWith("/app/setup") ||
     pathname.startsWith("/app/onboarding") ||

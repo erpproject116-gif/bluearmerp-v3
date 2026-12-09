@@ -78,11 +78,13 @@ func buildMe(ctx context.Context, pool *pgxpool.Pool, tu TenantUser, cfg config.
 	}
 	var companyName, companyCode, tenantStatus, publicCareersSlug string
 	var autoEnableAll, isDemo bool
+	var demoSeedStatus *string
 	err := pool.QueryRow(ctx, `
 		select company_name, company_code, status, auto_enable_all_modules, is_demo,
-		       coalesce(nullif(btrim(public_careers_slug), ''), '')
+		       coalesce(nullif(btrim(public_careers_slug), ''), ''),
+		       demo_seed_status
 		from public.tenants where id = $1`, tu.TenantID).
-		Scan(&companyName, &companyCode, &tenantStatus, &autoEnableAll, &isDemo, &publicCareersSlug)
+		Scan(&companyName, &companyCode, &tenantStatus, &autoEnableAll, &isDemo, &publicCareersSlug, &demoSeedStatus)
 	if err != nil {
 		return MePayload{}, err
 	}
@@ -220,17 +222,22 @@ func buildMe(ctx context.Context, pool *pgxpool.Pool, tu TenantUser, cfg config.
 		}
 	}
 
+	tenantMap := map[string]any{
+		"id":                      tu.TenantID,
+		"company_name":            companyName,
+		"company_code":            companyCode,
+		"public_careers_slug":     publicCareersSlug,
+		"status":                  tenantStatus,
+		"auto_enable_all_modules": autoEnableAll,
+		"is_demo":                 isDemo,
+	}
+	if demoSeedStatus != nil && strings.TrimSpace(*demoSeedStatus) != "" {
+		tenantMap["demo_seed_status"] = strings.TrimSpace(*demoSeedStatus)
+	}
+
 	return MePayload{
-		User: user,
-		Tenant: map[string]any{
-			"id":                      tu.TenantID,
-			"company_name":            companyName,
-			"company_code":            companyCode,
-			"public_careers_slug":     publicCareersSlug,
-			"status":                  tenantStatus,
-			"auto_enable_all_modules": autoEnableAll,
-			"is_demo":                 isDemo,
-		},
+		User:               user,
+		Tenant:             tenantMap,
 		ActiveTenantID:     tu.TenantID,
 		Memberships:        memberships,
 		EnabledModuleCodes: enabled,
