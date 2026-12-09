@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { firstParagraphPlain, markdownToPublicHtml, splitFrontmatter } from "./markdown.js";
 import { cmsArticlePath, cmsTopicPath, CMS_ARTICLES_PREFIX } from "./permalink.js";
 import {
+  articleCtaHtml,
   articleFooterHtml,
   articleFooterMarkdown,
   CMS_DEFAULT_LANG,
@@ -291,7 +292,7 @@ export function renderArticleHtml(page: CmsPublicPage, env: CmsPublicEnv): strin
 ${time}
 ${hero}
 ${bodyHtml}
-${articleFooterHtml(canonical)}
+${articleCtaHtml(page.topic, page.slug)}${articleFooterHtml(canonical)}
 </article>
 </main>`;
   return wrapDocument({
@@ -452,3 +453,4 @@ export function renderArticlesIndexMd(siteUrl: string, rows: CmsPublicPage[]): s
   lines.push("");
   return lines.join("\n");
 }
+

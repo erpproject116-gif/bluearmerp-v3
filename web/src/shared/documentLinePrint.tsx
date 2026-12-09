@@ -21,8 +21,8 @@ export const DOCUMENT_LINE_COLUMN_META: PrintLayoutColumn[] = [
   { key: "description", label: "Description" },
   { key: "qty", label: "Qty" },
   { key: "unit_code", label: "UoM" },
-  { key: "unit_non_vat", label: "Unit price (Non-VAT)" },
-  { key: "non_vat_total", label: "Non-VAT Total" },
+  { key: "unit_non_vat", label: "Unit (ex-VAT)" },
+  { key: "non_vat_total", label: "Ex-VAT Total" },
   { key: "tax_amount", label: "Tax" },
   { key: "line_total", label: "Line Total" },
 ];
@@ -31,12 +31,13 @@ export function documentLinePrintColumns(
   formatMoney: (amount: number) => string,
 ): PrintPreviewColumn<DocumentLineRow>[] {
   return [
-    { key: "line_no", header: "#", width: 48, align: "center", render: (ln) => ln.line_no },
-    { key: "item_code", header: "Item Code", width: 100, render: (ln) => ln.item_code || "—" },
+    { key: "line_no", header: "#", width: 44, minWidth: 40, align: "center", render: (ln) => ln.line_no },
+    { key: "item_code", header: "Item Code", width: 96, minWidth: 72, render: (ln) => ln.item_code || "—" },
     {
       key: "description",
       header: "Description",
-      width: 240,
+      width: 200,
+      minWidth: 120,
       render: (ln) => (
         <>
           {ln.item_name}
@@ -44,33 +45,37 @@ export function documentLinePrintColumns(
         </>
       ),
     },
-    { key: "qty", header: "Qty", width: 72, align: "right", render: (ln) => ln.qty ?? 0 },
-    { key: "unit_code", header: "UoM", width: 60, render: (ln) => ln.unit_code || "—" },
+    { key: "qty", header: "Qty", width: 64, minWidth: 48, align: "right", render: (ln) => ln.qty ?? 0 },
+    { key: "unit_code", header: "UoM", width: 52, minWidth: 44, render: (ln) => ln.unit_code || "—" },
     {
       key: "unit_non_vat",
-      header: "Unit price (Non-VAT)",
-      width: 110,
+      header: "Unit (ex-VAT)",
+      width: 112,
+      minWidth: 96,
       align: "right",
       render: (ln) => formatMoney(ln.unit_non_vat ?? 0),
     },
     {
       key: "non_vat_total",
-      header: "Non-VAT Total",
-      width: 110,
+      header: "Ex-VAT Total",
+      width: 112,
+      minWidth: 96,
       align: "right",
       render: (ln) => formatMoney(ln.non_vat_total ?? 0),
     },
     {
       key: "tax_amount",
       header: "Tax",
-      width: 90,
+      width: 88,
+      minWidth: 72,
       align: "right",
       render: (ln) => formatMoney(ln.tax_amount ?? 0),
     },
     {
       key: "line_total",
       header: "Line Total",
-      width: 110,
+      width: 112,
+      minWidth: 96,
       align: "right",
       render: (ln) => formatMoney(ln.line_total ?? 0),
     },

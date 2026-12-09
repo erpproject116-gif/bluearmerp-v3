@@ -28,7 +28,10 @@ export function PrintPreviewTable<T>(props: Props<T>) {
 
   return (
     <DataTableScroll class={props.class}>
-      <table class="erp-grid quotation-print__table" style={{ width: `${tableWidth()}px`, "min-width": "100%" }}>
+      <table
+        class="print-preview-table quotation-print__table"
+        style={{ width: `${tableWidth()}px`, "max-width": "100%" }}
+      >
         <thead>
           <tr>
             <For each={props.columns}>

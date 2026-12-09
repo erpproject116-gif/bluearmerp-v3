@@ -118,7 +118,8 @@
 }
 
 .quotation-print__page {
-  max-width: 56rem;
+  /* Wide enough for default DocumentLinePrintTable columns (~880px) + padding. */
+  max-width: 72rem;
   margin: 0 auto;
   background: #fff;
   border: 1px solid #e2e8f0;
@@ -127,6 +128,34 @@
   color: #0f172a;
   font-size: 0.8125rem;
   line-height: 1.45;
+}
+
+/* PrintPreviewTable scroll host — keep overflow on the wrap, not clipped cells. */
+.quotation-print__table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.print-preview-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.print-preview-table th,
+.print-preview-table td {
+  overflow: visible;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.print-preview-table th {
+  position: relative;
+  line-height: 1.25;
+  hyphens: manual;
+}
+
+.print-preview-table .text-right {
+  white-space: nowrap;
 }
 
 .quotation-print__header {

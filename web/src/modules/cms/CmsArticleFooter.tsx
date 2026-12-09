@@ -1,35 +1,29 @@
 import { A } from "@solidjs/router";
-import { CMS_FACEBOOK_PAGE, facebookShareUrl } from "./cmsSocial";
+import { For, Show } from "solid-js";
+import { ctasForArticle } from "./cmsArticleCtas";
 
-export function CmsArticleFooter(props: { canonicalUrl: string }) {
-  const share = () => facebookShareUrl(props.canonicalUrl);
-  const nativeShare = () => {
-    if (typeof navigator !== "undefined" && navigator.share) {
-      void navigator.share({ url: props.canonicalUrl }).catch(() => undefined);
-    }
-  };
+/** Product CTAs only — no Facebook URL / share chrome on public articles. */
+export function CmsArticleFooter(props: { canonicalUrl: string; topic?: string | null; slug?: string | null }) {
+  const items = () => ctasForArticle(props.topic, props.slug);
   return (
-    <footer class="mt-8 border-t border-stroke pt-4 text-sm text-text-primary" aria-label="Follow Bluearm on Facebook">
-      <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <a
-          class="inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:underline"
-          href={CMS_FACEBOOK_PAGE}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <img src="/facebook.svg" alt="" width="18" height="18" class="h-[18px] w-[18px]" />
-          <span>Like and follow our page</span>
-        </a>
-        <a class="text-brand-600 hover:underline" href={CMS_FACEBOOK_PAGE} rel="noopener noreferrer" target="_blank">
-          {CMS_FACEBOOK_PAGE}
-        </a>
-        <span>and</span>
-        <a class="text-brand-600 hover:underline" href={share()} rel="noopener noreferrer" target="_blank" onClick={() => nativeShare()}>
-          share our contents
-        </a>
-        .
-      </p>
-    </footer>
+    <Show when={items().length > 0}>
+      <footer class="mt-8 border-t border-stroke pt-4" aria-label="Next steps in BluearmERP">
+        <h2 class="text-base font-semibold text-text-primary">Next steps in BluearmERP</h2>
+        <p class="mt-1 text-sm text-text-secondary">Open these in your workspace (sign-in required).</p>
+        <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+          <For each={items()}>
+            {(item) => (
+              <li class="rounded-lg border border-stroke bg-white p-3 shadow-sm">
+                <A href={item.href} class="font-semibold text-brand-600 hover:underline">
+                  {item.title}
+                </A>
+                <p class="mt-1 text-sm text-text-secondary">{item.blurb}</p>
+              </li>
+            )}
+          </For>
+        </ul>
+      </footer>
+    </Show>
   );
 }
 

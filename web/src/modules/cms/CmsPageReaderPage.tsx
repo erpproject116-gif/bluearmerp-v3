@@ -1,4 +1,4 @@
-import { A, Navigate, useParams, useSearchParams } from "@solidjs/router";
+﻿import { A, Navigate, useParams, useSearchParams } from "@solidjs/router";
 import { Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
 import { useCmsPageBySlug, usePublicCmsPageBySlug } from "../../shared/useCms";
 import { CmsMarkdown } from "./CmsMarkdown";
@@ -85,7 +85,7 @@ export default function CmsPageReaderPage() {
                 >
                   <CmsMarkdown content={bodyMd()} class="text-base" publicMedia />
                 </Show>
-                <CmsArticleFooter canonicalUrl={`${typeof window !== "undefined" ? window.location.origin : ""}${canonical()}`} />
+                <CmsArticleFooter canonicalUrl={`${typeof window !== "undefined" ? window.location.origin : ""}${canonical()}`} topic={p().topic} slug={p().slug} />
               </article>
             </>
           );
@@ -114,3 +114,4 @@ export function CmsLegacyArticleRedirect() {
     </div>
   );
 }
+

@@ -8,7 +8,6 @@ import {
   renderArticleMarkdown,
   rewriteCmsMediaInMarkdown,
 } from "./cmsPublicHtml";
-import { CMS_FACEBOOK_PAGE, facebookShareUrl } from "./cmsSocial";
 import { cmsSeoChecks, givenSeoTitle } from "./cmsSeo";
 
 const sampleBody = `Sa **tindahan**, meron pa.
@@ -25,7 +24,7 @@ Excel pa rin.
 `;
 
 describe("public html builder", () => {
-  it("renders h2, youtube-nocookie iframe, media URL, facebook footer and sharer", () => {
+  it("renders h2, youtube-nocookie iframe, media URL, and product CTA cards", () => {
     const page = {
       id: 1,
       title: "Bakit palaging nagsisinungaling ang meron pa?",
@@ -52,15 +51,15 @@ describe("public html builder", () => {
     expect(html).toContain("youtube-nocookie.com/embed/");
     expect(parseYouTubeId("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
     expect(html).toContain(publicMediaUrl(env.apiBase, 12));
-    expect(html).toContain("facebook.com/BluearmERPGlobal");
-    expect(html).toContain(facebookShareUrl("https://www.example.com/articles/bodega-at-stock/meron-pa-na-palaging-mali"));
-    expect(html).toContain(CMS_FACEBOOK_PAGE);
+    expect(html).not.toContain("cms-follow-share");
+    expect(html).not.toContain("share our contents");
+    expect(html).toContain("cms-cta");
     expect(html).toContain("application/ld+json");
     expect(html).toContain("BlogPosting");
     expect(csp).toContain("script-src 'self' 'nonce-");
     expect(csp).toContain("youtube-nocookie.com");
     const md = renderArticleMarkdown(page, env);
-    expect(md).toContain("Like and follow our page https://www.facebook.com/BluearmERPGlobal/");
+    expect(md).not.toContain("share our contents");
     expect(md).toContain(publicMediaUrl(env.apiBase, 12));
     expect(rewriteCmsMediaInMarkdown("![a](cms-media:3)", env.apiBase)).toContain("/media/3/download");
     expect(markdownToPublicHtml("## Hello\n\nWorld", () => "")).toContain("<h2>");
@@ -112,3 +111,4 @@ describe("article HTTP helpers", () => {
     expect(articleHttpDecision({ page, requestTopic: "bodega-at-stock" }).status).toBe(200);
   });
 });
+
