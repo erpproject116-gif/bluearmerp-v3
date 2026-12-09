@@ -1,6 +1,7 @@
 import { A } from "@solidjs/router";
 import { Show, createSignal } from "solid-js";
 import { useAuth } from "./auth-context";
+import { isGuestPracticeWorkspace } from "./guestWorkspace";
 
 const DISMISS_KEY = "bluearm.demoTenantBanner.dismissed";
 
@@ -18,6 +19,7 @@ export function DemoTenantBanner() {
   const [dismissed, setDismissed] = createSignal(readDemoBannerDismissed());
 
   const isDemo = () => Boolean(auth.me?.tenant?.is_demo);
+  const isGuest = () => isGuestPracticeWorkspace(auth.me);
   const daysLeft = () => auth.me?.entitlement?.days_remaining;
 
   const dismiss = () => {
@@ -34,10 +36,22 @@ export function DemoTenantBanner() {
       <div class="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
         <div class="min-w-0 space-y-1">
           <p class="font-medium">
-            This is a practice store. Click anything. Nothing here is real.{" "}
-            <A href="/welcome" class="font-semibold text-sky-800 underline hover:text-sky-950">
-              Start a free 14-day trial
-            </A>
+            <Show
+              when={isGuest()}
+              fallback={
+                <>
+                  This is a practice store. Click anything. Nothing here is real.{" "}
+                  <A href="/welcome" class="font-semibold text-sky-800 underline hover:text-sky-950">
+                    Start a free 14-day trial
+                  </A>
+                </>
+              }
+            >
+              Practice store for 24 hours. Nothing here is real.{" "}
+              <A href="/welcome" class="font-semibold text-sky-800 underline hover:text-sky-950">
+                Start a free 14-day trial
+              </A>
+            </Show>
           </p>
           <Show when={daysLeft() != null}>
             <p class="text-sky-900/90">

@@ -1,11 +1,14 @@
 package demoonboard
 
 import (
+	"context"
+	"log"
 	"net/http"
 	"strings"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/retention"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/supabaseadmin"
 )
 
 // postCleanup deletes expired demo tenants (cascade removes all their data) and
@@ -25,21 +28,27 @@ func (s *service) postCleanup(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
 	rows, err := s.pool.Query(ctx, `
-		select id from public.tenants
+		select id, guest_auth_user_id::text
+		from public.tenants
 		where is_demo = true and demo_expires_at is not null and demo_expires_at < now()`)
 	if err != nil {
 		response.Err(w, http.StatusInternalServerError, "Failed to scan expired demos.", "ERR_INTERNAL")
 		return
 	}
 	var ids []int64
+	var guestAuthIDs []string
 	for rows.Next() {
 		var id int64
-		if err := rows.Scan(&id); err != nil {
+		var authID *string
+		if err := rows.Scan(&id, &authID); err != nil {
 			rows.Close()
 			response.Err(w, http.StatusInternalServerError, "Failed to read expired demos.", "ERR_INTERNAL")
 			return
 		}
 		ids = append(ids, id)
+		if authID != nil && strings.TrimSpace(*authID) != "" {
+			guestAuthIDs = append(guestAuthIDs, strings.TrimSpace(*authID))
+		}
 	}
 	rows.Close()
 
@@ -62,5 +71,15 @@ func (s *service) postCleanup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	go deleteGuestAuthUsers(context.Background(), guestAuthIDs)
+
 	response.OK(w, map[string]any{"deleted": tag.RowsAffected()}, "Expired demos removed.")
+}
+
+func deleteGuestAuthUsers(ctx context.Context, authIDs []string) {
+	for _, id := range authIDs {
+		if err := supabaseadmin.DeleteAuthUser(ctx, id); err != nil {
+			log.Printf("demoonboard: cleanup delete guest auth %s: %v", id, err)
+		}
+	}
 }

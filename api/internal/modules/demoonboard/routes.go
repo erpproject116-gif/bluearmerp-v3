@@ -36,7 +36,10 @@ func RegisterRoutes(r chi.Router, pool *pgxpool.Pool, cfg config.Config) {
 		dr.Get("/templates", svc.getTemplates)
 		dr.Post("/signup", svc.postSignup)
 		dr.Post("/provision", svc.postProvision)
+		dr.Get("/guest/status", svc.getGuestStatus)
+		dr.Post("/guest", svc.postGuest)
 		dr.Post("/jobs/cleanup", svc.postCleanup)
+		dr.Post("/jobs/pool-refill", svc.postPoolRefill)
 	})
 }
 

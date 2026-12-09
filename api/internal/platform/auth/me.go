@@ -81,12 +81,13 @@ func buildMe(ctx context.Context, pool *pgxpool.Pool, tu TenantUser, cfg config.
 	var companyName, companyCode, tenantStatus, publicCareersSlug string
 	var autoEnableAll, isDemo bool
 	var demoSeedStatus *string
+	var demoKind *string
 	err := pool.QueryRow(ctx, `
 		select company_name, company_code, status, auto_enable_all_modules, is_demo,
 		       coalesce(nullif(btrim(public_careers_slug), ''), ''),
-		       demo_seed_status
+		       demo_seed_status, demo_kind
 		from public.tenants where id = $1`, tu.TenantID).
-		Scan(&companyName, &companyCode, &tenantStatus, &autoEnableAll, &isDemo, &publicCareersSlug, &demoSeedStatus)
+		Scan(&companyName, &companyCode, &tenantStatus, &autoEnableAll, &isDemo, &publicCareersSlug, &demoSeedStatus, &demoKind)
 	if err != nil {
 		return MePayload{}, err
 	}
@@ -235,6 +236,12 @@ func buildMe(ctx context.Context, pool *pgxpool.Pool, tu TenantUser, cfg config.
 	}
 	if demoSeedStatus != nil && strings.TrimSpace(*demoSeedStatus) != "" {
 		tenantMap["demo_seed_status"] = strings.TrimSpace(*demoSeedStatus)
+	}
+	if demoKind != nil && strings.TrimSpace(*demoKind) != "" {
+		tenantMap["demo_kind"] = strings.TrimSpace(*demoKind)
+		if strings.EqualFold(strings.TrimSpace(*demoKind), "guest") {
+			tenantMap["is_guest_demo"] = true
+		}
 	}
 
 	sampleBlock := samplescope.MeBlock(ctx, pool, tu.TenantID, cfg.SampleGuardEnabled, cfg.SampleViewWritable, isDemo)

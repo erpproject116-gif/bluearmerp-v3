@@ -7,6 +7,7 @@ import { resolvePostLoginPath, stashNextFromSearch } from "../../shared/authRetu
 import { endRolePreviewSession } from "../../shared/endRolePreviewSession";
 import { AuthAlert, AuthShell, authInputClass } from "./AuthShell";
 import { GoogleAuthButton } from "./GoogleAuthButton";
+import { TryGuestDemoButton } from "./TryGuestDemoButton";
 
 const demoSignInEnabled = import.meta.env.VITE_DEMO_SIGNIN_ENABLED === true;
 const demoUserPasswordConfigured =
@@ -144,6 +145,8 @@ export default function SignInPage() {
               Try the demo first
             </button>
           </p>
+
+          <TryGuestDemoButton disabled={loading() || endingPreview()} class="mt-6 w-full rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-60" />
 
           <div class="mt-6 space-y-3">
             <GoogleAuthButton

@@ -63,6 +63,7 @@ const SidebarNav = lazy(() => import("./SidebarNav").then((m) => ({ default: m.S
 import { EntitlementBanner } from "../shared/EntitlementBanner";
 import { DemoTenantBanner } from "../shared/DemoTenantBanner";
 import { SampleDataBanner, SampleViewToggle } from "../shared/SampleDataBanner";
+import { SampleRecordChip } from "../shared/SampleRecordChip";
 import { SetupBreadcrumbHint, SetupReminderBar } from "../shared/SetupReminderBar";
 import { CommercialPaywallHost } from "../shared/CommercialPaywall";
 import { SetupFirstRunRedirect } from "../shared/SetupFirstRunRedirect";
@@ -547,7 +548,10 @@ function AppShellInner(props: { children?: import("solid-js").JSX.Element }) {
                     }}
                   </Show>
                 </Show>
-                <h1 class="truncate text-lg font-semibold text-text-primary sm:text-xl">{pageTitle()}</h1>
+                <h1 class="flex min-w-0 items-center gap-2 truncate text-lg font-semibold text-text-primary sm:text-xl">
+                  <span class="truncate">{pageTitle()}</span>
+                  <SampleRecordChip />
+                </h1>
               </div>
             </div>
             <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">

@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => {
     pickEnv(merged, "DEMO_USER_EMAIL", "VITE_DEMO_USER_EMAIL") || "demo@demo.bluearm.local";
   const demoUserPassword =
     pickEnv(merged, "DEMO_USER_PASSWORD", "VITE_DEMO_USER_PASSWORD") || "";
+  const turnstileSiteKey = pickEnv(merged, "VITE_TURNSTILE_SITE_KEY", "VITE_TURNSTILE_SITE_KEY") || "";
 
   const fullBuildSha = process.env.VERCEL_GIT_COMMIT_SHA || "";
   const buildSha = fullBuildSha.slice(0, 7) || "dev";
@@ -226,6 +227,7 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.VITE_DEMO_SIGNIN_ENABLED": JSON.stringify(demoSignInEnabled),
       "import.meta.env.VITE_DEMO_USER_EMAIL": JSON.stringify(demoUserEmail),
       "import.meta.env.VITE_DEMO_USER_PASSWORD": JSON.stringify(demoUserPassword),
+      "import.meta.env.VITE_TURNSTILE_SITE_KEY": JSON.stringify(turnstileSiteKey),
       "import.meta.env.VITE_BUILD_SHA": JSON.stringify(buildSha),
       "import.meta.env.VITE_BUILD_SHA_FULL": JSON.stringify(fullBuildSha || buildSha),
       "import.meta.env.VITE_BUILD_TIME": JSON.stringify(buildTime),

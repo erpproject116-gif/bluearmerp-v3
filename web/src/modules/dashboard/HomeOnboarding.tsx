@@ -13,6 +13,7 @@ import {
   resolvePlaybookWeek,
 } from "./onboardingPlaybookData";
 import { DemoChecklist, shouldShowDemoChecklist } from "../demo/DemoChecklist";
+import { SAMPLE_DATA_PAGE } from "../settings/sampleDataCopy";
 
 /** Home → Onboarding: foundation checklist + full ERP/POS playbook (merged from /app/onboarding). */
 export function HomeOnboarding() {
@@ -41,6 +42,8 @@ export function HomeOnboarding() {
   const overall = () => data()?.overall_percent ?? 0;
   const showPlaybook = () => data()?.show_playbook ?? false;
   const demoChecklist = () => shouldShowDemoChecklist(auth.me);
+  const trialSampleLoaded = () =>
+    auth.me?.entitlement?.plan_kind === "trial_90d" && Boolean(auth.me?.sample?.loaded);
 
   const dismiss = async (snoozeOnly: boolean) => {
     await apiFetch(
@@ -75,6 +78,21 @@ export function HomeOnboarding() {
           </p>
         </header>
         <DemoChecklist />
+      </Show>
+
+      <Show when={trialSampleLoaded()}>
+        <section class="rounded-xl border border-amber-200 bg-amber-50/50 p-5 shadow-sm">
+          <h3 class="text-base font-semibold text-text-primary">{SAMPLE_DATA_PAGE.checklistTrial}</h3>
+          <p class="mt-2 text-sm text-text-secondary">
+            Sample data is for learning only. Remove it from Settings when you are ready to run on your own records.
+          </p>
+          <A
+            href="/app/settings/sample-data"
+            class="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline"
+          >
+            Open Sample data settings →
+          </A>
+        </section>
       </Show>
 
       <Show when={!demoChecklist() && canManage() && progress().visible}>

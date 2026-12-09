@@ -4,6 +4,7 @@ import { getAccessToken } from "../../shared/api";
 import { setActiveTenantId } from "../../shared/activeContext";
 import { useAuth } from "../../shared/auth-context";
 import { resolveAppEntryPath } from "../../shared/resolveAppEntryPath";
+import { trialSampleDataEnabled } from "../../shared/trialSampleData";
 import { AuthAlert, AuthShell } from "./AuthShell";
 
 const apiBase = import.meta.env.DEV ? "" : (import.meta.env.VITE_API_BASE_URL ?? "");
@@ -164,6 +165,10 @@ export default function WelcomePage() {
       }
       if (body.data?.pending_approval) {
         navigate("/pending-approval", { replace: true });
+        return;
+      }
+      if (trialSampleDataEnabled()) {
+        navigate("/trial/welcome", { replace: true });
         return;
       }
       if (auth.me) {

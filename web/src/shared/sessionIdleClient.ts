@@ -5,6 +5,15 @@ let handling = false;
 
 export const IDLE_LOGOUT_MS = 20 * 60 * 1000;
 export const IDLE_WARN_MS = 18 * 60 * 1000;
+export const GUEST_IDLE_LOGOUT_MS = 2 * 60 * 60 * 1000;
+
+export function idleLogoutMs(isGuestPractice: boolean): number {
+  return isGuestPractice ? GUEST_IDLE_LOGOUT_MS : IDLE_LOGOUT_MS;
+}
+
+export function idleWarnMs(logoutMs: number): number {
+  return Math.max(0, logoutMs - 2 * 60 * 1000);
+}
 export const LAST_ACTIVITY_STORAGE_KEY = "erp_last_user_activity";
 
 export function isIdleLogoutExemptPath(pathname: string): boolean {

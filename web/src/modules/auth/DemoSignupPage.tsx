@@ -4,6 +4,7 @@ import { apiFetch, supabase, supabaseConfigured } from "../../shared/api";
 import { setActiveTenantId } from "../../shared/activeContext";
 import { useAuth } from "../../shared/auth-context";
 import { DEFAULT_BRAND_LOGO_URL } from "../../shared/branding/defaults";
+import { TryGuestDemoButton } from "./TryGuestDemoButton";
 
 type DemoTemplate = {
   industry_code: string;
@@ -219,7 +220,9 @@ export default function DemoSignupPage() {
           </p>
 
           <Show when={step() === "form"}>
-            <form class="mt-8 space-y-4" onSubmit={(e) => void submitForm(e)}>
+            <TryGuestDemoButton disabled={loading()} class="mt-6 w-full rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-60" />
+            <p class="mt-3 text-center text-xs text-text-secondary">Or continue with email below</p>
+            <form class="mt-4 space-y-4" onSubmit={(e) => void submitForm(e)}>
               <div>
                 <label class="mb-1 block text-sm font-medium text-text-primary">Full name</label>
                 <input

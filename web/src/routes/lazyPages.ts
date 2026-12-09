@@ -184,6 +184,7 @@ export const ItemDemandReportPage = lazy(() => import("../modules/crm/reports/It
 export const ConversionFunnelReportPage = lazy(() => import("../modules/crm/reports/ConversionFunnelReportPage"));
 export const BrandingSettingsPage = lazy(() => import("../modules/settings/BrandingSettingsPage"));
 export const BillingPage = lazy(() => import("../modules/settings/BillingPage"));
+export const SampleDataSettingsPage = lazy(() => import("../modules/settings/SampleDataSettingsPage"));
 export const OnboardingPage = lazy(() => import("../modules/onboarding/OnboardingPage"));
 export const SetupWizardPage = lazy(() => import("../modules/setup/SetupWizardPage"));
 export const PlatformCustomersPage = lazy(() => import("../modules/platform/PlatformCustomersPage"));

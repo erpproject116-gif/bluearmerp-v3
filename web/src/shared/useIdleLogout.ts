@@ -4,7 +4,8 @@ import { useAuth } from "./auth-context";
 import { signOutApp } from "./signOut";
 import {
   IDLE_LOGOUT_MS,
-  IDLE_WARN_MS,
+  idleLogoutMs,
+  idleWarnMs,
   LAST_ACTIVITY_STORAGE_KEY,
   isIdleLogoutExemptPath,
   readLocalActivity,
@@ -12,6 +13,7 @@ import {
 } from "./sessionIdleClient";
 import { mountActivityBase } from "./sessionIdleDecision";
 import { buildSignInHref, captureReturnTo } from "./authReturnTo";
+import { isGuestPracticeWorkspace } from "./guestWorkspace";
 
 const ACTIVITY_EVENTS = ["mousedown", "keydown", "touchstart", "scroll"] as const;
 const THROTTLE_MS = 5_000;
@@ -40,6 +42,9 @@ export function useIdleLogout() {
   let logoutTimer: ReturnType<typeof setTimeout> | undefined;
   let lastBump = 0;
 
+  const logoutMs = () => idleLogoutMs(isGuestPracticeWorkspace(auth.me));
+  const warnMs = () => idleWarnMs(logoutMs());
+
   const enabled = () => Boolean(auth.me) && !isIdleLogoutExemptPath(loc.pathname);
 
   const clearTimers = () => {
@@ -54,8 +59,8 @@ export function useIdleLogout() {
     if (!enabled()) return;
 
     const elapsed = Date.now() - baseMs;
-    const warnIn = Math.max(0, IDLE_WARN_MS - elapsed);
-    const logoutIn = Math.max(0, IDLE_LOGOUT_MS - elapsed);
+    const warnIn = Math.max(0, warnMs() - elapsed);
+    const logoutIn = Math.max(0, logoutMs() - elapsed);
 
     warnTimer = setTimeout(() => {
       if (enabled()) setShowWarning(true);

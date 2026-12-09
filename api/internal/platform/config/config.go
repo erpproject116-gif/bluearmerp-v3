@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"strconv"
+	"strings"
 )
 
 type RateLimitConfig struct {
@@ -41,9 +42,17 @@ type Config struct {
 	SampleDataEngineEnabled bool
 	SampleGuardEnabled      bool
 	SampleViewWritable      bool
+	TrialSampleDataEnabled  bool
+	BookingCtaEnabled       bool
 	PlatformJobSecret     string
 	EntitlementGraceDays  int
 	RateLimit             RateLimitConfig
+	GuestDemoEnabled      bool
+	GuestSessionMode      string // anonymous | server (default server — anonymous unproven on staging)
+	GuestPoolSize         int
+	GuestPoolGlobalCapHr  int
+	GuestPoolIndustry     string
+	TurnstileSecretKey    string
 }
 
 func Load() Config {
@@ -92,6 +101,8 @@ func Load() Config {
 		SampleDataEngineEnabled: os.Getenv("SAMPLE_DATA_ENGINE_ENABLED") == "true",
 		SampleGuardEnabled:      os.Getenv("SAMPLE_GUARD_ENABLED") == "true",
 		SampleViewWritable:      os.Getenv("SAMPLE_VIEW_WRITABLE") == "true",
+		TrialSampleDataEnabled:  os.Getenv("TRIAL_SAMPLE_DATA_ENABLED") == "true",
+		BookingCtaEnabled:       os.Getenv("BOOKING_CTA_ENABLED") == "true",
 		PlatformJobSecret:   os.Getenv("PLATFORM_JOB_SECRET"),
 		EntitlementGraceDays: ParseIntDefault(os.Getenv("ENTITLEMENT_GRACE_DAYS"), 0),
 		RateLimit: RateLimitConfig{
@@ -102,6 +113,21 @@ func Load() Config {
 			AuthenticatedRPM:     ParseIntDefault(os.Getenv("RATE_LIMIT_AUTHENTICATED_RPM"), 200),
 			ExpensiveRPM:         ParseIntDefault(os.Getenv("RATE_LIMIT_EXPENSIVE_RPM"), 60),
 		},
+		GuestDemoEnabled:     os.Getenv("GUEST_DEMO_ENABLED") == "true",
+		GuestSessionMode:     guestSessionModeFromEnv(),
+		GuestPoolSize:        ParseIntDefault(os.Getenv("GUEST_POOL_SIZE"), 5),
+		GuestPoolGlobalCapHr: ParseIntDefault(os.Getenv("GUEST_POOL_GLOBAL_CAP_HR"), 60),
+		GuestPoolIndustry:    envOr("GUEST_POOL_INDUSTRY", "retail"),
+		TurnstileSecretKey:   os.Getenv("TURNSTILE_SECRET_KEY"),
+	}
+}
+
+func guestSessionModeFromEnv() string {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("GUEST_SESSION_MODE"))) {
+	case "anonymous":
+		return "anonymous"
+	default:
+		return "server"
 	}
 }
 

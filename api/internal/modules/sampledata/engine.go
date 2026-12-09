@@ -65,7 +65,10 @@ func (s *Service) Load(ctx context.Context, actor auth.TenantUser, idempotencyKe
 	if alreadyLoaded {
 		return batchID, nil
 	}
+	return s.finishLoad(ctx, actor, batchID, tier)
+}
 
+func (s *Service) finishLoad(ctx context.Context, actor auth.TenantUser, batchID int64, tier string) (int64, error) {
 	_ = audit.LogSync(ctx, s.Pool, actor.TenantID, actor.AppUserID, "sample_data.load.started", "sample_batch", &batchID, nil, map[string]any{
 		"tier": tier, "dataset_code": datasetCode,
 	})

@@ -12,7 +12,6 @@ export default function SignUpPage() {
   const [fullName, setFullName] = createSignal("");
   const [email, setEmail] = createSignal("");
   const [password, setPassword] = createSignal("");
-  const [confirmPassword, setConfirmPassword] = createSignal("");
   const [loading, setLoading] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
   const [info, setInfo] = createSignal<string | null>(null);
@@ -34,11 +33,6 @@ export default function SignUpPage() {
       setError("Password must be at least 8 characters.");
       return;
     }
-    if (pwd !== confirmPassword()) {
-      setError("Passwords do not match.");
-      return;
-    }
-
     setLoading(true);
     const { data, error: signUpErr } = await supabase.auth.signUp({
       email: trimmedEmail,
@@ -83,14 +77,14 @@ export default function SignUpPage() {
 
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="Register with Google or email. Your admin can also invite you to a company workspace."
-      heroTitle="Start with a workspace you can trust."
-      heroBody="Create your login, then on Welcome start a free trial — your workspace is created immediately (setup wizard → Day 1 stock → playbook). Or join your company when an admin invites that exact email."
+      title="Start your free 14-day trial"
+      subtitle="Set up your own workspace. It takes about a minute."
+      heroTitle="Start your free 14-day trial"
+      heroBody="Sign up with three fields, then choose an empty workspace or a sample store you can remove any time."
       trustPoints={[
-        "Own business: sign up → Welcome → Start free trial (self-serve, no wait on Bluearm)",
-        "Join by invite: sign in with the invited Google email",
-        "One email → one customer business",
+        "Sign up with name, email, and password",
+        "Choose empty or sample store after signup",
+        "Your own records are never mixed into sample data",
       ]}
       footer={
         <p class="mt-8 text-xs text-text-secondary">
@@ -172,43 +166,28 @@ export default function SignUpPage() {
               placeholder="At least 8 characters"
             />
           </div>
-          <div>
-            <label class="mb-1 block text-sm font-medium text-text-primary">Confirm password</label>
-            <input
-              type="password"
-              required
-              autocomplete="new-password"
-              minLength={8}
-              value={confirmPassword()}
-              onInput={(e) => setConfirmPassword(e.currentTarget.value)}
-              class={authInputClass}
-            />
-          </div>
           <button
             type="submit"
             disabled={loading()}
             class="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
           >
-            {loading() ? "Creating account…" : "Create account"}
+            {loading() ? "Creating account…" : "Start my free trial"}
           </button>
+          <p class="text-center text-xs text-text-secondary">
+            You can add your mobile number later in Settings.
+          </p>
         </form>
         </Show>
 
       <AuthAlert error={error()} info={done() ? null : info()} />
 
       <Show when={!done()}>
-      <div class="mt-6 flex items-center gap-3 text-xs text-text-secondary">
-        <span class="h-px flex-1 bg-stroke" />
-        <span>or</span>
-        <span class="h-px flex-1 bg-stroke" />
-      </div>
-      <button
-        type="button"
-        class="mt-4 w-full rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 transition hover:bg-brand-100"
-        onClick={() => navigate("/demo")}
-      >
-        Start a free demo instead
-      </button>
+        <p class="mt-4 text-center text-sm text-text-secondary">
+          Just want to look around first?{" "}
+          <button type="button" class="font-semibold text-brand-600 hover:underline" onClick={() => navigate("/demo")}>
+            Try the demo, no signup
+          </button>
+        </p>
       </Show>
     </AuthShell>
   );

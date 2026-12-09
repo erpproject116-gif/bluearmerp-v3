@@ -16,6 +16,7 @@ const ForgotPasswordPage = lazy(() => import("./modules/auth/ForgotPasswordPage"
 const ResetPasswordPage = lazy(() => import("./modules/auth/ResetPasswordPage"));
 const DemoSignupPage = lazy(() => import("./modules/auth/DemoSignupPage"));
 const WelcomePage = lazy(() => import("./modules/auth/WelcomePage"));
+const TrialWelcomePage = lazy(() => import("./modules/auth/TrialWelcomePage"));
 const PendingApprovalPage = lazy(() => import("./modules/auth/PendingApprovalPage"));
 const AuthCallbackPage = lazy(() => import("./modules/auth/AuthCallbackPage"));
 const PortalLoginPage = lazy(() => import("./modules/portal/PortalLoginPage"));
@@ -64,6 +65,7 @@ export default function SignInApp() {
                 <Route path="/auth/reset-password" component={ResetPasswordPage} />
                 <Route path="/demo" component={DemoSignupPage} />
                 <Route path="/welcome" component={WelcomePage} />
+                <Route path="/trial/welcome" component={TrialWelcomePage} />
                 <Route path="/pending-approval" component={PendingApprovalPage} />
                 <Route path="/auth/callback" component={AuthCallbackPage} />
                 <Route path="/portal/login" component={PortalLoginPage} />

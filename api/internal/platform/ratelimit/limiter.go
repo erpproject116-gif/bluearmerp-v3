@@ -91,6 +91,7 @@ func TierForPath(method, path string) Tier {
 	}
 	for _, prefix := range []string{
 		"/api/v1/demo/signup",
+		"/api/v1/demo/guest",
 		"/api/v1/platform/intake",
 		"/api/v1/portal/auth/request-link",
 	} {

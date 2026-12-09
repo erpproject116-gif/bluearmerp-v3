@@ -240,8 +240,8 @@ func (s *service) createDemoTenant(ctx context.Context, a createDemoArgs) (int64
 	if err := tx.QueryRow(ctx, `
 		insert into public.tenants
 		  (company_name, company_code, industry_type, country, currency, status,
-		   is_demo, demo_expires_at, auto_enable_all_modules, demo_seed_status)
-		values ($1, $2, $3, 'PH', 'PHP', 'active', true, $4, true, 'running')
+		   is_demo, demo_kind, demo_expires_at, auto_enable_all_modules, demo_seed_status)
+		values ($1, $2, $3, 'PH', 'PHP', 'active', true, 'email', $4, true, 'running')
 		returning id`,
 		a.company, a.companyCode, a.industry, a.expiresAt).Scan(&tenantID); err != nil {
 		return 0, err

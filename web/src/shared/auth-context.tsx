@@ -82,6 +82,13 @@ export type MeData = {
     write_blocked?: boolean;
     payment_requested_at?: string;
   };
+  sample?: {
+    loaded?: boolean;
+    mode?: string;
+    writable?: boolean;
+    batch_id?: number;
+    counts?: { rows?: number };
+  };
   support_session?: {
     id: number;
     tenant_id: number;
