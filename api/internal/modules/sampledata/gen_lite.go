@@ -529,7 +529,12 @@ func paySupplierInvoiceTx(ctx context.Context, tx pgx.Tx, tenantID, userID, batc
 
 func seedOpeningStock(ctx context.Context, pool *pgxpool.Pool, tenantID, userID, batchID int64, anchor time.Time, refs liteRefs, rng *rand.Rand) error {
 	openDate := anchor.AddDate(0, -3, 0)
-	items := pickItems(rng, refs.items, 5, 8)
+	// Stock every sellable item. Weekly sales always debit refs.items[0] at WH1; a random
+	// subset left that SKU at zero and failed guest-pool warm with "not enough stock".
+	items := refs.items
+	if len(items) == 0 {
+		return fmt.Errorf("no inventory items for opening stock")
+	}
 	poID, err := createLitePO(ctx, pool, tenantID, userID, batchID, openDate, refs.suppliers[0].ID, refs.locWH1, refs.taxVATInc, refs.currencyID, items, rng)
 	if err != nil {
 		return fmt.Errorf("po: %w", err)

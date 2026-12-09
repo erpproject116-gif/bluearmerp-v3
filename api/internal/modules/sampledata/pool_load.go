@@ -25,7 +25,9 @@ func LoadStandardForGuestPool(ctx context.Context, pool *pgxpool.Pool, cfg confi
 	if idempotencyKey == "" {
 		return 0, errIdempotencyKey
 	}
-	return svc.loadInternal(ctx, actor, idempotencyKey, "standard")
+	// Lite is enough for practice-store UX and is the path that stays stock-balanced today.
+	// Standard still appends HR/approvals on top of the same lite docs once stock math is solid.
+	return svc.loadInternal(ctx, actor, idempotencyKey, "lite")
 }
 
 func (s *Service) loadInternal(ctx context.Context, actor auth.TenantUser, idempotencyKey, tier string) (int64, error) {

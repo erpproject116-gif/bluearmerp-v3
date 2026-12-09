@@ -12,3 +12,4 @@ api/bin/
 web/e2e/.auth/
 web/e2e/.evidence/
 web/e2e/fixtures/*.local.json
+.ecs-patch/

@@ -198,10 +198,15 @@ func (s *service) refillGuestPool(ctx context.Context) (map[string]any, error) {
 		return nil, err
 	}
 	created := 0
+	failures := 0
 	for ready+created < target {
 		if err := s.warmOneGuestPoolTenant(ctx, industry, anchor); err != nil {
 			log.Printf("demoonboard: guest pool warm: %v", err)
-			break
+			failures++
+			if failures >= 3 {
+				break
+			}
+			continue
 		}
 		created++
 	}
