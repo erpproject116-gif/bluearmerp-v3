@@ -17,6 +17,7 @@ const ResetPasswordPage = lazy(() => import("./modules/auth/ResetPasswordPage"))
 const DemoSignupPage = lazy(() => import("./modules/auth/DemoSignupPage"));
 const GuestDemoPreparingPage = lazy(() => import("./modules/auth/GuestDemoPreparingPage"));
 const WelcomePage = lazy(() => import("./modules/auth/WelcomePage"));
+const TrialWelcomePage = lazy(() => import("./modules/auth/TrialWelcomePage"));
 const PendingApprovalPage = lazy(() => import("./modules/auth/PendingApprovalPage"));
 const AuthCallbackPage = lazy(() => import("./modules/auth/AuthCallbackPage"));
 const ReleasePrintPage = lazy(() => import("./modules/services/ReleasePrintPage"));
@@ -189,6 +190,7 @@ import {
   ConversionFunnelReportPage,
   BrandingSettingsPage,
   BillingPage,
+  SampleDataSettingsPage,
   OnboardingPage,
   SetupWizardPage,
   PlatformCustomersPage,
@@ -488,6 +490,7 @@ export default function App() {
         <Route path="/demo" component={DemoSignupPage} />
         <Route path="/demo/guest" component={GuestDemoPreparingPage} />
         <Route path="/welcome" component={WelcomePage} />
+        <Route path="/trial/welcome" component={TrialWelcomePage} />
         <Route path="/pending-approval" component={PendingApprovalPage} />
         <Route path="/auth/callback" component={AuthCallbackPage} />
         <Route path="/portal/login" component={PortalLoginPage} />
@@ -1203,6 +1206,7 @@ export default function App() {
           )} />
           <Route path="/settings/branding" component={BrandingSettingsPage} />
           <Route path="/settings/billing" component={BillingPage} />
+          <Route path="/settings/sample-data" component={SampleDataSettingsPage} />
           <Route path="/setup/*" component={SetupWizardPage} />
           <Route path="/setup" component={SetupWizardPage} />
           <Route path="/onboarding" component={OnboardingPage} />
