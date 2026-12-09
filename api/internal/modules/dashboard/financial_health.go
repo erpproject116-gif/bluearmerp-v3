@@ -132,7 +132,7 @@ func LoadFinancialHealth(ctx context.Context, pool *pgxpool.Pool, tenantID int64
 }
 
 func loadFinancialHealthCached(ctx context.Context, pool *pgxpool.Pool, tenantID int64) (financialHealthResponse, error) {
-	return aggcache.Load(aggcache.Key(tenantID, "financial-health", ""), false, func() (financialHealthResponse, error) {
+	return aggcache.Load(aggcache.KeyCtx(ctx, tenantID, "financial-health", ""), false, func() (financialHealthResponse, error) {
 		return buildFinancialHealth(ctx, pool, tenantID)
 	})
 }

@@ -94,7 +94,7 @@ type opsIntelligenceResponse struct {
 func opsIntelligenceHandler(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tu, _ := auth.FromContext(r.Context())
-		out, err := aggcache.Load(aggcache.Key(tu.TenantID, "ops-intelligence", ""), false, func() (opsIntelligenceResponse, error) {
+		out, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "ops-intelligence", ""), false, func() (opsIntelligenceResponse, error) {
 			return buildOpsIntelligence(r.Context(), pool, tu.TenantID)
 		})
 		if err != nil {

@@ -224,6 +224,8 @@ export async function apiFetch<T>(
   if (activeBranchId && !headers.has("X-Branch-ID")) {
     headers.set("X-Branch-ID", String(activeBranchId));
   }
+  const { getSampleViewMode } = await import("./sampleView");
+  headers.set("X-Sample-View", getSampleViewMode());
   if (!options?.silent && !options?.background) {
     headers.set("X-User-Activity", "1");
   }

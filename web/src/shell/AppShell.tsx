@@ -52,6 +52,7 @@ import { RolePreviewBanner } from "./RolePreviewBanner";
 const SidebarNav = lazy(() => import("./SidebarNav").then((m) => ({ default: m.SidebarNav })));
 import { EntitlementBanner } from "../shared/EntitlementBanner";
 import { DemoTenantBanner } from "../shared/DemoTenantBanner";
+import { SampleDataBanner, SampleViewToggle } from "../shared/SampleDataBanner";
 import { SetupBreadcrumbHint, SetupReminderBar } from "../shared/SetupReminderBar";
 import { CommercialPaywallHost } from "../shared/CommercialPaywall";
 import { SetupFirstRunRedirect } from "../shared/SetupFirstRunRedirect";
@@ -534,6 +535,7 @@ function AppShellInner(props: { children?: import("solid-js").JSX.Element }) {
               </div>
             </div>
             <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <SampleViewToggle />
               <LeaveWorkspaceButton variant="header" />
               <button
                 type="button"
@@ -619,6 +621,7 @@ function AppShellInner(props: { children?: import("solid-js").JSX.Element }) {
           <SupportSessionBanner />
           <RolePreviewBanner />
           <DemoTenantBanner />
+          <SampleDataBanner />
           <EntitlementBanner />
           <DesktopPreferredHint />
           <ModuleAccessGate>{props.children}</ModuleAccessGate>

@@ -13,6 +13,7 @@ import (
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/samplescope"
 )
 
 // RegisterRoutes mounts tenant outbound webhook settings (CRM/booking/ops glue).
@@ -86,6 +87,9 @@ func listEndpoints(pool *pgxpool.Pool) http.HandlerFunc {
 
 func createEndpoint(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if samplescope.BlockInSample(w, r) {
+			return
+		}
 		tu, _ := auth.FromContext(r.Context())
 		var body endpointBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {

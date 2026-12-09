@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/samplescope"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/tenantguard"
 )
 
@@ -21,6 +22,9 @@ const maxDeliveryAttempts = 5
 // Safe to call from CRM/booking/ops paths; does not wait on remote HTTP.
 func Emit(ctx context.Context, pool *pgxpool.Pool, tenantID int64, event string, payload map[string]any) {
 	if pool == nil || tenantID <= 0 || strings.TrimSpace(event) == "" {
+		return
+	}
+	if samplescope.FromContext(ctx) == samplescope.ModeSample {
 		return
 	}
 	if tenantguard.IsDemo(ctx, pool, tenantID) {

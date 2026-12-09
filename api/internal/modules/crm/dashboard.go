@@ -50,7 +50,7 @@ func dashboardSummaryHandler(pool *pgxpool.Pool) http.HandlerFunc {
 		if tu.CanViewCrmAnalytics() {
 			extra += "|analytics"
 		}
-		s, err := aggcache.Load(aggcache.Key(tu.TenantID, "crm-dashboard", extra), false, func() (dashboardSummary, error) {
+		s, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "crm-dashboard", extra), false, func() (dashboardSummary, error) {
 			return loadCRMDashboard(r.Context(), pool, tu)
 		})
 		if err != nil {

@@ -69,7 +69,7 @@ const reservedStaleDays = 7
 func summaryHandler(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tu, _ := auth.FromContext(r.Context())
-		out, err := aggcache.Load(aggcache.Key(tu.TenantID, "summary", ""), false, func() (summaryResponse, error) {
+		out, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "summary", ""), false, func() (summaryResponse, error) {
 			return loadSummary(r.Context(), pool, tu.TenantID)
 		})
 		if err != nil {
@@ -162,7 +162,7 @@ func salesTrendHandler(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tu, _ := auth.FromContext(r.Context())
 		months := parseMonths(r)
-		resp, err := aggcache.Load(aggcache.Key(tu.TenantID, "sales-trend", strconv.Itoa(months)), true, func() (trendResponse, error) {
+		resp, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "sales-trend", strconv.Itoa(months)), true, func() (trendResponse, error) {
 			return loadSalesTrend(r.Context(), pool, tu.TenantID, months)
 		})
 		if err != nil {
@@ -217,7 +217,7 @@ func inventoryTrendHandler(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tu, _ := auth.FromContext(r.Context())
 		months := parseMonths(r)
-		resp, err := aggcache.Load(aggcache.Key(tu.TenantID, "inventory-trend", strconv.Itoa(months)), true, func() (trendResponse, error) {
+		resp, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "inventory-trend", strconv.Itoa(months)), true, func() (trendResponse, error) {
 			return loadInventoryTrend(r.Context(), pool, tu.TenantID, months)
 		})
 		if err != nil {
@@ -275,7 +275,7 @@ func topCustomersHandler(pool *pgxpool.Pool) http.HandlerFunc {
 		limit := parseLimit(r)
 		days := parseDays(r)
 		extra := strconv.Itoa(days) + "|" + strconv.Itoa(limit)
-		out, err := aggcache.Load(aggcache.Key(tu.TenantID, "top-customers", extra), true, func() ([]topCustomerRow, error) {
+		out, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "top-customers", extra), true, func() ([]topCustomerRow, error) {
 			return loadTopCustomers(r.Context(), pool, tu.TenantID, days, limit)
 		})
 		if err != nil {
@@ -318,7 +318,7 @@ func topVendorsHandler(pool *pgxpool.Pool) http.HandlerFunc {
 		limit := parseLimit(r)
 		days := parseDays(r)
 		extra := strconv.Itoa(days) + "|" + strconv.Itoa(limit)
-		out, err := aggcache.Load(aggcache.Key(tu.TenantID, "top-vendors", extra), true, func() ([]topVendorRow, error) {
+		out, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "top-vendors", extra), true, func() ([]topVendorRow, error) {
 			return loadTopVendors(r.Context(), pool, tu.TenantID, days, limit)
 		})
 		if err != nil {
@@ -362,7 +362,7 @@ func topItemsHandler(pool *pgxpool.Pool) http.HandlerFunc {
 		limit := parseLimit(r)
 		days := parseDays(r)
 		extra := strconv.Itoa(days) + "|" + strconv.Itoa(limit)
-		out, err := aggcache.Load(aggcache.Key(tu.TenantID, "top-items", extra), true, func() ([]topItemRow, error) {
+		out, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "top-items", extra), true, func() ([]topItemRow, error) {
 			return loadTopItems(r.Context(), pool, tu.TenantID, days, limit)
 		})
 		if err != nil {
@@ -402,7 +402,7 @@ func loadTopItems(ctx context.Context, pool *pgxpool.Pool, tenantID int64, days,
 func redFlagsHandler(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tu, _ := auth.FromContext(r.Context())
-		out, err := aggcache.Load(aggcache.Key(tu.TenantID, "red-flags", ""), false, func() (redFlagsResponse, error) {
+		out, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "red-flags", ""), false, func() (redFlagsResponse, error) {
 			return loadRedFlags(r.Context(), pool, tu.TenantID)
 		})
 		if err != nil {

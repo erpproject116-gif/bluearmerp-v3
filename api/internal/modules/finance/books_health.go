@@ -100,7 +100,7 @@ func booksHealthHandler(pool *pgxpool.Pool) http.HandlerFunc {
 			}
 			asOf = d
 		}
-		out, err := aggcache.Load(aggcache.Key(tu.TenantID, "books-health", asOf.UTC().Format("2006-01-02")), false, func() (booksHealthResponse, error) {
+		out, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "books-health", asOf.UTC().Format("2006-01-02")), false, func() (booksHealthResponse, error) {
 			return loadBooksHealth(r.Context(), pool, tu.TenantID, asOf)
 		})
 		if err != nil {

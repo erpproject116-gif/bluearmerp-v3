@@ -39,6 +39,8 @@ type Config struct {
 	DemoJobSecret         string
 	DemoTTLDays           int
 	SampleDataEngineEnabled bool
+	SampleGuardEnabled      bool
+	SampleViewWritable      bool
 	PlatformJobSecret     string
 	EntitlementGraceDays  int
 	RateLimit             RateLimitConfig
@@ -88,6 +90,8 @@ func Load() Config {
 		DemoJobSecret:       os.Getenv("DEMO_JOB_SECRET"),
 		DemoTTLDays:         ParseIntDefault(os.Getenv("DEMO_TTL_DAYS"), 14),
 		SampleDataEngineEnabled: os.Getenv("SAMPLE_DATA_ENGINE_ENABLED") == "true",
+		SampleGuardEnabled:      os.Getenv("SAMPLE_GUARD_ENABLED") == "true",
+		SampleViewWritable:      os.Getenv("SAMPLE_VIEW_WRITABLE") == "true",
 		PlatformJobSecret:   os.Getenv("PLATFORM_JOB_SECRET"),
 		EntitlementGraceDays: ParseIntDefault(os.Getenv("ENTITLEMENT_GRACE_DAYS"), 0),
 		RateLimit: RateLimitConfig{

@@ -16,6 +16,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/httputil"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/samplescope"
 )
 
 type RemittanceBatch struct {
@@ -163,6 +164,9 @@ func getRemittance(pool *pgxpool.Pool) http.HandlerFunc {
 
 func buildRemittance(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if samplescope.BlockInSample(w, r) {
+			return
+		}
 		tu, _ := auth.FromContext(r.Context())
 		var body buildRemittanceBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -394,6 +398,9 @@ func patchRemittance(pool *pgxpool.Pool) http.HandlerFunc {
 
 func exportRemittanceCSV(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if samplescope.BlockInSample(w, r) {
+			return
+		}
 		tu, _ := auth.FromContext(r.Context())
 		id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 		if err != nil || id <= 0 {

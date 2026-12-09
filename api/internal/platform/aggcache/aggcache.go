@@ -4,11 +4,13 @@
 package aggcache
 
 import (
+	"context"
 	"os"
 	"strconv"
 	"strings"
 	"sync"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/samplescope"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/ttlcache"
 	"golang.org/x/sync/singleflight"
 )
@@ -35,8 +37,14 @@ func bucket(longLived bool) *ttlcache.Cache[any] {
 }
 
 // Key builds a tenant-scoped cache key. Extra distinguishes query params or a user scope.
+// Deprecated: use KeyCtx for request-scoped view mode isolation.
 func Key(tenantID int64, kind, extra string) string {
 	return strconv.FormatInt(tenantID, 10) + "|" + kind + "|" + extra
+}
+
+// KeyCtx appends the sample view mode from ctx (default real).
+func KeyCtx(ctx context.Context, tenantID int64, kind, extra string) string {
+	return Key(tenantID, kind, extra) + "|" + samplescope.ModeString(samplescope.FromContext(ctx))
 }
 
 // Load returns a cached successful value or calls load once per key.
