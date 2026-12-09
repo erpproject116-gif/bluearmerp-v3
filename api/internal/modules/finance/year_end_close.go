@@ -13,6 +13,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/samplescope"
 )
 
 type yearEndCloseBody struct {
@@ -64,6 +65,9 @@ func listYearEndClosings(pool *pgxpool.Pool) http.HandlerFunc {
 
 func runYearEndClose(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if samplescope.BlockInSample(w, r) {
+			return
+		}
 		tu, _ := auth.FromContext(r.Context())
 		var body yearEndCloseBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {

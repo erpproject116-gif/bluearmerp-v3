@@ -11,6 +11,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/day1commercial"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/entitlement"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/samplescope"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/supportaccess"
 )
 
@@ -39,6 +40,7 @@ type MePayload struct {
 	Commercial         *day1commercial.Commercial `json:"commercial,omitempty"`
 	SupportSession     map[string]any        `json:"support_session,omitempty"`
 	RolePreview        map[string]any        `json:"role_preview,omitempty"`
+	Sample             map[string]any        `json:"sample,omitempty"`
 }
 
 func fullModuleAccess(tu TenantUser) bool {
@@ -235,6 +237,8 @@ func buildMe(ctx context.Context, pool *pgxpool.Pool, tu TenantUser, cfg config.
 		tenantMap["demo_seed_status"] = strings.TrimSpace(*demoSeedStatus)
 	}
 
+	sampleBlock := samplescope.MeBlock(ctx, pool, tu.TenantID, cfg.SampleGuardEnabled, cfg.SampleViewWritable, isDemo)
+
 	return MePayload{
 		User:               user,
 		Tenant:             tenantMap,
@@ -246,6 +250,7 @@ func buildMe(ctx context.Context, pool *pgxpool.Pool, tu TenantUser, cfg config.
 		Commercial:         commercial,
 		SupportSession:     supportMap,
 		RolePreview:        rolePreviewMap,
+		Sample:             sampleBlock,
 	}, nil
 }
 

@@ -14,7 +14,9 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/codes"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/aggcache"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/config"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/samplescope"
 )
 
 type Service struct {
@@ -67,7 +69,8 @@ func (s *Service) Load(ctx context.Context, actor auth.TenantUser, idempotencyKe
 		"tier": tier, "dataset_code": datasetCode,
 	})
 
-	if err := runMasterLoadSteps(ctx, s.Pool, actor.TenantID, batchID, tier); err != nil {
+	loadCtx := s.engineContext(ctx, batchID)
+	if err := runMasterLoadSteps(loadCtx, s.Pool, actor.TenantID, batchID, tier); err != nil {
 		_, _ = s.Pool.Exec(ctx, `
 			update public.sample_batches set status = 'failed', error = $2, finished_at = now() where id = $1`,
 			batchID, err.Error())
@@ -85,7 +88,17 @@ func (s *Service) Load(ctx context.Context, actor auth.TenantUser, idempotencyKe
 	_ = audit.LogSync(ctx, s.Pool, actor.TenantID, actor.AppUserID, "sample_data.load.finished", "sample_batch", &batchID, nil, map[string]any{
 		"tier": tier, "row_count": rowCount,
 	})
+	samplescope.InvalidateBatchCache(actor.TenantID)
+	aggcache.InvalidateTenant(actor.TenantID)
 	return batchID, nil
+}
+
+func (s *Service) engineContext(ctx context.Context, batchID int64) context.Context {
+	if !s.Cfg.SampleGuardEnabled {
+		return ctx
+	}
+	ctx = samplescope.WithMode(ctx, samplescope.ModeEngine)
+	return samplescope.WithWriteBatch(ctx, batchID)
 }
 
 func (s *Service) reserveBatch(ctx context.Context, actor auth.TenantUser, idempotencyKey, tier string) (batchID int64, alreadyLoaded bool, err error) {
@@ -245,6 +258,8 @@ func (s *Service) removeBatch(ctx context.Context, actor auth.TenantUser, batchI
 
 	_ = audit.LogSync(ctx, s.Pool, tenantID, actor.AppUserID, "sample_data.remove.started", "sample_batch", &batchID, nil, nil)
 
+	ctx = s.engineContext(ctx, batchID)
+
 	const chunk = 500
 	for {
 		tx, err := s.Pool.Begin(ctx)
@@ -314,6 +329,8 @@ func (s *Service) removeBatch(ctx context.Context, actor auth.TenantUser, batchI
 	_ = audit.LogSync(ctx, s.Pool, tenantID, actor.AppUserID, "sample_data.remove.finished", "sample_batch", &batchID, nil, map[string]any{
 		"row_count_remaining": remaining,
 	})
+	samplescope.InvalidateBatchCache(tenantID)
+	aggcache.InvalidateTenant(tenantID)
 	return nil
 }
 

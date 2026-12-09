@@ -142,6 +142,9 @@ func main() {
 		onboard.RegisterRoutes(api, pool, cfg)
 		api.Group(func(protected chi.Router) {
 			protected.Use(auth.Middleware(pool, cfg.SupabaseURL, cfg.SupabaseJWTSecret))
+			if cfg.SampleGuardEnabled {
+				protected.Use(platformmw.SampleView(pool, cfg.SampleViewWritable))
+			}
 			protected.Use(platformmw.RateLimitProtected(cfg.RateLimit))
 			protected.Use(platformmw.Entitlement(pool, cfg.EntitlementGraceDays))
 			protected.Use(platformmw.ModuleEnablement(pool))

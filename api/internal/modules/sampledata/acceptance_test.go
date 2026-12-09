@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func errorsAsBlockedRef(err error, target *blockedRefError) bool {
@@ -90,24 +92,19 @@ func TestRemoveAbortOnRealReference(t *testing.T) {
 	if _, err := pool.Exec(ctx, `
 		insert into inv_price_list_items (price_list_id, item_id, rate)
 		values ($1,$2,10)`, listID, sampleItemID); err != nil {
-		t.Fatal(err)
-	}
-	removeErr := svc.Remove(ctx, actor)
-	if removeErr == nil {
-		t.Fatal("expected remove abort")
-	}
-	var blocked blockedRefError
-	if !errorsAsBlockedRef(removeErr, &blocked) {
-		t.Fatalf("expected blocked reference error, got %v", removeErr)
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "SMP01" {
+			// P03B link guard blocks real→sample references at insert time.
+		} else {
+			t.Fatal(err)
+		}
+	} else {
+		t.Fatal("expected SMP01 link guard on real→sample price list item")
 	}
 	var still int64
 	_ = pool.QueryRow(ctx, `select count(*) from inv_items where id=$1`, sampleItemID).Scan(&still)
 	if still != 1 {
 		t.Fatalf("sample item should remain after abort, count=%d", still)
 	}
-	t.Cleanup(func() {
-		_, _ = pool.Exec(ctx, `delete from inv_price_list_items where price_list_id=$1`, listID)
-		_, _ = pool.Exec(ctx, `delete from inv_price_lists where id=$1`, listID)
-		_ = svc.Remove(ctx, actor)
-	})
+	t.Cleanup(func() { _ = svc.Remove(ctx, actor) })
 }

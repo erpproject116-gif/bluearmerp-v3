@@ -16,6 +16,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/financedefaults"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/samplescope"
 )
 
 type vatRegisterRow struct {
@@ -407,6 +408,9 @@ func getVATPurchasesRegister(pool *pgxpool.Pool) http.HandlerFunc {
 
 func exportSLSPSales(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if samplescope.BlockInSample(w, r) {
+			return
+		}
 		tu, _ := auth.FromContext(r.Context())
 		from, to, ok := parseStatutoryPeriod(w, r)
 		if !ok {
@@ -423,6 +427,9 @@ func exportSLSPSales(pool *pgxpool.Pool) http.HandlerFunc {
 
 func exportSLSPPurchases(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if samplescope.BlockInSample(w, r) {
+			return
+		}
 		tu, _ := auth.FromContext(r.Context())
 		from, to, ok := parseStatutoryPeriod(w, r)
 		if !ok {
@@ -473,6 +480,9 @@ func writeSLSPCSV(w http.ResponseWriter, from, to time.Time, prefix string, rows
 
 func get2550Workpaper(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if samplescope.BlockInSample(w, r) {
+			return
+		}
 		tu, _ := auth.FromContext(r.Context())
 		from, to, ok := parseStatutoryPeriod(w, r)
 		if !ok {
@@ -528,6 +538,9 @@ func get2550Workpaper(pool *pgxpool.Pool) http.HandlerFunc {
 
 func put2550Adjustments(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if samplescope.BlockInSample(w, r) {
+			return
+		}
 		tu, _ := auth.FromContext(r.Context())
 		var body bir2550AdjustmentsBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {

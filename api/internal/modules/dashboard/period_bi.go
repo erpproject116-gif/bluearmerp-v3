@@ -32,7 +32,7 @@ func periodSummaryHandler(pool *pgxpool.Pool) http.HandlerFunc {
 		if !(fromOK && toOK) {
 			extra = string(kind)
 		}
-		out, err := aggcache.Load(aggcache.Key(tu.TenantID, "period-summary", extra), false, func() (periodbi.Report, error) {
+		out, err := aggcache.Load(aggcache.KeyCtx(r.Context(), tu.TenantID, "period-summary", extra), false, func() (periodbi.Report, error) {
 			var report periodbi.Report
 			if fromOK && toOK {
 				report = periodbi.LoadWindow(r.Context(), pool, tu.TenantID, kind, from, to)

@@ -17,5 +17,8 @@ func NewPool(ctx context.Context, cfg Config) (*pgxpool.Pool, error) {
 	poolCfg.MinConns = int32(cfg.DBMinConns)
 	poolCfg.MaxConnLifetime = time.Duration(cfg.DBMaxConnLifetimeMin) * time.Minute
 	poolCfg.MaxConnIdleTime = time.Duration(cfg.DBMaxConnIdleMin) * time.Minute
+	if cfg.SampleGuardEnabled {
+		configureGuardedPool(poolCfg)
+	}
 	return pgxpool.NewWithConfig(ctx, poolCfg)
 }
