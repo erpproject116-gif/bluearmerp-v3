@@ -234,6 +234,7 @@ export const hrefPermissionCode: Record<string, string> = {
   "/app/crm/workflows": "platform.workflows",
   "/app/user-management/tenant-modules": "settings.tenant_modules",
   "/app/user-management/demo-data": "settings.demo_data",
+  "/app/settings/sample-data": "settings.sample_data",
   "/app/user-management/help-feedback": "user_management.users",
   "/app/booking/bookings": "booking.bookings",
   "/app/booking/resources": "booking.resources",

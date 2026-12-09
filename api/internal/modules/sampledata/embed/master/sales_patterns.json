@@ -1,0 +1,57 @@
+{
+  "pos_tender_mix": {
+    "cash": 0.58,
+    "gcash": 0.24,
+    "maya": 0.07,
+    "qrph": 0.04,
+    "card": 0.07
+  },
+  "b2b_collection_mix_official_receipts": {
+    "cash": 0.25,
+    "bank_transfer": 0.55,
+    "check": 0.2,
+    "note": "fin_official_receipts.payment_method allows cash/check/bank_transfer (some migrations add note/other/card). Record GCash/Maya B2B payments as bank_transfer with reference_no 'GCASH-...' and post to account 1033."
+  },
+  "supplier_payment_mix": {
+    "bank_transfer": 0.7,
+    "check": 0.3
+  },
+  "monthly_seasonality_index": {
+    "1": 0.92,
+    "2": 0.88,
+    "3": 0.95,
+    "4": 0.97,
+    "5": 1.0,
+    "6": 1.05,
+    "7": 0.98,
+    "8": 0.96,
+    "9": 1.0,
+    "10": 1.05,
+    "11": 1.15,
+    "12": 1.45
+  },
+  "weekday_index": {
+    "Mon": 0.9,
+    "Tue": 0.92,
+    "Wed": 0.95,
+    "Thu": 0.97,
+    "Fri": 1.08,
+    "Sat": 1.2,
+    "Sun": 0.98
+  },
+  "branch_weight": {
+    "CEB": 0.42,
+    "MND": 0.36,
+    "LLC": 0.22
+  },
+  "payday_bump": {
+    "days": [
+      15,
+      16,
+      30,
+      31,
+      1
+    ],
+    "multiplier": 1.18
+  }
+}

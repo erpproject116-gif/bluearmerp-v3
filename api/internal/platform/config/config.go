@@ -38,6 +38,7 @@ type Config struct {
 	CmsPublicTenantCode   string
 	DemoJobSecret         string
 	DemoTTLDays           int
+	SampleDataEngineEnabled bool
 	PlatformJobSecret     string
 	EntitlementGraceDays  int
 	RateLimit             RateLimitConfig
@@ -86,6 +87,7 @@ func Load() Config {
 		CmsPublicTenantCode:   envOr("CMS_PUBLIC_TENANT_CODE", envOr("DEMO_LEADGEN_TENANT_CODE", "BLUEARM")),
 		DemoJobSecret:       os.Getenv("DEMO_JOB_SECRET"),
 		DemoTTLDays:         ParseIntDefault(os.Getenv("DEMO_TTL_DAYS"), 14),
+		SampleDataEngineEnabled: os.Getenv("SAMPLE_DATA_ENGINE_ENABLED") == "true",
 		PlatformJobSecret:   os.Getenv("PLATFORM_JOB_SECRET"),
 		EntitlementGraceDays: ParseIntDefault(os.Getenv("ENTITLEMENT_GRACE_DAYS"), 0),
 		RateLimit: RateLimitConfig{

@@ -1,0 +1,44 @@
+account_code,account_name,account_type,source
+1010,Cash on Hand,asset,existing
+1020,Petty Cash Fund,asset,existing
+1030,Cash in Bank,asset,existing
+1031,BDO Savings,asset,existing - rename for demo to 'Bank - Savings' (avoid real bank names) or keep; user decision
+1032,BPI Checking,asset,existing - see note above
+1033,GCash / Maya,asset,existing
+1100,Accounts Receivable - Trade,asset,existing
+1110,Allowance for Doubtful Accounts,asset,existing
+1200,Inventory - Merchandise,asset,existing
+1300,Prepaid Expenses,asset,existing
+1310,Input VAT,asset,existing
+1500,Property & Equipment,asset,existing
+1510,Accumulated Depreciation,asset,existing
+2010,Accounts Payable - Trade,liability,existing
+2020,Accrued Expenses,liability,existing
+2030,Output VAT,liability,existing
+2040,Withholding Tax Payable,liability,existing
+2050,SSS / PhilHealth / Pag-IBIG Payable,liability,existing
+2100,Loans Payable - Short Term,liability,existing
+3010,Owner's Capital,equity,existing
+3020,Owner's Drawings,equity,existing
+3090,Retained Earnings,equity,existing
+3099,Current Year Profit or Loss,equity,existing
+4010,Sales - Goods,income,existing
+4020,Sales - Services,income,existing
+4030,Sales Returns & Allowances,income,existing
+5010,Cost of Goods Sold,expense,existing
+5100,Salaries & Wages,expense,existing
+5105,Sales Commissions,expense,existing
+5110,SSS / PhilHealth / Pag-IBIG - Employer Share,expense,existing
+5120,Rent Expense,expense,existing
+5130,Utilities,expense,existing
+5140,Office Supplies,expense,existing
+5150,Professional Fees,expense,existing
+5160,Depreciation Expense,expense,existing
+5170,Bad Debts Expense,expense,existing
+5180,Bank Charges & Interest,expense,existing
+5190,Miscellaneous Expense,expense,existing
+5555,Production Cost,expense,existing
+1040,Cash in Transit / Undeposited Collections,asset,PROPOSED (optional) - only if the generator needs it; confirm with user
+2060,13th Month Pay Payable,liability,PROPOSED (optional) - else accrue to 2020
+5115,13th Month Pay Expense,expense,PROPOSED (optional) - else book to 5100
+5135,Delivery & Fuel,expense,PROPOSED (optional) - else 5190
