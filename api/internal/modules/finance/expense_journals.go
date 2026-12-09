@@ -14,6 +14,11 @@ import (
 
 // postExpenseAccrualJournal posts Dr expense (+ input VAT) / Cr A/P for an unpaid expense.
 // Skips when already linked to a journal or amount is zero. Requires a vendor partner.
+// PostExpenseAccrualJournalTx accrues expense / A/P for an unpaid vendor expense.
+func PostExpenseAccrualJournalTx(ctx context.Context, tx pgx.Tx, tenantID, userID, expenseID int64) error {
+	return postExpenseAccrualJournal(ctx, tx, tenantID, userID, expenseID)
+}
+
 func postExpenseAccrualJournal(ctx context.Context, tx pgx.Tx, tenantID, userID, expenseID int64) error {
 	var expenseDate time.Time
 	var partnerID *int64

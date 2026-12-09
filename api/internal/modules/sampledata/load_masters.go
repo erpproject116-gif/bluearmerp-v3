@@ -391,6 +391,16 @@ func runMasterLoadSteps(ctx context.Context, pool interface {
 			}
 			return loadTaxTypes(ctx, tx, tenantID)
 		}},
+		{"currency", func(ctx context.Context, tx pgx.Tx) (int, error) {
+			if err := setWriteBatch(ctx, tx, batchID); err != nil {
+				return 0, err
+			}
+			_, err := ensureSampleCurrency(ctx, tx, tenantID)
+			if err != nil {
+				return 0, err
+			}
+			return 1, nil
+		}},
 		{"categories", func(ctx context.Context, tx pgx.Tx) (int, error) {
 			if err := setWriteBatch(ctx, tx, batchID); err != nil {
 				return 0, err
@@ -427,7 +437,17 @@ func runMasterLoadSteps(ctx context.Context, pool interface {
 			if tier == "lite" {
 				lim = 10
 			}
-			return loadPartnersCSV(ctx, tx, tenantID, "customers.csv", "customer", lim)
+			n, err := loadPartnersCSV(ctx, tx, tenantID, "customers.csv", "customer", lim)
+			if err != nil {
+				return n, err
+			}
+			if tier == "lite" {
+				if err := loadExtraLiteCustomer(ctx, tx, tenantID); err != nil {
+					return n, err
+				}
+				n++
+			}
+			return n, nil
 		}},
 		{"items", func(ctx context.Context, tx pgx.Tx) (int, error) {
 			if err := setWriteBatch(ctx, tx, batchID); err != nil {
