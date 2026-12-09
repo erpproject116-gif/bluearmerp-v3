@@ -126,6 +126,7 @@ func (s *service) postGuest(w http.ResponseWriter, r *http.Request) {
 			}, "Pool empty.")
 			return
 		}
+		logGuestMetric("guest_claim_failed", map[string]any{"ip": ip, "err": err.Error()})
 		if s.cfg.GuestSessionMode == "server" {
 			_ = supabaseadmin.DeleteAuthUser(ctx, authUserID)
 		}
