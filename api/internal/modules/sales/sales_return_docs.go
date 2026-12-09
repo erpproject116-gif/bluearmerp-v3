@@ -247,7 +247,7 @@ func submitSalesReturn(pool *pgxpool.Pool) http.HandlerFunc {
 				response.Validation(w, map[string]string{"lines": err.Error()})
 				return
 			}
-			if err := applySalesReturnStock(r.Context(), tx, tu.TenantID, salesID, locationID, returnLineID, salesLineID, tu.AppUserID, qty); err != nil {
+			if err := ApplySalesReturnStock(r.Context(), tx, tu.TenantID, salesID, locationID, returnLineID, salesLineID, tu.AppUserID, qty); err != nil {
 				response.Err(w, http.StatusInternalServerError, err.Error(), "ERR_INTERNAL")
 				return
 			}

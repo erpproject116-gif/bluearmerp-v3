@@ -836,7 +836,7 @@ func reverseSaleSerialsForLines(ctx context.Context, tx pgx.Tx, tenantID, salesI
 }
 
 // applySalesReturnStock restores inventory for a returned sales line quantity.
-func applySalesReturnStock(ctx context.Context, tx pgx.Tx, tenantID, salesID, locationID, returnLineID, salesLineID, userID int64, returnQty float64) error {
+func ApplySalesReturnStock(ctx context.Context, tx pgx.Tx, tenantID, salesID, locationID, returnLineID, salesLineID, userID int64, returnQty float64) error {
 	if returnQty <= 0 {
 		return nil
 	}

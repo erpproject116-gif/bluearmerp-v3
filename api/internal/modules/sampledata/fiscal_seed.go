@@ -8,9 +8,12 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func ensureFiscalCalendar(ctx context.Context, tx pgx.Tx, tenantID int64, anchor time.Time) error {
+func ensureFiscalCalendar(ctx context.Context, tx pgx.Tx, tenantID int64, anchor time.Time, historyMonths int) error {
+	if historyMonths <= 0 {
+		historyMonths = 3
+	}
 	years := []int{anchor.Year() - 1, anchor.Year()}
-	windowStart := anchor.AddDate(0, -3, -7)
+	windowStart := anchor.AddDate(0, -historyMonths, -7)
 	for _, y := range years {
 		code := fmt.Sprintf("%d", y)
 		start := time.Date(y, 1, 1, 0, 0, 0, 0, time.UTC)

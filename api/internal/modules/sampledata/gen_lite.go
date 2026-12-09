@@ -36,11 +36,18 @@ func liteRNG() *rand.Rand {
 	return rand.New(rand.NewPCG(20261209, uint64(datasetVersion)))
 }
 
+func liteRound(v float64) float64 {
+	return float64(int64(v*100+0.5)) / 100
+}
+
 func smpSeries(entity string) codes.NumberSource {
 	return codes.NumberSource{Prefix: "SMP-", Series: "smp:" + entity}
 }
 
-func runLiteDocumentSteps(ctx context.Context, pool *pgxpool.Pool, tenantID, userID, batchID int64) error {
+func runLiteDocumentSteps(ctx context.Context, pool *pgxpool.Pool, tenantID, userID, batchID int64, historyWeeks int) error {
+	if historyWeeks <= 0 {
+		historyWeeks = 13
+	}
 	anchor, err := loadBatchAnchor(ctx, pool, batchID)
 	if err != nil {
 		return err
@@ -59,7 +66,11 @@ func runLiteDocumentSteps(ctx context.Context, pool *pgxpool.Pool, tenantID, use
 		_ = tx.Rollback(ctx)
 		return err
 	}
-	if err := ensureFiscalCalendar(ctx, tx, tenantID, anchor); err != nil {
+	historyMonths := 3
+	if historyWeeks > 20 {
+		historyMonths = 12
+	}
+	if err := ensureFiscalCalendar(ctx, tx, tenantID, anchor, historyMonths); err != nil {
 		_ = tx.Rollback(ctx)
 		return fmt.Errorf("fiscal: %w", err)
 	}
@@ -71,7 +82,7 @@ func runLiteDocumentSteps(ctx context.Context, pool *pgxpool.Pool, tenantID, use
 		return fmt.Errorf("opening stock: %w", err)
 	}
 
-	weeks := 13
+	weeks := historyWeeks
 	var pendingPOs []int64
 	for w := 0; w < weeks; w++ {
 		poDate := anchor.AddDate(0, 0, -7*(weeks-w))
@@ -100,7 +111,11 @@ func runLiteDocumentSteps(ctx context.Context, pool *pgxpool.Pool, tenantID, use
 		}
 	}
 
-	if err := seedLiteSales(ctx, pool, tenantID, userID, batchID, anchor, refs, rng); err != nil {
+	minPartial := 0
+	if historyWeeks > 20 {
+		minPartial = 5
+	}
+	if err := seedLiteSales(ctx, pool, tenantID, userID, batchID, anchor, refs, rng, weeks, minPartial); err != nil {
 		return err
 	}
 	if err := seedLiteExpenses(ctx, pool, tenantID, userID, batchID, anchor, refs); err != nil {
@@ -525,9 +540,9 @@ func seedOpeningStock(ctx context.Context, pool *pgxpool.Pool, tenantID, userID,
 	return nil
 }
 
-func seedLiteSales(ctx context.Context, pool *pgxpool.Pool, tenantID, userID, batchID int64, anchor time.Time, refs liteRefs, rng *rand.Rand) error {
-	weeks := 13
+func seedLiteSales(ctx context.Context, pool *pgxpool.Pool, tenantID, userID, batchID int64, anchor time.Time, refs liteRefs, rng *rand.Rand, weeks, minPartial int) error {
 	overdueCount := 0
+	partialCount := 0
 	for w := 0; w < weeks; w++ {
 		invDate := anchor.AddDate(0, 0, -7*(weeks-w))
 		if invDate.After(anchor) {
@@ -570,7 +585,12 @@ func seedLiteSales(ctx context.Context, pool *pgxpool.Pool, tenantID, userID, ba
 			if rcptDate.After(anchor) {
 				rcptDate = anchor
 			}
-			if err := createLiteReceipt(ctx, pool, tenantID, userID, batchID, rcptDate, cust.ID, salesID, grand); err != nil {
+			payAmt := grand
+			if minPartial > 0 && partialCount < minPartial && w%4 == 1 {
+				payAmt = liteRound(grand * (0.35 + rng.Float64()*0.35))
+				partialCount++
+			}
+			if err := createLiteReceipt(ctx, pool, tenantID, userID, batchID, rcptDate, cust.ID, salesID, payAmt); err != nil {
 				return err
 			}
 		}

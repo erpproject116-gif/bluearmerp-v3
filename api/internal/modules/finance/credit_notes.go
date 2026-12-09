@@ -797,7 +797,7 @@ func createCreditNoteFromSalesReturn(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		defer tx.Rollback(r.Context())
-		creditNoteID, creditNo, err := createCreditNoteFromSalesReturnTx(r.Context(), tx, tu.TenantID, tu.AppUserID, returnID)
+		creditNoteID, creditNo, err := CreateCreditNoteFromSalesReturnTx(r.Context(), tx, tu.TenantID, tu.AppUserID, returnID)
 		if err != nil {
 			response.Err(w, http.StatusBadRequest, err.Error(), "ERR_BAD_REQUEST")
 			return
@@ -811,7 +811,7 @@ func createCreditNoteFromSalesReturn(pool *pgxpool.Pool) http.HandlerFunc {
 	}
 }
 
-func createCreditNoteFromSalesReturnTx(ctx context.Context, tx pgx.Tx, tenantID, userID, returnID int64) (int64, string, error) {
+func CreateCreditNoteFromSalesReturnTx(ctx context.Context, tx pgx.Tx, tenantID, userID, returnID int64) (int64, string, error) {
 	var (
 		status      string
 		salesID     int64
