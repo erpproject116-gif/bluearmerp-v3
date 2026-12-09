@@ -61,14 +61,16 @@ upsert_env() {
   mv "${ENV_FILE}.tmp" "$ENV_FILE"
 }
 upsert_env SAMPLE_DATA_ENGINE_ENABLED true
-upsert_env SAMPLE_GUARD_ENABLED true
+# SAMPLE_GUARD stays off until bluearm_app grants match the live DB login role
+# (enabling it caused "permission denied for schema public" on /health/schema).
+upsert_env SAMPLE_GUARD_ENABLED false
 upsert_env GUEST_DEMO_ENABLED true
 upsert_env GUEST_SESSION_MODE server
 upsert_env GUEST_POOL_SIZE 5
 upsert_env GUEST_POOL_GLOBAL_CAP_HR 60
 upsert_env GUEST_POOL_INDUSTRY retail
 cp -f "$ENV_FILE" "$ENV_BAK"
-echo "Guest demo flags upserted into $ENV_FILE"
+echo "Guest demo flags upserted into $ENV_FILE (SAMPLE_GUARD_ENABLED=false)"
 
 # Preserve the exact running image so a failed final cutover can restore it.
 OLD_IMAGE_ID="$(docker inspect "$CONTAINER_NAME" --format '{{.Image}}')"

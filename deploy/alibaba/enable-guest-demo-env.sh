@@ -24,7 +24,8 @@ upsert() {
 }
 
 upsert SAMPLE_DATA_ENGINE_ENABLED true
-upsert SAMPLE_GUARD_ENABLED true
+# Keep SAMPLE_GUARD off until role grants are verified on the live pooler login.
+upsert SAMPLE_GUARD_ENABLED false
 upsert GUEST_DEMO_ENABLED true
 upsert GUEST_SESSION_MODE server
 upsert GUEST_POOL_SIZE 5
