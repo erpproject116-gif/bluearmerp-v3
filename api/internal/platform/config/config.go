@@ -44,6 +44,7 @@ type Config struct {
 	SampleViewWritable      bool
 	TrialSampleDataEnabled  bool
 	BookingCtaEnabled       bool
+	BookingURL              string
 	PlatformJobSecret     string
 	EntitlementGraceDays  int
 	RateLimit             RateLimitConfig
@@ -103,6 +104,7 @@ func Load() Config {
 		SampleViewWritable:      os.Getenv("SAMPLE_VIEW_WRITABLE") == "true",
 		TrialSampleDataEnabled:  os.Getenv("TRIAL_SAMPLE_DATA_ENABLED") == "true",
 		BookingCtaEnabled:       os.Getenv("BOOKING_CTA_ENABLED") == "true",
+		BookingURL:              strings.TrimSpace(os.Getenv("BOOKING_URL")),
 		PlatformJobSecret:   os.Getenv("PLATFORM_JOB_SECRET"),
 		EntitlementGraceDays: ParseIntDefault(os.Getenv("ENTITLEMENT_GRACE_DAYS"), 0),
 		RateLimit: RateLimitConfig{

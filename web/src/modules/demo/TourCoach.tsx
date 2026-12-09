@@ -2,6 +2,7 @@ import { Show, createMemo, createSignal, onMount } from "solid-js";
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { useAuth } from "../../shared/auth-context";
 import { getDemoPersona } from "./demoPersonas";
+import { BookCtaLink } from "../../shared/BookCtaLink";
 import { demoCopy, demoLocale, t } from "./demoCopy";
 import {
   isDemoTourWorkspace,
@@ -100,6 +101,7 @@ export function TourCoach() {
             >
               {t(demoCopy.checklist.title)}
             </A>
+            <BookCtaLink class="rounded-lg border border-brand-200 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50" />
             <button type="button" class="ml-auto text-sm text-text-secondary hover:underline" onClick={advance}>
               {stepIndex() + 1 >= steps().length ? t(demoCopy.tour.finish) : t(demoCopy.tour.next)}
             </button>

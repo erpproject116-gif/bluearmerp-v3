@@ -30,7 +30,12 @@ func (s *service) postCleanup(w http.ResponseWriter, r *http.Request) {
 	rows, err := s.pool.Query(ctx, `
 		select id, guest_auth_user_id::text
 		from public.tenants
-		where is_demo = true and demo_expires_at is not null and demo_expires_at < now()`)
+		where is_demo = true and demo_expires_at is not null
+		  and (
+		    (guest_auth_user_id is not null and demo_expires_at < now())
+		    or
+		    (guest_auth_user_id is null and demo_expires_at < now() - interval '7 days')
+		  )`)
 	if err != nil {
 		response.Err(w, http.StatusInternalServerError, "Failed to scan expired demos.", "ERR_INTERNAL")
 		return

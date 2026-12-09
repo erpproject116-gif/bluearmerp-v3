@@ -7,6 +7,7 @@ import { setSampleViewMode } from "../../shared/sampleView";
 import { sampleDataEngineEnabled } from "../../shared/trialSampleData";
 import { useToast } from "../../shared/toast";
 import { uiLabel } from "../../shared/branding/uiLabel";
+import { BookCtaLink } from "../../shared/BookCtaLink";
 import { SAMPLE_DATA_PAGE, SAMPLE_DATA_REMOVE_DIALOG } from "./sampleDataCopy";
 
 type BatchStatus = {
@@ -311,12 +312,15 @@ export default function SampleDataSettingsPage() {
         </div>
       </Show>
 
-      <Show when={auth.me?.entitlement?.plan_kind === "trial_90d" && loaded()}>
-        <p class="text-sm text-slate-600">
-          <A href="/app/dashboard/onboarding" class="font-medium text-brand-600 hover:underline">
-            {SAMPLE_DATA_PAGE.checklistTrial}
-          </A>
-        </p>
+      <Show when={loaded()}>
+        <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-slate-600">
+          <Show when={auth.me?.entitlement?.plan_kind === "trial_90d"}>
+            <A href="/app/dashboard/onboarding" class="font-medium text-brand-600 hover:underline">
+              {SAMPLE_DATA_PAGE.checklistTrial}
+            </A>
+          </Show>
+          <BookCtaLink />
+        </div>
       </Show>
     </div>
   );

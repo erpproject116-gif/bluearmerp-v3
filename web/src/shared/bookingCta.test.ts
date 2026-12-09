@@ -20,7 +20,8 @@ describe("bookingCtaVisible", () => {
   it("is hidden when flag on but URL empty", async () => {
     vi.stubEnv("VITE_BOOKING_CTA_ENABLED", "true");
     vi.stubEnv("VITE_BOOKING_URL", "");
-    const { bookingCtaVisible } = await import("./bookingCta?"+Date.now());
+    vi.resetModules();
+    const { bookingCtaVisible } = await import("./bookingCta");
     expect(bookingCtaVisible()).toBe(false);
   });
 

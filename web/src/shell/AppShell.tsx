@@ -61,6 +61,7 @@ import { SupportSessionBanner } from "./SupportSessionBanner";
 import { RolePreviewBanner } from "./RolePreviewBanner";
 const SidebarNav = lazy(() => import("./SidebarNav").then((m) => ({ default: m.SidebarNav })));
 import { EntitlementBanner } from "../shared/EntitlementBanner";
+import { DemoBookBar } from "../shared/DemoBookBar";
 import { DemoTenantBanner } from "../shared/DemoTenantBanner";
 import { SampleDataBanner, SampleViewToggle } from "../shared/SampleDataBanner";
 import { SampleRecordChip } from "../shared/SampleRecordChip";
@@ -651,6 +652,7 @@ function AppShellInner(props: { children?: import("solid-js").JSX.Element }) {
           <RolePreviewBanner />
           <DemoTenantBanner />
           <SampleDataBanner />
+          <DemoBookBar />
           <EntitlementBanner />
           <DesktopPreferredHint />
           <ModuleAccessGate>{props.children}</ModuleAccessGate>
