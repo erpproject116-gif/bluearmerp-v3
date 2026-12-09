@@ -9,6 +9,7 @@ import { isSubBranchPath } from "./sub-branch-nav";
 import { setupFeatureTab } from "../shared/moduleSetupScopes";
 import { isTenantFeatureEnabled } from "../shared/moduleAccess";
 import type { MeData } from "../shared/auth-context";
+import { resolveDemoPersonaModules } from "../modules/demo/demoPersonaNav";
 
 export { TAX_MNGT_PREFIX, COLLECTIVE_INVOICING_PREFIX, SERIAL_LOT_PREFIX, WMS_PREFIX, ACCT_I_PREFIX, ACCT_II_PREFIX, isSubBranchPath };
 
@@ -865,4 +866,9 @@ export function splitHeaderFeatures(module: AppModule, me?: MeData | null): Head
   // Services is specified as eight header tabs. Other modules keep the shared cap.
   if (module.id === "services") return { primary, overflow };
   return capPrimaryHeaderTabs(primary, overflow);
+}
+
+/** Demo / guest tour view: filtered copy of app modules when a persona is selected. */
+export function appModulesForSession(me?: MeData | null): AppModule[] {
+  return resolveDemoPersonaModules(appModules, me);
 }

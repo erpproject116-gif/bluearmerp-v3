@@ -1,3 +1,4 @@
+import { A } from "@solidjs/router";
 import { Show, createSignal } from "solid-js";
 import { useAuth } from "./auth-context";
 
@@ -32,7 +33,12 @@ export function DemoTenantBanner() {
     <Show when={isDemo() && !dismissed()}>
       <div class="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
         <div class="min-w-0 space-y-1">
-          <p class="font-medium">This is a practice store. Click anything. Nothing here is real.</p>
+          <p class="font-medium">
+            This is a practice store. Click anything. Nothing here is real.{" "}
+            <A href="/welcome" class="font-semibold text-sky-800 underline hover:text-sky-950">
+              Start a free 14-day trial
+            </A>
+          </p>
           <Show when={daysLeft() != null}>
             <p class="text-sky-900/90">
               {daysLeft()! <= 0 ? "This demo ends today." : `${daysLeft()} day${daysLeft() === 1 ? "" : "s"} left in this demo.`}

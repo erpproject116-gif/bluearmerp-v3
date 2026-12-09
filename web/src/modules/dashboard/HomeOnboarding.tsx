@@ -12,6 +12,7 @@ import {
   ONBOARDING_PLAYBOOK_WEEKS,
   resolvePlaybookWeek,
 } from "./onboardingPlaybookData";
+import { DemoChecklist, shouldShowDemoChecklist } from "../demo/DemoChecklist";
 
 /** Home → Onboarding: foundation checklist + full ERP/POS playbook (merged from /app/onboarding). */
 export function HomeOnboarding() {
@@ -39,6 +40,7 @@ export function HomeOnboarding() {
     });
   const overall = () => data()?.overall_percent ?? 0;
   const showPlaybook = () => data()?.show_playbook ?? false;
+  const demoChecklist = () => shouldShowDemoChecklist(auth.me);
 
   const dismiss = async (snoozeOnly: boolean) => {
     await apiFetch(
@@ -52,16 +54,30 @@ export function HomeOnboarding() {
 
   return (
     <div class="mx-auto max-w-3xl space-y-8">
-      <header>
-        <p class="text-xs font-medium uppercase tracking-wide text-brand-600">Onboarding</p>
-        <h2 class="mt-1 text-xl font-semibold text-text-primary">Set up your workspace and learn the modules</h2>
-        <p class="mt-2 text-sm text-text-secondary">
-          Finish foundation setup first, then work through the playbook at your own pace. Steps auto-complete when you
-          use the app.
-        </p>
-      </header>
+      <Show
+        when={demoChecklist()}
+        fallback={
+          <header>
+            <p class="text-xs font-medium uppercase tracking-wide text-brand-600">Onboarding</p>
+            <h2 class="mt-1 text-xl font-semibold text-text-primary">Set up your workspace and learn the modules</h2>
+            <p class="mt-2 text-sm text-text-secondary">
+              Finish foundation setup first, then work through the playbook at your own pace. Steps auto-complete when
+              you use the app.
+            </p>
+          </header>
+        }
+      >
+        <header>
+          <p class="text-xs font-medium uppercase tracking-wide text-brand-600">Practice tour</p>
+          <h2 class="mt-1 text-xl font-semibold text-text-primary">Try the flows for your role</h2>
+          <p class="mt-2 text-sm text-text-secondary">
+            This checklist replaces the 5-week playbook while you are in a demo or guest practice store.
+          </p>
+        </header>
+        <DemoChecklist />
+      </Show>
 
-      <Show when={canManage() && progress().visible}>
+      <Show when={!demoChecklist() && canManage() && progress().visible}>
         <section class="rounded-xl border border-brand-200 bg-brand-50/40 p-5 shadow-sm">
           <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -125,7 +141,7 @@ export function HomeOnboarding() {
         </section>
       </Show>
 
-      <Show when={!canManage() && setup.data && !setup.data.required_complete}>
+      <Show when={!demoChecklist() && !canManage() && setup.data && !setup.data.required_complete}>
         <section class="rounded-xl border border-stroke bg-surface p-5 shadow-sm">
           <h3 class="text-base font-semibold text-text-primary">Your team workspace is being set up</h3>
           <p class="mt-2 text-sm text-text-secondary">
@@ -138,11 +154,11 @@ export function HomeOnboarding() {
         </section>
       </Show>
 
-      <Show when={onboarding.isLoading}>
+      <Show when={!demoChecklist() && onboarding.isLoading}>
         <p class="text-sm text-text-secondary">Loading playbook…</p>
       </Show>
 
-      <Show when={data()}>
+      <Show when={!demoChecklist() && data()}>
         <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -273,7 +289,7 @@ export function HomeOnboarding() {
         </Show>
       </Show>
 
-      <Show when={canManage() && !progress().visible && !onboarding.isLoading && data()}>
+      <Show when={!demoChecklist() && canManage() && !progress().visible && !onboarding.isLoading && data()}>
         <section class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-5 shadow-sm">
           <h3 class="text-base font-semibold text-text-primary">Foundation setup complete</h3>
           <p class="mt-2 text-sm text-text-secondary">

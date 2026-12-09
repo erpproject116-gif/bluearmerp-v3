@@ -11,6 +11,8 @@ import { useShell } from "./shell-context";
 import { hasInlineGuidesStoredPref, useInlineGuides } from "../shared/inlineGuides";
 import { ThemeSwitcher } from "../shared/ThemeSwitcher";
 import { useToast } from "../shared/toast";
+import { isDemoTourWorkspace, requestPersonaPicker } from "../modules/demo/demoWorkspace";
+import { t, demoCopy } from "../modules/demo/demoCopy";
 
 const WorkflowGuideHeaderControl = lazy(() =>
   import("../shared/WorkflowGuideHeader").then((m) => ({ default: m.WorkflowGuideHeaderControl })),
@@ -214,6 +216,19 @@ export function UserAccountMenu() {
                   Tips on forms and list pages. Does not turn off Help &amp; guides.
                 </p>
                 <ThemeSwitcher labeled />
+                <Show when={isDemoTourWorkspace(auth.me)}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-700 transition hover:erp-panel"
+                    onClick={() => {
+                      setOpen(false);
+                      requestPersonaPicker();
+                    }}
+                  >
+                    {t(demoCopy.switchRole)}
+                  </button>
+                </Show>
                 <Show when={hasGuide()}>
                   <div class="px-1">
                     <Suspense>
