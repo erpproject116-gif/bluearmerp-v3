@@ -162,7 +162,7 @@ func mapLocationType(role, locType string) (string, string) {
 	case role == "warehouse" || locType == "factory":
 		lt = "factory"
 	case role == "transit":
-		lt = "location"
+		lt = "in_transit"
 	}
 	return lt, "bundle"
 }
@@ -307,6 +307,12 @@ func loadEmployees(ctx context.Context, tx pgx.Tx, tenantID int64, tier string) 
 		status := strings.ToLower(rec[idx["status"]])
 		if status == "" {
 			status = "active"
+		}
+		switch status {
+		case "resigned", "separated":
+			status = "terminated"
+		case "on_leave":
+			status = "inactive"
 		}
 		salary := 0.0
 		if j, ok := idx["monthly_basic"]; ok && strings.TrimSpace(rec[j]) != "" {

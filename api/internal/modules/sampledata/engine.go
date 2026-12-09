@@ -35,6 +35,7 @@ type BatchStatus struct {
 	Error          string         `json:"error,omitempty"`
 	IdempotencyKey string         `json:"idempotency_key,omitempty"`
 	RowCount       int64          `json:"row_count,omitempty"`
+	Checks         []VerifyCheck  `json:"checks,omitempty"`
 }
 
 func (s *Service) Enabled() bool {
@@ -76,8 +77,20 @@ func (s *Service) Load(ctx context.Context, actor auth.TenantUser, idempotencyKe
 			batchID, err.Error())
 		return batchID, err
 	}
-	if tier == "lite" {
-		if err := runLiteDocumentSteps(loadCtx, s.Pool, actor.TenantID, actor.AppUserID, batchID); err != nil {
+	weeks := 13
+	if tier == "standard" {
+		weeks = 52
+	}
+	if tier == "lite" || tier == "standard" {
+		if err := runLiteDocumentSteps(loadCtx, s.Pool, actor.TenantID, actor.AppUserID, batchID, weeks); err != nil {
+			_, _ = s.Pool.Exec(ctx, `
+				update public.sample_batches set status = 'failed', error = $2, finished_at = now() where id = $1`,
+				batchID, err.Error())
+			return batchID, err
+		}
+	}
+	if tier == "standard" {
+		if err := runStandardDocumentSteps(loadCtx, s.Pool, actor.TenantID, actor.AppUserID, batchID); err != nil {
 			_, _ = s.Pool.Exec(ctx, `
 				update public.sample_batches set status = 'failed', error = $2, finished_at = now() where id = $1`,
 				batchID, err.Error())
@@ -377,5 +390,9 @@ func (s *Service) Status(ctx context.Context, actor auth.TenantUser) (*BatchStat
 	b.AnchorDate = anchor.Format("2006-01-02")
 	_ = json.Unmarshal(progress, &b.Progress)
 	_ = s.Pool.QueryRow(ctx, `select count(*) from public.sample_batch_rows where batch_id = $1`, b.ID).Scan(&b.RowCount)
+	if b.Status == "loaded" && strings.EqualFold(b.Tier, "standard") {
+		checks, _ := RunVerifyChecks(ctx, s.Pool, actor.TenantID, b.ID)
+		b.Checks = checks
+	}
 	return &b, nil
 }
