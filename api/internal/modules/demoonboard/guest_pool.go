@@ -266,10 +266,8 @@ func (s *service) claimReadyGuestTenant(ctx context.Context, anchor time.Time, a
 		return nil, err
 	}
 
-	if placeholderID > 0 {
-		_, _ = tx.Exec(ctx, `delete from public.users where id = $1 and tenant_id = $2`, placeholderID, tenantID)
-	}
-
+	// Insert the real owner first. Deleting the pool placeholder while tenants.owner_user_id
+	// still points at it aborts the transaction (FK) and every later statement returns 25P02.
 	var userID int64
 	if err := tx.QueryRow(ctx, `
 		insert into public.users
@@ -283,6 +281,18 @@ func (s *service) claimReadyGuestTenant(ctx context.Context, anchor time.Time, a
 		`update public.tenants set owner_user_id = $2, updated_at = now() where id = $1`,
 		tenantID, userID); err != nil {
 		return nil, err
+	}
+	if placeholderID > 0 && placeholderID != userID {
+		_, _ = tx.Exec(ctx, `
+			update public.sample_batches
+			set requested_by_user_id = $3
+			where tenant_id = $1 and requested_by_user_id = $2`,
+			tenantID, placeholderID, userID)
+		if _, err := tx.Exec(ctx,
+			`delete from public.users where id = $1 and tenant_id = $2`,
+			placeholderID, tenantID); err != nil {
+			return nil, fmt.Errorf("remove pool placeholder user: %w", err)
+		}
 	}
 	if _, err := tx.Exec(ctx, `
 		insert into public.user_active_tenant (auth_user_id, tenant_id)
