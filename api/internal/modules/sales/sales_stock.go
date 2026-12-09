@@ -77,6 +77,11 @@ func saleLineShouldDeduct(postsQty, hasSalesMovement, hasSORelease bool) bool {
 
 // applySaleStock deducts on-hand for confirming sales. SO-linked lines are skipped
 // only when a legacy combined release already inserted an so_release movement.
+// ApplySaleStockTx deducts on-hand stock and posts inventory GL for a completed sale invoice.
+func ApplySaleStockTx(ctx context.Context, tx pgx.Tx, tenantID, salesID, locationID, userID int64) error {
+	return applySaleStock(ctx, tx, tenantID, salesID, locationID, userID)
+}
+
 func applySaleStock(ctx context.Context, tx pgx.Tx, tenantID, salesID, locationID, userID int64) error {
 	rows, err := tx.Query(ctx, `
 		select ln.id, ln.item_id, ln.qty::float8, ln.unit_id, ln.source_sales_order_line_id

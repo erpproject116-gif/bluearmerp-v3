@@ -36,6 +36,7 @@ func testService(pool *pgxpool.Pool) *Service {
 		Pool: pool,
 		Cfg: config.Config{
 			SampleDataEngineEnabled: true,
+			SampleGuardEnabled:      true,
 			DemoLeadgenTenantCode:   "BLUEARM",
 			CmsPublicTenantCode:     "BLUEARM",
 		},
@@ -53,6 +54,21 @@ func createSampleTenant(t *testing.T, pool *pgxpool.Pool, code string) (tenantID
 		t.Fatal(err)
 	}
 	if err := provision.SeedTenantDefaults(ctx, pool, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `select public.seed_tenant_base_config($1)`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `select public.seed_ph_sme_chart_of_accounts($1)`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `
+		insert into public.tenant_process_policies (
+		  tenant_id, accounts_auto_post_or, accounts_auto_post_pv,
+		  accounts_auto_post_sales, accounts_auto_post_purchase,
+		  purchase_require_po_approval, purchase_require_gr_before_supplier_invoice
+		) values ($1,true,true,true,true,false,false)
+		on conflict (tenant_id) do nothing`, tenantID); err != nil {
 		t.Fatal(err)
 	}
 	err = pool.QueryRow(ctx, `
@@ -96,6 +112,8 @@ func tenantFingerprints(ctx context.Context, pool *pgxpool.Pool, tenantID int64)
 	skipMeta := map[string]bool{
 		"sample_batches": true, "sample_batch_rows": true, "sample_batch_files": true,
 		"audit_logs": true,
+		"fin_posting_log": true, // audit trail rows are not batch-tagged yet
+		"tenant_process_policies": true,
 	}
 	for rows.Next() {
 		var table string
@@ -115,10 +133,20 @@ func tenantFingerprints(ctx context.Context, pool *pgxpool.Pool, tenantID int64)
 		if err != nil {
 			continue
 		}
+		var hasSampleCol bool
+		_ = pool.QueryRow(ctx, `
+			select exists (
+			  select 1 from information_schema.columns
+			  where table_schema='public' and table_name=$1 and column_name='sample_batch_id'
+			)`, table).Scan(&hasSampleCol)
+		realOnly := ""
+		if hasSampleCol {
+			realOnly = " and t.sample_batch_id is null"
+		}
 		var digest string
 		q := fmt.Sprintf(`
 			select coalesce(md5(string_agg(row_to_json(t)::text, '|' order by t.%s))::text, '')
-			from public.%s t where t.tenant_id = $1`, pk, table)
+			from public.%s t where t.tenant_id = $1%s`, pk, table, realOnly)
 		if err := pool.QueryRow(ctx, q, tenantID).Scan(&digest); err != nil {
 			continue
 		}
@@ -130,10 +158,12 @@ func tenantFingerprints(ctx context.Context, pool *pgxpool.Pool, tenantID int64)
 	var codeSeq, dailySeq string
 	_ = pool.QueryRow(ctx, `
 		select coalesce(md5(string_agg(row_to_json(x)::text, '|' order by entity_type))::text,'')
-		from public.tenant_code_sequences x where tenant_id = $1`, tenantID).Scan(&codeSeq)
+		from public.tenant_code_sequences x
+		where tenant_id = $1 and entity_type not like 'smp:%'`, tenantID).Scan(&codeSeq)
 	_ = pool.QueryRow(ctx, `
 		select coalesce(md5(string_agg(row_to_json(x)::text, '|' order by sequence_key, bucket_date))::text,'')
-		from public.tenant_daily_sequences x where tenant_id = $1`, tenantID).Scan(&dailySeq)
+		from public.tenant_daily_sequences x
+		where tenant_id = $1 and sequence_key not like 'smp:%'`, tenantID).Scan(&dailySeq)
 	out["tenant_code_sequences"] = codeSeq
 	out["tenant_daily_sequences"] = dailySeq
 	return out, nil

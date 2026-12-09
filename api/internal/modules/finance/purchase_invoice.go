@@ -320,6 +320,11 @@ func voidPurchaseInvoice(pool *pgxpool.Pool) http.HandlerFunc {
 // progress_status is exactly completed. E-approval and confirm still receive stock
 // through confirmingBillProgress; they do not hit the general ledger here.
 // A non-zero input VAT with no VAT account returns an error and writes nothing.
+// SyncPurchaseInvoiceJournalAfterBillTx posts the supplier invoice AP journal when progress is completed.
+func SyncPurchaseInvoiceJournalAfterBillTx(ctx context.Context, tx pgx.Tx, tenantID, userID, id int64) error {
+	return syncPurchaseInvoiceJournalAfterBill(ctx, tx, tenantID, userID, id)
+}
+
 func syncPurchaseInvoiceJournalAfterBill(ctx context.Context, tx pgx.Tx, tenantID, userID, id int64) error {
 	var invoiceDate time.Time
 	var partnerID int64

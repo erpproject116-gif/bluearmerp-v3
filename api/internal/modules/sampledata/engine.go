@@ -76,6 +76,14 @@ func (s *Service) Load(ctx context.Context, actor auth.TenantUser, idempotencyKe
 			batchID, err.Error())
 		return batchID, err
 	}
+	if tier == "lite" {
+		if err := runLiteDocumentSteps(loadCtx, s.Pool, actor.TenantID, actor.AppUserID, batchID); err != nil {
+			_, _ = s.Pool.Exec(ctx, `
+				update public.sample_batches set status = 'failed', error = $2, finished_at = now() where id = $1`,
+				batchID, err.Error())
+			return batchID, err
+		}
+	}
 
 	var rowCount int64
 	_ = s.Pool.QueryRow(ctx, `select count(*) from public.sample_batch_rows where batch_id = $1`, batchID).Scan(&rowCount)

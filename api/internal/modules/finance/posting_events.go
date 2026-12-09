@@ -17,6 +17,11 @@ import (
 )
 
 // withEntryDate attaches a document date to a posting event for the journal entry_date.
+// WithEntryDate attaches a document date to a posting event for journal entry_date.
+func WithEntryDate(ev ledger.PostingEvent, d time.Time) ledger.PostingEvent {
+	return withEntryDate(ev, d)
+}
+
 func withEntryDate(ev ledger.PostingEvent, d time.Time) ledger.PostingEvent {
 	if d.IsZero() {
 		return ev
@@ -24,6 +29,11 @@ func withEntryDate(ev ledger.PostingEvent, d time.Time) ledger.PostingEvent {
 	dd := d.UTC().Truncate(24 * time.Hour)
 	ev.EntryDate = &dd
 	return ev
+}
+
+// BuildORPostingEvent builds the ledger posting event for an official receipt journal.
+func BuildORPostingEvent(tenantID, receiptID int64, lines []journalLineBody) ledger.PostingEvent {
+	return buildORPostingEvent(tenantID, receiptID, lines)
 }
 
 func buildORPostingEvent(tenantID, receiptID int64, lines []journalLineBody) ledger.PostingEvent {
@@ -50,6 +60,11 @@ func buildORPostingEvent(tenantID, receiptID int64, lines []journalLineBody) led
 		}
 	}
 	return ev
+}
+
+// BuildPVPostingEvent builds the ledger posting event for a payment voucher.
+func BuildPVPostingEvent(tenantID, paymentID, partnerID int64, amountTotal, withholdingTotal float64, paymentMethod, debitAccount, ewtPayableCode string) ledger.PostingEvent {
+	return buildPVPostingEvent(tenantID, paymentID, partnerID, amountTotal, withholdingTotal, paymentMethod, debitAccount, ewtPayableCode)
 }
 
 func buildPVPostingEvent(tenantID, paymentID, partnerID int64, amountTotal, withholdingTotal float64, paymentMethod, debitAccount, ewtPayableCode string) ledger.PostingEvent {
@@ -138,6 +153,11 @@ func blockIfPosted(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, t
 		return true
 	}
 	return false
+}
+
+// PostWithJournalPosterTx posts OR/PV sub-ledger events using tenant process policies.
+func PostWithJournalPosterTx(ctx context.Context, tx pgx.Tx, tenantID int64, ev ledger.PostingEvent) (glStatus string, err error) {
+	return postWithJournalPoster(ctx, tx, tenantID, ev)
 }
 
 func postWithJournalPoster(ctx context.Context, tx pgx.Tx, tenantID int64, ev ledger.PostingEvent) (glStatus string, err error) {
