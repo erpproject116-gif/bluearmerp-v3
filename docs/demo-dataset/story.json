@@ -1,0 +1,48 @@
+{
+  "company": {
+    "name": "Duyan Home & Grocery Trading Corp.",
+    "short": "Duyan Trading",
+    "note": "Fictional. Run a name check (SEC / DTI business name search, Google) before launch and rename if it matches a real business.",
+    "tin": "999-201-777-00000",
+    "head_office": "Lahug, Cebu City, Cebu 6000",
+    "business": "Multi-branch grocery and household-goods retailer that also supplies sari-sari stores, carinderias, school canteens and small hotels on credit",
+    "vat_registered": true,
+    "fiscal_year": "calendar year",
+    "timezone": "Asia/Manila"
+  },
+  "branches": ["CEB Cebu City Branch (Lahug)", "MND Mandaue Branch (Subangdaku)", "LLC Lapu-Lapu Branch (Pusok)", "WH1 Mandaue Warehouse (Tipolo)", "TRN In Transit"],
+  "cast": {
+    "owner": "E0001 Mark Abella - wants to see every branch without calling each one",
+    "bookkeeper": "E0002 Jenny Bacalso - closes the month, chases overdue accounts, runs payroll",
+    "purchasing": "E0003 Rodel Cañete - raises POs, follows up suppliers",
+    "branch_managers": ["E0004 Kristine Durano (CEB)", "E0005 Jayson Enad (MND)", "E0006 Mary Ann Fernandez (LLC)"],
+    "cashiers": ["E0007 Joel Gabuya (CEB)", "E0008 Rhea Hermosa (MND)", "E0009 Christian Ibañez (LLC)"],
+    "stock_clerks": ["E0013 Jomar Navarro (CEB)", "E0014 Grace Ompad (MND)", "E0015 Ronald Pacaña (LLC)"],
+    "warehouse_lead": "E0019 Ryan Tabada (WH1)"
+  },
+  "timeline_relative": [
+    {"when": "T-12 months, day 1", "event": "Opening balances: owner capital, bank, equipment, opening stock receipt into WH1 and branches"},
+    {"when": "every day T-12m..T", "event": "POS sales at 3 branches (detailed for last 60 days, daily summary before that), payday bumps on 15/16/30/31/1"},
+    {"when": "weekly", "event": "Branch stock requests -> WH1 transfers (inv_stock_entries entry_type 'transfer'), supplier POs from WH1"},
+    {"when": "monthly", "event": "Rent, utilities, fuel expenses; supplier bills and payments; bank statement lines; month-end close of prior month"},
+    {"when": "semi-monthly", "event": "Payroll cutoffs 1-15 and 16-end, statutory deductions, withholding; remittance batch next month"},
+    {"when": "the December inside the window", "event": "Sales x1.45, 13th month special run paid by Dec 24, extra holiday staffing"},
+    {"when": "the January inside the window", "event": "Sinulog week demand spike at CEB"},
+    {"when": "T-4 months", "event": "Supplier rice price increase: new purchase price and new sales price list"},
+    {"when": "T-75 days", "event": "Customer with payer_profile late_45 stops paying: invoices now 60-90 days overdue"},
+    {"when": "T-40 days", "event": "Damaged canned goods: purchase return to supplier and a customer sales return with credit note"},
+    {"when": "T-10 days", "event": "Stock count at LLC finds shortage: stock adjustment request waiting approval"},
+    {"when": "T-3 days", "event": "PO above approval limit submitted; 2 purchase requests waiting"},
+    {"when": "T-1 day", "event": "Two transfers in transit: WH1->LLC (low-stock refill) and CEB->MND"},
+    {"when": "T (today)", "event": "Open POS shift at each branch, current payroll cutoff in draft, 8 SKUs under reorder level at LLC"}
+  ],
+  "red_flags_today_targets": {
+    "overdue_invoices": ">= 6 (some 31-60, some 61-90 days)",
+    "customer_over_credit_limit": ">= 1",
+    "low_stock_skus": ">= 8 (at least 5 at LLC)",
+    "transfers_in_transit": 2,
+    "approvals_waiting": ">= 4 (2 PR, 1 PO, 1 stock adjustment)",
+    "voided_pos_tickets_last_30_days": ">= 5",
+    "partial_payments_open": ">= 5"
+  }
+}

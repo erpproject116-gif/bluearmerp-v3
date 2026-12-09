@@ -1,0 +1,14 @@
+partner_code,partner_kind,company_name,contact_name,tin,vat_registered,payment_terms_days,mobile,email,city,supplies,status
+V0001,vendor,Visayas Staples Distribution Inc.,Cecilia Pepito,999-596-640-00000,true,30,+63 917 555 1001,ap1@supplier.demo.example,Mandaue City,"RIC,HHC",active
+V0002,vendor,Cebu Grainhub Trading,Ernesto Alcoseba,999-219-945-00000,true,30,+63 917 555 1002,ap2@supplier.demo.example,Lapu-Lapu City,"EGG,DRY",active
+V0003,vendor,Mactan Coastal Foods Corp.,Cecilia Sanchez,999-639-627-00000,true,45,+63 917 555 1003,ap3@supplier.demo.example,Talisay City,"CND,RIC",active
+V0004,vendor,Lahug Packaging Supply,Marivic Cabahug,999-330-212-00000,true,15,+63 917 555 1004,ap4@supplier.demo.example,Cebu City,"CAN,HRD",active
+V0005,vendor,Banilad Household Goods Dist.,Marivic Sanchez,999-367-446-00000,true,30,+63 917 555 1005,ap5@supplier.demo.example,Mandaue City,"HHC,PER",active
+V0006,vendor,Talisay Beverage Depot,Arnel Abellana,999-666-545-00000,true,7,+63 917 555 1006,ap6@supplier.demo.example,Consolacion,"EGG,DRY",active
+V0007,vendor,Consolacion Fresh Farms Coop.,Ma. Teresa Sanchez,999-886-162-00000,false,0,+63 917 555 1007,ap7@supplier.demo.example,Cebu City,"HRD,EGG",active
+V0008,vendor,Minglanilla Snack Makers,Dodong Pepito,999-363-471-00000,true,15,+63 917 555 1008,ap8@supplier.demo.example,Consolacion,"CND,NDL",active
+V0009,vendor,Central Visayas Personal Care Supply,Marivic Tumulak,999-443-133-00000,true,30,+63 917 555 1009,ap9@supplier.demo.example,Consolacion,"SNK,CAN",active
+V0010,vendor,Opon Hardware & Electrical,Arnel Dela Pena,999-220-389-00000,true,30,+63 917 555 1010,ap10@supplier.demo.example,Mandaue City,"DRY,EGG",active
+V0011,vendor,Mandaue Cold Chain Services,Cecilia Lim,999-850-474-00000,true,15,+63 917 555 1011,ap11@supplier.demo.example,Consolacion,"HHC,BEV",active
+V0012,vendor,Pardo LPG Refilling Station,Marivic Sanchez,999-547-102-00000,true,0,+63 917 555 1012,ap12@supplier.demo.example,Cebu City,"PER,CAN",active
+V0013,vendor,Old Supplier (inactive),,,false,0,,,,,inactive

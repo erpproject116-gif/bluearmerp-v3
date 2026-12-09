@@ -1,0 +1,80 @@
+sku,item_name,category_code,category_name,uom,purchase_price,sales_price,vip_price,vat_class,track_inventory,track_lot,reorder_level,seasonality,barcode
+RIC-001,Well-milled Rice 25kg sack,RIC,Rice & Grains,sack,1180.00,1380.00,1324.80,VEX,true,false,24,flat,200000000001
+RIC-002,Premium Jasmine-type Rice 25kg,RIC,Rice & Grains,sack,1350.00,1580.00,1516.80,VEX,true,false,48,flat,200000000002
+RIC-003,Well-milled Rice 5kg,RIC,Rice & Grains,bag,245.00,290.00,278.40,VEX,true,false,28,flat,200000000003
+RIC-004,Brown Rice 2kg,RIC,Rice & Grains,bag,130.00,165.00,158.40,VEX,true,false,58,flat,200000000004
+RIC-005,Glutinous Rice 1kg,RIC,Rice & Grains,bag,68.00,88.00,84.48,VEX,true,false,37,flat,200000000005
+RIC-006,Corn Grits 1kg,RIC,Rice & Grains,bag,48.00,62.00,59.52,VEX,true,false,23,flat,200000000006
+EGG-001,Fresh Eggs Medium (tray of 30),EGG,Eggs & Fresh,tray,210.00,255.00,244.80,VEX,true,false,41,flat,200000000007
+EGG-002,Fresh Eggs Large (tray of 30),EGG,Eggs & Fresh,tray,235.00,285.00,273.60,VEX,true,false,48,flat,200000000008
+EGG-003,Red Onion 1kg,EGG,Eggs & Fresh,kg,120.00,160.00,153.60,VEX,true,false,26,flat,200000000009
+EGG-004,Garlic 1kg,EGG,Eggs & Fresh,kg,130.00,170.00,163.20,VEX,true,false,49,flat,200000000010
+CAN-001,Sardines in Tomato Sauce 155g,CAN,Canned Goods,can,19.00,26.00,24.96,V12,true,false,48,dec_peak,200000000011
+CAN-002,Corned Beef 150g,CAN,Canned Goods,can,36.00,48.00,46.08,V12,true,false,52,dec_peak,200000000012
+CAN-003,Meat Loaf 150g,CAN,Canned Goods,can,22.00,30.00,28.80,V12,true,false,19,dec_peak,200000000013
+CAN-004,Tuna Flakes in Oil 180g,CAN,Canned Goods,can,33.00,44.00,42.24,V12,true,false,19,dec_peak,200000000014
+CAN-005,Liver Spread 85g,CAN,Canned Goods,can,18.00,25.00,24.00,V12,true,false,54,dec_peak,200000000015
+CAN-006,Evaporated Milk 370ml,CAN,Canned Goods,can,31.00,40.00,38.40,V12,true,false,17,dec_peak,200000000016
+CAN-007,Condensed Milk 300ml,CAN,Canned Goods,can,44.00,57.00,54.72,V12,true,false,55,dec_peak,200000000017
+CAN-008,Fruit Cocktail 836g,CAN,Canned Goods,can,88.00,112.00,107.52,V12,true,false,46,dec_peak,200000000018
+NDL-001,Instant Noodles Chicken 55g,NDL,Noodles & Pasta,pack,8.50,12.00,11.52,V12,true,false,31,rainy_peak,200000000019
+NDL-002,Instant Pancit Canton 60g,NDL,Noodles & Pasta,pack,10.00,14.00,13.44,V12,true,false,41,rainy_peak,200000000020
+NDL-003,Spaghetti Pasta 1kg,NDL,Noodles & Pasta,pack,68.00,89.00,85.44,V12,true,false,23,rainy_peak,200000000021
+NDL-004,Bihon Rice Noodles 500g,NDL,Noodles & Pasta,pack,42.00,56.00,53.76,V12,true,false,38,rainy_peak,200000000022
+NDL-005,Instant Noodles (case of 72),NDL,Noodles & Pasta,case,590.00,790.00,758.40,V12,true,false,31,rainy_peak,200000000023
+CND-001,Soy Sauce 1L,CND,Condiments & Cooking,bottle,38.00,52.00,49.92,V12,true,false,22,flat,200000000024
+CND-002,Cane Vinegar 1L,CND,Condiments & Cooking,bottle,30.00,42.00,40.32,V12,true,false,23,flat,200000000025
+CND-003,Fish Sauce 750ml,CND,Condiments & Cooking,bottle,40.00,55.00,52.80,V12,true,false,21,flat,200000000026
+CND-004,Cooking Oil (Palm) 1L,CND,Condiments & Cooking,bottle,82.00,105.00,100.80,V12,true,false,50,flat,200000000027
+CND-005,Cooking Oil (Palm) 18L tin,CND,Condiments & Cooking,tin,1280.00,1520.00,1459.20,V12,true,false,17,flat,200000000028
+CND-006,Iodized Salt 1kg,CND,Condiments & Cooking,pack,22.00,30.00,28.80,V12,true,false,47,flat,200000000029
+CND-007,White Sugar 1kg,CND,Condiments & Cooking,pack,72.00,88.00,84.48,V12,true,false,38,flat,200000000030
+CND-008,Brown Sugar 1kg,CND,Condiments & Cooking,pack,66.00,82.00,78.72,V12,true,false,39,flat,200000000031
+CND-009,Banana Ketchup 320g,CND,Condiments & Cooking,bottle,24.00,33.00,31.68,V12,true,false,54,flat,200000000032
+CND-010,Oyster Sauce 405g,CND,Condiments & Cooking,bottle,58.00,76.00,72.96,V12,true,false,54,flat,200000000033
+BEV-001,Purified Water 500ml (case of 24),BEV,Beverages,case,165.00,228.00,218.88,V12,true,false,28,dec_peak,200000000034
+BEV-002,Purified Water 6L,BEV,Beverages,bottle,42.00,60.00,57.60,V12,true,false,11,dec_peak,200000000035
+BEV-003,Cola 1.5L,BEV,Beverages,bottle,58.00,75.00,72.00,V12,true,false,38,dec_peak,200000000036
+BEV-004,Orange Juice Drink 1L,BEV,Beverages,pack,45.00,62.00,59.52,V12,true,false,49,dec_peak,200000000037
+BEV-005,3-in-1 Coffee Mix (pack of 30),BEV,Beverages,pack,165.00,215.00,206.40,V12,true,false,35,dec_peak,200000000038
+BEV-006,Instant Coffee Jar 100g,BEV,Beverages,jar,115.00,150.00,144.00,V12,true,false,39,dec_peak,200000000039
+BEV-007,Powdered Chocolate Drink 1kg,BEV,Beverages,pack,210.00,268.00,257.28,V12,true,false,19,dec_peak,200000000040
+BEV-008,Energy Drink 250ml,BEV,Beverages,bottle,24.00,32.00,30.72,V12,true,false,27,dec_peak,200000000041
+SNK-001,Cream Crackers 250g,SNK,Snacks & Biscuits,pack,40.00,54.00,51.84,V12,true,false,19,dec_peak,200000000042
+SNK-002,Chocolate Sandwich Cookies 10s,SNK,Snacks & Biscuits,pack,52.00,68.00,65.28,V12,true,false,39,dec_peak,200000000043
+SNK-003,Potato Chips 100g,SNK,Snacks & Biscuits,pack,38.00,52.00,49.92,V12,true,false,14,dec_peak,200000000044
+SNK-004,Corn Snack 70g,SNK,Snacks & Biscuits,pack,17.00,24.00,23.04,V12,true,false,47,dec_peak,200000000045
+SNK-005,Peanut Brittle 100g,SNK,Snacks & Biscuits,pack,30.00,42.00,40.32,V12,true,false,29,dec_peak,200000000046
+SNK-006,Dried Mango 100g,SNK,Snacks & Biscuits,pack,62.00,85.00,81.60,V12,true,false,56,dec_peak,200000000047
+DRY-001,Powdered Milk 1kg,DRY,Dairy & Chilled,pack,370.00,455.00,436.80,V12,true,true,55,dec_peak,200000000048
+DRY-002,Cheese Block 440g,DRY,Dairy & Chilled,pack,168.00,210.00,201.60,V12,true,false,45,dec_peak,200000000049
+DRY-003,Butter 225g,DRY,Dairy & Chilled,pack,118.00,150.00,144.00,V12,true,false,34,dec_peak,200000000050
+DRY-004,Hotdog Regular 1kg,DRY,Dairy & Chilled,pack,175.00,225.00,216.00,V12,true,false,59,dec_peak,200000000051
+DRY-005,Longganisa 500g,DRY,Dairy & Chilled,pack,120.00,158.00,151.68,V12,true,true,15,dec_peak,200000000052
+DRY-006,Frozen Chicken Whole (per kg),DRY,Dairy & Chilled,kg,175.00,215.00,206.40,V12,true,false,29,dec_peak,200000000053
+PER-001,Bath Soap 135g,PER,Personal Care,bar,36.00,48.00,46.08,V12,true,false,11,flat,200000000054
+PER-002,Shampoo Sachet (strip of 12),PER,Personal Care,strip,58.00,78.00,74.88,V12,true,true,27,flat,200000000055
+PER-003,Toothpaste 150g,PER,Personal Care,tube,88.00,115.00,110.40,V12,true,true,53,flat,200000000056
+PER-004,Toothbrush Medium,PER,Personal Care,pc,28.00,40.00,38.40,V12,true,false,46,flat,200000000057
+PER-005,Deodorant Roll-on 40ml,PER,Personal Care,pc,72.00,95.00,91.20,V12,true,true,38,flat,200000000058
+PER-006,Sanitary Napkin (pack of 8),PER,Personal Care,pack,38.00,52.00,49.92,V12,true,true,57,flat,200000000059
+PER-007,Baby Diaper Medium (pack of 24),PER,Personal Care,pack,345.00,425.00,408.00,V12,true,true,43,flat,200000000060
+PER-008,Isopropyl Alcohol 70% 500ml,PER,Personal Care,bottle,58.00,78.00,74.88,V12,true,true,12,flat,200000000061
+HHC-001,Laundry Powder 1kg,HHC,Household Cleaning,pack,98.00,128.00,122.88,V12,true,false,22,flat,200000000062
+HHC-002,Laundry Bar 390g,HHC,Household Cleaning,bar,22.00,30.00,28.80,V12,true,false,41,flat,200000000063
+HHC-003,Fabric Conditioner 1L,HHC,Household Cleaning,pack,95.00,125.00,120.00,V12,true,false,18,flat,200000000064
+HHC-004,Dishwashing Liquid 500ml,HHC,Household Cleaning,bottle,58.00,78.00,74.88,V12,true,false,21,flat,200000000065
+HHC-005,Bleach 1L,HHC,Household Cleaning,bottle,42.00,58.00,55.68,V12,true,false,32,flat,200000000066
+HHC-006,Toilet Bowl Cleaner 500ml,HHC,Household Cleaning,bottle,68.00,92.00,88.32,V12,true,false,20,flat,200000000067
+HHC-007,Trash Bags XL (pack of 10),HHC,Household Cleaning,pack,45.00,62.00,59.52,V12,true,false,31,flat,200000000068
+HHC-008,Tissue Roll 2-ply (pack of 12),HHC,Household Cleaning,pack,120.00,158.00,151.68,V12,true,false,42,flat,200000000069
+HRD-001,LED Bulb 9W,HRD,Home & Hardware Basics,pc,58.00,85.00,81.60,V12,true,false,29,flat,200000000070
+HRD-002,Extension Cord 3m,HRD,Home & Hardware Basics,pc,165.00,235.00,225.60,V12,true,false,20,flat,200000000071
+HRD-003,AA Battery (pack of 4),HRD,Home & Hardware Basics,pack,62.00,88.00,84.48,V12,true,false,23,flat,200000000072
+HRD-004,Plastic Pail 16L,HRD,Home & Hardware Basics,pc,95.00,135.00,129.60,V12,true,false,26,flat,200000000073
+HRD-005,Broom (soft),HRD,Home & Hardware Basics,pc,85.00,120.00,115.20,V12,true,false,28,flat,200000000074
+HRD-006,Mosquito Coil (box of 10),HRD,Home & Hardware Basics,box,32.00,45.00,43.20,V12,true,false,11,flat,200000000075
+HRD-007,LPG Refill 11kg,HRD,Home & Hardware Basics,tank,880.00,1050.00,1008.00,V12,true,false,44,flat,200000000076
+HRD-008,Charcoal 2kg,HRD,Home & Hardware Basics,bag,55.00,78.00,74.88,V12,true,false,22,flat,200000000077
+SVC-001,Delivery Fee - Metro Cebu,SVC,Services,trip,0.00,150.00,144.00,V12,false,false,0,flat,
+SVC-002,Delivery Fee - Outside Metro Cebu,SVC,Services,trip,0.00,450.00,432.00,V12,false,false,0,flat,

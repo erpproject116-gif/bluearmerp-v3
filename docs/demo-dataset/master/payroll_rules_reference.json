@@ -1,0 +1,85 @@
+{
+  "note": "Reference rates for generating sample payslips only. Verify against the app's hr_statutory_packages rows before use; rates change by law. Not advice.",
+  "pay_frequency": "semi-monthly",
+  "cutoffs": [
+    {
+      "period": "1st",
+      "days": "1-15",
+      "pay_date": "20th"
+    },
+    {
+      "period": "2nd",
+      "days": "16-end",
+      "pay_date": "5th of next month"
+    }
+  ],
+  "sss_2025": {
+    "total_rate": 0.15,
+    "employee_rate": 0.05,
+    "employer_rate": 0.1,
+    "msc_floor": 5000,
+    "msc_ceiling": 35000,
+    "msc_step": 500,
+    "split": "deduct in 2nd cutoff (generator choice)"
+  },
+  "philhealth_2025": {
+    "rate": 0.05,
+    "split": "50/50",
+    "income_floor": 10000,
+    "income_ceiling": 100000
+  },
+  "pagibig": {
+    "employee_rate": 0.02,
+    "employer_rate": 0.02,
+    "max_monthly_fund_salary": 10000
+  },
+  "withholding_tax_semi_monthly_2023_onward": [
+    [
+      0,
+      10417,
+      0,
+      0
+    ],
+    [
+      10417,
+      16666,
+      0,
+      0.15
+    ],
+    [
+      16667,
+      33332,
+      1250,
+      0.2
+    ],
+    [
+      33333,
+      83332,
+      5416.67,
+      0.25
+    ],
+    [
+      83333,
+      333332,
+      20416.67,
+      0.3
+    ],
+    [
+      333333,
+      null,
+      100416.67,
+      0.35
+    ]
+  ],
+  "withholding_order": "taxable = gross - (SSS EE + PhilHealth EE + Pag-IBIG EE); tax = base + rate*(taxable - bracket_floor)",
+  "thirteenth_month": {
+    "formula": "total basic salary earned in calendar year / 12",
+    "pay_by": "December 24",
+    "tax": "exempt up to PHP 90,000 combined with other benefits"
+  },
+  "holiday_premiums": {
+    "regular_holiday_worked": 2.0,
+    "special_non_working_worked": 1.3,
+    "regular_holiday_unworked_paid": 1.0
+  }
+}

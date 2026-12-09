@@ -1,0 +1,6 @@
+tax_code,name,tax_mode,rate_percent,use
+VAT12-INC,VAT 12% (price includes VAT),included,12,Default for goods
+VAT12-EXC,VAT 12% (added on top),excluded,12,B2B quotes to VAT-registered buyers
+VAT-EXEMPT,VAT-exempt,none,0,"Rice, fresh eggs, fresh produce (basic agricultural)"
+ZERO-RATED,Zero-rated (0%),included,0,Sales to the ecozone exporter customer C9001 only
+NON-VAT,Non-VAT seller (purchase side),none,0,"Purchases from non-VAT suppliers (e.g., the coop)"
