@@ -53,10 +53,14 @@ set module_code = excluded.module_code,
     label = excluded.label,
     sort_order = excluded.sort_order;
 
+-- Grant write only to roles that already exist for the tenant (store_admin is the owner preset).
 insert into public.tenant_role_permissions (tenant_id, role_code, permission_code, access_level)
-select t.id, r.role_code, 'settings.sample_data', 'write'
+select t.id, 'store_admin', 'settings.sample_data', 'write'
 from public.tenants t
-cross join (values ('store_admin'), ('admin'), ('owner')) as r(role_code)
+where exists (
+  select 1 from public.tenant_roles tr
+  where tr.tenant_id = t.id and tr.role_code = 'store_admin'
+)
 on conflict (tenant_id, role_code, permission_code) do update
 set access_level = excluded.access_level;
 
