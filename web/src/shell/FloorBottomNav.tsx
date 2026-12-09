@@ -10,6 +10,8 @@ import {
 import { isTenantModuleEnabled } from "../shared/moduleAccess";
 import { useChatUnreadTotal } from "../modules/comms/useChatUnreadTotal";
 import { useShell } from "./shell-context";
+import { getDemoPersona } from "../modules/demo/demoPersonas";
+import { isDemoTourWorkspace, resolveActiveDemoPersona } from "../modules/demo/demoWorkspace";
 
 type FloorItem = {
   id: string;
@@ -52,12 +54,24 @@ export function FloorBottomNav() {
   const chatUnread = useChatUnreadTotal();
 
   const show = createMemo(() => {
+    const persona = isDemoTourWorkspace(auth.me) ? resolveActiveDemoPersona(auth.me) : null;
+    if (persona) return shell.viewport.isNarrow() || shell.viewport.isStandalone();
     if (shell.viewport.isStandalone()) return true;
     return shell.viewport.isNarrow() && hasManufacturingFloorAccess(auth.me);
   });
 
   const items = createMemo((): FloorItem[] => {
     const me = auth.me;
+    const persona = isDemoTourWorkspace(me) ? resolveActiveDemoPersona(me) : null;
+    if (persona) {
+      const nav = getDemoPersona(persona).floorNav;
+      return nav.map((n) => ({
+        id: n.id,
+        label: n.label,
+        href: n.href,
+        match: (p) => pathActive(p, n.href, n.href),
+      }));
+    }
     const list: FloorItem[] = [
       {
         id: "home",
@@ -166,6 +180,21 @@ function FloorIcon(props: { id: string; active: boolean }) {
       </Show>
       <Show when={props.id === "bell"}>
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17H9m6 0a3 3 0 11-6 0m6 0h1a1 1 0 001-1v-1a6 6 0 10-12 0v1a1 1 0 001 1h1" />
+      </Show>
+      <Show when={props.id === "sell"}>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h18l-1 13H4L3 3zm4 16a2 2 0 104 0m6 0a2 2 0 104 0" />
+      </Show>
+      <Show when={props.id === "items"}>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16v12H4V7zm0 0l2.5-3h11L20 7M8 11h8" />
+      </Show>
+      <Show when={props.id === "help"}>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10a4 4 0 118 0c0 2-2 2.5-2 4m-2 4h.01" />
+      </Show>
+      <Show when={props.id === "bills"}>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v14l-4-2-4 2-4-2-4 2V6a2 2 0 012-2z" />
+      </Show>
+      <Show when={props.id === "ar"}>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-2.5 0-4 1.5-4 3.5S9.5 15 12 15s4-1.5 4-3.5S14.5 8 12 8zm0 10v2" />
       </Show>
     </svg>
   );

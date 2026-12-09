@@ -17,6 +17,8 @@ import {
 import { isLotNavPath } from "./serial-lot-nav";
 import { useChatUnreadTotal } from "../modules/comms/useChatUnreadTotal";
 import { canManageWorkspaceSetup } from "../shared/resolveAppEntryPath";
+import { filterSidebarAreaForPersona } from "../modules/demo/demoPersonaNav";
+import { isDemoTourWorkspace, resolveActiveDemoPersona } from "../modules/demo/demoWorkspace";
 
 export function isFinanceModulePath(pathname: string): boolean {
   if (pathname === "/app/finance" || pathname.startsWith("/app/finance/")) return true;
@@ -261,13 +263,21 @@ export function SidebarNav() {
   };
 
   /** Floor standalone: hide More Apps noise unless owner/admin (drawer still has core modules). */
-  const sidebarAreas = () =>
-    HOME_SIDEBAR_AREAS.filter((area) => {
+  const sidebarAreas = () => {
+    const persona = isDemoTourWorkspace(auth.me) ? resolveActiveDemoPersona(auth.me) : null;
+    let areas = HOME_SIDEBAR_AREAS;
+    if (persona) {
+      areas = areas
+        .map((a) => filterSidebarAreaForPersona(a, persona))
+        .filter((a): a is HomeSidebarArea => a != null);
+    }
+    return areas.filter((area) => {
       if (!areaVisible(area, auth.me)) return false;
       if (area.id !== "more") return true;
       if (!shell.viewport.isStandalone()) return true;
       return canManageWorkspaceSetup(auth.me);
     });
+  };
 
   const homeActive = (area: HomeSidebarArea) => {
     const p = loc.pathname;

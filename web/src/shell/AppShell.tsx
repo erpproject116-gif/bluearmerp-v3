@@ -12,6 +12,16 @@ import { IdleLogoutGuard } from "../shared/IdleLogoutGuard";
 import { ShellProvider, useShell } from "./shell-context";
 import { dismissUpdateUntilVisible, runAcceptUpdate, updateReady } from "./appUpdate";
 import { resolveFeature, resolveModule, resolveSubBranch, splitHeaderFeatures } from "./modules";
+import { personaAllowsPath } from "../modules/demo/demoPersonaNav";
+import {
+  isDemoTourWorkspace,
+  onRequestPersonaPicker,
+  resolveActiveDemoPersona,
+  requestPersonaPicker,
+} from "../modules/demo/demoWorkspace";
+import { PersonaPicker } from "../modules/demo/PersonaPicker";
+import { TourCoach } from "../modules/demo/TourCoach";
+import { t, demoCopy } from "../modules/demo/demoCopy";
 import type { ModuleFeature } from "./modules";
 import {
   isFinanceUnderSalesReportPath,
@@ -121,9 +131,12 @@ function HeaderFeatureTabs(props: {
     const m = mod();
     if (!m) return { primary: [] as ModuleFeature[], overflow: [] as ModuleFeature[] };
     const raw = splitHeaderFeatures(m, auth.me);
+    const persona = isDemoTourWorkspace(auth.me) ? resolveActiveDemoPersona(auth.me) : null;
+    const tourOk = (f: ModuleFeature) =>
+      !persona || personaAllowsPath(f.href, persona) || personaAllowsPath(f.settingsHref, persona);
     return {
-      primary: raw.primary.filter((f) => featurePassesGates(f, props.modId, auth.me)),
-      overflow: raw.overflow.filter((f) => featurePassesGates(f, props.modId, auth.me)),
+      primary: raw.primary.filter((f) => tourOk(f) && featurePassesGates(f, props.modId, auth.me)),
+      overflow: raw.overflow.filter((f) => tourOk(f) && featurePassesGates(f, props.modId, auth.me)),
     };
   };
   const allVisible = () => [...split().primary, ...split().overflow];
@@ -260,6 +273,7 @@ function AppShellInner(props: { children?: import("solid-js").JSX.Element }) {
   const branding = useBranding();
   const [paletteOpen, setPaletteOpen] = createSignal(false);
   const [guideOn, setGuideOn] = createSignal(false);
+  const [personaPickerForce, setPersonaPickerForce] = createSignal(false);
   useCommandPaletteHotkey(() => setPaletteOpen(true));
   useBootstrapDisplayCurrency();
 
@@ -286,6 +300,8 @@ function AppShellInner(props: { children?: import("solid-js").JSX.Element }) {
     const showGuide = () => setGuideOn(true);
     if (typeof requestIdleCallback === "function") requestIdleCallback(showGuide, { timeout: 2000 });
     else window.setTimeout(showGuide, 500);
+    const offPicker = onRequestPersonaPicker(() => setPersonaPickerForce(true));
+    onCleanup(offPicker);
   });
 
   const activeModule = () => resolveModule(loc.pathname);
@@ -536,6 +552,15 @@ function AppShellInner(props: { children?: import("solid-js").JSX.Element }) {
             </div>
             <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <SampleViewToggle />
+              <Show when={isDemoTourWorkspace(auth.me)}>
+                <button
+                  type="button"
+                  class="hidden rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-100 sm:inline-flex"
+                  onClick={() => requestPersonaPicker()}
+                >
+                  {t(demoCopy.switchRole)}
+                </button>
+              </Show>
               <LeaveWorkspaceButton variant="header" />
               <button
                 type="button"
@@ -638,6 +663,8 @@ function AppShellInner(props: { children?: import("solid-js").JSX.Element }) {
   return (
     <>
       {layout}
+      <PersonaPicker force={personaPickerForce()} onClose={() => setPersonaPickerForce(false)} />
+      <TourCoach />
       <DeferredShellChrome open={paletteOpen()} onClose={() => setPaletteOpen(false)} />
       <Show when={updateReady()}>
         <div
