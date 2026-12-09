@@ -60,6 +60,7 @@ export type MeData = {
     status: string;
     auto_enable_all_modules?: boolean;
     is_demo?: boolean;
+    demo_seed_status?: "running" | "done" | "failed";
   };
   active_tenant_id?: number;
   memberships?: TenantMembership[];

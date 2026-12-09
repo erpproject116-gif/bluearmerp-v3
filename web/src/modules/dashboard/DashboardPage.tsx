@@ -17,6 +17,7 @@ import { DEFAULT_HOME_WIDGETS, normalizeHomeWidgets, type HomeWidgetId } from ".
 import { HOME_ONBOARDING_HREF, resolveHomeTab } from "./homeTabs";
 import { useHomeLayout, useSaveHomeLayout } from "./useHomeLayout";
 import { InstallAppBanner } from "../../shell/InstallAppBanner";
+import { DemoReadyCard } from "../../shared/DemoReadyCard";
 import PosRegisterSetupPanel, { canSeePosRegisterSetup } from "../pos/PosRegisterSetupPanel";
 
 /** Home: Dashboard · Onboarding · Recent updates (product releases). */
@@ -99,6 +100,9 @@ export default function DashboardPage() {
       </Show>
       <Show when={tab() !== "intel" && tab() !== "mypage"}>
         <InstallAppBanner />
+        <div class="mb-5">
+          <DemoReadyCard />
+        </div>
         <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 class="text-xl font-semibold text-text-primary">{hello()}</h2>

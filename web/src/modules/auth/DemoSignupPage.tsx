@@ -1,8 +1,9 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { apiFetch, supabase, supabaseConfigured } from "../../shared/api";
 import { setActiveTenantId } from "../../shared/activeContext";
 import { useAuth } from "../../shared/auth-context";
+import { DEFAULT_BRAND_LOGO_URL } from "../../shared/branding/defaults";
 
 type DemoTemplate = {
   industry_code: string;
@@ -28,35 +29,55 @@ export default function DemoSignupPage() {
   const [company, setCompany] = createSignal("");
   const [industry, setIndustry] = createSignal("");
   const [code, setCode] = createSignal("");
+  const [resendSecs, setResendSecs] = createSignal(30);
 
   onMount(async () => {
     const res = await apiFetch<{ templates: DemoTemplate[] }>("/api/v1/demo/templates", {}, { silent: true });
     if (res.success && res.data?.templates?.length) {
       setTemplates(res.data.templates);
-      setIndustry(res.data.templates[0].industry_code);
     }
+  });
+
+  const startResendTimer = () => {
+    setResendSecs(30);
+  };
+
+  createEffect(() => {
+    if (step() !== "verify") return;
+    startResendTimer();
+    const id = setInterval(() => {
+      setResendSecs((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    onCleanup(() => clearInterval(id));
   });
 
   const submitForm = async (e: Event) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    if (!industry()) {
+      setError("Choose an industry to continue.");
+      return;
+    }
     if (!supabaseConfigured) {
       setError("Sign-up is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.");
       return;
     }
     setLoading(true);
+    const payload: Record<string, string> = {
+      full_name: fullName().trim(),
+      email: email().trim(),
+      company_name: company().trim(),
+      industry_code: industry(),
+    };
+    const mob = mobile().trim();
+    if (mob) payload.mobile = mob;
+
     const res = await apiFetch<{ signup_id: number; email: string }>(
       "/api/v1/demo/signup",
       {
         method: "POST",
-        body: JSON.stringify({
-          full_name: fullName().trim(),
-          email: email().trim(),
-          mobile: mobile().trim(),
-          company_name: company().trim(),
-          industry_code: industry(),
-        }),
+        body: JSON.stringify(payload),
       },
       { silent: true },
     );
@@ -80,8 +101,9 @@ export default function DemoSignupPage() {
     setStep("verify");
   };
 
-  const verifyCode = async (e: Event) => {
-    e.preventDefault();
+  const verifyCode = async (e?: Event) => {
+    e?.preventDefault();
+    if (loading()) return;
     setError(null);
     const token = code().trim();
     if (token.length < 6) {
@@ -100,7 +122,6 @@ export default function DemoSignupPage() {
       return;
     }
 
-    // Session established — provision the isolated demo workspace, then enter it.
     setStep("provisioning");
     const res = await apiFetch<{ tenant_id: number; company_code: string }>(
       "/api/v1/demo/provision",
@@ -115,10 +136,18 @@ export default function DemoSignupPage() {
     }
     setActiveTenantId(res.data.tenant_id);
     await auth.refresh();
-    navigate("/app/inventory/partners", { replace: true });
+    navigate("/app/dashboard", { replace: true });
   };
 
+  createEffect(() => {
+    if (step() !== "verify" || loading()) return;
+    if (code().length === 6) {
+      void verifyCode();
+    }
+  });
+
   const resendCode = async () => {
+    if (resendSecs() > 0) return;
     setError(null);
     setInfo(null);
     setLoading(true);
@@ -131,14 +160,22 @@ export default function DemoSignupPage() {
       setError(otpErr.message);
       return;
     }
-    setInfo("A new code is on its way.");
+    setInfo("A new code is on its way. Check spam if you do not see it.");
+    startResendTimer();
   };
 
   return (
     <div class="flex min-h-screen bg-body">
       <div class="hidden w-1/2 flex-col justify-between bg-brand-600 p-12 text-white lg:flex">
         <div class="flex items-center gap-3">
-          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15 text-xl font-bold">B</div>
+          <img
+            src={DEFAULT_BRAND_LOGO_URL}
+            alt=""
+            width={48}
+            height={48}
+            class="h-12 w-12 object-contain"
+            decoding="async"
+          />
           <span class="text-2xl font-semibold">BluearmERP</span>
         </div>
         <div>
@@ -153,6 +190,20 @@ export default function DemoSignupPage() {
 
       <div class="flex w-full flex-col justify-center px-6 py-12 lg:w-1/2 lg:px-16">
         <div class="mx-auto w-full max-w-md">
+          <div class="mb-8 lg:hidden">
+            <div class="flex items-center gap-2.5">
+              <img
+                src={DEFAULT_BRAND_LOGO_URL}
+                alt=""
+                width={40}
+                height={40}
+                class="h-10 w-10 object-contain"
+                decoding="async"
+              />
+              <span class="text-lg font-semibold text-text-primary">BluearmERP</span>
+            </div>
+          </div>
+
           <h1 class="text-2xl font-semibold text-text-primary">
             <Show when={step() === "form"} fallback="Verify your email">
               Start your free demo
@@ -181,7 +232,7 @@ export default function DemoSignupPage() {
                 />
               </div>
               <div>
-                <label class="mb-1 block text-sm font-medium text-text-primary">Work email</label>
+                <label class="mb-1 block text-sm font-medium text-text-primary">Your email</label>
                 <input
                   type="email"
                   required
@@ -192,16 +243,16 @@ export default function DemoSignupPage() {
                 />
               </div>
               <div>
-                <label class="mb-1 block text-sm font-medium text-text-primary">Mobile number</label>
+                <label class="mb-1 block text-sm font-medium text-text-primary">
+                  Mobile number <span class="text-text-secondary">(optional)</span>
+                </label>
                 <input
                   type="tel"
-                  required
                   value={mobile()}
                   onInput={(e) => setMobile(e.currentTarget.value)}
                   class="w-full rounded-lg border border-stroke bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-brand-500"
                   placeholder="0917 123 4567"
                 />
-                <p class="mt-1 text-xs text-text-secondary">Philippine mobile (+63).</p>
               </div>
               <div>
                 <label class="mb-1 block text-sm font-medium text-text-primary">
@@ -216,20 +267,34 @@ export default function DemoSignupPage() {
                 />
               </div>
               <div>
-                <label class="mb-1 block text-sm font-medium text-text-primary">Industry</label>
-                <select
-                  required
-                  value={industry()}
-                  onChange={(e) => setIndustry(e.currentTarget.value)}
-                  class="w-full rounded-lg border border-stroke bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-brand-500"
-                >
+                <p class="mb-2 block text-sm font-medium text-text-primary">Industry</p>
+                <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Industry">
                   <For each={templates()}>
-                    {(t) => <option value={t.industry_code}>{t.label}</option>}
+                    {(t) => {
+                      const selected = () => industry() === t.industry_code;
+                      return (
+                        <label
+                          class={`cursor-pointer rounded-lg border px-3 py-3 text-left transition ${
+                            selected()
+                              ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
+                              : "border-stroke bg-white hover:border-brand-300"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            class="sr-only"
+                            name="industry"
+                            value={t.industry_code}
+                            checked={selected()}
+                            onChange={() => setIndustry(t.industry_code)}
+                          />
+                          <span class="block text-sm font-medium text-text-primary">{t.label}</span>
+                          <span class="mt-1 block text-xs leading-snug text-text-secondary">{t.description}</span>
+                        </label>
+                      );
+                    }}
                   </For>
-                </select>
-                <Show when={templates().find((t) => t.industry_code === industry())}>
-                  {(t) => <p class="mt-1 text-xs text-text-secondary">{t().description}</p>}
-                </Show>
+                </div>
               </div>
 
               <button
@@ -237,13 +302,16 @@ export default function DemoSignupPage() {
                 disabled={loading()}
                 class="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
               >
-                {loading() ? "Sending code…" : "Send verification code"}
+                {loading() ? "Sending code…" : "Send me the code"}
               </button>
             </form>
           </Show>
 
           <Show when={step() === "verify"}>
             <form class="mt-8 space-y-4" onSubmit={(e) => void verifyCode(e)}>
+              <p class="text-xs text-text-secondary">
+                Did not get it? Check your spam or promotions folder — the code often lands there.
+              </p>
               <div>
                 <label class="mb-1 block text-sm font-medium text-text-primary">6-digit code</label>
                 <input
@@ -262,14 +330,19 @@ export default function DemoSignupPage() {
                 disabled={loading()}
                 class="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
               >
-                {loading() ? "Verifying…" : "Verify & start demo"}
+                {loading() ? "Opening…" : "Open my demo"}
               </button>
               <div class="flex items-center justify-between text-xs text-text-secondary">
                 <button type="button" class="hover:text-brand-600" onClick={() => setStep("form")}>
                   ← Change details
                 </button>
-                <button type="button" class="hover:text-brand-600" onClick={() => void resendCode()}>
-                  Resend code
+                <button
+                  type="button"
+                  class="hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={resendSecs() > 0 || loading()}
+                  onClick={() => void resendCode()}
+                >
+                  {resendSecs() > 0 ? `Resend code (${resendSecs()}s)` : "Resend code"}
                 </button>
               </div>
             </form>
