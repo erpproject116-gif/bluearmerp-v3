@@ -2,6 +2,8 @@ package sales
 
 import (
 	"testing"
+
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/secguard"
 )
 
 func TestSourceAttachmentDocIDsFromBody_HeaderAndLines(t *testing.T) {
@@ -54,5 +56,36 @@ func TestSaleCreateMessage(t *testing.T) {
 	}
 	if got := saleCreateMessage(3); got != "Created. Copied 3 attachment(s) from source document(s)." {
 		t.Errorf("got %q", got)
+	}
+}
+
+
+func TestApplyAttachmentTenantGuard_EnforceDropsForeign(t *testing.T) {
+	all := map[int64]struct{}{1: {}, 2: {}}
+	kept := map[int64]struct{}{1: {}}
+	rejected := []int64{2}
+	got := applyAttachmentTenantGuard(secguard.Enforce, "test", 9, kept, rejected, all)
+	if _, ok := got[2]; ok {
+		t.Fatalf("enforce must drop foreign id 2, got %#v", got)
+	}
+	if _, ok := got[1]; !ok {
+		t.Fatalf("enforce must keep owned id 1, got %#v", got)
+	}
+}
+
+func TestApplyAttachmentTenantGuard_LogKeepsAll(t *testing.T) {
+	all := map[int64]struct{}{1: {}, 2: {}}
+	kept := map[int64]struct{}{1: {}}
+	got := applyAttachmentTenantGuard(secguard.Log, "test", 9, kept, []int64{2}, all)
+	if len(got) != 2 {
+		t.Fatalf("log mode must keep all ids, got %#v", got)
+	}
+}
+
+func TestApplyAttachmentTenantGuard_NoRejected(t *testing.T) {
+	all := map[int64]struct{}{1: {}}
+	got := applyAttachmentTenantGuard(secguard.Enforce, "test", 9, all, nil, all)
+	if len(got) != 1 {
+		t.Fatalf("got %#v", got)
 	}
 }

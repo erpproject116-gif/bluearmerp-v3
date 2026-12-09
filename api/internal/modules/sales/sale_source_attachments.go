@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/attachmentx"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/secguard"
 )
 
 // sourceAttachmentDocIDsFromBody collects SO / quotation ids from create request
@@ -124,25 +125,111 @@ func saleAttachmentFileNames(ctx context.Context, pool *pgxpool.Pool, saleID int
 	return out
 }
 
+
+// retainTenantOwnedIDs keeps only document ids that belong to tenantID.
+// Foreign ids are returned in rejected for logging / enforce decisions.
+func retainTenantOwnedIDs(
+	ctx context.Context,
+	pool *pgxpool.Pool,
+	tenantID int64,
+	ids map[int64]struct{},
+	table string,
+) (kept map[int64]struct{}, rejected []int64) {
+	kept = map[int64]struct{}{}
+	if len(ids) == 0 {
+		return kept, nil
+	}
+	list := make([]int64, 0, len(ids))
+	for id := range ids {
+		list = append(list, id)
+	}
+	q := fmt.Sprintf(
+		`select id from %s where id = any($1) and tenant_id = $2 and deleted_at is null`,
+		table,
+	)
+	rows, err := pool.Query(ctx, q, list, tenantID)
+	if err != nil {
+		log.Printf("sales.attachments: tenant filter query on %s failed: %v", table, err)
+		return kept, list
+	}
+	defer rows.Close()
+	owned := map[int64]struct{}{}
+	for rows.Next() {
+		var id int64
+		if rows.Scan(&id) == nil && id > 0 {
+			owned[id] = struct{}{}
+		}
+	}
+	for id := range ids {
+		if _, ok := owned[id]; ok {
+			kept[id] = struct{}{}
+		} else {
+			rejected = append(rejected, id)
+		}
+	}
+	return kept, rejected
+}
+
+func applyAttachmentTenantGuard(
+	mode secguard.Mode,
+	guard string,
+	tenantID int64,
+	kept map[int64]struct{},
+	rejected []int64,
+	all map[int64]struct{},
+) map[int64]struct{} {
+	if len(rejected) == 0 {
+		return all
+	}
+	secguard.WouldBlock(mode, guard,
+		fmt.Sprintf("tenant_id=%d foreign_ids=%v", tenantID, rejected))
+	if mode.ShouldEnforce() {
+		return kept
+	}
+	return all
+}
+
 // copySaleSourceAttachments copies SO/quotation attachments onto a new sale.
 // Best-effort: logs failures and returns total successfully copied file count.
 // Quotation files already present via SO copy are skipped (same file_name).
+// Foreign-tenant source document ids are filtered per SECGUARD_ATTACHMENT_TENANT (default enforce).
 func copySaleSourceAttachments(ctx context.Context, pool *pgxpool.Pool, tenantID, saleID int64, body saleBody) int {
+	mode := secguard.FromEnv("SECGUARD_ATTACHMENT_TENANT", secguard.Enforce)
 	resolveSO := func(lineID int64) (int64, bool) {
 		var soID int64
-		err := pool.QueryRow(ctx,
-			`select sales_order_id from public.so_sales_order_lines where id = $1`, lineID).Scan(&soID)
+		err := pool.QueryRow(ctx, `
+			select sol.sales_order_id
+			from public.so_sales_order_lines sol
+			join public.so_sales_orders so on so.id = sol.sales_order_id
+			where sol.id = $1 and so.tenant_id = $2 and so.deleted_at is null`,
+			lineID, tenantID).Scan(&soID)
 		return soID, err == nil && soID > 0
 	}
 	resolveQuo := func(lineID int64) (int64, bool) {
 		var quoID int64
-		err := pool.QueryRow(ctx,
-			`select quotation_id from public.quo_quotation_lines where id = $1`, lineID).Scan(&quoID)
+		err := pool.QueryRow(ctx, `
+			select ql.quotation_id
+			from public.quo_quotation_lines ql
+			join public.quo_quotations q on q.id = ql.quotation_id
+			where ql.id = $1 and q.tenant_id = $2 and q.deleted_at is null`,
+			lineID, tenantID).Scan(&quoID)
 		return quoID, err == nil && quoID > 0
 	}
 	soIDs, quoIDs := sourceAttachmentDocIDsFromBody(body, resolveSO, resolveQuo)
 	enrichSourceDocIDsFromPersistedLines(ctx, pool, saleID, soIDs, quoIDs)
+
+	keptSO, rejectedSO := retainTenantOwnedIDs(ctx, pool, tenantID, soIDs, "public.so_sales_orders")
+	soIDs = applyAttachmentTenantGuard(mode, "attachment_tenant_so", tenantID, keptSO, rejectedSO, soIDs)
+
 	enrichQuotationIDsFromSalesOrders(ctx, pool, soIDs, quoIDs)
+
+	keptQuo, rejectedQuo := retainTenantOwnedIDs(ctx, pool, tenantID, quoIDs, "public.quo_quotations")
+	quoIDs = applyAttachmentTenantGuard(mode, "attachment_tenant_quo", tenantID, keptQuo, rejectedQuo, quoIDs)
+
+	if iso := secguard.FromEnv("SECGUARD_TENANT_ISOLATION", secguard.Log); len(rejectedSO)+len(rejectedQuo) > 0 {
+		secguard.WouldBlock(iso, "tenant_isolation",
+			fmt.Sprintf("sale_id=%d foreign_so=%v foreign_quo=%v", saleID, rejectedSO, rejectedQuo))
+	}
 
 	copied := 0
 	for soID := range soIDs {

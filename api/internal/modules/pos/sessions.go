@@ -517,8 +517,12 @@ func addCartLine(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"body": "Invalid JSON."})
 			return
 		}
-		if body.ItemID <= 0 || body.Qty <= 0 {
+		if body.ItemID <= 0 {
 			response.Validation(w, map[string]string{"lines": "Item and quantity are required."})
+			return
+		}
+		if verr := validateCartQtyPrice(body.Qty, body.UnitPrice); verr != nil {
+			response.Validation(w, verr)
 			return
 		}
 		var itemCode, itemName string
@@ -561,6 +565,7 @@ func addCartLine(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		effUnit := roundMoney(body.UnitPrice + modsDelta)
 		lineTotal := roundMoney(body.Qty * effUnit)
+		notePriceOverrideBelowList(r.Context(), pool, tu.TenantID, body.ItemID, body.UnitPrice)
 
 		lotID, lotNo, needsPicker, lotErr := resolveCartLineLot(
 			r.Context(), pool, tu.TenantID, body.ItemID, locationID, body.Qty, body.LotBatchID, true,
@@ -655,7 +660,8 @@ func patchCartLine(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		var qty, unitPrice float64
-		if err := pool.QueryRow(r.Context(), `select qty::float8, unit_price::float8 from public.pos_cart_lines where id = $1 and session_id = $2`, lineID, sessionID).Scan(&qty, &unitPrice); err != nil {
+		var itemID int64
+		if err := pool.QueryRow(r.Context(), `select item_id, qty::float8, unit_price::float8 from public.pos_cart_lines where id = $1 and session_id = $2`, lineID, sessionID).Scan(&itemID, &qty, &unitPrice); err != nil {
 			response.Err(w, http.StatusNotFound, "Cart line not found.", "ERR_NOT_FOUND")
 			return
 		}
@@ -665,7 +671,12 @@ func patchCartLine(pool *pgxpool.Pool) http.HandlerFunc {
 		if body.UnitPrice != nil {
 			unitPrice = *body.UnitPrice
 		}
+		if verr := validateCartQtyPrice(qty, unitPrice); verr != nil {
+			response.Validation(w, verr)
+			return
+		}
 		lineTotal := roundMoney(qty * unitPrice)
+		notePriceOverrideBelowList(r.Context(), pool, tu.TenantID, itemID, unitPrice)
 		if body.GuestNo != nil {
 			gno := *body.GuestNo
 			if gno < 1 {

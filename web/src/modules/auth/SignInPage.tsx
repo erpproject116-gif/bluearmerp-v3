@@ -9,12 +9,6 @@ import { AuthAlert, AuthShell, authInputClass } from "./AuthShell";
 import { GoogleAuthButton } from "./GoogleAuthButton";
 import { TryGuestDemoButton } from "./TryGuestDemoButton";
 
-const demoSignInEnabled = import.meta.env.VITE_DEMO_SIGNIN_ENABLED === true;
-const demoUserPasswordConfigured =
-  typeof import.meta.env.VITE_DEMO_USER_PASSWORD === "string" &&
-  import.meta.env.VITE_DEMO_USER_PASSWORD.trim().length > 0;
-const showDemoQuickSignIn = demoSignInEnabled && demoUserPasswordConfigured;
-
 export default function SignInPage() {
   const navigate = useNavigate();
   const auth = useAuth();
@@ -95,31 +89,6 @@ export default function SignInPage() {
     setLoading(false);
   };
 
-  const signInDemo = async () => {
-    if (!supabaseConfigured) {
-      setError("Supabase is not configured.");
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    const demoEmail = import.meta.env.VITE_DEMO_USER_EMAIL ?? "demo@demo.bluearm.local";
-    const demoPassword = import.meta.env.VITE_DEMO_USER_PASSWORD?.trim() ?? "";
-    if (!demoPassword) {
-      setError("Demo quick sign-in is not configured.");
-      setLoading(false);
-      return;
-    }
-    const { error: err } = await supabase.auth.signInWithPassword({ email: demoEmail, password: demoPassword });
-    if (err) {
-      setError(err.message);
-      setLoading(false);
-      return;
-    }
-    await auth.refresh();
-    navigate("/app/inventory/partners", { replace: true });
-    setLoading(false);
-  };
-
   return (
     <Show when={!auth.bootstrapping} fallback={<SessionLoading />}>
       <Show when={!auth.me} fallback={<SessionLoading />}>
@@ -158,16 +127,6 @@ export default function SignInPage() {
               Invited by your company? Sign in with that exact Google email. One email belongs to one customer business —
               to open your own company, use a different email.
             </p>
-            <Show when={showDemoQuickSignIn}>
-              <button
-                type="button"
-                class="w-full rounded-lg border border-stroke bg-white px-4 py-3 text-sm font-medium text-text-primary shadow-sm transition hover:bg-slate-50 disabled:opacity-60"
-                disabled={loading() || endingPreview()}
-                onClick={() => void signInDemo()}
-              >
-                Try free demo (quick sign-in)
-              </button>
-            </Show>
           </div>
 
           <div class="mt-6 flex items-center gap-3 text-xs text-text-secondary">
@@ -242,12 +201,6 @@ export default function SignInPage() {
             </button>
             <p class="mt-2 text-center text-xs text-text-secondary">
               Safe if you were not previewing — clears sticky View-as-role state, then retry sign-in.
-            </p>
-          </Show>
-
-          <Show when={showDemoQuickSignIn}>
-            <p class="mt-6 text-xs text-text-secondary">
-              Demo quick sign-in · Platform owners may use Google sign-in
             </p>
           </Show>
         </AuthShell>

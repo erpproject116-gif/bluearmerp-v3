@@ -26,11 +26,7 @@ export default defineConfig(({ mode }) => {
   const supabaseAnon = pickEnv(merged, "SUPABASE_ANON_KEY", "VITE_SUPABASE_ANON_KEY");
   const apiBase =
     mode === "development" ? "" : pickEnv(merged, "VITE_API_BASE_URL", "VITE_API_BASE_URL");
-  const demoSignInEnabled = pickEnv(merged, "VITE_DEMO_SIGNIN_ENABLED", "VITE_DEMO_SIGNIN_ENABLED") === "true";
-  const demoUserEmail =
-    pickEnv(merged, "DEMO_USER_EMAIL", "VITE_DEMO_USER_EMAIL") || "demo@demo.bluearm.local";
-  const demoUserPassword =
-    pickEnv(merged, "DEMO_USER_PASSWORD", "VITE_DEMO_USER_PASSWORD") || "";
+  // Demo quick sign-in with an embedded password is disabled (S1).
   const turnstileSiteKey = pickEnv(merged, "VITE_TURNSTILE_SITE_KEY", "VITE_TURNSTILE_SITE_KEY") || "";
 
   const fullBuildSha = process.env.VERCEL_GIT_COMMIT_SHA || "";
@@ -224,9 +220,9 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl),
       "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(supabaseAnon),
       "import.meta.env.VITE_API_BASE_URL": JSON.stringify(apiBase),
-      "import.meta.env.VITE_DEMO_SIGNIN_ENABLED": JSON.stringify(demoSignInEnabled),
-      "import.meta.env.VITE_DEMO_USER_EMAIL": JSON.stringify(demoUserEmail),
-      "import.meta.env.VITE_DEMO_USER_PASSWORD": JSON.stringify(demoUserPassword),
+      "import.meta.env.VITE_DEMO_SIGNIN_ENABLED": JSON.stringify(false),
+      "import.meta.env.VITE_DEMO_USER_EMAIL": JSON.stringify(""),
+      "import.meta.env.VITE_DEMO_USER_PASSWORD": JSON.stringify(""),
       "import.meta.env.VITE_TURNSTILE_SITE_KEY": JSON.stringify(turnstileSiteKey),
       "import.meta.env.VITE_BUILD_SHA": JSON.stringify(buildSha),
       "import.meta.env.VITE_BUILD_SHA_FULL": JSON.stringify(fullBuildSha || buildSha),
