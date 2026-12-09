@@ -1,8 +1,9 @@
 import { createResource, createSignal, For, Show, createEffect } from "solid-js";
+import { Portal } from "solid-js/web";
 import { peekResource } from "../../../shared/peekResource";
 import { apiFetch } from "../../../shared/api";
 import { inputClass } from "../../../shared/SpreadsheetGrid";
-import { modalDismissClass } from "../../../shared/Modal";
+import { modalDismissClass, modalStackedZ } from "../../../shared/Modal";
 import { openSlipDocStatusLabel } from "../../../shared/openSlipDocStatusLabel";
 import { SlipLinesToggle, SlipNestedLines, toggleSlipLineSet } from "../../../shared/SlipNestedLines";
 import { checkedDocumentLines, slipLineSummary } from "../../../shared/slipDocument";
@@ -136,7 +137,8 @@ export function OpenSupplierQuotationLinePickerModal(props: Props) {
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
+      <Portal>
+      <div class={`fixed inset-0 ${modalStackedZ} flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center`} role="dialog" aria-modal="true" aria-label="Load Slip — Supplier Quotation">
         <div class="w-full max-w-5xl rounded-2xl border border-stroke bg-white shadow-xl">
           <div class="flex items-center justify-between border-b border-stroke px-5 py-3">
             <h2 class="text-lg font-semibold text-text-primary">Load Slip — Supplier Quotation</h2>
@@ -256,6 +258,7 @@ export function OpenSupplierQuotationLinePickerModal(props: Props) {
           </div>
         </div>
       </div>
+      </Portal>
     </Show>
   );
 }

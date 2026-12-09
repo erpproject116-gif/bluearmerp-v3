@@ -1,8 +1,9 @@
 import { PageSizeSelect } from "./pageSize";
 import { For, Show, createEffect, createSignal, onCleanup, type JSX } from "solid-js";
+import { Portal } from "solid-js/web";
 import { SlipLinesToggle } from "./SlipNestedLines";
 import { inputClass } from "./SpreadsheetGrid";
-import { modalDismissClass } from "./Modal";
+import { modalDismissClass, modalStackedZ } from "./Modal";
 import { LoadingText } from "./LoadingText";
 
 export type OpenMonitorFilters = {
@@ -137,7 +138,9 @@ export function OpenTransactionMonitor(props: Props) {
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
+      {/* Portal + stacked z: Load Slip always opens above entity modals (z-[60]). */}
+      <Portal>
+      <div class={`fixed inset-0 ${modalStackedZ} flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center`} role="dialog" aria-modal="true" aria-label={props.title}>
         <div class="flex w-full max-w-6xl flex-col rounded-2xl border border-stroke bg-white shadow-xl" style={{ "max-height": "90vh" }}>
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stroke px-5 py-3">
             <div>
@@ -351,6 +354,7 @@ export function OpenTransactionMonitor(props: Props) {
           </div>
         </div>
       </div>
+      </Portal>
     </Show>
   );
 }
