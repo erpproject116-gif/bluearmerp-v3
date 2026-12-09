@@ -1,8 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
 describe("bookingCtaVisible", () => {
-  const env = import.meta.env;
-
   beforeEach(() => {
     vi.stubEnv("VITE_BOOKING_CTA_ENABLED", "false");
     vi.stubEnv("VITE_BOOKING_URL", "");

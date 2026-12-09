@@ -17,22 +17,22 @@ export function personaAllowsPath(pathname: string, personaId: DemoPersonaId): b
 }
 
 export function filterAppModulesForPersona(modules: AppModule[], personaId: DemoPersonaId): AppModule[] {
-  return modules
-    .map((mod) => {
-      const baseOk = personaAllowsPath(mod.basePath, personaId) || personaAllowsPath(mod.href, personaId);
-      const features = mod.features.filter(
-        (f) => personaAllowsPath(f.href, personaId) || personaAllowsPath(f.settingsHref, personaId),
-      );
-      const subBranches = (mod.subBranches ?? []).filter(
-        (b) =>
-          personaAllowsPath(b.href, personaId) ||
-          personaAllowsPath(b.settingsHref, personaId) ||
-          (b.prefix != null && personaAllowsPath(b.prefix, personaId)),
-      );
-      if (!baseOk && features.length === 0 && subBranches.length === 0) return null;
-      return { ...mod, features, subBranches: subBranches.length ? subBranches : undefined };
-    })
-    .filter((m): m is AppModule => m != null);
+  const out: AppModule[] = [];
+  for (const mod of modules) {
+    const baseOk = personaAllowsPath(mod.basePath, personaId) || personaAllowsPath(mod.href, personaId);
+    const features = mod.features.filter(
+      (f) => personaAllowsPath(f.href, personaId) || personaAllowsPath(f.settingsHref, personaId),
+    );
+    const subBranches = (mod.subBranches ?? []).filter(
+      (b) =>
+        personaAllowsPath(b.href, personaId) ||
+        personaAllowsPath(b.settingsHref, personaId) ||
+        (b.prefix != null && personaAllowsPath(b.prefix, personaId)),
+    );
+    if (!baseOk && features.length === 0 && subBranches.length === 0) continue;
+    out.push({ ...mod, features, subBranches: subBranches.length ? subBranches : undefined });
+  }
+  return out;
 }
 
 export function filterSidebarAreaForPersona(area: HomeSidebarArea, personaId: DemoPersonaId): HomeSidebarArea | null {

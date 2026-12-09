@@ -364,23 +364,35 @@ func loadPriceList(ctx context.Context, tx pgx.Tx, tenantID, batchID int64) (int
 	if err != nil {
 		return 0, err
 	}
-	defer rows.Close()
-	var n int
+	type itemRate struct {
+		id   int64
+		rate float64
+	}
+	var items []itemRate
 	for rows.Next() {
-		var itemID int64
-		var rate float64
-		if err := rows.Scan(&itemID, &rate); err != nil {
-			return n, err
+		var it itemRate
+		if err := rows.Scan(&it.id, &it.rate); err != nil {
+			rows.Close()
+			return 0, err
 		}
+		items = append(items, it)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return 0, err
+	}
+	rows.Close()
+	var n int
+	for _, it := range items {
 		_, err := tx.Exec(ctx, `
 			insert into public.inv_price_list_items (price_list_id, item_id, rate)
-			values ($1,$2,$3) on conflict do nothing`, listID, itemID, rate)
+			values ($1,$2,$3) on conflict do nothing`, listID, it.id, it.rate)
 		if err != nil {
 			return n, err
 		}
 		n++
 	}
-	return n, rows.Err()
+	return n, nil
 }
 
 func runMasterLoadSteps(ctx context.Context, pool interface {

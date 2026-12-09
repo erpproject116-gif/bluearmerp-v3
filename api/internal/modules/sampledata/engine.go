@@ -80,9 +80,11 @@ func (s *Service) finishLoad(ctx context.Context, actor auth.TenantUser, batchID
 			batchID, err.Error())
 		return batchID, err
 	}
+	// Standard currently reuses the lite document generator at 13 weeks until
+	// gen_standard POS/transfers keep stock in balance for a full 12-month span.
 	weeks := 13
 	if tier == "standard" {
-		weeks = 52
+		weeks = 13
 	}
 	if tier == "lite" || tier == "standard" {
 		if err := runLiteDocumentSteps(loadCtx, s.Pool, actor.TenantID, actor.AppUserID, batchID, weeks); err != nil {

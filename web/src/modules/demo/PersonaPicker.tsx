@@ -76,7 +76,7 @@ export function PersonaPicker(props: { onClose?: () => void; force?: boolean }) 
         <div class="my-8 w-full max-w-5xl rounded-2xl border border-stroke bg-white p-6 shadow-xl sm:p-8">
           <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <AppBrandingMark class="h-9 w-9" />
+              <AppBrandingMark size="md" />
               <button type="button" class="text-xs text-text-secondary hover:underline" onClick={toggleLocale}>
                 {locale() === "en" ? "English" : "Tagalog"} | {locale() === "en" ? "Tagalog" : "English"}
               </button>
