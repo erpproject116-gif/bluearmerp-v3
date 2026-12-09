@@ -28,6 +28,11 @@
 # tail -50 /var/log/bluearm-cron.log
 # /usr/local/bin/bluearm-cron-post /api/v1/platform/jobs/change-alert-digest X-Change-Alert-Job-Secret CHANGE_ALERT_JOB_SECRET
 
+# Guest demo pool refill (every 15 min; needs DEMO_JOB_SECRET + GUEST_DEMO_ENABLED)
+# */15 * * * * /usr/local/bin/bluearm-cron-post /api/v1/demo/jobs/pool-refill X-Demo-Job-Secret DEMO_JOB_SECRET >> /var/log/bluearm-cron.log 2>&1 # bluearm-cron
+# Demo cleanup (hourly)
+# 5 * * * * /usr/local/bin/bluearm-cron-post /api/v1/demo/jobs/cleanup X-Demo-Job-Secret DEMO_JOB_SECRET >> /var/log/bluearm-cron.log 2>&1 # bluearm-cron
+
 # --- Optional (add if you use these features) ---
 # 15 10 * * * ... /api/v1/finance/jobs/run-recurring-invoices ...
 # 20 10 * * * ... /api/v1/finance/jobs/run-recurring-expenses ...

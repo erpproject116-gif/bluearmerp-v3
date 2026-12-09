@@ -52,6 +52,24 @@ elif [ -f "$ENV_BAK" ] && grep -q '^DATABASE_URL=' "$ENV_BAK"; then
   cp -f "$ENV_BAK" "$ENV_FILE"
 fi
 
+# Public guest demo (owner-approved). Upsert into preserved env before rebuild.
+# Captcha stays optional until TURNSTILE_SECRET_KEY is set on the container.
+upsert_env() {
+  local key="$1" val="$2"
+  grep -v "^${key}=" "$ENV_FILE" > "${ENV_FILE}.tmp" || true
+  printf '%s=%s\n' "$key" "$val" >> "${ENV_FILE}.tmp"
+  mv "${ENV_FILE}.tmp" "$ENV_FILE"
+}
+upsert_env SAMPLE_DATA_ENGINE_ENABLED true
+upsert_env SAMPLE_GUARD_ENABLED true
+upsert_env GUEST_DEMO_ENABLED true
+upsert_env GUEST_SESSION_MODE server
+upsert_env GUEST_POOL_SIZE 5
+upsert_env GUEST_POOL_GLOBAL_CAP_HR 60
+upsert_env GUEST_POOL_INDUSTRY retail
+cp -f "$ENV_FILE" "$ENV_BAK"
+echo "Guest demo flags upserted into $ENV_FILE"
+
 # Preserve the exact running image so a failed final cutover can restore it.
 OLD_IMAGE_ID="$(docker inspect "$CONTAINER_NAME" --format '{{.Image}}')"
 docker tag "$OLD_IMAGE_ID" "$ROLLBACK_IMAGE"
@@ -167,4 +185,17 @@ if [ "$caddy_cutover" = "true" ]; then
 fi
 
 docker rm -f "$CANDIDATE_NAME" 2>/dev/null || true
+
+# Warm guest pool once per deploy when DEMO_JOB_SECRET is present.
+if grep -q '^DEMO_JOB_SECRET=.' "$ENV_FILE"; then
+  SECRET="$(grep '^DEMO_JOB_SECRET=' "$ENV_FILE" | head -1 | cut -d= -f2-)"
+  echo "Warming guest demo pool..."
+  curl -sS -X POST "http://127.0.0.1:8080/api/v1/demo/jobs/pool-refill" \
+    -H "X-Demo-Job-Secret: ${SECRET}" \
+    -H "Content-Type: application/json" | head -c 2000 || true
+  echo
+else
+  echo "DEMO_JOB_SECRET not set — guest pool refill skipped."
+fi
+
 echo "DEPLOY_DONE"

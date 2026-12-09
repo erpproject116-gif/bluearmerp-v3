@@ -46,21 +46,26 @@ func (s *service) postGuest(w http.ResponseWriter, r *http.Request) {
 	var body guestClaimRequest
 	_ = json.NewDecoder(r.Body).Decode(&body)
 
-	ok, err := verifyTurnstile(s.cfg.TurnstileSecretKey, body.TurnstileToken, ip)
-	if err != nil {
-		switch {
-		case errors.Is(err, errTurnstileMissing), errors.Is(err, errTurnstileFailed):
-			response.Err(w, http.StatusBadRequest, "Captcha verification failed.", "ERR_CAPTCHA")
-		case errors.Is(err, errTurnstileNotConfigured):
-			response.Err(w, http.StatusServiceUnavailable, "Captcha is not configured.", "ERR_UNAVAILABLE")
-		default:
-			response.Err(w, http.StatusBadGateway, "Captcha verification error.", "ERR_CAPTCHA")
+	// When TURNSTILE_SECRET_KEY is unset, status reports turnstile_required=false and the web
+	// skips the widget. Allow claims in that mode (rate limits still apply). Set real Turnstile
+	// keys in production when you want captcha enforced.
+	if strings.TrimSpace(s.cfg.TurnstileSecretKey) != "" {
+		ok, err := verifyTurnstile(s.cfg.TurnstileSecretKey, body.TurnstileToken, ip)
+		if err != nil {
+			switch {
+			case errors.Is(err, errTurnstileMissing), errors.Is(err, errTurnstileFailed):
+				response.Err(w, http.StatusBadRequest, "Captcha verification failed.", "ERR_CAPTCHA")
+			case errors.Is(err, errTurnstileNotConfigured):
+				response.Err(w, http.StatusServiceUnavailable, "Captcha is not configured.", "ERR_UNAVAILABLE")
+			default:
+				response.Err(w, http.StatusBadGateway, "Captcha verification error.", "ERR_CAPTCHA")
+			}
+			return
 		}
-		return
-	}
-	if !ok {
-		response.Err(w, http.StatusBadRequest, "Captcha verification failed.", "ERR_CAPTCHA")
-		return
+		if !ok {
+			response.Err(w, http.StatusBadRequest, "Captcha verification failed.", "ERR_CAPTCHA")
+			return
+		}
 	}
 
 	ctx := r.Context()
