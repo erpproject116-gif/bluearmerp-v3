@@ -1,0 +1,53 @@
+partner_code,partner_kind,company_name,customer_type,contact_name,tin,vat_registered,payment_terms_days,credit_limit,home_branch,barangay,city,mobile,email,payer_profile,zero_rated,status
+C0001,customer,Lito's Store - Agus,Sari-sari store,Kuya Lito,999-526-418-00000,false,15,8000,LLC,Agus,Lapu-Lapu City,+63 917 555 2001,c1@customer.demo.example,on_time,false,active
+C0002,customer,Inday's Store - Looc,Sari-sari store,Manang Inday,999-344-566-00000,false,15,8000,MND,Looc,Mandaue City,+63 917 555 2002,c2@customer.demo.example,partial,false,active
+C0003,customer,Pido's Store - Guadalupe,Sari-sari store,Tatay Pido,,false,15,8000,CEB,Guadalupe,Cebu City,+63 917 555 2003,c3@customer.demo.example,on_time,false,active
+C0004,customer,Weng's Store - Tipolo,Sari-sari store,Ate Weng,,false,15,8000,MND,Tipolo,Mandaue City,+63 917 555 2004,c4@customer.demo.example,on_time,false,active
+C0005,customer,Lory's Store - Agus,Sari-sari store,Tita Lory,,false,15,8000,LLC,Agus,Lapu-Lapu City,+63 917 555 2005,c5@customer.demo.example,on_time,false,active
+C0006,customer,Inday's Store - Gun-ob,Sari-sari store,Manang Inday,,false,15,8000,LLC,Gun-ob,Lapu-Lapu City,+63 917 555 2006,c6@customer.demo.example,on_time,false,active
+C0007,customer,Ben's Store - Lahug,Sari-sari store,Mang Ben,999-335-453-00000,false,15,8000,CEB,Lahug,Cebu City,+63 917 555 2007,c7@customer.demo.example,partial,false,active
+C0008,customer,Weng's Store - Pajo,Sari-sari store,Ate Weng,,false,15,8000,LLC,Pajo,Lapu-Lapu City,+63 917 555 2008,c8@customer.demo.example,on_time,false,active
+C0009,customer,Joy's Store - Tipolo,Sari-sari store,Ate Joy,,false,15,8000,MND,Tipolo,Mandaue City,+63 917 555 2009,c9@customer.demo.example,on_time,false,active
+C0010,customer,Lito's Store - Bakilid,Sari-sari store,Kuya Lito,,false,15,8000,MND,Bakilid,Mandaue City,+63 917 555 2010,c10@customer.demo.example,late_45,false,active
+C0011,customer,Inday's Store - Looc,Sari-sari store,Manang Inday,,false,15,8000,MND,Looc,Mandaue City,+63 917 555 2011,c11@customer.demo.example,on_time,false,active
+C0012,customer,Nena's Store - Apas,Sari-sari store,Aling Nena,999-373-443-00000,false,15,8000,CEB,Apas,Cebu City,+63 917 555 2012,c12@customer.demo.example,on_time,false,active
+C0013,customer,Ben's Store - Gun-ob,Sari-sari store,Mang Ben,,false,15,8000,LLC,Gun-ob,Lapu-Lapu City,+63 917 555 2013,c13@customer.demo.example,on_time,false,active
+C0014,customer,Weng's Store - Subangdaku,Sari-sari store,Ate Weng,,false,15,8000,MND,Subangdaku,Mandaue City,+63 917 555 2014,c14@customer.demo.example,on_time,false,active
+C0015,customer,Cora's Store - Tisa,Sari-sari store,Nanay Cora,,false,15,8000,CEB,Tisa,Cebu City,+63 917 555 2015,c15@customer.demo.example,on_time,false,active
+C0016,customer,Lory's Store - Apas,Sari-sari store,Tita Lory,,false,15,8000,CEB,Apas,Cebu City,+63 917 555 2016,c16@customer.demo.example,on_time,false,active
+C0017,customer,Cora's Store - Marigondon,Sari-sari store,Nanay Cora,999-493-749-00000,false,15,8000,LLC,Marigondon,Lapu-Lapu City,+63 917 555 2017,c17@customer.demo.example,late_15,false,active
+C0018,customer,Inday's Store - Apas,Sari-sari store,Manang Inday,,false,15,8000,CEB,Apas,Cebu City,+63 917 555 2018,c18@customer.demo.example,late_15,false,active
+C0019,customer,Pido's Store - Gun-ob,Sari-sari store,Tatay Pido,999-131-722-00000,false,15,8000,LLC,Gun-ob,Lapu-Lapu City,+63 917 555 2019,c19@customer.demo.example,late_15,false,active
+C0020,customer,Nena's Store - Guadalupe,Sari-sari store,Aling Nena,,false,15,8000,CEB,Guadalupe,Cebu City,+63 917 555 2020,c20@customer.demo.example,late_45,false,active
+C0021,customer,Inday's Store - Marigondon,Sari-sari store,Manang Inday,999-771-306-00000,false,15,8000,LLC,Marigondon,Lapu-Lapu City,+63 917 555 2021,c21@customer.demo.example,late_15,false,active
+C0022,customer,Lito's Store - Banilad,Sari-sari store,Kuya Lito,999-395-108-00000,false,15,8000,MND,Banilad,Mandaue City,+63 917 555 2022,c22@customer.demo.example,on_time,false,active
+C0023,customer,Jojo's Store - Banilad,Sari-sari store,Kuya Jojo,,false,15,8000,CEB,Banilad,Cebu City,+63 917 555 2023,c23@customer.demo.example,on_time,false,active
+C0024,customer,Ben's Store - Basak,Sari-sari store,Mang Ben,,false,15,8000,LLC,Basak,Lapu-Lapu City,+63 917 555 2024,c24@customer.demo.example,on_time,false,active
+C0025,customer,Nena's Store - Marigondon,Sari-sari store,Aling Nena,,false,15,8000,LLC,Marigondon,Lapu-Lapu City,+63 917 555 2025,c25@customer.demo.example,partial,false,active
+C0026,customer,Cora's Store - Talamban,Sari-sari store,Nanay Cora,,false,15,8000,CEB,Talamban,Cebu City,+63 917 555 2026,c26@customer.demo.example,on_time,false,active
+C0027,customer,Weng's Store - Subangdaku,Sari-sari store,Ate Weng,999-749-380-00000,false,15,8000,MND,Subangdaku,Mandaue City,+63 917 555 2027,c27@customer.demo.example,late_15,false,active
+C0028,customer,Joy's Store - Looc,Sari-sari store,Ate Joy,,false,15,8000,MND,Looc,Mandaue City,+63 917 555 2028,c28@customer.demo.example,partial,false,active
+C0029,customer,Jojo's Store - Bakilid,Sari-sari store,Kuya Jojo,,false,15,8000,MND,Bakilid,Mandaue City,+63 917 555 2029,c29@customer.demo.example,late_15,false,active
+C0030,customer,Nena's Store - Looc,Sari-sari store,Aling Nena,,false,15,8000,MND,Looc,Mandaue City,+63 917 555 2030,c30@customer.demo.example,on_time,false,active
+C0031,customer,Kusina ni Inday (Pusok),Carinderia,Manang Inday,999-659-241-00000,false,7,5000,LLC,Pusok,Lapu-Lapu City,+63 917 555 2031,c31@customer.demo.example,on_time,false,active
+C0032,customer,Kusina ni Joy (Lahug),Carinderia,Ate Joy,999-144-631-00000,false,7,5000,CEB,Lahug,Cebu City,+63 917 555 2032,c32@customer.demo.example,on_time,false,active
+C0033,customer,Kusina ni Lory (Talamban),Carinderia,Tita Lory,999-310-698-00000,false,7,5000,CEB,Talamban,Cebu City,+63 917 555 2033,c33@customer.demo.example,on_time,false,active
+C0034,customer,Kusina ni Lito (Bakilid),Carinderia,Kuya Lito,999-709-826-00000,false,7,5000,MND,Bakilid,Mandaue City,+63 917 555 2034,c34@customer.demo.example,partial,false,active
+C0035,customer,Kusina ni Pido (Kasambagan),Carinderia,Tatay Pido,999-109-414-00000,false,7,5000,CEB,Kasambagan,Cebu City,+63 917 555 2035,c35@customer.demo.example,partial,false,active
+C0036,customer,Kusina ni Joy (Tipolo),Carinderia,Ate Joy,999-891-405-00000,false,7,5000,MND,Tipolo,Mandaue City,+63 917 555 2036,c36@customer.demo.example,late_15,false,active
+C0037,customer,Kusina ni Inday (Subangdaku),Carinderia,Manang Inday,999-637-435-00000,false,7,5000,MND,Subangdaku,Mandaue City,+63 917 555 2037,c37@customer.demo.example,on_time,false,active
+C0038,customer,Kusina ni Nena (Basak),Carinderia,Aling Nena,999-235-707-00000,false,7,5000,LLC,Basak,Lapu-Lapu City,+63 917 555 2038,c38@customer.demo.example,partial,false,active
+C0039,customer,Kusina ni Inday (Banilad),Carinderia,Manang Inday,999-931-458-00000,false,7,5000,CEB,Banilad,Cebu City,+63 917 555 2039,c39@customer.demo.example,late_15,false,active
+C0040,customer,Kusina ni Pido (Subangdaku),Carinderia,Tatay Pido,999-337-481-00000,false,7,5000,MND,Subangdaku,Mandaue City,+63 917 555 2040,c40@customer.demo.example,on_time,false,active
+C0041,customer,Looc Learning Center Canteen,School canteen,Kuya Lito,999-203-774-00000,false,30,25000,MND,Looc,Mandaue City,+63 917 555 2041,c41@customer.demo.example,on_time,false,active
+C0042,customer,Agus Learning Center Canteen,School canteen,Aling Nena,999-795-289-00000,false,30,25000,LLC,Agus,Lapu-Lapu City,+63 917 555 2042,c42@customer.demo.example,on_time,false,active
+C0043,customer,Gun-ob Learning Center Canteen,School canteen,Kuya Lito,999-780-284-00000,false,30,25000,LLC,Gun-ob,Lapu-Lapu City,+63 917 555 2043,c43@customer.demo.example,on_time,false,active
+C0044,customer,Banilad Learning Center Canteen,School canteen,Manang Inday,999-648-969-00000,false,30,25000,MND,Banilad,Mandaue City,+63 917 555 2044,c44@customer.demo.example,late_15,false,active
+C0045,customer,Gun-ob Pension House,Small hotel / pension,Mang Ben,999-925-185-00000,true,30,40000,LLC,Gun-ob,Lapu-Lapu City,+63 917 555 2045,c45@customer.demo.example,late_45,false,active
+C0046,customer,Banilad Pension House,Small hotel / pension,Ate Weng,999-987-237-00000,true,30,40000,MND,Banilad,Mandaue City,+63 917 555 2046,c46@customer.demo.example,on_time,false,active
+C0047,customer,Lahug Pension House,Small hotel / pension,Nanay Cora,999-272-482-00000,true,30,40000,CEB,Lahug,Cebu City,+63 917 555 2047,c47@customer.demo.example,late_15,false,active
+C0048,customer,Tisa Business Center Pantry,Office pantry,Tita Lory,999-323-902-00000,true,30,15000,CEB,Tisa,Cebu City,+63 917 555 2048,c48@customer.demo.example,partial,false,active
+C0049,customer,Bakilid Business Center Pantry,Office pantry,Manang Inday,999-969-238-00000,true,30,15000,MND,Bakilid,Mandaue City,+63 917 555 2049,c49@customer.demo.example,on_time,false,active
+C0050,customer,Looc Business Center Pantry,Office pantry,Nanay Cora,999-870-670-00000,true,30,15000,MND,Looc,Mandaue City,+63 917 555 2050,c50@customer.demo.example,on_time,false,active
+C9001,customer,"Mactan Export Garments Inc. (ecozone, zero-rated sample)",Ecozone exporter,Purchasing Dept.,999-118-554-00000,true,30,60000,LLC,Ibo,Lapu-Lapu City,+63 917 555 0190,purchasing@customer.demo.example,on_time,true,active
+C0000,customer,Walk-in Customer,Walk-in,,,false,0,0,,,,,,cash,false,active

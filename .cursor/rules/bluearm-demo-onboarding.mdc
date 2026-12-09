@@ -1,0 +1,44 @@
+---
+description: Hard rules for the BluearmERP demo, trial and sample-data work. Always apply.
+globs:
+alwaysApply: true
+---
+# BluearmERP demo, trial and sample-data rules
+
+## Stack facts (verified in the repo)
+- Web: SolidJS 1.9 + @solidjs/router + @tanstack/solid-query + Tailwind v4 in `web/`. **Not React.** Do not import from "react".
+- API: Go (chi, pgx) in `api/`. Server entry is `api/cmd/server/main.go`. Migrations are forward-only SQL in `api/migrations/NNN_name.sql`, applied by `go run ./cmd/migrate` (flags `-dry-run`, `-check`).
+- Auth: Supabase JWT, validated in `api/internal/platform/auth`.
+- Tests: `cd api && go test ./...`; `cd web && npm test` (vitest), `npx tsc -b`, `npm run build`, `npx playwright test`.
+
+## Never
+- Never read, write, seed, purge or verify data in a tenant that is not the target demo or trial tenant. Never rely on the `DEMO000/BLUEARM` fallback in `api/internal/modules/demodata/sql/*.sql`. Raise an error when the target is missing.
+- Never touch the tenant whose `company_code` equals `DEMO_LEADGEN_TENANT_CODE` or `CMS_PUBLIC_TENANT_CODE` (`api/internal/platform/config/config.go`).
+- Never read or write a table listed in `api/internal/modules/sampledata/tables.go` (`TaggedTables`) through a connection that bypasses the sample guard (`api/internal/platform/samplescope`, the `bluearm_app` role). No per-screen sample filters. A request sees one world: real (default) or sample.
+- Sample rows never appear in real reports, exports, dashboards, aging, valuation, payroll remittances, tax/BIR files or outbound messages. Real rows never link to sample rows (error `SMP01`).
+- Sample documents use the `SMP-` number series (`smp:` counters). Never touch real number sequences from sample code.
+- Only owner or admin (`settings.sample_data`) may load or remove sample data; both actions go to the audit log (`audit.LogSync`).
+- Booking text, links and buttons render only when `bookingCtaVisible()` is true (flag `VITE_BOOKING_CTA_ENABLED` plus a configured https link). Default: hidden.
+- Never insert `fin_journal_entries` or `fin_journal_entry_lines` directly. Use the app's posting code (`api/internal/platform/invoicejournal`, `api/internal/platform/inventorygl`, `api/internal/modules/sales/sales_invoice_sync.go`, `api/internal/modules/hr/payroll.go`).
+- Never set `inv_item_location_balances.qty_on_hand` directly in new code. Derive it from `inv_stock_movements` through the inventory code.
+- Never ship credentials, default passwords or secrets in `web/` code or `.env.example`.
+- Never send outbound email, SMS or webhooks from `is_demo` tenants or sample data.
+- Never run migrations or seeds against production. Use local docker-compose (`docker-compose.yml`, Postgres on port 54322) or a staging project.
+- Never weaken an existing safety check, permission or test to make a phase pass. Stop and report instead.
+
+## Copy rules (any text a visitor or user sees)
+- Plain everyday words. No jargon such as "tenant", "GL mapping", "Load Slip", "AP/AR" or "order-to-cash" in demo, trial or onboarding screens.
+- No client counts, no customer quotes or testimonials, no pricing, no BIR CAS/EIS certification or "compliant" claims, no per-branch P&L claims.
+- One brand name: BluearmERP. The only sales call to action is "Book a free consultation", and it is hidden unless the booking flag is on and `VITE_BOOKING_URL` is set.
+- Taglish lines: new or substantive ones need review by John or the product owner; trivial edits are optional (see P08).
+- All sample names and IDs are fictional and fake-looking: TIN `999-...`, emails `@*.demo.example`, mobiles `+63 917 555 xxxx`.
+
+## Dates and money
+- "Today" is the Asia/Manila date: `(now() at time zone 'Asia/Manila')::date` in SQL, `time.Now().In(manila)` in Go. Never `current_date` on a UTC server.
+- VAT 12%: `net = round(price / 1.12, 2)`, `vat = price - net`, rounded per line. VAT-exempt and zero-rated are separate tax codes.
+- Money is 2 decimals. Ledger ties are checked to 0.00.
+
+## Working style
+- One phase per branch and PR. Before coding, run the phase's "Confirm first" list and write the answers in the PR description.
+- If a confirm-first answer contradicts the prompt, stop and report it. Do not improvise.
+- Keep diffs scoped to the files the phase names. A new file is fine when the phase says so.

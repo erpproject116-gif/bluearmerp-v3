@@ -1,0 +1,30 @@
+entity,table(s),standard_target,notes
+Branches + warehouse,inv_locations,5,3 stores + 1 warehouse + 1 in-transit
+Product categories,inv_item_categories,12,
+Products,inv_items,79,master/products.csv; 'large' tier may add variants to ~200
+Suppliers,inv_partners (vendor),13,1 inactive
+Customers,inv_partners (customer),52,50 credit + walk-in + zero-rated ecozone exporter
+Employees,hr_employees,26,1 resigned
+Users (personas),users + tenant_roles,5,"owner, bookkeeper, 1 branch manager, cashier, stock clerk (login-less personas for demo)"
+Quotations,quo_quotations,180,12 months; 30% converted
+Sales orders,so_sales_orders,150,
+B2B sales invoices,sa_sales,1400,"12 months, December x1.45"
+POS tickets (detailed),sa_sales + pos_tenders,4500,"last 60 days, ~25/branch/day"
+POS daily summaries,sa_sales,900,older months: one summary invoice per branch per day
+POS shifts,pos_sessions,540,last 60 days x 3 branches x 3 shifts... reduce to 2/day if slow
+Official receipts,fin_official_receipts,1250,incl. partial payments
+Purchase requests,pr_purchase_requests,120,3 waiting approval
+Purchase orders,po_purchase_orders,220,every status represented
+Goods receipts,gr_goods_receipts,200,
+Supplier invoices,fin_supplier_invoices,200,
+Payment vouchers,fin_payment_vouchers,170,
+Expenses,fin_expenses,140,"rent, utilities, fuel, supplies"
+Stock transfers,inv_stock_entries,160,2 in transit today
+Sales returns / credit notes,sr_sales_returns / fin_credit_notes,35,
+Purchase returns,prt_purchase_returns,10,
+Voided POS tickets,sa_sales (void),25,
+Payroll periods,hr_pay_periods,24,"semi-monthly, 12 months + 13th month special run"
+Payslips,hr_payslips,600,
+Journal entries,fin_journal_entries,8500,"produced by posting code, never inserted directly"
+Approvals waiting,approval_requests,4,"PO, stock adjustment, expense, credit limit"
+CRM leads / opportunities,crm_leads / crm_opportunities,40,

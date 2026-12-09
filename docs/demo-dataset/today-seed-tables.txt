@@ -1,0 +1,222 @@
+﻿=== api\internal\modules\demodata\sql\purge-demo-data.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\purge-demo-masters.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\reset-demo-po-gr-open.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\seed-demo-base-config.sql ===
+insert into public.quo_currencies
+insert into public.quo_tax_types
+insert into public.tenant_code_sequences
+
+=== api\internal\modules\demodata\sql\seed-demo-comms.sql ===
+insert into public.chat_channel_members
+insert into public.chat_channels
+insert into public.chat_message_links
+insert into public.chat_messages
+insert into public.com_email_templates
+insert into public.com_mail_messages
+insert into public.com_sent_messages
+insert into public.com_thread_links
+insert into public.tenant_modules
+
+=== api\internal\modules\demodata\sql\seed-demo-copy.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\seed-demo-crm.sql ===
+insert into public.crm_alert_rules
+insert into public.crm_follow_up_tasks
+insert into public.crm_notifications
+insert into public.crm_warranty_assets
+insert into public.inv_item_location_balances
+
+=== api\internal\modules\demodata\sql\seed-demo-dashboard.sql ===
+insert into public.inv_item_location_balances
+
+=== api\internal\modules\demodata\sql\seed-demo-finance-ap.sql ===
+insert into public.fin_payment_applications
+insert into public.fin_payment_vouchers
+insert into public.fin_supplier_invoice_lines
+insert into public.fin_supplier_invoices
+insert into public.gr_goods_receipt_slip_lines
+insert into public.tenant_daily_sequences
+
+=== api\internal\modules\demodata\sql\seed-demo-finance.sql ===
+insert into public.fin_bank_accounts
+insert into public.fin_bank_statement_lines
+insert into public.fin_official_receipts
+insert into public.fin_receipt_applications
+insert into public.fin_receipt_journal_lines
+insert into public.tenant_daily_sequences
+
+=== api\internal\modules\demodata\sql\seed-demo-golden-scenarios.sql ===
+insert into public.dr_delivery_receipt_lines
+insert into public.dr_delivery_receipts
+insert into public.gr_goods_receipt_line_lots
+insert into public.gr_goods_receipt_lines
+insert into public.gr_goods_receipt_serials
+insert into public.gr_goods_receipts
+insert into public.inv_item_location_balances
+insert into public.inv_lot_batches
+insert into public.inv_serial_events
+insert into public.inv_serial_unit_sales_lines
+insert into public.inv_serial_units
+insert into public.inv_stock_movements
+insert into public.po_purchase_order_lines
+insert into public.po_purchase_orders
+insert into public.pr_approvals
+insert into public.pr_purchase_request_lines
+insert into public.pr_purchase_request_slip_lines
+insert into public.pr_purchase_requests
+insert into public.sa_sales
+insert into public.sa_sales_lines
+insert into public.so_sales_order_lines
+insert into public.so_sales_order_release_lines
+insert into public.so_sales_order_slip_lines
+insert into public.so_sales_orders
+
+=== api\internal\modules\demodata\sql\seed-demo-inventory.sql ===
+insert into public.inv_departments
+insert into public.inv_item_location_balances
+insert into public.inv_items
+insert into public.inv_locations
+insert into public.inv_partners
+insert into public.inv_projects
+insert into public.inv_repair_order_lines
+insert into public.inv_repair_orders
+insert into public.tenant_code_sequences
+
+=== api\internal\modules\demodata\sql\seed-demo-operations.sql ===
+insert into public.inv_projects
+insert into public.job_cost_projects
+insert into public.tenant_modules
+insert into public.wm_automation_rules
+insert into public.wm_columns
+insert into public.wm_dashboard_widgets
+insert into public.wm_dashboards
+insert into public.wm_work_items
+insert into public.wm_workspaces
+
+=== api\internal\modules\demodata\sql\seed-demo-po-gr-open.sql ===
+insert into public.gr_goods_receipt_lines
+insert into public.gr_goods_receipt_serials
+insert into public.gr_goods_receipts
+insert into public.inv_item_location_balances
+insert into public.inv_serial_events
+insert into public.inv_serial_units
+insert into public.po_purchase_order_lines
+insert into public.po_purchase_orders
+insert into public.pr_purchase_request_lines
+insert into public.pr_purchase_request_slip_lines
+insert into public.pr_purchase_requests
+
+=== api\internal\modules\demodata\sql\seed-demo-purchase-requests.sql ===
+insert into public.pr_purchase_request_lines
+insert into public.pr_purchase_requests
+
+=== api\internal\modules\demodata\sql\seed-demo-quotations.sql ===
+insert into public.quo_quotation_lines
+insert into public.quo_quotation_slip_lines
+insert into public.quo_quotations
+insert into public.tenant_daily_sequences
+
+=== api\internal\modules\demodata\sql\seed-demo-sales-orders.sql ===
+insert into public.inv_stock_movements
+insert into public.quo_quotation_slip_lines
+insert into public.so_sales_order_lines
+insert into public.so_sales_order_release_lines
+insert into public.so_sales_orders
+insert into public.tenant_daily_sequences
+
+=== api\internal\modules\demodata\sql\seed-demo-sales.sql ===
+insert into public.sa_collective_invoice_sales
+insert into public.sa_collective_invoices
+insert into public.sa_sales
+insert into public.sa_sales_lines
+insert into public.so_sales_order_slip_lines
+insert into public.tenant_daily_sequences
+
+=== api\internal\modules\demodata\sql\verify-demo-full-chain.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\verify-demo-reconciliation.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\pharmacy\seed-demo-copy.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\pharmacy\seed-demo-inventory.sql ===
+insert into public.inv_departments
+insert into public.inv_item_location_balances
+insert into public.inv_items
+insert into public.inv_locations
+insert into public.inv_partners
+insert into public.inv_projects
+insert into public.inv_repair_order_lines
+insert into public.inv_repair_orders
+insert into public.tenant_code_sequences
+
+=== api\internal\modules\demodata\sql\restaurant\seed-demo-copy.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\restaurant\seed-demo-inventory.sql ===
+insert into public.inv_departments
+insert into public.inv_item_location_balances
+insert into public.inv_items
+insert into public.inv_locations
+insert into public.inv_partners
+insert into public.inv_projects
+insert into public.inv_repair_order_lines
+insert into public.inv_repair_orders
+insert into public.tenant_code_sequences
+
+=== api\internal\modules\demodata\sql\retail\seed-demo-copy.sql ===
+(no inserts)
+
+=== api\internal\modules\demodata\sql\retail\seed-demo-inventory.sql ===
+insert into public.inv_departments
+insert into public.inv_item_location_balances
+insert into public.inv_items
+insert into public.inv_locations
+insert into public.inv_partners
+insert into public.inv_projects
+insert into public.inv_repair_order_lines
+insert into public.inv_repair_orders
+insert into public.tenant_code_sequences
+
+=== demodata/sql vs scripts/ ===
+DIFFERS: purge-demo-data.sql
+ONLY_IN_DEMODATA: purge-demo-masters.sql
+IDENTICAL: reset-demo-po-gr-open.sql
+ONLY_IN_DEMODATA: seed-demo-base-config.sql
+ONLY_IN_DEMODATA: seed-demo-comms.sql
+ONLY_IN_DEMODATA: seed-demo-copy.sql
+IDENTICAL: seed-demo-crm.sql
+DIFFERS: seed-demo-dashboard.sql
+DIFFERS: seed-demo-finance-ap.sql
+DIFFERS: seed-demo-finance.sql
+DIFFERS: seed-demo-golden-scenarios.sql
+DIFFERS: seed-demo-inventory.sql
+ONLY_IN_DEMODATA: seed-demo-operations.sql
+DIFFERS: seed-demo-po-gr-open.sql
+IDENTICAL: seed-demo-purchase-requests.sql
+IDENTICAL: seed-demo-quotations.sql
+IDENTICAL: seed-demo-sales-orders.sql
+IDENTICAL: seed-demo-sales.sql
+DIFFERS: verify-demo-full-chain.sql
+ONLY_IN_DEMODATA: verify-demo-reconciliation.sql
+ONLY_IN_SCRIPTS: link-demo-auth-user.sql
+ONLY_IN_SCRIPTS: seed-demo-full-chain.sql
+ONLY_IN_SCRIPTS: seed-demo-golden-s13-perishable.sql
+ONLY_IN_SCRIPTS: seed-demo-golden-s14-s16-production.sql
+ONLY_IN_SCRIPTS: seed-demo-golden-s17-meat-cut.sql
+ONLY_IN_SCRIPTS: seed-demo-items-export.sql
+ONLY_IN_SCRIPTS: seed-demo-quotations-export.sql
+ONLY_IN_SCRIPTS: seed-demo-sales-orders-export.sql
+ONLY_IN_SCRIPTS: seed-demo-serial-lot.sql
+ONLY_IN_SCRIPTS: verify-demo-inventory.sql
+ONLY_IN_SCRIPTS: verify-demo-po-gr-open.sql
+ONLY_IN_SCRIPTS: verify-demo-quotations.sql
