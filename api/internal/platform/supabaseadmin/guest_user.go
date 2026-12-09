@@ -41,7 +41,8 @@ func CreateGuestAuthUser(ctx context.Context) (userID, email, password string, e
 	if _, err := rand.Read(idBytes); err != nil {
 		return "", "", "", err
 	}
-	email = fmt.Sprintf("guest-%x@guest.demo.example", idBytes)
+	// Use a stable private-use domain; reserved TLDs like .example are often rejected by Auth.
+	email = fmt.Sprintf("guest-%x@guest.bluearm.local", idBytes)
 	pw, err := randomPassword(32)
 	if err != nil {
 		return "", "", "", err

@@ -69,6 +69,10 @@ upsert_env GUEST_SESSION_MODE server
 upsert_env GUEST_POOL_SIZE 5
 upsert_env GUEST_POOL_GLOBAL_CAP_HR 60
 upsert_env GUEST_POOL_INDUSTRY retail
+if ! grep -q '^DEMO_JOB_SECRET=.' "$ENV_FILE"; then
+  upsert_env DEMO_JOB_SECRET "$(openssl rand -hex 24)"
+  echo "Generated DEMO_JOB_SECRET (was missing)"
+fi
 cp -f "$ENV_FILE" "$ENV_BAK"
 echo "Guest demo flags upserted into $ENV_FILE (SAMPLE_GUARD_ENABLED=false)"
 

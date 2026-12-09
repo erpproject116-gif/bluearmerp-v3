@@ -99,6 +99,7 @@ func (s *service) postGuest(w http.ResponseWriter, r *http.Request) {
 	default: // server
 		uid, guestEmail, password, err := supabaseadmin.CreateGuestAuthUser(ctx)
 		if err != nil {
+			logGuestMetric("guest_auth_create_failed", map[string]any{"ip": ip, "err": err.Error()})
 			response.Err(w, http.StatusServiceUnavailable, "Could not start practice session.", "ERR_UNAVAILABLE")
 			return
 		}
@@ -106,6 +107,7 @@ func (s *service) postGuest(w http.ResponseWriter, r *http.Request) {
 		email = guestEmail
 		tokens, err = supabaseadmin.SignInWithPassword(ctx, email, password)
 		if err != nil {
+			logGuestMetric("guest_auth_signin_failed", map[string]any{"ip": ip, "err": err.Error()})
 			_ = supabaseadmin.DeleteAuthUser(ctx, authUserID)
 			response.Err(w, http.StatusServiceUnavailable, "Could not start practice session.", "ERR_UNAVAILABLE")
 			return
