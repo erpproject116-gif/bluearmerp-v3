@@ -7,8 +7,8 @@ const DEFAULT_HERO_BODY =
   "Inventory, sales, purchasing, and finance on the same live data—built for Philippine teams who need control without legacy ERP overhead.";
 
 const DEFAULT_TRUST_POINTS = [
-  "Tenant-isolated workspaces with role-based access",
-  "BIR-aware finance, withholding, and audit trails",
+  "Your own private practice store. Nobody else can see it.",
+  "Plain finance and stock tools your team can learn quickly",
   "Spreadsheet-fast entry your operations team expects",
 ];
 
@@ -60,9 +60,7 @@ export const AuthShell: ParentComponent<Props> = (props) => {
         </div>
 
         <div class="max-w-lg">
-          <p class="text-xs font-semibold uppercase tracking-widest text-brand-200/90">
-            Trusted by growing Philippine businesses
-          </p>
+          <p class="text-xs font-semibold uppercase tracking-widest text-brand-200/90">BluearmERP</p>
           <h2 class="mt-3 text-3xl font-semibold leading-tight tracking-tight">
             {props.heroTitle ?? DEFAULT_HERO_TITLE}
           </h2>

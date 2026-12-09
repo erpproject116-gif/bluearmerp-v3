@@ -1,5 +1,6 @@
 import { A } from "@solidjs/router";
 import { Show, createSignal } from "solid-js";
+import { t, demoCopy } from "./demoCopy";
 import { useAuth } from "./auth-context";
 import { isGuestPracticeWorkspace } from "./guestWorkspace";
 
@@ -40,7 +41,7 @@ export function DemoTenantBanner() {
               when={isGuest()}
               fallback={
                 <>
-                  This is a practice store. Click anything. Nothing here is real.{" "}
+                  {t(demoCopy.banner.practice)}{" "}
                   <A href="/welcome" class="font-semibold text-sky-800 underline hover:text-sky-950">
                     Start a free 14-day trial
                   </A>

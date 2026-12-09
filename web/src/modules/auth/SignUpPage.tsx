@@ -5,6 +5,7 @@ import { useAuth } from "../../shared/auth-context";
 import { AuthAlert, AuthShell, authInputClass } from "./AuthShell";
 import { authRedirectUrl } from "./authRedirect";
 import { GoogleAuthButton } from "./GoogleAuthButton";
+import { DemoLocaleSwitch } from "../../shared/DemoLocaleSwitch";
 
 export default function SignUpPage() {
   const navigate = useNavigate();
@@ -87,12 +88,15 @@ export default function SignUpPage() {
         "Your own records are never mixed into sample data",
       ]}
       footer={
-        <p class="mt-8 text-xs text-text-secondary">
-          Already have an account?{" "}
-          <button type="button" class="font-medium text-brand-600 hover:underline" onClick={() => navigate("/signin")}>
-            Sign in
-          </button>
-        </p>
+        <div class="mt-8 space-y-4">
+          <DemoLocaleSwitch class="self-start" />
+          <p class="text-xs text-text-secondary">
+            Already have an account?{" "}
+            <button type="button" class="font-medium text-brand-600 hover:underline" onClick={() => navigate("/signin")}>
+              Sign in
+            </button>
+          </p>
+        </div>
       }
       >
         <Show

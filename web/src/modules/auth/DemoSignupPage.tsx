@@ -4,6 +4,8 @@ import { apiFetch, supabase, supabaseConfigured } from "../../shared/api";
 import { setActiveTenantId } from "../../shared/activeContext";
 import { useAuth } from "../../shared/auth-context";
 import { DEFAULT_BRAND_LOGO_URL } from "../../shared/branding/defaults";
+import { DemoLocaleSwitch } from "../../shared/DemoLocaleSwitch";
+import { demoCopy, t } from "../../shared/demoCopy";
 import { TryGuestDemoButton } from "./TryGuestDemoButton";
 
 type DemoTemplate = {
@@ -205,11 +207,14 @@ export default function DemoSignupPage() {
             </div>
           </div>
 
-          <h1 class="text-2xl font-semibold text-text-primary">
-            <Show when={step() === "form"} fallback="Verify your email">
-              Start your free demo
-            </Show>
-          </h1>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h1 class="text-2xl font-semibold text-text-primary">
+              <Show when={step() === "form"} fallback="Verify your email">
+                {t(demoCopy.signIn.title)}
+              </Show>
+            </h1>
+            <DemoLocaleSwitch />
+          </div>
           <p class="mt-2 text-sm text-text-secondary">
             <Show
               when={step() === "form"}
@@ -305,7 +310,7 @@ export default function DemoSignupPage() {
                 disabled={loading()}
                 class="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
               >
-                {loading() ? "Sending code…" : "Send me the code"}
+                {loading() ? "Sending code…" : t(demoCopy.signIn.sendCode)}
               </button>
             </form>
           </Show>
@@ -313,7 +318,7 @@ export default function DemoSignupPage() {
           <Show when={step() === "verify"}>
             <form class="mt-8 space-y-4" onSubmit={(e) => void verifyCode(e)}>
               <p class="text-xs text-text-secondary">
-                Did not get it? Check your spam or promotions folder — the code often lands there.
+                {t(demoCopy.signIn.spamHint)}
               </p>
               <div>
                 <label class="mb-1 block text-sm font-medium text-text-primary">6-digit code</label>
