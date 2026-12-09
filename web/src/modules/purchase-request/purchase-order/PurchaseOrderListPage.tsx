@@ -327,6 +327,8 @@ export default function PurchaseOrderListPage() {
   });
 
   const selectedIds = createMemo(() => {
+    const checked = lifecycle.selectedIds();
+    if (checked.length > 0) return checked;
     const id = selectedId();
     return id != null ? [id] : [];
   });
@@ -611,7 +613,7 @@ export default function PurchaseOrderListPage() {
           <div class="flex flex-wrap items-end gap-2">
             <GenerateOtherSlipsMenu
               sourceEntity="purchase_order"
-              targets={[{ label: "Purchase (from posted GRs)", targetEntity: "supplier_invoice" }]}
+              targets={[{ label: "Purchase Receive", targetEntity: "supplier_invoice" }]}
               selectedIds={selectedIds}
               onSuccess={(result) => {
                 invalidate();

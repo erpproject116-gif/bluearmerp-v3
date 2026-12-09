@@ -243,42 +243,63 @@ func generateSupplierInvoiceFromGR(ctx context.Context, pool *pgxpool.Pool, tu a
 func generateSupplierInvoiceFromPO(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, poIDs []int64) ([]int64, error) {
 	var out []int64
 	for _, poID := range poIDs {
-		rows, err := pool.Query(ctx, `
-			select id from public.gr_goods_receipts
-			where tenant_id = $1 and purchase_order_id = $2 and status = 'posted'
-			order by id`, tu.TenantID, poID)
-		if err != nil {
-			return out, fmt.Errorf("PO %d: %w", poID, err)
-		}
-		var grIDs []int64
-		for rows.Next() {
-			var id int64
-			if err := rows.Scan(&id); err != nil {
-				rows.Close()
-				return out, fmt.Errorf("PO %d: %w", poID, err)
-			}
-			grIDs = append(grIDs, id)
-		}
-		rows.Close()
-		if len(grIDs) == 0 {
-			return out, fmt.Errorf("PO %d: no posted goods receipts to invoice — receive/post GR first", poID)
-		}
-		created := 0
-		for _, grID := range grIDs {
-			invID, err := finance.CreateSupplierInvoiceFromGoodsReceipt(ctx, pool, tu, grID)
-			if err != nil {
-				if fields := finance.ValidationFields(err); fields != nil {
-					// Skip GRs with nothing left to bill; keep going for others.
-					continue
-				}
-				return out, fmt.Errorf("PO %d / GR %d: %w", poID, grID, err)
-			}
+		// Bill-first: create Purchase Receive from open PO residual.
+		invID, err := finance.CreateSupplierInvoiceFromPurchaseOrder(ctx, pool, tu, poID)
+		if err == nil {
 			out = append(out, invID)
-			created++
+			continue
 		}
-		if created == 0 {
-			return out, fmt.Errorf("PO %d: posted GRs have no open qty left to bill", poID)
+		// Already fully received, or GR-before-Bill policy: bill unbilled posted GRs.
+		if created, ferr := generateSupplierInvoiceFromPOGoodsReceipts(ctx, pool, tu, poID); ferr == nil && len(created) > 0 {
+			out = append(out, created...)
+			continue
 		}
+		if fields := finance.ValidationFields(err); fields != nil {
+			for _, msg := range fields {
+				return out, fmt.Errorf("PO %d: %s", poID, msg)
+			}
+		}
+		return out, fmt.Errorf("PO %d: %w", poID, err)
+	}
+	return out, nil
+}
+
+func generateSupplierInvoiceFromPOGoodsReceipts(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, poID int64) ([]int64, error) {
+	rows, err := pool.Query(ctx, `
+		select id from public.gr_goods_receipts
+		where tenant_id = $1 and purchase_order_id = $2 and status = 'posted'
+		order by id`, tu.TenantID, poID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var grIDs []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		grIDs = append(grIDs, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if len(grIDs) == 0 {
+		return nil, fmt.Errorf("no posted goods receipts to invoice — receive/post GR first")
+	}
+	var out []int64
+	for _, grID := range grIDs {
+		invID, err := finance.CreateSupplierInvoiceFromGoodsReceipt(ctx, pool, tu, grID)
+		if err != nil {
+			if fields := finance.ValidationFields(err); fields != nil {
+				continue
+			}
+			return out, fmt.Errorf("GR %d: %w", grID, err)
+		}
+		out = append(out, invID)
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("posted GRs have no open qty left to bill")
 	}
 	return out, nil
 }

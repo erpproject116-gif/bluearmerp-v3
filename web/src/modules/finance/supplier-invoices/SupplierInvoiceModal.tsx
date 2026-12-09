@@ -1304,12 +1304,16 @@ export function SupplierInvoiceModal(props: Props) {
                 .
               </li>
               <li>
+                Here on{" "}
                 <A href="/app/purchases/purchase-receive" class="font-medium text-brand-700 hover:underline">
                   Purchase Receive
-                </A>{" "}
-                — receive qty and scan serials/lots if needed.
+                </A>
+                : <strong>Load Slip → Purchase Order</strong>, set qty, scan serials/lots if needed, then Save.
               </li>
-              <li>Return here → <strong>Load Slip → Bill</strong> → Save.</li>
+              <li>
+                Or from the PO list use <strong>Generate slip → Purchase Receive</strong>. Use Load Slip → Purchase
+                Receive only when billing a prior posted GR (legacy Receive-then-Bill).
+              </li>
             </ol>
           </div>
           <PurchaseRequestLineGrid

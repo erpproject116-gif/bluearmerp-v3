@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -257,6 +258,202 @@ func CreateSupplierInvoiceFromGoodsReceipt(ctx context.Context, pool *pgxpool.Po
 			TenantID:   tu.TenantID,
 		})
 	}
+	return id, nil
+}
+
+var ErrPurchaseOrderNotFound = errors.New("purchase order not found")
+
+// CreateSupplierInvoiceFromPurchaseOrder creates a Purchase Receive (supplier invoice)
+// from open PO receive residual (qty − received). Bill-first: stock posts on insert
+// when serials/lots are complete; otherwise the caller should use Load Slip on New Purchase Receive.
+func CreateSupplierInvoiceFromPurchaseOrder(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, poID int64) (int64, error) {
+	policy, err := processpolicy.Load(ctx, pool, tu.TenantID)
+	if err != nil {
+		return 0, err
+	}
+	if policy.PurchaseRequireGRBeforeSupplierInv {
+		return 0, docflowValidation(map[string]string{
+			"purchase_order_id": "This workspace requires Purchase Receive (GR) before Bill. Post a goods receipt first, or turn off “Require Purchase Receive before Bill” under Process policies.",
+		})
+	}
+
+	var orderDate time.Time
+	var status string
+	var partnerID, currencyID, taxTypeID, locationID int64
+	var picUserID, projectID *int64
+	var picName string
+	var projectName, reference, notes *string
+	var purchaseOrderNo string
+	err = pool.QueryRow(ctx, `
+		select order_date, status, purchase_order_no,
+		  coalesce(partner_id, 0), coalesce(currency_id, 0), coalesce(tax_type_id, 0), coalesce(location_id, 0),
+		  pic_user_id, coalesce(pic_name, ''),
+		  project_id, project_name, reference, notes
+		from public.po_purchase_orders
+		where id = $1 and tenant_id = $2 and deleted_at is null`,
+		poID, tu.TenantID).Scan(
+		&orderDate, &status, &purchaseOrderNo,
+		&partnerID, &currencyID, &taxTypeID, &locationID,
+		&picUserID, &picName,
+		&projectID, &projectName, &reference, &notes,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return 0, ErrPurchaseOrderNotFound
+		}
+		return 0, err
+	}
+	if status == "cancelled" {
+		return 0, docflowValidation(map[string]string{"purchase_order_id": "Cancelled purchase orders cannot be received."})
+	}
+	if partnerID <= 0 || currencyID <= 0 || taxTypeID <= 0 || locationID <= 0 {
+		return 0, docflowValidation(map[string]string{
+			"purchase_order_id": "Purchase order needs vendor, currency, transaction type, and location before Generate slip.",
+		})
+	}
+
+	tt, err := loadTaxCalcType(ctx, pool, tu.TenantID, taxTypeID)
+	if err != nil {
+		return 0, fmt.Errorf("tax type not found: %w", err)
+	}
+
+	rows, err := pool.Query(ctx, `
+		select pol.id, pol.item_id, pol.item_code, pol.item_name, pol.description,
+		  pol.unit_id, coalesce(pol.unit_code, ''),
+		  pol.unit_non_vat::float8, pol.unit_vat_inc::float8,
+		  (pol.qty - coalesce(pol.received_qty, 0))::float8
+		from public.po_purchase_order_lines pol
+		where pol.purchase_order_id = $1
+		  and pol.item_id is not null
+		  and (pol.qty - coalesce(pol.received_qty, 0)) > 0.0001
+		order by pol.line_no`, poID)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+
+	var invLines []supplierInvoiceLineBody
+	for rows.Next() {
+		var poLineID int64
+		var itemID *int64
+		var itemCode, itemName string
+		var description *string
+		var unitID *int64
+		var unitCode string
+		var unitNonVat, unitVatInc, balance float64
+		if err := rows.Scan(&poLineID, &itemID, &itemCode, &itemName, &description,
+			&unitID, &unitCode, &unitNonVat, &unitVatInc, &balance); err != nil {
+			return 0, err
+		}
+		amounts := taxcalc.ComputeLine(tt, unitVatInc, balance, taxcalc.InputVatIncUnit)
+		poLineIDCopy := poLineID
+		invLines = append(invLines, supplierInvoiceLineBody{
+			PurchaseOrderLineID: &poLineIDCopy,
+			ItemID:              itemID,
+			ItemCode:            itemCode,
+			ItemName:            itemName,
+			Description:         description,
+			Qty:                 balance,
+			UnitID:              unitID,
+			UnitCode:            unitCode,
+			UnitNonVat:          unitNonVat,
+			NonVatTotal:         amounts.NonVatTotal,
+			TaxAmount:           amounts.TaxAmount,
+			UnitVatInc:          amounts.UnitVatInc,
+			LineTotal:           amounts.LineTotal,
+		})
+	}
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	if len(invLines) == 0 {
+		return 0, docflowValidation(map[string]string{
+			"lines": "No open quantity left to receive on this purchase order.",
+		})
+	}
+
+	ref := purchaseOrderNo
+	if reference != nil && strings.TrimSpace(*reference) != "" {
+		ref = strings.TrimSpace(*reference)
+	}
+	body := supplierInvoiceBody{
+		InvoiceDate: orderDate.Format("2006-01-02"),
+		TaxTypeID:   taxTypeID,
+		PartnerID:   partnerID,
+		CurrencyID:  currencyID,
+		PicUserID:   picUserID,
+		PicName:     picName,
+		LocationID:  locationID,
+		ProjectID:   projectID,
+		ProjectName: projectName,
+		Reference:   &ref,
+		Notes:       notes,
+		Lines:       invLines,
+	}
+
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback(ctx)
+
+	if errs := validateSupplierInvoiceLines(ctx, tx, tu.TenantID, body.PartnerID, policy, body.Lines); errs != nil {
+		return 0, docflowValidation(errs)
+	}
+
+	subtotal, taxTotal, grandTotal := sumSupplierInvoiceTotals(body.Lines)
+
+	var dateSeq int
+	var invoiceNo string
+	if err := tx.QueryRow(ctx,
+		`select date_seq, invoice_no from public.allocate_fin_supplier_invoice_sequences($1, $2::date)`,
+		tu.TenantID, orderDate).Scan(&dateSeq, &invoiceNo); err != nil {
+		return 0, err
+	}
+
+	progress := "unconfirmed"
+	var id int64
+	err = tx.QueryRow(ctx, `
+		insert into public.fin_supplier_invoices (
+		  tenant_id, invoice_date, date_seq, invoice_no,
+		  tax_type_id, partner_id, currency_id,
+		  pic_user_id, pic_name, location_id,
+		  project_id, project_name, reference, notes,
+		  subtotal, tax_total, grand_total, progress_status, created_by_user_id
+		) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+		returning id`,
+		tu.TenantID, orderDate, dateSeq, invoiceNo,
+		body.TaxTypeID, body.PartnerID, body.CurrencyID,
+		body.PicUserID, body.PicName, body.LocationID,
+		body.ProjectID, body.ProjectName, body.Reference, body.Notes,
+		subtotal, taxTotal, grandTotal, progress, tu.AppUserID).Scan(&id)
+	if err != nil {
+		return 0, err
+	}
+
+	dateNoDisplay := formatDateNoDisplay(orderDate, dateSeq)
+	if err := insertSupplierInvoiceLines(ctx, tx, tu.TenantID, id, body.PartnerID, body.LocationID, tu.AppUserID, invoiceNo, dateNoDisplay, progress, body.Lines); err != nil {
+		return 0, docflowValidation(map[string]string{
+			"lines": err.Error() + " — for serial/lot items, open Purchase Receive → Load Slip → Purchase Order instead.",
+		})
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return 0, err
+	}
+
+	_ = audit.Log(ctx, pool, tu.TenantID, tu.AppUserID, "finance.supplier_invoice.create_from_po", "fin_supplier_invoice", &id, nil, map[string]any{"purchase_order_id": poID})
+	_, _ = attachmentx.Copy(ctx, pool, attachmentx.CopyParams{
+		SrcBaseDir: attachmentx.Dir("purchase_order"),
+		DstBaseDir: attachmentx.Dir("supplier_invoice"),
+		SrcTable:   "public.po_purchase_order_attachments",
+		SrcFKCol:   "purchase_order_id",
+		SrcID:      poID,
+		DstTable:   "public.fin_supplier_invoice_attachments",
+		DstFKCol:   "supplier_invoice_id",
+		DstID:      id,
+		TenantID:   tu.TenantID,
+	})
 	return id, nil
 }
 

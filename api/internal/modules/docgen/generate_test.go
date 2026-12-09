@@ -17,3 +17,17 @@ func TestRfqGenerateAllowed(t *testing.T) {
 		t.Fatal("RFQ target requires purchase_order.rfq_create")
 	}
 }
+
+func TestValidateGenerateSupportsPOToSupplierInvoice(t *testing.T) {
+	warnings, err := validateGenerate(nil, nil, 1, generateBody{
+		SourceEntity: "purchase_order",
+		TargetEntity: "supplier_invoice",
+		SourceIDs:    []int64{1},
+	})
+	if err != nil {
+		t.Fatalf("PO→Purchase Receive pair must be supported: %v", err)
+	}
+	if warnings == nil {
+		warnings = []string{}
+	}
+}

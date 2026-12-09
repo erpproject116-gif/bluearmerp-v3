@@ -210,7 +210,7 @@ export function OpenPOLinePickerModal(props: Props) {
               </button>
             )}
           </For>
-          <span class="text-[11px] text-text-secondary">Finished POs with unbilled qty remain available</span>
+          <span class="text-[11px] text-text-secondary">Finished POs only appear when receive qty is still open</span>
         </div>
       }
       columns={[
