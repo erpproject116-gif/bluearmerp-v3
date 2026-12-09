@@ -2,6 +2,16 @@
 -- warranty registry, follow-up tasks, and in-app notifications.
 -- Idempotent: safe to re-run after migration 018 and commercial demo seeds.
 -- Run after: 018_crm.sql, seed-demo-inventory.sql, seed-demo-quotations.sql, seed-demo-sales.sql
+do $$ begin
+  if nullif(current_setting('app.demo_tenant', true), '') is null then
+    raise exception 'demo seed: app.demo_tenant not set';
+  end if;
+  if not exists (select 1 from public.tenants t
+     where t.id = current_setting('app.demo_tenant')::bigint and t.is_demo) then
+    raise exception 'demo seed: target tenant is not a demo tenant';
+  end if;
+end $$;
+
 begin;
 
 -- CRM permissions (tenant_roles use member / store_admin from migration 012)
@@ -45,7 +55,7 @@ declare
 begin
   v_d := current_date;
 
-  foreach v_code in array array['DEMO000', 'BLUEARM']
+  foreach v_code in array (array(select company_code from public.tenants where id = current_setting('app.demo_tenant')::bigint))
   loop
     select id into v_tenant from public.tenants where company_code = v_code;
     if v_tenant is null then

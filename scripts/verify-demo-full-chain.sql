@@ -1,6 +1,16 @@
 -- Verify golden demo scenario linkage (run after seed-demo-full-chain.sql or supabase db seed)
 -- Tenants without golden scenarios (no DEMO-S2-PR) are skipped with a notice.
 -- Raises exception on failure for seeded tenants.
+do $$ begin
+  if nullif(current_setting('app.demo_tenant', true), '') is null then
+    raise exception 'demo seed: app.demo_tenant not set';
+  end if;
+  if not exists (select 1 from public.tenants t
+     where t.id = current_setting('app.demo_tenant')::bigint and t.is_demo) then
+    raise exception 'demo seed: target tenant is not a demo tenant';
+  end if;
+end $$;
+
 begin;
 
 do $$
@@ -32,7 +42,7 @@ begin
     where table_schema = 'public' and table_name = 'mfg_boms' and column_name = 'bom_type'
   ) into v_has_bom_type;
 
-  foreach v_code in array array['DEMO000', 'BLUEARM']
+  foreach v_code in array (array(select company_code from public.tenants where id = current_setting('app.demo_tenant')::bigint))
   loop
     select id into v_tenant from public.tenants where company_code = v_code;
     if v_tenant is null then

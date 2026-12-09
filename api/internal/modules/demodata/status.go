@@ -163,20 +163,19 @@ func resolveIndustry(industry *string) string {
 	return code
 }
 
-// assertDemoTenant enforces that populate/purge only run on demo tenants (is_demo)
-// or for platform superadmins, and returns the tenant's company code + industry code.
-func assertDemoTenant(ctx context.Context, pool *pgxpool.Pool, tenantID int64, isSuperadmin bool) (string, string, error) {
-	var code string
-	var isDemo bool
-	var industry *string
-	err := pool.QueryRow(ctx,
-		`select company_code, is_demo, industry_type from public.tenants where id = $1`,
-		tenantID).Scan(&code, &isDemo, &industry)
-	if err != nil {
+// assertDemoTenant enforces populate/purge safety (demo-only, not leadgen/CMS) and
+// returns the tenant's company code + industry code.
+func assertDemoTenant(ctx context.Context, pool *pgxpool.Pool, tenantID int64, leadgenCode, cmsCode string) (string, string, error) {
+	if err := AssertSafeDemoTarget(ctx, pool, tenantID, leadgenCode, cmsCode); err != nil {
 		return "", "", err
 	}
-	if !isSuperadmin && !isDemo {
-		return code, "", errNotDemoTenant
+	var code string
+	var industry *string
+	err := pool.QueryRow(ctx,
+		`select company_code, industry_type from public.tenants where id = $1`,
+		tenantID).Scan(&code, &industry)
+	if err != nil {
+		return "", "", err
 	}
 	return code, resolveIndustry(industry), nil
 }

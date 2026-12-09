@@ -241,7 +241,7 @@ func Drain(ctx context.Context, pool *pgxpool.Pool, kind Kind) (tenants, sent in
 		rep := Load(ctx, pool, tid, kind)
 		rep.CompanyName = company
 		subject, htmlBody, textBody := Format(company, rep, base)
-		if err := outbox.DeliverHTMLToMany(emails, subject, htmlBody, textBody); err != nil {
+		if err := outbox.DeliverHTMLToManyUnlessDemo(ctx, pool, tid, emails, subject, htmlBody, textBody); err != nil {
 			log.Printf("periodbi %s: tenant=%d: %v", kind, tid, err)
 			details = append(details, map[string]any{"tenant_id": tid, "delivered": false, "error": err.Error()})
 			continue

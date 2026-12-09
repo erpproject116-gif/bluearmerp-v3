@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/outbox"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/tenantguard"
 )
 
 type documentEmailAttachment struct {
@@ -31,6 +32,10 @@ type documentEmailPayload struct {
 // HandleOutboxEvent sends document emails via Gmail when connected, else SMTP fallback.
 func HandleOutboxEvent(ctx context.Context, pool *pgxpool.Pool, ev outbox.Event) error {
 	if ev.EventType != "document.email" {
+		return nil
+	}
+	if tenantguard.IsDemo(ctx, pool, ev.TenantID) {
+		log.Printf("comms outbox: skip document.email for demo tenant %d", ev.TenantID)
 		return nil
 	}
 	var p documentEmailPayload

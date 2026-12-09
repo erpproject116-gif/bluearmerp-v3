@@ -50,7 +50,10 @@ func withDemoConn(ctx context.Context, pool *pgxpool.Pool, targetTenant int64, i
 	return fn(conn)
 }
 
-func runPurge(ctx context.Context, pool *pgxpool.Pool, industry string, targetTenant int64, includeMasters bool) ([]StepResult, error) {
+func runPurge(ctx context.Context, pool *pgxpool.Pool, industry string, targetTenant int64, includeMasters bool, leadgenCode, cmsCode string) ([]StepResult, error) {
+	if err := AssertSafeDemoTarget(ctx, pool, targetTenant, leadgenCode, cmsCode); err != nil {
+		return nil, err
+	}
 	var results []StepResult
 	err := withDemoConn(ctx, pool, targetTenant, industry, func(conn *pgxpool.Conn) error {
 		sql, err := readSQL(industry, purgeScript)
@@ -77,7 +80,10 @@ func runPurge(ctx context.Context, pool *pgxpool.Pool, industry string, targetTe
 // to targetTenant. When bestEffort is true, a failing step is recorded but the run
 // continues (used by self-service provisioning so a demo is never left half-empty
 // from a single late-chain hiccup). Otherwise it stops at the first failure.
-func runPopulate(ctx context.Context, pool *pgxpool.Pool, industry string, targetTenant int64, includeVerify, bestEffort bool) ([]StepResult, error) {
+func runPopulate(ctx context.Context, pool *pgxpool.Pool, industry string, targetTenant int64, includeVerify, bestEffort bool, leadgenCode, cmsCode string) ([]StepResult, error) {
+	if err := AssertSafeDemoTarget(ctx, pool, targetTenant, leadgenCode, cmsCode); err != nil {
+		return nil, err
+	}
 	results := make([]StepResult, 0, len(PopulateScripts)+3)
 	scripts := append([]string{baseConfigScript}, PopulateScripts...)
 

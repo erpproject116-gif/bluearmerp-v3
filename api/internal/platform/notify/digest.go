@@ -94,7 +94,7 @@ func sendImmediateDigest(ctx context.Context, pool *pgxpool.Pool, tenantID int64
 	company := tenantCompanyName(ctx, pool, tenantID)
 	subject, html := formatDigest(company, rows)
 
-	if smtpErr := trySendDigestMail(emails, subject, html); smtpErr == nil {
+	if smtpErr := trySendDigestMail(ctx, pool, tenantID, emails, subject, html); smtpErr == nil {
 		via = "resend_or_smtp"
 	} else {
 		log.Printf("change-alert: tenant=%d Resend/SMTP unavailable (%v); trying Gmail", tenantID, smtpErr)
@@ -118,11 +118,11 @@ func sendImmediateDigest(ctx context.Context, pool *pgxpool.Pool, tenantID int64
 	return true, emails, via, nil
 }
 
-func trySendDigestMail(emails []string, subject, html string) error {
+func trySendDigestMail(ctx context.Context, pool *pgxpool.Pool, tenantID int64, emails []string, subject, html string) error {
 	if !outbox.MailConfigured() {
 		return fmt.Errorf("email not configured")
 	}
-	return outbox.DeliverHTMLToMany(emails, subject, html, "")
+	return outbox.DeliverHTMLToManyUnlessDemo(ctx, pool, tenantID, emails, subject, html, "")
 }
 
 func trySendDigestGmail(ctx context.Context, pool *pgxpool.Pool, tenantID int64, emails []string, subject, html string) error {

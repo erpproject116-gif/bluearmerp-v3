@@ -4,12 +4,14 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/outbox"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/tenantguard"
 )
 
 // TemplateVars are substituted into email templates ({{key}}).
@@ -42,6 +44,10 @@ type SendDocumentEmailParams struct {
 
 // SendDocumentEmail logs the send, enqueues outbox delivery, and drains pending events.
 func SendDocumentEmail(ctx context.Context, pool *pgxpool.Pool, p SendDocumentEmailParams) (SentMessage, error) {
+	if tenantguard.IsDemo(ctx, pool, p.TenantID) {
+		log.Printf("comms: skip document email for demo tenant %d", p.TenantID)
+		return SentMessage{}, fmt.Errorf("email sending is disabled on demo workspaces")
+	}
 	to := trimAddrs(p.ToAddrs)
 	if len(to) == 0 {
 		return SentMessage{}, fmt.Errorf("at least one recipient is required")

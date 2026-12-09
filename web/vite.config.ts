@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
   const demoUserEmail =
     pickEnv(merged, "DEMO_USER_EMAIL", "VITE_DEMO_USER_EMAIL") || "demo@demo.bluearm.local";
   const demoUserPassword =
-    pickEnv(merged, "DEMO_USER_PASSWORD", "VITE_DEMO_USER_PASSWORD") || "DemoBluearm2026!";
+    pickEnv(merged, "DEMO_USER_PASSWORD", "VITE_DEMO_USER_PASSWORD") || "";
 
   const fullBuildSha = process.env.VERCEL_GIT_COMMIT_SHA || "";
   const buildSha = fullBuildSha.slice(0, 7) || "dev";

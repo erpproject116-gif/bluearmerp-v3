@@ -181,7 +181,7 @@ func executeAction(ctx context.Context, pool *pgxpool.Pool, tenantID, workItemID
 		}
 		subject := fmt.Sprintf("[Bluearm] %s", rule.RuleName)
 		html := fmt.Sprintf(`<p>%s</p><p style="color:#64748b;font-size:12px">Event: %s</p>`, msg, event)
-		if err := outbox.DeliverHTMLToMany(recipients, subject, html, msg); err != nil {
+		if err := outbox.DeliverHTMLToManyUnlessDemo(ctx, pool, tenantID, recipients, subject, html, msg); err != nil {
 			return err
 		}
 		actorID := int64From(payload["actor_user_id"])

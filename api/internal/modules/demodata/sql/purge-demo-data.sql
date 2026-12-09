@@ -1,7 +1,17 @@
--- Purge demo transactional data for DEMO000 + BLUEARM (keeps inventory master by default).
+-- Purge demo transactional data for the target demo tenant via app.demo_tenant (keeps inventory master by default).
 -- Safe to re-run. Run before populate for a clean slate.
 -- Does NOT delete partners, items, locations, tax types, or users.
 -- Optional follow-up: purge-demo-masters.sql (soft-deletes inventory masters).
+do $$ begin
+  if nullif(current_setting('app.demo_tenant', true), '') is null then
+    raise exception 'demo seed: app.demo_tenant not set';
+  end if;
+  if not exists (select 1 from public.tenants t
+     where t.id = current_setting('app.demo_tenant')::bigint and t.is_demo) then
+    raise exception 'demo seed: target tenant is not a demo tenant';
+  end if;
+end $$;
+
 begin;
 
 do $$
@@ -9,7 +19,7 @@ declare
   v_tenant bigint;
   v_code text;
 begin
-  foreach v_code in array (case when nullif(current_setting('app.demo_tenant', true), '') is null then array['DEMO000', 'BLUEARM'] else array(select company_code from public.tenants where id = nullif(current_setting('app.demo_tenant', true), '')::bigint) end)
+  foreach v_code in array (array(select company_code from public.tenants where id = current_setting('app.demo_tenant')::bigint))
   loop
     select id into v_tenant from public.tenants where company_code = v_code;
     if v_tenant is null then

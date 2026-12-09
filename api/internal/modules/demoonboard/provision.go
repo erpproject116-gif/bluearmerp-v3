@@ -174,7 +174,7 @@ func (s *service) postProvision(w http.ResponseWriter, r *http.Request) {
 	go func(tenantID int64, industry, email string) {
 		bg, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		defer cancel()
-		if _, err := demodata.SeedTenant(bg, s.pool, industry, tenantID); err != nil {
+		if _, err := demodata.SeedTenant(bg, s.pool, industry, tenantID, s.cfg.DemoLeadgenTenantCode, s.cfg.CmsPublicTenantCode); err != nil {
 			log.Printf("demoonboard: seed tenant %d (%s) for %s: %v", tenantID, industry, email, err)
 		}
 	}(tenantID, industry, email)
