@@ -1,5 +1,15 @@
 # Report pages fix — blockers (RP0)
 
+## B-RP0-5 — v1.3 report mockups missing (blocks pixel pass)
+
+**Observed (2026-12-11, Agent RP0 start):** `docs/uiux/reports/handoff/visual-reference/after/` does not exist. Under `visual-reference/` there are design-system markdown files, `after-html/screens.json`, `before-after/before-map*.json`, and `MASTER-SWITCH.md`. There are no `Axx-*-desktop.png` / `-mobile.png` files, no `after-html/Axx-*.html`, no `module-sheets/`, and no `design-system/bi-gallery.html`.
+
+A search for `A68` in the repo and in `C:\Users\John Ranel\Downloads` returned no files. Downloads still only has the old v1.0 `A01`–`A36` set. Those were **not** used.
+
+**Impact:** RP0 stops. No branch, no UI edit, no Playwright run. RP1–RP5 pixel matching cannot start until the v1.3 files are copied into `docs/uiux/reports/handoff/visual-reference/after/` (and the matching `after-html/`, `before-after/` PNGs, `module-sheets/`, and `design-system/` gallery files).
+
+**Owner action:** copy the v1.3 pack into that folder, then say `continue`.
+
 ## B-RP0-1 — Local API cannot complete demo session (blocks Playwright baselines)
 
 **Observed (2026-12-10, re-checked 2026-12-11):** `go run ./cmd/server` listens on `:8080`, but logs:

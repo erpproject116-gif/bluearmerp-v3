@@ -68,6 +68,12 @@ See RP0 finish notes: `web/e2e/uiux/p02-nav-baseline.spec.ts`, `web/e2e/uiux/rep
 ## Final check after RP5 (11 Dec 2026)
 The handoff has prompts RP0–RP5 only. There is no RP6 file. Nav guard passed against `origin/main` (88 files, none protected). Scope guard passed for those 88 files once `help_chunks.json` was set aside. No `reportMode` store. Report pages now keep the updated layout with the master switch off. Playwright, `api-baseline.json`, and before/after screenshots are still blocked by B-RP0-1.
 
+## Owner decision (11 Dec 2026) — report layout with Simple view off
+
+**Intended.** “Reports keep their updated layout” with Simple view off stays. RP1 does not put the `simpleViewEnabled()` gate back on the report layout, and does not restore switch copy that says off returns reports to today’s screen.
+
+Simple view still only adds the simpler blocks (short answer, KPI row, run-on-open) when the switch is on. With the switch off, those blocks stay hidden. The updated report layout itself stays visible either way.
+
 ## RP3 code is in the working tree (11 Dec 2026)
 The 22 aging, book, and status screens show a short answer and KPI row only when Simple view is on. Reports that waited for Search still wait when the switch is off; with it on they run once on open using the same default filters. `InvBookLedgerModal` and `SalesStatusReport` were not edited. `tsc` passed. Nav guard passed. Scope guard passes once the dirty help-corpus file is set aside. Playwright was not run.
 
