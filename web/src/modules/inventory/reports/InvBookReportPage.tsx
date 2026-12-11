@@ -1,6 +1,5 @@
 import { createMemo, createResource, createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { ReportPageLayout } from "../../../shared/reports/ReportPageLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { resolveReportDatePreset } from "../../../shared/reports/ReportDatePresets";
@@ -113,7 +112,7 @@ export default function InvBookReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-        simple={simpleViewEnabled()}
+        simple
         kpis={
           <div>
             <p class="rpt-note">

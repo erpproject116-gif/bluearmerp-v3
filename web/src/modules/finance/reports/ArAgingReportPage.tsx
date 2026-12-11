@@ -8,7 +8,6 @@ import { formatMoney } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -72,7 +71,7 @@ export default function ArAgingReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-        simple={simpleViewEnabled()}
+        simple
         kpis={
           <div>
             <p class="rpt-note">

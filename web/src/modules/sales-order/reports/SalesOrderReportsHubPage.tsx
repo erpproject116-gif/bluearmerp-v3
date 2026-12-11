@@ -1,7 +1,6 @@
-import { Show } from "solid-js";
+
 import { DeptReportsHub } from "../../../shared/reports/DeptReportsHub";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 const links = [
   { label: "Fulfillment progress", href: "/app/sales-order/reports/fulfillment-progress", blurb: "Delivery and billing completion by order." },
@@ -16,16 +15,16 @@ const links = [
 export default function SalesOrderReportsHubPage() {
   return (
     <>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">{links.length} sales order reports are on this page.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Reports" value={String(links.length)} meaning="The report cards already on this page." />
           </div>
         </div>
-      </Show>
+      
     <DeptReportsHub
-      simple={simpleViewEnabled()}
+      simple
       title="Sales order reports"
       description="Delivery and order reports for the sales order desk. Open a card, set filters, then run the report."
       links={links}

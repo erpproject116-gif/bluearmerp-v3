@@ -1,6 +1,5 @@
 import { createMemo, createSignal, For, onMount, onCleanup, Show, createResource } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { A, useSearchParams } from "@solidjs/router";
 import { ReportPageLayout } from "../../../shared/reports/ReportPageLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
@@ -321,7 +320,7 @@ export default function InventoryStatusReportPage() {
       totalPages={totalPages()}
       onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-      simple={simpleViewEnabled()}
+      simple
       kpis={
         <div>
           <p class="rpt-note">

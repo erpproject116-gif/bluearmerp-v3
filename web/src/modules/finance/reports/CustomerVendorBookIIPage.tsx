@@ -9,7 +9,6 @@ import { formatAmount } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type BookIIRow = {
   partner_id: number;
@@ -88,7 +87,7 @@ export default function CustomerVendorBookIIPage(props: Props) {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-        simple={simpleViewEnabled()}
+        simple
         kpis={
           <div>
             <p class="rpt-note">

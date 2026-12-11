@@ -1,5 +1,4 @@
 import { createSignal, onMount, Show } from "solid-js";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { useOfficialReceiptStatusReport } from "../../../shared/useOfficialReceiptStatusReport";
 import { ReceiptJournalModal } from "../../finance/official-receipts/ReceiptJournalModal";
 import { OfficialReceiptStatusFilter } from "../../finance/reports/OfficialReceiptStatusFilter";
@@ -25,7 +24,6 @@ export default function SalesOfficialReceiptStatusPage() {
   }));
 
   onMount(() => {
-    if (!simpleViewEnabled()) return;
     setSubmittedFilters({ ...draftFilters() });
     setPage(1);
     setGeneratedAt(new Date());

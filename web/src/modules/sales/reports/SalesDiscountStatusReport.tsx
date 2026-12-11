@@ -16,7 +16,6 @@ import { templateToSearchParams, type DiscountSortField, type SalesDiscountStatu
 import { LoadingText } from "../../../shared/LoadingText";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: SalesDiscountStatusFilters;
@@ -81,7 +80,7 @@ export function SalesDiscountStatusReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white p-5 shadow-sm">
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Discount difference on this report is{" "}
@@ -95,7 +94,7 @@ export function SalesDiscountStatusReport(props: Props) {
             <KpiCard label="Sales amount" value={formatPeso(props.totalSales)} meaning="The sales total this report already returns." />
           </div>
         </div>
-      </Show>
+      
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-text-primary">Sales Discount Status</h2>

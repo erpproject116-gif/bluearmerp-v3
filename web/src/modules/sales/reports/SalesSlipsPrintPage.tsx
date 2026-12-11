@@ -1,7 +1,6 @@
 import { createEffect, createResource, For, Show } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { ProtectedRoute } from "../../../shared/ProtectedRoute";
 import { apiFetch } from "../../../shared/api";
 import { defaultStatusFilters, filtersToSearchParams, type SalesStatusFilters } from "../sales/salesStatusFilters";
@@ -116,7 +115,7 @@ function PrintView() {
 
   return (
     <div class="quotation-print">
-      <Show when={simpleViewEnabled() && data()}>
+      <Show when={data()}>
         <div class="rpt-root no-print mb-4">
           <p class="rpt-note">This print has {String(data()?.length ?? 0)} slips. Same slips as the pages below.</p>
           <div class="rpt-kpi-row">

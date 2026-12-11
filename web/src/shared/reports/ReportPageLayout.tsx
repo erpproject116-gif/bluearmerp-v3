@@ -48,8 +48,8 @@ export type ReportPageLayoutProps = {
    */
   companyWideBooksNote?: boolean;
   /**
-   * Opt-in Simple layout slot. Omitted or false keeps today's filter panel and Run button.
-   * Nothing in this file reads the master switch; the page passes simple only when that switch is on.
+   * Opt-in report layout slot. Report pages pass this so the updated layout is their default view.
+   * Omitted or false keeps today's filter panel. This file does not read the master switch.
    */
   simple?: boolean;
   /** Opt-in. When true, runs the existing onSearch once on open. Default does not. */

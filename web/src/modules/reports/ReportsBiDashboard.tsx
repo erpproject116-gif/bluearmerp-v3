@@ -1,7 +1,6 @@
 import { A, useSearchParams } from "@solidjs/router";
 import { For, Show, createMemo, createSignal } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../shared/uiMode";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
 import { formatPeso } from "../../shared/money";
@@ -247,7 +246,7 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
 
   return (
     <div class="space-y-6">
-      <Show when={simpleViewEnabled() ? q.data : undefined}>
+      <Show when={q.data}>
         {(d) => (
           <div class="rpt-root">
             <p class="rpt-note">{reportsLead(d()).sentence} Same figures as the cards below.</p>

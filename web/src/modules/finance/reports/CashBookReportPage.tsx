@@ -10,7 +10,6 @@ import { formatAmount } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type CashBookRow = {
   entry_date: string;
@@ -95,8 +94,8 @@ export default function CashBookReportPage(props: Props) {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-        simple={simpleViewEnabled()}
-        autoRun={simpleViewEnabled()}
+        simple
+        autoRun
         kpis={
           <div>
             <p class="rpt-note">

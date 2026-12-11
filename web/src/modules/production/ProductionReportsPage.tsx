@@ -1,6 +1,5 @@
 import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../shared/uiMode";
 import { useSearchParams } from "@solidjs/router";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
@@ -233,7 +232,7 @@ export default function ProductionReportsPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-        simple={simpleViewEnabled()}
+        simple
         kpis={
           <div>
             <p class="rpt-note">

@@ -4,7 +4,6 @@ import { formatPeso } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import {
   arApStatusExportUrl,
@@ -74,7 +73,7 @@ export function ArApAsOfReportView(props: Props) {
 
   return (
     <div class="space-y-6">
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root">
           <p class="rpt-note">
             Open {props.mode === "receivable" ? "customer" : "vendor"} balance as of {draft().as_of} is{" "}
@@ -99,7 +98,7 @@ export function ArApAsOfReportView(props: Props) {
             />
           </div>
         </div>
-      </Show>
+      
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">{props.title}</h2>
         <p class="mt-1 text-sm text-text-secondary">

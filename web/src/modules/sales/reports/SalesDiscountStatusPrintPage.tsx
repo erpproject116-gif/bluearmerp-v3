@@ -1,7 +1,6 @@
 import { createEffect, createResource, createSignal, For, Show } from "solid-js";
 import { formatPeso } from "../../../shared/money";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { PrintBrandingHeader } from "../../../shared/branding/PrintBrandingHeader";
 import { PrintBrandingFooter } from "../../../shared/branding/PrintBrandingFooter";
 import {
@@ -88,7 +87,7 @@ function PrintView() {
 
   return (
     <div class="quotation-print">
-      <Show when={simpleViewEnabled() && data()}>
+      <Show when={data()}>
         <div class="rpt-root no-print mb-4 px-4">
           <p class="rpt-note">This print has {String(data()?.rows.length ?? 0)} rows. Same rows as the table.</p>
           <div class="rpt-kpi-row">

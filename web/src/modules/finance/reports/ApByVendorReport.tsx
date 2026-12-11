@@ -9,7 +9,6 @@ import { ReportEmptyRow, ReportLoadingRow } from "../../../shared/reports/Report
 import { GridExportButtons } from "../../../shared/gridExport";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: ApByVendorFilters;
@@ -64,7 +63,7 @@ export function ApByVendorReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white shadow-sm">
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root border-b border-stroke px-5 py-4">
           <p class="rpt-note">
             You still owe vendors on this page{" "}
@@ -86,7 +85,7 @@ export function ApByVendorReport(props: Props) {
             />
           </div>
         </div>
-      </Show>
+      
       <div class="border-b border-stroke px-5 py-4 text-center">
         <div class="mb-3 flex justify-end">
           <GridExportButtons

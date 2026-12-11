@@ -14,7 +14,6 @@ import { createSignal } from "solid-js";
 import { LoadingText } from "../../../shared/LoadingText";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: CollectiveInvoiceStatusFilters;
@@ -125,7 +124,7 @@ export function CollectiveInvoiceStatusReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white p-5 shadow-sm">
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Invoices on this report total{" "}
@@ -139,7 +138,7 @@ export function CollectiveInvoiceStatusReport(props: Props) {
             <KpiCard label="Tax" value={formatPeso(props.totalTax)} meaning="The tax total this report already returns." />
           </div>
         </div>
-      </Show>
+      
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-text-primary">Sales Invoice Status</h2>

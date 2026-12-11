@@ -13,7 +13,6 @@ import { formatMoney } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 function ledgerTraceHref(row: GeneralLedgerRow): string {
   const je = row.journal_entry_id ?? 0;
@@ -93,8 +92,8 @@ export default function GeneralLedgerReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-        simple={simpleViewEnabled()}
-        autoRun={simpleViewEnabled()}
+        simple
+        autoRun
         kpis={
           <div>
             <p class="rpt-note">

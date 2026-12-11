@@ -1,10 +1,9 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createSignal, For, onMount } from "solid-js";
 import { formatPeso } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { arApStatusExportUrl, useArApStatusReport, type ArApStatusFilters } from "../../../shared/reports/useModuleReports";
 import { Field, inputClass } from "../../../shared/SpreadsheetGrid";
@@ -67,7 +66,7 @@ export default function ArApStatusReportPage() {
 
   return (
     <FinanceLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Combined position as of {submitted().as_of} nets to{" "}
@@ -89,7 +88,7 @@ export default function ArApStatusReportPage() {
             />
           </div>
         </div>
-      </Show>
+      
       <CollapsibleFilterPanel
         title="AR/AP Status"
         description="Combined receivable and payable position as-of a single date — defaults to today, then Search (F8)."

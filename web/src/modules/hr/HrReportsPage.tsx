@@ -2,7 +2,6 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../shared/uiMode";
 import { Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { useToast } from "../../shared/toast";
 import { HrLayout } from "./HrLayout";
@@ -147,7 +146,7 @@ export default function HrReportsPage() {
 
   return (
     <HrLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Discipline cases returned {String((report.data ?? []).length)} rows. {String(unavailable())} other reports are not yet available.
@@ -156,7 +155,7 @@ export default function HrReportsPage() {
             <KpiCard label="Cases" value={String((report.data ?? []).length)} meaning="Discipline rows this report already returns." />
           </div>
         </div>
-      </Show>
+      
       <HrPageHead
         title="HR reports"
         subtitle="Choose a report, set the period, run."

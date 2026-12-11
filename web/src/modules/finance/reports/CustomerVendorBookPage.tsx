@@ -5,7 +5,6 @@ import { formatPeso } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { getAccessToken } from "../../../shared/api";
 import { DateInput } from "../../../shared/DateInput";
 import { Field, inputClass } from "../../../shared/SpreadsheetGrid";
@@ -105,7 +104,7 @@ export default function CustomerVendorBookPage(props: Props) {
 
   return (
     <FinanceLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Running balance at the end of this page is{" "}
@@ -130,7 +129,7 @@ export default function CustomerVendorBookPage(props: Props) {
             />
           </div>
         </div>
-      </Show>
+      
       <CollapsibleFilterPanel
         title={title()}
         description={

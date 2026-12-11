@@ -1,6 +1,5 @@
 import { createMemo, For, Show } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../shared/uiMode";
 import {
   useOperationsDashboards,
   useOperationsWidgetData,
@@ -46,7 +45,7 @@ export default function OperationsDashboardPage() {
 
   return (
     <OperationsLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             {workspaceId()
@@ -61,7 +60,7 @@ export default function OperationsDashboardPage() {
             />
           </div>
         </div>
-      </Show>
+      
       <OperationsWorkspaceSelector class="mb-4" />
 
       <Show when={workspaceId()} fallback={

@@ -1,7 +1,6 @@
 import { A, useSearchParams } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../shared/uiMode";
 import { buildCatalog, searchCatalog } from "../../shell/navCatalog";
 
 export default function SiteMapPage() {
@@ -21,14 +20,14 @@ export default function SiteMapPage() {
 
   return (
     <div class="mx-auto max-w-3xl">
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">This search shows {String(filtered().length)} menu screens.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Screens" value={String(filtered().length)} meaning="The menu rows already listed below." />
           </div>
         </div>
-      </Show>
+      
       <h2 class="text-lg font-semibold text-text-primary">Site Map / Search Menu</h2>
       <p class="mt-1 text-sm text-text-secondary">
         Find screens by name across the BluearmERP menu catalog.

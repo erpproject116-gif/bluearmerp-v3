@@ -1,7 +1,6 @@
 import { createSignal, onMount, Show } from "solid-js";
 import { apiFetch } from "../../../shared/api";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { useToast } from "../../../shared/toast";
 import {
   patchPurchaseRequestProgressFromReport,
@@ -59,7 +58,7 @@ export default function PurchaseRequestStatusPage() {
   };
 
   onMount(() => {
-    if (simpleViewEnabled()) search();
+    search();
   });
 
   const onProgressChange = async (purchaseRequestId: number, status: string) => {
@@ -73,14 +72,14 @@ export default function PurchaseRequestStatusPage() {
 
   return (
     <PurchaseRequestLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
           </div>
         </div>
-      </Show>
+      
       <PurchaseRequestStatusFilter value={draftFilters} onChange={setDraftFilters} onSearch={search} onReset={reset} />
 
       <Show when={submittedFilters()}>

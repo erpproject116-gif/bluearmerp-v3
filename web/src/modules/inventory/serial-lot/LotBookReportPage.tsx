@@ -1,6 +1,5 @@
 import { createSignal, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { A, useNavigate } from "@solidjs/router";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
 import { DateInput } from "../../../shared/DateInput";
@@ -102,14 +101,14 @@ export default function LotBookReportPage() {
 
   return (
     <SerialLotLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
           </div>
         </div>
-      </Show>
+      
       <InvBookFamilyNav active="lot" />
       <CollapsibleFilterPanel
         title="Lot Inv. Book"

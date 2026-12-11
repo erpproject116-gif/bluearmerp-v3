@@ -1,5 +1,4 @@
 import { createSignal, onMount, Show } from "solid-js";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { useReceiptStatusReport } from "../../../shared/useReceiptStatusReport";
 import { FinanceLayout } from "../FinanceLayout";
 import { ReceiptStatusFilter } from "./ReceiptStatusFilter";
@@ -35,7 +34,7 @@ export default function ReceiptStatusPage() {
   };
 
   onMount(() => {
-    if (simpleViewEnabled()) search();
+    search();
   });
 
   return (

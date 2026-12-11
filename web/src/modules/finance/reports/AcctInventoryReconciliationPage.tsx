@@ -9,7 +9,6 @@ import {
 } from "../../../shared/reports/useModuleReports";
 import { FinanceLayout } from "../FinanceLayout";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 export default function AcctInventoryReconciliationPage() {
   const defaults = defaultReportDateRange();
@@ -53,8 +52,8 @@ export default function AcctInventoryReconciliationPage() {
         submitted={submitted()}
         loading={report.isFetching}
         generatedAt={generatedAt()}
-        simple={simpleViewEnabled()}
-        autoRun={simpleViewEnabled()}
+        simple
+        autoRun
         kpis={
           <div>
             <p class="rpt-note">Books inventory compared with stock value. The cards and table below are unchanged.</p>

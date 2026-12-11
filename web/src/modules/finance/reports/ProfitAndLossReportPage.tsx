@@ -14,7 +14,6 @@ import { formatMoney } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 export default function ProfitAndLossReportPage() {
   const auth = useAuth();
@@ -75,8 +74,8 @@ export default function ProfitAndLossReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-        simple={simpleViewEnabled()}
-        autoRun={simpleViewEnabled()}
+        simple
+        autoRun
         kpis={
           <div>
             <p class="rpt-note">

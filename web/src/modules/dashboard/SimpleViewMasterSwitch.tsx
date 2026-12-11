@@ -34,7 +34,7 @@ export function SimpleViewMasterSwitch() {
         <span class="min-w-0">
           <span class="block text-sm font-medium text-text-primary">Enable Simple view</span>
           <span class="mt-0.5 block text-xs text-text-secondary">
-            Off = today's screens. On = simpler screens with plain words.
+            Off keeps today's screens. Reports keep their updated layout. On simplifies the other screens.
           </span>
         </span>
       </label>

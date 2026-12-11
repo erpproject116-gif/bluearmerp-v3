@@ -1,7 +1,6 @@
 import { createQuery } from "@tanstack/solid-query";
 import { formatAmount, formatPeso } from "../../../shared/money";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 import { apiFetch } from "../../../shared/api";
@@ -94,7 +93,7 @@ export default function BudgetVsActualReportPage() {
 
   return (
     <FinanceLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             {report.data
@@ -116,7 +115,7 @@ export default function BudgetVsActualReportPage() {
             </div>
           </Show>
         </div>
-      </Show>
+      
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Budget vs Actual</h2>
         <p class="text-sm text-text-secondary">Compare budget lines to posted journal activity — Search (F8).</p>

@@ -12,7 +12,6 @@ import { formatAmount } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 export default function TrialBalanceReportPage() {
   const auth = useAuth();
@@ -70,8 +69,8 @@ export default function TrialBalanceReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
-        simple={simpleViewEnabled()}
-        autoRun={simpleViewEnabled()}
+        simple
+        autoRun
         kpis={
           <div>
             <p class="rpt-note">

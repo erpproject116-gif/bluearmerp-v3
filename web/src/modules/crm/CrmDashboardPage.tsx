@@ -1,7 +1,6 @@
 import { A } from "@solidjs/router";
 import { For, Show, createMemo } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../shared/uiMode";
 import { canViewCrmAnalytics, useAuth } from "../../shared/auth-context";
 import { useCrmDashboard, type CrmDashboardSummary } from "../../shared/useCrmDashboard";
 import { CrmLayout } from "./CrmLayout";
@@ -88,7 +87,7 @@ export default function CrmDashboardPage() {
 
   return (
     <CrmLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             {String(summary().expired_quotations_count ?? 0)} quotations are past their date. Same counts as the tiles below.
@@ -101,7 +100,7 @@ export default function CrmDashboardPage() {
             />
           </div>
         </div>
-      </Show>
+      
       <div class="mb-4">
         <p class="text-sm text-text-secondary">
           {summary().scoped_view

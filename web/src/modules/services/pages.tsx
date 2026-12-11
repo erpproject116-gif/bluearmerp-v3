@@ -1,6 +1,5 @@
 import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../shared/uiMode";
 import { A } from "@solidjs/router";
 import { apiFetch } from "../../shared/api";
 import { Field, inputClass, SpreadsheetGrid } from "../../shared/SpreadsheetGrid";
@@ -663,14 +662,14 @@ export function ServiceReportsPage() {
   const cardTotal = () => cards().reduce((sum, [, value]) => sum + (Number(value) || 0), 0);
   return (
     <>
-    <Show when={simpleViewEnabled()}>
+    
       <div class="rpt-root mb-4">
         <p class="rpt-note">Service records on this page add up to {String(cardTotal())}. Same counts as the cards.</p>
         <div class="rpt-kpi-row">
           <KpiCard label="Records" value={String(cardTotal())} meaning="Sum of the counts already on these cards. Not revenue." />
         </div>
       </div>
-    </Show>
+    
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <For each={cards()}>
         {([key, value]) => (

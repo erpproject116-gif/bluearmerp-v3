@@ -1,6 +1,5 @@
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../shared/uiMode";
 import { useSearchParams } from "@solidjs/router";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { DateInput } from "../../shared/DateInput";
@@ -134,14 +133,14 @@ export default function StockMovementsPage() {
 
   return (
     <div class="space-y-4">
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root">
           <p class="rpt-note">This list returned {String(list.data?.total ?? 0)} movements. Same rows as the grid.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Movements" value={String(list.data?.total ?? 0)} meaning="The row count this list already returns." />
           </div>
         </div>
-      </Show>
+      
       <CollapsibleFilterPanel
         title="Stock Movements"
         description="Showing the last 90 days by default. Clear dates to see all history. Movements appear after Purchases (auto-receive), Purchase Receive, Stock Entry, Sales, or adjustments. Press F8 to search."

@@ -9,7 +9,6 @@ import { formatAmount } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type CashFlowPayload = {
   rows: { section: string; account_code: string; account_name: string; amount: number }[];
@@ -79,8 +78,8 @@ export default function CashFlowStatementPage() {
         page={1}
         totalPages={1}
         onPageChange={() => undefined}
-        simple={simpleViewEnabled()}
-        autoRun={simpleViewEnabled()}
+        simple
+        autoRun
         kpis={
           <div>
             <p class="rpt-note">

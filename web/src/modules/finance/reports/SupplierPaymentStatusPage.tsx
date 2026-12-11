@@ -1,7 +1,6 @@
 import { createMemo, createSignal, onMount, Show } from "solid-js";
 import { formatPeso } from "../../../shared/money";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
-import { simpleViewEnabled } from "../../../shared/uiMode";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../../shared/api";
 import { SpreadsheetGrid } from "../../../shared/SpreadsheetGrid";
@@ -42,12 +41,12 @@ export default function SupplierPaymentStatusPage() {
   const openBalance = () => rows().reduce((sum, row) => sum + (Number(row.balance) || 0), 0);
 
   onMount(() => {
-    if (simpleViewEnabled()) setSearched(true);
+    setSearched(true);
   });
 
   return (
     <FinanceLayout>
-      <Show when={simpleViewEnabled()}>
+      
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Open supplier balances on this list add up to {formatPeso(openBalance())}. Same rows as the grid.
@@ -61,7 +60,7 @@ export default function SupplierPaymentStatusPage() {
             <KpiCard label="Bills" value={String(rows().length)} meaning="Bills on this list." />
           </div>
         </div>
-      </Show>
+      
       <div class="mb-4">
         <button type="button" class="rounded bg-slate-900 px-4 py-2 text-sm text-white" onClick={() => setSearched(true)}>
           Run report (F8)
