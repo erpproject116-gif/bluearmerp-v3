@@ -59,6 +59,21 @@ See RP0 finish notes: `web/e2e/uiux/p02-nav-baseline.spec.ts`, `web/e2e/uiux/rep
 - Did **not** run `--update-snapshots` and did **not** fake baselines.
 - **Owner, 11 Dec 2026:** skip the local database and Playwright baselines and start RP1. Nav is **not proven unchanged**. RP0 is not closed.
 
+## RP4 committed (11 Dec 2026)
+`63f8ce13` `feat(reports): add Simple answers on stock and sales`. The 34 stock, sales, purchase, CRM, production, and service screens show a short answer and KPI row only when Simple view is on. Reports that waited for Search still wait when the switch is off. With it on, those reports run once on open using the same default filters. Playwright was not run.
+
+## RP5 committed (11 Dec 2026)
+`ce2e04f3` `feat(reports): add Simple answers on hubs and dashboards`. The 21 hub, HR, government, dashboard, print, and saved-view screens show a short answer and KPI row only when Simple view is on. Government generators stay unavailable. Saved views stay private. Print answers use `no-print` so the printed rows stay the same. Purchase-request status still waits for Search when the switch is off, and runs once on open when it is on. `tsc` passed. Nav guard passed. Scope guard passes once the dirty help-corpus file is set aside. Playwright was not run. After-screenshots were not taken.
+
+## Final check after RP5 (11 Dec 2026)
+The handoff has prompts RP0–RP5 only. There is no RP6 file. Nav guard passed against `origin/main` (88 files, none protected). Scope guard passed for those 88 files once `help_chunks.json` was set aside. No `reportMode` store. Report pages now keep the updated layout with the master switch off. Playwright, `api-baseline.json`, and before/after screenshots are still blocked by B-RP0-1.
+
+## RP3 code is in the working tree (11 Dec 2026)
+The 22 aging, book, and status screens show a short answer and KPI row only when Simple view is on. Reports that waited for Search still wait when the switch is off; with it on they run once on open using the same default filters. `InvBookLedgerModal` and `SalesStatusReport` were not edited. `tsc` passed. Nav guard passed. Scope guard passes once the dirty help-corpus file is set aside. Playwright was not run.
+
+## RP2 code is in the working tree (11 Dec 2026)
+The ten money screens (financial insights, balance sheet, cash book, cash flow, fund statement via the cash book page, general ledger, profit and loss, trial balance, inventory reconciliation, budget vs actual) show a short answer and KPI row only when Simple view is on. The existing tables, filters, and Run button stay in place when the switch is off. No new API call was added. `tsc` passed. Nav and scope guards passed with the dirty help-corpus file set aside. Playwright was not run.
+
 ## RP1 code is in the working tree (11 Dec 2026)
 Shared report parts, `uiMode.ts`, the Customize Home switch, and migration 354 are on `uiux/report-pages-fix` (uncommitted). Migration 354 was still free (`353` is still the latest file in `api/migrations/`). The migration was **not** applied to a local database. No report page was converted. Not committed and no pull request yet.
 

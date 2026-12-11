@@ -1,4 +1,5 @@
 import { createSignal, For, onMount, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { formatPeso } from "../../../shared/money";
 import { defaultReportDateRange, ReportPageLayout } from "../../../shared/reports/ReportPageLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
@@ -61,6 +62,22 @@ export default function ShippingOrderStatusPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple
+        autoRun
+        kpis={
+          <div>
+            <p class="rpt-note">
+              This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Rows"
+                value={String(report.data?.total ?? 0)}
+                meaning="The row count this report already returns."
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);

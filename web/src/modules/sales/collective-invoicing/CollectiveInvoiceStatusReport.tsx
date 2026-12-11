@@ -12,6 +12,8 @@ import { formatDisplayDate, filtersToSearchParams, type CollectiveInvoiceStatusF
 import { templateToSearchParams, type CollectiveInvoiceStatusTemplate, type InvoiceSortField } from "./collectiveInvoiceStatusTemplate";
 import { createSignal } from "solid-js";
 import { LoadingText } from "../../../shared/LoadingText";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 type Props = {
   filters: CollectiveInvoiceStatusFilters;
@@ -122,6 +124,21 @@ export function CollectiveInvoiceStatusReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white p-5 shadow-sm">
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">
+            Invoices on this report total{" "}
+            <DrillNumber me={auth.me} href="/app/sales/sales">
+              {formatPeso(props.totalSales)}
+            </DrillNumber>
+            . Same totals the table already shows.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Sales" value={formatPeso(props.totalSales)} meaning="The sales total this report already returns." />
+            <KpiCard label="Tax" value={formatPeso(props.totalTax)} meaning="The tax total this report already returns." />
+          </div>
+        </div>
+      
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-text-primary">Sales Invoice Status</h2>

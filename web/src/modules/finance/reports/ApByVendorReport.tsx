@@ -7,6 +7,8 @@ import type { ApByVendorRow } from "../../../shared/useApByVendorReport";
 import { formatDisplayDate, type ApByVendorFilters } from "./apByVendorFilters";
 import { ReportEmptyRow, ReportLoadingRow } from "../../../shared/reports/ReportTableStates";
 import { GridExportButtons } from "../../../shared/gridExport";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 type Props = {
   filters: ApByVendorFilters;
@@ -61,6 +63,29 @@ export function ApByVendorReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white shadow-sm">
+      
+        <div class="rpt-root border-b border-stroke px-5 py-4">
+          <p class="rpt-note">
+            You still owe vendors on this page{" "}
+            <DrillNumber me={auth.me} href="/app/purchases/purchase-receive">
+              {formatPeso(totals().balance)}
+            </DrillNumber>
+            . Same rows as the table.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard
+              label="Still to pay"
+              value={formatPeso(totals().balance)}
+              meaning="Balance column already on this page."
+            />
+            <KpiCard
+              label="Paid"
+              value={formatPeso(totals().paid)}
+              meaning="Payments already counted on this page."
+            />
+          </div>
+        </div>
+      
       <div class="border-b border-stroke px-5 py-4 text-center">
         <div class="mb-3 flex justify-end">
           <GridExportButtons

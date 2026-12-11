@@ -11,8 +11,12 @@ import { FinanceLayout } from "../FinanceLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { MoneyCell } from "../../../shared/MoneyCell";
 import { formatMoney } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 export default function ProfitAndLossReportPage() {
+  const auth = useAuth();
   const [params] = useSearchParams();
   const defaults = defaultReportDateRange();
   const initial = {
@@ -70,6 +74,27 @@ export default function ProfitAndLossReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple
+        autoRun
+        kpis={
+          <div>
+            <p class="rpt-note">
+              Income and expenses for this period. Net{" "}
+              <DrillNumber me={auth.me} href="/app/finance/acct-i/reports/general-ledger">
+                {formatMoney(report.data?.totalAmount ?? 0)}
+              </DrillNumber>
+              .
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Net total"
+                value={report.data?.totalAmount == null ? "—" : formatMoney(report.data.totalAmount)}
+                meaning="The same net total already shown under the table."
+                tone={(report.data?.totalAmount ?? 0) >= 0 ? "good" : "bad"}
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);

@@ -13,6 +13,7 @@ import { defaultReportDateRange } from "../../../shared/reports/ReportPageLayout
 import { ReportDateRangePicker } from "../../../shared/reports/ReportDateRangePicker";
 import { FinanceLayout } from "../FinanceLayout";
 import { InsightsMonthChart } from "./InsightsMonthChart";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 type MetricRow = {
   key: string;
@@ -546,15 +547,24 @@ export default function FinancialInsightsPage() {
   return (
     <FinanceLayout>
       <div class="w-full space-y-6">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">General ledger</p>
-            <h1 class="text-2xl font-semibold text-text-primary">Financial Insights</h1>
-            <p class="mt-1 max-w-2xl text-sm text-text-secondary">
-              Owner cockpit from <span class="font-medium text-text-primary">posted journals</span> — same truth as
-              Profit &amp; Loss. Operational sales stay under Reports → Business intelligence.
-            </p>
+        <Show when={overview.data}>
+          <div class="rpt-root">
+            <p class="rpt-note">{overview.data?.reading || "Posted books for this period. The figures below are the same ones as today."}</p>
+            <div class="rpt-kpi-row">
+              <For each={primary().slice(0, 4)}>
+                {(row) => (
+                  <KpiCard
+                    label={row.label}
+                    value={fmtMetric(row, row.current)}
+                    meaning="From the posted books for this period."
+                    tone={row.favorable ? "good" : "neutral"}
+                  />
+                )}
+              </For>
+            </div>
           </div>
+        </Show>
+        <div class="flex flex-wrap items-end justify-end gap-3">
           <A href="/app/reports#reports-bi" class="text-sm text-brand-700 hover:underline">
             Ops Business intelligence
           </A>
@@ -693,7 +703,13 @@ export default function FinancialInsightsPage() {
               </section>
 
               <section>
-                <InsightsMonthChart dateFrom={range().from} dateTo={range().to} interval={interval()} height={280} />
+                <InsightsMonthChart
+                  dateFrom={range().from}
+                  dateTo={range().to}
+                  interval={interval()}
+                  height={280}
+                  simple
+                />
               </section>
 
               <section class="rounded-xl border border-stroke bg-white p-4 shadow-sm">

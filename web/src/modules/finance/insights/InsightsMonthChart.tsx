@@ -4,6 +4,7 @@ import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../../shared/api";
 import { BiChart } from "../../../shared/charts/BiChart";
 import { formatPeso } from "../../../shared/money";
+import "../../../shared/reports/reports.css";
 
 export type InsightsTrendBucket = {
   label: string;
@@ -33,6 +34,8 @@ export type InsightsMonthChartProps = {
   /** Show link to full Financial Insights (Reports visibility). */
   showInsightsLink?: boolean;
   class?: string;
+  /** Opt-in. Omitted keeps today's chart. */
+  simple?: boolean;
 };
 
 type RowDef = {
@@ -122,7 +125,10 @@ export function InsightsMonthChart(props: InsightsMonthChartProps) {
   );
 
   return (
-    <div class={`rounded-xl border border-stroke bg-white p-4 shadow-sm ${props.class ?? ""}`}>
+    <div
+      class={`rounded-xl border border-stroke bg-white p-4 shadow-sm ${props.class ?? ""}`}
+      classList={{ "rpt-root": props.simple === true }}
+    >
       <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 class="text-sm font-semibold text-text-primary">Books month by month</h2>

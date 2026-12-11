@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onMount, Show } from "solid-js";
 import { useCollectiveInvoiceStatusReport } from "../../../shared/useCollectiveInvoiceStatusReport";
 import { SalesLayout } from "../SalesLayout";
 import { CollectiveInvoiceStatusFilter } from "./CollectiveInvoiceStatusFilter";
@@ -46,6 +46,12 @@ export default function CollectiveInvoiceStatusPage() {
       return next;
     });
   };
+
+  onMount(() => {
+    setSubmittedFilters({ ...draftFilters() });
+    setPage(1);
+    setGeneratedAt(new Date());
+  });
 
   return (
     <SalesLayout>

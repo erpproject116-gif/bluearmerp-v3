@@ -1,3 +1,5 @@
+
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { DeptReportsHub } from "../../../shared/reports/DeptReportsHub";
 
 const links = [
@@ -20,10 +22,21 @@ const links = [
 
 export default function FinanceReportsHubPage() {
   return (
+    <>
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">{links.length} accounting reports are on this page.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Reports" value={String(links.length)} meaning="The report cards already on this page." />
+          </div>
+        </div>
+      
     <DeptReportsHub
+      simple
       title="Accounting reports"
       description="Receivables, payables, and financial statements. Accounting labels are shown for sales-hosted AR reports so you stay oriented."
       links={links}
     />
+    </>
   );
 }

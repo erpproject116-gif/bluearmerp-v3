@@ -6,6 +6,9 @@ import { createQuery } from "@tanstack/solid-query";
 import { FinanceLayout } from "../FinanceLayout";
 import type { DateRangeFilters } from "../../../shared/reports/useModuleReports";
 import { formatAmount } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 type CashFlowPayload = {
   rows: { section: string; account_code: string; account_name: string; amount: number }[];
@@ -17,6 +20,7 @@ type CashFlowPayload = {
 };
 
 export default function CashFlowStatementPage() {
+  const auth = useAuth();
   const defaults = defaultReportDateRange();
   const [submitted, setSubmitted] = createSignal(true);
   const [generatedAt, setGeneratedAt] = createSignal(new Date());
@@ -74,6 +78,32 @@ export default function CashFlowStatementPage() {
         page={1}
         totalPages={1}
         onPageChange={() => undefined}
+        simple
+        autoRun
+        kpis={
+          <div>
+            <p class="rpt-note">
+              Cash movement for this period. Net change{" "}
+              <DrillNumber me={auth.me} href="/app/finance/acct-i/reports/general-ledger">
+                {report.data ? formatAmount(report.data.net_change) : "—"}
+              </DrillNumber>
+              .
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Operating"
+                value={report.data ? formatAmount(report.data.operating_total) : "—"}
+                meaning="The operating total already shown above the table."
+              />
+              <KpiCard
+                label="Net change"
+                value={report.data ? formatAmount(report.data.net_change) : "—"}
+                meaning="Operating, investing, and financing from this statement."
+                tone={(report.data?.net_change ?? 0) >= 0 ? "good" : "bad"}
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);

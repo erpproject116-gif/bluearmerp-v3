@@ -8,6 +8,7 @@ import {
   type DateRangeFilters,
 } from "../../../shared/reports/useModuleReports";
 import { FinanceLayout } from "../FinanceLayout";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 export default function AcctInventoryReconciliationPage() {
   const defaults = defaultReportDateRange();
@@ -51,6 +52,21 @@ export default function AcctInventoryReconciliationPage() {
         submitted={submitted()}
         loading={report.isFetching}
         generatedAt={generatedAt()}
+        simple
+        autoRun
+        kpis={
+          <div>
+            <p class="rpt-note">Books inventory compared with stock value. The cards and table below are unchanged.</p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Closing difference"
+                value={summary() ? formatPeso(summary()!.closing_difference) : "—"}
+                meaning="General-ledger inventory accounts minus stock valued at purchase price."
+                tone={summary() && Math.abs(summary()!.closing_difference) > 0.01 ? "bad" : "good"}
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);

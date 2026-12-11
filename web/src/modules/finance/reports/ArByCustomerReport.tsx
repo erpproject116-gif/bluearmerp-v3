@@ -7,6 +7,8 @@ import type { ArByCustomerRow } from "../../../shared/useArByCustomerReport";
 import { formatDisplayDate, type ArByCustomerFilters } from "./arByCustomerFilters";
 import { ReportEmptyRow, ReportLoadingRow } from "../../../shared/reports/ReportTableStates";
 import { GridExportButtons } from "../../../shared/gridExport";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 type Props = {
   filters: ArByCustomerFilters;
@@ -64,6 +66,29 @@ export function ArByCustomerReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white shadow-sm">
+      
+        <div class="rpt-root border-b border-stroke px-5 py-4">
+          <p class="rpt-note">
+            Customers on this page still owe{" "}
+            <DrillNumber me={auth.me} href="/app/sales/sales">
+              {formatPeso(totals().balance)}
+            </DrillNumber>
+            . Same rows as the table.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard
+              label="Still owed"
+              value={formatPeso(totals().balance)}
+              meaning="Balance column already on this page."
+            />
+            <KpiCard
+              label="Received"
+              value={formatPeso(totals().received)}
+              meaning="Receipts already counted in this page."
+            />
+          </div>
+        </div>
+      
       <div class="border-b border-stroke px-5 py-4 text-center">
         <div class="mb-3 flex justify-end">
           <GridExportButtons

@@ -1,5 +1,6 @@
 import { createMemo, createResource, createSignal, For, Show } from "solid-js";
 import { apiFetch } from "../../shared/api";
+import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import { Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { useToast } from "../../shared/toast";
 import { HrLayout } from "./HrLayout";
@@ -62,6 +63,16 @@ export default function GovernmentReportsPage() {
 
   return (
     <HrLayout>
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">
+            {GENERATORS.length} statutory generators are not yet available. The withholding list has {String((rows() ?? []).length)} rows for {year()}.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Withholding rows" value={String((rows() ?? []).length)} meaning="Rows already stored on payslips for this year. Not a generated agency file." />
+          </div>
+        </div>
+      
       <HrPageHead
         title={
           <>

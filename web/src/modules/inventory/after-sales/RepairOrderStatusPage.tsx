@@ -1,4 +1,5 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onMount, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { apiFetch } from "../../../shared/api";
 import { AfterSalesLayout } from "./AfterSalesLayout";
 import { RepairOrderModal, type RepairOrderDetail } from "./RepairOrderModal";
@@ -97,8 +98,20 @@ export default function RepairOrderStatusPage() {
     invalidate();
   };
 
+  onMount(() => {
+    search();
+  });
+
   return (
     <AfterSalesLayout>
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} repair lines. Same rows as the table.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Lines" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+          </div>
+        </div>
+      
       <RepairOrderStatusFilter
         value={draftFilters}
         onChange={setDraftFilters}

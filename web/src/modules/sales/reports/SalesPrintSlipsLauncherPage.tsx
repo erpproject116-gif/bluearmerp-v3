@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { SalesStatusFilter } from "../sales/SalesStatusFilter";
 import { defaultStatusFilters, filtersToSearchParams, type SalesStatusFilters } from "../sales/salesStatusFilters";
 import { SalesLayout } from "../SalesLayout";
@@ -13,6 +14,14 @@ export default function SalesPrintSlipsLauncherPage() {
 
   return (
     <SalesLayout>
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">Slips stay unloaded until you open the preview. Search still uses the filters on this page.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Slips" value="Not loaded" meaning="This page does not fetch slips. The print page does." />
+          </div>
+        </div>
+      
       <SalesStatusFilter
         title="Print Sales Slips"
         subtitle="Use the same filters as Sales Status, then open a batch print preview."

@@ -1,5 +1,6 @@
 import { A } from "@solidjs/router";
 import { For } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import PurchaseStatusPage from "./PurchaseStatusPage";
 
 const reportLinks = [
@@ -18,6 +19,14 @@ const reportLinks = [
 export default function BuyingReportsHubPage() {
   return (
     <div class="space-y-6">
+      
+        <div class="rpt-root">
+          <p class="rpt-note">{reportLinks.length} purchasing reports are on this page. The purchase status table is below.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Reports" value={String(reportLinks.length)} meaning="The report links already listed on this page." />
+          </div>
+        </div>
+      
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Purchasing reports</h2>
         <p class="mt-1 text-sm text-text-secondary">

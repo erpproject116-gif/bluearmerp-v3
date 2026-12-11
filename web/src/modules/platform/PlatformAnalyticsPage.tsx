@@ -1,5 +1,6 @@
 import { For, Show, createSignal } from "solid-js";
 import { A } from "@solidjs/router";
+import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import { usePlatformAnalytics } from "../../shared/usePlatform";
 import { LoadingText } from "../../shared/LoadingText";
 
@@ -24,6 +25,14 @@ export default function PlatformAnalyticsPage() {
 
   return (
     <div class="space-y-6">
+      
+        <div class="rpt-root">
+          <p class="rpt-note">{String(totals()?.sessions ?? 0)} sessions in this range. Same totals as the cards below.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Sessions" value={String(totals()?.sessions ?? 0)} meaning="The session total this page already shows." />
+          </div>
+        </div>
+      
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="text-xl font-semibold text-text-primary">Usage analytics</h1>

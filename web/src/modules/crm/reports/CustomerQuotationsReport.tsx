@@ -1,4 +1,5 @@
 import { For, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { useAuth } from "../../../shared/auth-context";
 import { getAccessToken } from "../../../shared/api";
 import {
@@ -49,6 +50,14 @@ export function CustomerQuotationsReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white shadow-sm">
+      
+        <div class="rpt-root border-b border-stroke px-5 py-4">
+          <p class="rpt-note">This report returned {String(props.totalRows)} customers. Same rows as the table.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Customers" value={String(props.totalRows)} meaning="The row count this report already returns." />
+          </div>
+        </div>
+      
       <div class="border-b border-stroke px-5 py-4 text-center">
         <h2 class="text-xl font-bold text-text-primary">Customer quotations by item</h2>
         <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-text-secondary">

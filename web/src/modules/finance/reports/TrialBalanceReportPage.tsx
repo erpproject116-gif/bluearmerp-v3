@@ -8,8 +8,13 @@ import {
 } from "../../../shared/reports/useModuleReports";
 import { FinanceLayout } from "../FinanceLayout";
 import { MoneyCell } from "../../../shared/MoneyCell";
+import { formatAmount } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 export default function TrialBalanceReportPage() {
+  const auth = useAuth();
   const defaults = defaultReportDateRange();
   const [submitted, setSubmitted] = createSignal(true);
   const [page, setPage] = createSignal(1);
@@ -44,6 +49,8 @@ export default function TrialBalanceReportPage() {
   };
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
+  const pageDebit = () => (report.data?.rows ?? []).reduce((sum, row) => sum + (Number(row.total_debit) || 0), 0);
+  const pageCredit = () => (report.data?.rows ?? []).reduce((sum, row) => sum + (Number(row.total_credit) || 0), 0);
 
   return (
     <FinanceLayout>
@@ -62,6 +69,23 @@ export default function TrialBalanceReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple
+        autoRun
+        kpis={
+          <div>
+            <p class="rpt-note">
+              Debits and credits on this page.{" "}
+              <DrillNumber me={auth.me} href="/app/finance/acct-i/reports/general-ledger">
+                {formatAmount(pageDebit())}
+              </DrillNumber>{" "}
+              debit.
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard label="Debit on this page" value={formatAmount(pageDebit())} meaning="Sum of the debit column you can see. Not every account in the company." />
+              <KpiCard label="Credit on this page" value={formatAmount(pageCredit())} meaning="Sum of the credit column on this page." />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);

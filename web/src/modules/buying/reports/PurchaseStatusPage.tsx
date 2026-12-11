@@ -1,5 +1,6 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
 import { createSignal, For, onMount, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { formatPeso } from "../../../shared/money";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { ReportTypeTabs, type ReportType } from "../../../shared/reports/ReportTypeTabs";
@@ -53,6 +54,14 @@ export default function PurchaseStatusPage() {
 
   return (
     <div class="space-y-6">
+      
+        <div class="rpt-root">
+          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+          </div>
+        </div>
+      
       <PurchaseStatusFilter
         value={draftFilters}
         onChange={setDraftFilters}

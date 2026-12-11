@@ -1,4 +1,5 @@
 import { createSignal, onMount, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { useNavigate } from "@solidjs/router";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
@@ -82,6 +83,14 @@ export default function SerialReconciliationReportPage() {
 
   return (
     <SerialLotLayout>
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+          </div>
+        </div>
+      
       <CollapsibleFilterPanel
         title="Item vs Serial Balance"
         description="Compare item on-hand qty vs in-stock serial unit count — Search (F8)."

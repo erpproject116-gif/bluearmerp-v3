@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, onMount, onCleanup, Show, createResource } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { A, useSearchParams } from "@solidjs/router";
 import { ReportPageLayout } from "../../../shared/reports/ReportPageLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
@@ -319,6 +320,21 @@ export default function InventoryStatusReportPage() {
       totalPages={totalPages()}
       onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+      simple
+      kpis={
+        <div>
+          <p class="rpt-note">
+            This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard
+              label="Rows"
+              value={String(report.data?.total ?? 0)}
+              meaning="The row count this report already returns."
+            />
+          </div>
+        </div>
+      }
       onSearch={search}
       exportFilename="inv-balance-by-location"
       onReset={() => {

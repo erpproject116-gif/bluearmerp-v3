@@ -6,6 +6,8 @@ import { officialReceiptStatusExportUrl } from "../../../shared/useOfficialRecei
 import type { OfficialReceiptStatusRow } from "../../../shared/useOfficialReceiptStatusReport";
 import { formatDisplayDate, type OfficialReceiptStatusFilters } from "./officialReceiptStatusFilters";
 import { LoadingText } from "../../../shared/LoadingText";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 type Props = {
   filters: OfficialReceiptStatusFilters;
@@ -42,8 +44,25 @@ export function OfficialReceiptStatusReport(props: Props) {
     URL.revokeObjectURL(url);
   };
 
+  const pageAmount = () => props.rows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white p-5 shadow-sm">
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">
+            Receipts on this page add up to{" "}
+            <DrillNumber me={auth.me} href="/app/finance/official-receipts">
+              {formatPeso(pageAmount())}
+            </DrillNumber>
+            . Same rows as the table.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Receipts on this page" value={formatPeso(pageAmount())} meaning="Sum of the amount column already shown." />
+            <KpiCard label="Rows" value={String(props.totalRows)} meaning="How many receipts this report returned." />
+          </div>
+        </div>
+      
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-text-primary">Official Receipt Status</h2>

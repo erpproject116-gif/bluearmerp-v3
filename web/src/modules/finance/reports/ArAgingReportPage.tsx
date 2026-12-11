@@ -5,12 +5,16 @@ import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { arAgingExportUrl, useArAgingReport, type AgingFilters } from "../../../shared/reports/useModuleReports";
 import { FinanceLayout } from "../FinanceLayout";
 import { formatMoney } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
 
 export default function ArAgingReportPage() {
+  const auth = useAuth();
   const [submitted, setSubmitted] = createSignal(true);
   const [page, setPage] = createSignal(1);
   const [generatedAt, setGeneratedAt] = createSignal(new Date());
@@ -67,6 +71,31 @@ export default function ArAgingReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple
+        kpis={
+          <div>
+            <p class="rpt-note">
+              Customers still owe{" "}
+              <DrillNumber me={auth.me} href="/app/sales/sales">
+                {formatMoney(sum()?.total ?? 0)}
+              </DrillNumber>{" "}
+              as of {filters().as_of}. This is the same grand total already on this report.
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Still owed"
+                value={formatMoney(sum()?.total ?? 0)}
+                meaning="Same grand total as the summary above the table."
+              />
+              <KpiCard
+                label="Over 90 days"
+                value={formatMoney(sum()?.over_90 ?? 0)}
+                meaning="The over-90 bucket from the same summary."
+                tone={(sum()?.over_90 ?? 0) > 0 ? "bad" : "neutral"}
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters({ as_of: todayIso() });

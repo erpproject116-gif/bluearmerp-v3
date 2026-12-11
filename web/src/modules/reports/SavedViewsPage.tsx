@@ -1,6 +1,7 @@
 import { createSignal, For, Show } from "solid-js";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { apiFetch, getAccessToken } from "../../shared/api";
+import { KpiCard } from "../../shared/reports/bi/KpiCard";
 
 type SavedView = {
   id: number;
@@ -106,6 +107,14 @@ export default function SavedViewsPage() {
 
   return (
     <div class="space-y-6">
+      
+        <div class="rpt-root">
+          <p class="rpt-note">{String(views.data?.length ?? 0)} saved views are on this page. They stay private to you.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Saved views" value={String(views.data?.length ?? 0)} meaning="Views this page already lists for you." />
+          </div>
+        </div>
+      
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Saved report views</h2>
         <p class="text-sm text-text-secondary">

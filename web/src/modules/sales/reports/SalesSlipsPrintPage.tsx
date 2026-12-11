@@ -1,5 +1,6 @@
 import { createEffect, createResource, For, Show } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { ProtectedRoute } from "../../../shared/ProtectedRoute";
 import { apiFetch } from "../../../shared/api";
 import { defaultStatusFilters, filtersToSearchParams, type SalesStatusFilters } from "../sales/salesStatusFilters";
@@ -114,6 +115,14 @@ function PrintView() {
 
   return (
     <div class="quotation-print">
+      <Show when={data()}>
+        <div class="rpt-root no-print mb-4">
+          <p class="rpt-note">This print has {String(data()?.length ?? 0)} slips. Same slips as the pages below.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Slips" value={String(data()?.length ?? 0)} meaning="The slip count this print already loads." />
+          </div>
+        </div>
+      </Show>
       <Show when={data.loading}><p class="quotation-print__loading">Loading slips…</p></Show>
       <Show when={data.error}><p class="quotation-print__error">{String(data.error)}</p></Show>
       <Show when={!data.loading && data()?.length === 0}><p>No sales match the current filters.</p></Show>

@@ -1,5 +1,6 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
 import { createSignal, For, onMount } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { DateInput } from "../../../shared/DateInput";
 import { Field } from "../../../shared/SpreadsheetGrid";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
@@ -77,6 +78,14 @@ export default function ItemDemandReportPage() {
 
   return (
     <CrmLayout>
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+          </div>
+        </div>
+      
       <CollapsibleFilterPanel
         title="Item demand"
         description="Quoted vs sold quantities per item — defaults to last 3 months, then Search (F8)."

@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onMount, Show } from "solid-js";
 import { useCustomerQuotationsReport } from "../../../shared/useCrmReports";
 import { CrmLayout } from "../CrmLayout";
 import { CustomerQuotationsFilter } from "./CustomerQuotationsFilter";
@@ -33,6 +33,12 @@ export default function CustomerQuotationsReportPage() {
     setSubmittedFilters(null);
     setPage(1);
   };
+
+  onMount(() => {
+    setSubmittedFilters({ ...draftFilters() });
+    setPage(1);
+    setGeneratedAt(new Date());
+  });
 
   return (
     <CrmLayout>

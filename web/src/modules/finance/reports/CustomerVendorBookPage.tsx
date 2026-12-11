@@ -2,6 +2,9 @@ import { PageSizeSelect } from "../../../shared/pageSize";
 import { A } from "@solidjs/router";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { formatPeso } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { getAccessToken } from "../../../shared/api";
 import { DateInput } from "../../../shared/DateInput";
 import { Field, inputClass } from "../../../shared/SpreadsheetGrid";
@@ -32,6 +35,7 @@ function slipHref(docKind?: string, docId?: number): string | null {
 }
 
 export default function CustomerVendorBookPage(props: Props) {
+  const auth = useAuth();
   const title = () => (props.bookType === "ar" ? "Customer/Vendor Book I (AR)" : "Customer/Vendor Book I (AP)");
   const [draftFilters, setDraftFilters] = createSignal(defaultPartnerBookFilters(props.bookType));
   const [submittedFilters, setSubmittedFilters] = createSignal(defaultPartnerBookFilters(props.bookType));
@@ -85,6 +89,10 @@ export default function CustomerVendorBookPage(props: Props) {
   };
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
+  const closing = () => {
+    const rows = rowsWithBalance();
+    return rows.length ? rows[rows.length - 1].balance : 0;
+  };
 
   const rowsWithBalance = () => {
     let running = 0;
@@ -96,6 +104,32 @@ export default function CustomerVendorBookPage(props: Props) {
 
   return (
     <FinanceLayout>
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">
+            Running balance at the end of this page is{" "}
+            <DrillNumber
+              me={auth.me}
+              href={props.bookType === "ar" ? "/app/finance/reports/ar-aging" : "/app/finance/reports/ap-aging"}
+            >
+              {formatPeso(closing())}
+            </DrillNumber>
+            . Same slips as the table.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard
+              label="Balance on this page"
+              value={formatPeso(closing())}
+              meaning="Last running balance already shown in the table."
+            />
+            <KpiCard
+              label="Slips on this page"
+              value={String(rowsWithBalance().length)}
+              meaning="Rows on this page, not a new server total."
+            />
+          </div>
+        </div>
+      
       <CollapsibleFilterPanel
         title={title()}
         description={

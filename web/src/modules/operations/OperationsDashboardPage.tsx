@@ -1,4 +1,5 @@
 import { createMemo, For, Show } from "solid-js";
+import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import {
   useOperationsDashboards,
   useOperationsWidgetData,
@@ -44,6 +45,22 @@ export default function OperationsDashboardPage() {
 
   return (
     <OperationsLayout>
+      
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">
+            {workspaceId()
+              ? `This workspace shows ${String((widgetData.data ?? []).length)} dashboard cards.`
+              : "Select a workspace. No dashboard is loaded yet."}
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard
+              label="Cards"
+              value={String(workspaceId() ? (widgetData.data ?? []).length : 0)}
+              meaning="The cards this dashboard already loads."
+            />
+          </div>
+        </div>
+      
       <OperationsWorkspaceSelector class="mb-4" />
 
       <Show when={workspaceId()} fallback={
