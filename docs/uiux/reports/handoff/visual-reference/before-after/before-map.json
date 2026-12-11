@@ -1,0 +1,362 @@
+{
+ "A01": [
+  "0062-app-dashboard-desktop.png",
+  "0062-app-dashboard-mobile.png"
+ ],
+ "A02": [
+  "0062-app-dashboard-desktop.png",
+  "0062-app-dashboard-mobile.png"
+ ],
+ "A03": [
+  "0286-app-pos-desktop.png",
+  "0286-app-pos-mobile.png"
+ ],
+ "A04": [
+  "0286-app-pos-desktop.png",
+  "0286-app-pos-mobile.png"
+ ],
+ "A05": [
+  "0286-app-pos-desktop.png",
+  "0286-app-pos-mobile.png"
+ ],
+ "A06": [
+  "0414-app-sales-sales-desktop.png",
+  "0414-app-sales-sales-mobile.png"
+ ],
+ "A07": [
+  "modals/0414-app-sales-sales-form-new-sales.png",
+  "0414-app-sales-sales-mobile.png"
+ ],
+ "A08": [
+  "0414-app-sales-sales-desktop.png",
+  "0414-app-sales-sales-mobile.png"
+ ],
+ "A09": [
+  "modals/0108-app-finance-official-receipts-form-new-official-receipt.png",
+  "0108-app-finance-official-receipts-mobile.png"
+ ],
+ "A10": [
+  "modals/0384-app-sales-order-sales-orders-form-new-sales-order.png",
+  "0384-app-sales-order-sales-orders-mobile.png"
+ ],
+ "A11": [
+  "0212-app-inventory-partners-desktop.png",
+  "0212-app-inventory-partners-mobile.png"
+ ],
+ "A12": [
+  "0212-app-inventory-partners-desktop.png",
+  "0212-app-inventory-partners-mobile.png"
+ ],
+ "A13": [
+  "modals/0212-app-inventory-partners-form-new-customer-or-vendor.png",
+  "0212-app-inventory-partners-mobile.png"
+ ],
+ "A14": [
+  "0306-app-purchase-order-purchase-orders-desktop.png",
+  "0306-app-purchase-order-purchase-orders-mobile.png"
+ ],
+ "A15": [
+  "0332-app-purchases-purchase-receive-desktop.png",
+  "0332-app-purchases-purchase-receive-mobile.png"
+ ],
+ "A16": [
+  "0113-app-finance-payment-vouchers-desktop.png",
+  "0113-app-finance-payment-vouchers-mobile.png"
+ ],
+ "A17": [
+  "0208-app-inventory-items-desktop.png",
+  "0208-app-inventory-items-mobile.png"
+ ],
+ "A18": [
+  "modals/0208-app-inventory-items-form-add-product.png",
+  "0208-app-inventory-items-mobile.png"
+ ],
+ "A19": [
+  "0220-app-inventory-reports-on-hand-desktop.png",
+  "0220-app-inventory-reports-on-hand-mobile.png"
+ ],
+ "A20": [
+  "modals/0244-app-inventory-stock-entries-form-new-transfer.png",
+  "0244-app-inventory-stock-entries-mobile.png"
+ ],
+ "A21": [
+  "modals/0242-app-inventory-stock-adjustments-form-new-adjustment.png",
+  "0242-app-inventory-stock-adjustments-mobile.png"
+ ],
+ "A22": [
+  "0077-app-finance-desktop.png",
+  "0077-app-finance-mobile.png"
+ ],
+ "A23": [
+  "modals/0082-app-finance-acct-i-journal-entries-form-new-draft.png",
+  "0082-app-finance-acct-i-journal-entries-mobile.png"
+ ],
+ "A24": [
+  "0078-app-finance-acct-i-bank-reconciliation-desktop.png",
+  "0078-app-finance-acct-i-bank-reconciliation-mobile.png"
+ ],
+ "A25": [
+  "0049-app-crm-leads-desktop.png",
+  "0049-app-crm-leads-mobile.png"
+ ],
+ "A26": [
+  "0180-app-hr-employees-desktop.png",
+  "0180-app-hr-employees-mobile.png"
+ ],
+ "A27": [
+  "0191-app-hr-payroll-runs-desktop.png",
+  "0191-app-hr-payroll-runs-mobile.png"
+ ],
+ "A28": [
+  "0187-app-hr-leave-desktop.png",
+  "0187-app-hr-leave-mobile.png"
+ ],
+ "A29": [
+  "0371-app-reports-desktop.png",
+  "0371-app-reports-mobile.png"
+ ],
+ "A30": [
+  "0134-app-finance-reports-profit-and-loss-desktop.png",
+  "0134-app-finance-reports-profit-and-loss-mobile.png"
+ ],
+ "A31": [
+  "0445-app-settings-branding-desktop.png",
+  "0445-app-settings-branding-mobile.png"
+ ],
+ "A32": [
+  "0464-app-user-management-users-desktop.png",
+  "0464-app-user-management-users-mobile.png"
+ ],
+ "A33": [
+  "states/cashier-payroll-desktop.png",
+  "states/cashier-payroll-mobile.png"
+ ],
+ "A34": [
+  "states/offline-items-desktop.png",
+  "states/offline-items-mobile.png"
+ ],
+ "A35": [
+  "states/empty-purchase-orders-desktop.png",
+  "states/empty-purchase-orders-mobile.png"
+ ],
+ "A36": [
+  "0007-app-after-sales-repair-orders-desktop.png",
+  "0007-app-after-sales-repair-orders-mobile.png"
+ ],
+ "A37": [
+  "0063-app-dashboard-approvals-desktop.png",
+  "0063-app-dashboard-approvals-mobile.png"
+ ],
+ "A38": [
+  "0359-app-quotation-quotations-desktop.png",
+  "0359-app-quotation-quotations-mobile.png"
+ ],
+ "A39": [
+  "0384-app-sales-order-sales-orders-desktop.png",
+  "0384-app-sales-order-sales-orders-mobile.png"
+ ],
+ "A40": [
+  "0376-app-sales-order-delivery-receipts-desktop.png",
+  "0376-app-sales-order-delivery-receipts-mobile.png"
+ ],
+ "A41": [
+  "0416-app-sales-sales-returns-desktop.png",
+  "0416-app-sales-sales-returns-mobile.png"
+ ],
+ "A42": [
+  "0323-app-purchase-request-purchase-requests-desktop.png",
+  "0323-app-purchase-request-purchase-requests-mobile.png"
+ ],
+ "A43": [
+  "0314-app-purchase-order-rfq-desktop.png",
+  "0314-app-purchase-order-rfq-mobile.png"
+ ],
+ "A44": [
+  "0311-app-purchase-order-purchase-returns-desktop.png",
+  "0311-app-purchase-order-purchase-returns-mobile.png"
+ ],
+ "A51": [
+  "0026-app-buying-expenses-desktop.png",
+  "0026-app-buying-expenses-mobile.png"
+ ],
+ "A45": [
+  "0254-app-manufacturing-work-orders-desktop.png",
+  "0254-app-manufacturing-work-orders-mobile.png"
+ ],
+ "A46": [
+  "0253-app-manufacturing-boms-desktop.png",
+  "0253-app-manufacturing-boms-mobile.png"
+ ],
+ "A60": [
+  "0357-app-quality-qc-requests-desktop.png",
+  "0357-app-quality-qc-requests-mobile.png"
+ ],
+ "A47": [
+  "0440-app-services-requests-desktop.png",
+  "0440-app-services-requests-mobile.png"
+ ],
+ "A48": [
+  "0003-app-after-sales-register-repair-desktop.png",
+  "0003-app-after-sales-register-repair-mobile.png"
+ ],
+ "A49": [
+  "0020-app-booking-desktop.png",
+  "0020-app-booking-mobile.png"
+ ],
+ "A50": [
+  "0252-app-job-costing-desktop.png",
+  "0252-app-job-costing-mobile.png"
+ ],
+ "A53": [
+  "0108-app-finance-official-receipts-desktop.png",
+  "0108-app-finance-official-receipts-mobile.png"
+ ],
+ "A54": [
+  "0113-app-finance-payment-vouchers-desktop.png",
+  "0113-app-finance-payment-vouchers-mobile.png"
+ ],
+ "A55": [
+  "0106-app-finance-fiscal-years-desktop.png",
+  "0106-app-finance-fiscal-years-mobile.png"
+ ],
+ "A56": [
+  "0139-app-finance-statutory-desktop.png",
+  "0139-app-finance-statutory-mobile.png"
+ ],
+ "A52": [
+  "0157-app-fixed-assets-desktop.png",
+  "0157-app-fixed-assets-mobile.png"
+ ],
+ "A57": [
+  "0196-app-hr-requests-desktop.png",
+  "0196-app-hr-requests-mobile.png"
+ ],
+ "A58": [
+  "0198-app-hr-special-runs-desktop.png",
+  "0198-app-hr-special-runs-mobile.png"
+ ],
+ "A61": [
+  "0158-app-hr-desktop.png",
+  "0158-app-hr-mobile.png"
+ ],
+ "A59": [
+  "0052-app-crm-opportunities-desktop.png",
+  "0052-app-crm-opportunities-mobile.png"
+ ],
+ "A62": [
+  "0047-app-crm-dashboard-desktop.png",
+  "0047-app-crm-dashboard-mobile.png"
+ ],
+ "A63": [
+  "0374-app-sales-desktop.png",
+  "0374-app-sales-mobile.png"
+ ],
+ "A64": [
+  "0025-app-buying-desktop.png",
+  "0025-app-buying-mobile.png"
+ ],
+ "A65": [
+  "0201-app-inventory-desktop.png",
+  "0201-app-inventory-mobile.png"
+ ],
+ "A66": [
+  "0289-app-production-desktop.png",
+  "0289-app-production-mobile.png"
+ ],
+ "A67": [
+  "0430-app-services-desktop.png",
+  "0430-app-services-mobile.png"
+ ],
+ "A68": [
+  "0080-app-finance-acct-i-financial-insights-desktop.png",
+  "0080-app-finance-acct-i-financial-insights-mobile.png"
+ ],
+ "A69": [
+  "0084-app-finance-acct-i-reports-balance-sheet-desktop.png",
+  "0084-app-finance-acct-i-reports-balance-sheet-mobile.png"
+ ],
+ "A70": [
+  "0086-app-finance-acct-i-reports-cash-flow-statement-desktop.png",
+  "0086-app-finance-acct-i-reports-cash-flow-statement-mobile.png"
+ ],
+ "A71": [
+  "0088-app-finance-acct-i-reports-general-ledger-desktop.png",
+  "0088-app-finance-acct-i-reports-general-ledger-mobile.png"
+ ],
+ "A72": [
+  "0090-app-finance-acct-i-reports-trial-balance-desktop.png",
+  "0090-app-finance-acct-i-reports-trial-balance-mobile.png"
+ ],
+ "A73": [
+  "0122-app-finance-reports-ar-aging-desktop.png",
+  "0122-app-finance-reports-ar-aging-mobile.png"
+ ],
+ "A74": [
+  "0119-app-finance-reports-ap-aging-desktop.png",
+  "0119-app-finance-reports-ap-aging-mobile.png"
+ ],
+ "A75": [
+  "0127-app-finance-reports-budget-vs-actual-desktop.png",
+  "0127-app-finance-reports-budget-vs-actual-mobile.png"
+ ],
+ "A76": [
+  "0129-app-finance-reports-customer-vendor-book-ar-desktop.png",
+  "0129-app-finance-reports-customer-vendor-book-ar-mobile.png"
+ ],
+ "A77": [
+  "0135-app-finance-reports-receipt-status-desktop.png",
+  "0135-app-finance-reports-receipt-status-mobile.png"
+ ],
+ "A78": [
+  "0219-app-inventory-reports-inventory-status-desktop.png",
+  "0219-app-inventory-reports-inventory-status-mobile.png"
+ ],
+ "A79": [
+  "0223-app-inventory-reports-stock-ledger-desktop.png",
+  "0223-app-inventory-reports-stock-ledger-mobile.png"
+ ],
+ "A80": [
+  "0383-app-sales-order-reports-so-analysis-desktop.png",
+  "0383-app-sales-order-reports-so-analysis-mobile.png"
+ ],
+ "A81": [
+  "0313-app-purchase-order-reports-po-analysis-desktop.png",
+  "0313-app-purchase-order-reports-po-analysis-mobile.png"
+ ],
+ "A82": [
+  "0054-app-crm-reports-conversion-desktop.png",
+  "0054-app-crm-reports-conversion-mobile.png"
+ ],
+ "A83": [
+  "0184-app-hr-government-reports-desktop.png",
+  "0184-app-hr-government-reports-mobile.png"
+ ],
+ "A84": [
+  "0298-app-production-reports-desktop.png",
+  "0298-app-production-reports-mobile.png"
+ ],
+ "A85": [
+  "0256-app-okr-dashboard-desktop.png",
+  "0256-app-okr-dashboard-mobile.png"
+ ],
+ "A86": [
+  "0261-app-operations-dashboard-desktop.png",
+  "0261-app-operations-dashboard-mobile.png"
+ ],
+ "A87": [
+  "0269-app-platform-command-analytics-desktop.png",
+  "0269-app-platform-command-analytics-mobile.png"
+ ],
+ "A88": [
+  "0479-portal-dashboard-desktop.png",
+  "0479-portal-dashboard-mobile.png"
+ ],
+ "A89": [
+  "0410-app-sales-reports-print-slips-desktop.png",
+  "0410-app-sales-reports-print-slips-mobile.png"
+ ],
+ "A90": [
+  "0372-app-reports-saved-views-desktop.png",
+  "0372-app-reports-saved-views-mobile.png"
+ ]
+}

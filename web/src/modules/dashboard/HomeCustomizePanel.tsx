@@ -1,5 +1,6 @@
 import { For, Show } from "solid-js";
 import { HOME_WIDGET_CATALOG, type HomeWidgetId } from "./homeWidgets";
+import { SimpleViewMasterSwitch } from "./SimpleViewMasterSwitch";
 
 export function HomeCustomizePanel(props: {
   open: boolean;
@@ -76,6 +77,7 @@ export function HomeCustomizePanel(props: {
                 }}
               </For>
             </ul>
+            <SimpleViewMasterSwitch />
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-stroke px-5 py-3">
             <button type="button" class="text-sm text-text-secondary hover:text-brand-700" onClick={props.onReset}>

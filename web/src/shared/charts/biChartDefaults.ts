@@ -25,3 +25,9 @@ export function biPalette(count: number): string[] {
   }
   return out;
 }
+
+/** Opt-in cap. Callers that omit max keep every series. */
+export function limitBiSeries<T>(items: T[], max?: number): T[] {
+  if (max == null || max <= 0 || items.length <= max) return items;
+  return items.slice(0, max);
+}

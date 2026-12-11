@@ -13,6 +13,8 @@ type Props = {
   to: string;
   preset: ReportDatePresetId;
   onApply: (preset: ReportDatePresetId, range: ReportDateRange) => void;
+  /** Opt-in. Omitted keeps today's date control. */
+  simple?: boolean;
 };
 
 export function ReportDateRangePicker(props: Props) {
@@ -64,7 +66,7 @@ export function ReportDateRangePicker(props: Props) {
   });
 
   return (
-    <div class="relative" ref={rootEl}>
+    <div class="relative" classList={{ "rpt-root": props.simple === true }} ref={rootEl}>
       <button
         type="button"
         class="inline-flex items-center gap-2 rounded-full border border-stroke bg-white px-3 py-1.5 text-sm font-medium text-text-primary shadow-sm hover:bg-slate-50"

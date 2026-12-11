@@ -155,9 +155,11 @@ export function reportsDateRangeFromQuery(params: Record<string, string | string
 export function ReportDatePresets(props: {
   value: ReportDatePresetId;
   onChange: (preset: ReportDatePresetId, range: ReportDateRange | null) => void;
+  /** Opt-in. Omitted keeps today's period control. */
+  simple?: boolean;
 }) {
   return (
-    <label class="text-sm">
+    <label class="text-sm" classList={{ "rpt-root": props.simple === true }}>
       <span class="mb-1 block text-text-secondary">Period</span>
       <select
         class="rounded-lg border border-stroke bg-white px-3 py-2 text-sm text-text-primary"

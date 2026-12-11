@@ -80,6 +80,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/retention"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/setupreadiness"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/uiprefs"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/usage"
 )
 
@@ -169,6 +170,7 @@ func main() {
 			reporttemplates.RegisterRoutes(protected, pool)
 			platformreports.RegisterRoutes(protected)
 			branding.RegisterRoutes(protected, pool)
+			uiprefs.RegisterRoutes(protected, pool)
 			comms.RegisterRoutes(protected, pool)
 			processpolicy.RegisterRoutes(protected, pool)
 			approval.RegisterRoutes(protected, pool)

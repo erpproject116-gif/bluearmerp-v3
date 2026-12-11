@@ -34,7 +34,7 @@ export const whiteBackgroundPlugin: Plugin = {
 
 let registered = false;
 
-export function registerBiCharts() {
+export function registerBiCharts(opts?: { fontFamily?: string }) {
   if (registered) return;
   Chart.register(
     BarController,
@@ -51,7 +51,7 @@ export function registerBiCharts() {
   Chart.defaults.color = BI_CHART_TEXT;
   Chart.defaults.borderColor = BI_CHART_GRID;
   Chart.defaults.backgroundColor = BI_CHART_BACKGROUND;
-  Chart.defaults.font.family = "inherit";
+  Chart.defaults.font.family = opts?.fontFamily ?? "inherit";
   Chart.defaults.plugins.legend.labels.color = BI_CHART_TEXT;
   Chart.defaults.plugins.tooltip.backgroundColor = BI_CHART_TOOLTIP_BG;
   Chart.defaults.plugins.tooltip.titleColor = BI_CHART_TOOLTIP_TEXT;
