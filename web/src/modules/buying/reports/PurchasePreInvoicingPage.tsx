@@ -1,5 +1,7 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
-import { createSignal, For, onMount } from "solid-js";
+import { createSignal, For, onMount, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { formatPeso } from "../../../shared/money";
 import { DateInput } from "../../../shared/DateInput";
 import { Field } from "../../../shared/SpreadsheetGrid";
@@ -72,6 +74,14 @@ export default function PurchasePreInvoicingPage() {
 
   return (
     <div class="space-y-6 p-4">
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root">
+          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+          </div>
+        </div>
+      </Show>
       <CollapsibleFilterPanel
         title="Pre-Invoicing Status (Purchases)"
         description="Unbilled posted Purchase Receive lines (GR − billed). Defaults to this month — expand filters to adjust, then Search (F8)."

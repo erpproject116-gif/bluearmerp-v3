@@ -1,4 +1,6 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onMount, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../../shared/api";
 import { LookupCombo, type LookupOption } from "../../../shared/LookupCombo";
@@ -80,8 +82,20 @@ export default function RegisterRepairStatusPage() {
     setPage(1);
   };
 
+  onMount(() => {
+    if (simpleViewEnabled()) search();
+  });
+
   return (
     <AfterSalesLayout>
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} registrations. Same rows as the grid.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Registrations" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+          </div>
+        </div>
+      </Show>
       <div class="mb-4 rounded-xl border border-stroke bg-white p-4 shadow-sm">
         <p class="mb-3 text-sm font-medium text-text-primary">Filter (F8 Search)</p>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

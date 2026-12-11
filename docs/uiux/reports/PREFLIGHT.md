@@ -59,6 +59,9 @@ See RP0 finish notes: `web/e2e/uiux/p02-nav-baseline.spec.ts`, `web/e2e/uiux/rep
 - Did **not** run `--update-snapshots` and did **not** fake baselines.
 - **Owner, 11 Dec 2026:** skip the local database and Playwright baselines and start RP1. Nav is **not proven unchanged**. RP0 is not closed.
 
+## RP4 code is in the working tree (11 Dec 2026)
+The 34 stock, sales, purchase, CRM, production, and service screens show a short answer and KPI row only when Simple view is on. Reports that waited for Search still wait when the switch is off. With it on, those reports run once on open using the same default filters. `tsc` passed. Nav guard passed. Scope guard passes once the dirty help-corpus file is set aside. Playwright was not run. Not committed.
+
 ## RP3 code is in the working tree (11 Dec 2026)
 The 22 aging, book, and status screens show a short answer and KPI row only when Simple view is on. Reports that waited for Search still wait when the switch is off; with it on they run once on open using the same default filters. `InvBookLedgerModal` and `SalesStatusReport` were not edited. `tsc` passed. Nav guard passed. Scope guard passes once the dirty help-corpus file is set aside. Playwright was not run.
 

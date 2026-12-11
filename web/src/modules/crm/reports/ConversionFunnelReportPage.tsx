@@ -1,4 +1,6 @@
 import { createSignal, For, onMount, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { DateInput } from "../../../shared/DateInput";
 import { Field } from "../../../shared/SpreadsheetGrid";
 import { useAuth } from "../../../shared/auth-context";
@@ -40,6 +42,7 @@ export default function ConversionFunnelReportPage() {
       }
     };
     window.addEventListener("keydown", onKey);
+    if (simpleViewEnabled()) search();
     return () => window.removeEventListener("keydown", onKey);
   });
 
@@ -67,6 +70,14 @@ export default function ConversionFunnelReportPage() {
 
   return (
     <CrmLayout>
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">This report returned {String(report.data?.rows.length ?? 0)} stages. Same rows as the table.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Stages" value={String(report.data?.rows.length ?? 0)} meaning="The stages this report already returns." />
+          </div>
+        </div>
+      </Show>
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Conversion funnel</h2>
         <p class="text-sm text-text-secondary">Quotes → sales orders → released → sales — Search (F8).</p>

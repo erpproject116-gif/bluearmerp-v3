@@ -1,4 +1,6 @@
 import { createSignal, For, onMount, Show } from "solid-js";
+import { KpiCard } from "../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../shared/uiMode";
 import { useSearchParams } from "@solidjs/router";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
@@ -231,6 +233,21 @@ export default function ProductionReportsPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple={simpleViewEnabled()}
+        kpis={
+          <div>
+            <p class="rpt-note">
+              This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Rows"
+                value={String(report.data?.total ?? 0)}
+                meaning="The row count this report already returns."
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setDraftFilters(defaults);
