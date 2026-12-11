@@ -1,5 +1,7 @@
 import { createQuery } from "@tanstack/solid-query";
-import { formatPeso } from "../../../shared/money";
+import { formatAmount, formatPeso } from "../../../shared/money";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 import { apiFetch } from "../../../shared/api";
@@ -92,6 +94,29 @@ export default function BudgetVsActualReportPage() {
 
   return (
     <FinanceLayout>
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">
+            {report.data
+              ? `${report.data.name}: posted activity compared with the budget you selected.`
+              : "Choose a budget, then search. Nothing runs until you pick one."}
+          </p>
+          <Show when={report.data}>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Budget"
+                value={formatAmount(report.data!.total_budget)}
+                meaning="Total on the budget you selected."
+              />
+              <KpiCard
+                label="Actual"
+                value={formatAmount(report.data!.total_actual)}
+                meaning="Posted journal activity against that budget."
+              />
+            </div>
+          </Show>
+        </div>
+      </Show>
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Budget vs Actual</h2>
         <p class="text-sm text-text-secondary">Compare budget lines to posted journal activity — Search (F8).</p>

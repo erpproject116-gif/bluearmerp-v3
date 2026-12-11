@@ -8,8 +8,13 @@ import {
 import { FinanceLayout } from "../FinanceLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { MoneyCell } from "../../../shared/MoneyCell";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 
 export default function BalanceSheetReportPage() {
+  const auth = useAuth();
   const defaults = defaultReportDateRange();
   const [submitted, setSubmitted] = createSignal(true);
   const [page, setPage] = createSignal(1);
@@ -62,6 +67,26 @@ export default function BalanceSheetReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple={simpleViewEnabled()}
+        autoRun={simpleViewEnabled()}
+        kpis={
+          <div>
+            <p class="rpt-note">
+              Posted balances on this page.{" "}
+              <DrillNumber me={auth.me} href="/app/finance/acct-i/reports/general-ledger">
+                {String(report.data?.rows.length ?? 0)}
+              </DrillNumber>{" "}
+              accounts.
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Accounts on this page"
+                value={String(report.data?.rows.length ?? 0)}
+                meaning="Same rows as the table below. This count is not a new total from the server."
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);

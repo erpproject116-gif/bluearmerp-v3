@@ -6,6 +6,11 @@ import { createQuery } from "@tanstack/solid-query";
 import { FinanceLayout } from "../FinanceLayout";
 import type { DateRangeFilters } from "../../../shared/reports/useModuleReports";
 import { MoneyCell } from "../../../shared/MoneyCell";
+import { formatAmount } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type CashBookRow = {
   entry_date: string;
@@ -21,6 +26,7 @@ type CashBookRow = {
 type Props = { title?: string; apiPath?: string; exportName?: string };
 
 export default function CashBookReportPage(props: Props) {
+  const auth = useAuth();
   const title = () => props.title ?? "Cash Book";
   const apiPath = () => props.apiPath ?? "/api/v1/finance/reports/cash-book";
   const defaults = defaultReportDateRange();
@@ -61,6 +67,10 @@ export default function CashBookReportPage(props: Props) {
   };
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
+  const lastBalance = () => {
+    const rows = report.data?.rows ?? [];
+    return rows.length ? rows[rows.length - 1]!.balance : null;
+  };
 
   const exportUrl = () => {
     const qs = new URLSearchParams();
@@ -85,6 +95,26 @@ export default function CashBookReportPage(props: Props) {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple={simpleViewEnabled()}
+        autoRun={simpleViewEnabled()}
+        kpis={
+          <div>
+            <p class="rpt-note">
+              Cash and bank lines on this page. Last balance{" "}
+              <DrillNumber me={auth.me} href="/app/finance/acct-i/reports/general-ledger">
+                {lastBalance() == null ? "—" : formatAmount(lastBalance()!)}
+              </DrillNumber>
+              .
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Last balance on this page"
+                value={lastBalance() == null ? "—" : formatAmount(lastBalance()!)}
+                meaning="The balance on the last line shown. Earlier pages are not included."
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);

@@ -10,6 +10,10 @@ import {
 } from "../../../shared/reports/useModuleReports";
 import { FinanceLayout } from "../FinanceLayout";
 import { formatMoney } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 
 function ledgerTraceHref(row: GeneralLedgerRow): string {
   const je = row.journal_entry_id ?? 0;
@@ -26,6 +30,7 @@ function ledgerTraceHref(row: GeneralLedgerRow): string {
 }
 
 export default function GeneralLedgerReportPage() {
+  const auth = useAuth();
   const defaults = defaultReportDateRange();
   const [submitted, setSubmitted] = createSignal(true);
   const [page, setPage] = createSignal(1);
@@ -88,6 +93,23 @@ export default function GeneralLedgerReportPage() {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple={simpleViewEnabled()}
+        autoRun={simpleViewEnabled()}
+        kpis={
+          <div>
+            <p class="rpt-note">
+              Posted lines on this page. Debit{" "}
+              <DrillNumber me={auth.me} href="/app/finance/acct-i/journal-entries">
+                {formatMoney(pageTotals().debit)}
+              </DrillNumber>
+              .
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard label="Debit on this page" value={formatMoney(pageTotals().debit)} meaning="Same page total as the footer. Not the whole ledger." />
+              <KpiCard label="Credit on this page" value={formatMoney(pageTotals().credit)} meaning="Same page total as the footer." />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);
