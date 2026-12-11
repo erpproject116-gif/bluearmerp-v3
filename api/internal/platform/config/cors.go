@@ -16,6 +16,7 @@ var corsAllowedHeaders = []string{
 	"X-Branch-ID",
 	"X-User-Activity",
 	"X-Portal-Token",
+	"X-Sample-View",
 }
 
 // CORSOrigins splits CORS_ORIGIN on commas and normalizes (trim space, strip trailing slash).

@@ -54,3 +54,17 @@ func TestCORSAllowedHeaders_includesPortalToken(t *testing.T) {
 		t.Fatalf("AllowedHeaders missing X-Portal-Token: %v", opts.AllowedHeaders)
 	}
 }
+
+func TestCORSAllowedHeaders_includesSampleView(t *testing.T) {
+	opts := (Config{}).CORSOptions()
+	found := false
+	for _, h := range opts.AllowedHeaders {
+		if h == "X-Sample-View" {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("AllowedHeaders missing X-Sample-View: %v", opts.AllowedHeaders)
+	}
+}
