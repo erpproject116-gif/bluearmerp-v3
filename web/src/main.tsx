@@ -13,6 +13,7 @@ const LIGHT_PATHS = new Set([
   "/signup",
   "/forgot-password",
   "/demo",
+  "/demo/guest",
   "/welcome",
   "/pending-approval",
   "/auth/login",
