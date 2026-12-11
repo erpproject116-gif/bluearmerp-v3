@@ -6,6 +6,10 @@ import { createQuery } from "@tanstack/solid-query";
 import { FinanceLayout } from "../FinanceLayout";
 import type { DateRangeFilters } from "../../../shared/reports/useModuleReports";
 import { formatAmount } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type BookIIRow = {
   partner_id: number;
@@ -19,6 +23,7 @@ type BookIIRow = {
 type Props = { bookType: "ar" | "ap" };
 
 export default function CustomerVendorBookIIPage(props: Props) {
+  const auth = useAuth();
   const defaults = defaultReportDateRange();
   const [submitted, setSubmitted] = createSignal(true);
   const [page, setPage] = createSignal(1);
@@ -65,6 +70,7 @@ export default function CustomerVendorBookIIPage(props: Props) {
   };
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
+  const closingSum = () => (report.data?.rows ?? []).reduce((sum, row) => sum + (Number(row.closing) || 0), 0);
 
   return (
     <FinanceLayout>
@@ -82,6 +88,33 @@ export default function CustomerVendorBookIIPage(props: Props) {
         totalPages={totalPages()}
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
+        simple={simpleViewEnabled()}
+        kpis={
+          <div>
+            <p class="rpt-note">
+              Closing balance on this page is{" "}
+              <DrillNumber
+                me={auth.me}
+                href={props.bookType === "ar" ? "/app/finance/reports/ar-aging" : "/app/finance/reports/ap-aging"}
+              >
+                {formatAmount(closingSum())}
+              </DrillNumber>
+              . Same partner rows as the table.
+            </p>
+            <div class="rpt-kpi-row">
+              <KpiCard
+                label="Closing on this page"
+                value={formatAmount(closingSum())}
+                meaning="Sum of the closing column already shown below."
+              />
+              <KpiCard
+                label="Partners"
+                value={String(report.data?.rows.length ?? 0)}
+                meaning="Partners on this page, not a new server total."
+              />
+            </div>
+          </div>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);

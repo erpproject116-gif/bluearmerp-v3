@@ -3,6 +3,8 @@ import { For, Show } from "solid-js";
 import { apiFetch } from "../../../shared/api";
 import { uiLabel } from "../../../shared/branding/uiLabel";
 import { formatMoney } from "../../../shared/money";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type CreditBalanceRow = {
   partner_id: number;
@@ -26,9 +28,25 @@ export default function CustomerCreditBalancePage() {
   }));
 
   const fmt = (n: number | null | undefined) => (n == null ? "—" : formatMoney(n));
+  const openAr = () => (report.data ?? []).reduce((sum, row) => sum + (Number(row.open_ar_balance) || 0), 0);
 
   return (
     <div class="space-y-4">
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root">
+          <p class="rpt-note">
+            Open customer balances on this list add up to {formatMoney(openAr())}. Same rows as the table.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard
+              label="Open balance"
+              value={formatMoney(openAr())}
+              meaning="Sum of the open balance column already shown."
+            />
+            <KpiCard label="Customers" value={String(report.data?.length ?? 0)} meaning="Customers on this list." />
+          </div>
+        </div>
+      </Show>
       <div>
         <h1 class="text-xl font-semibold text-slate-900">Customer Credit Balance</h1>
         <p class="mt-1 text-sm text-slate-600">

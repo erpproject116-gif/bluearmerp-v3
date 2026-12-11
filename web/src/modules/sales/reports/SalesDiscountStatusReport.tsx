@@ -14,6 +14,9 @@ import {
 import { formatDisplayDate, filtersToSearchParams, type SalesDiscountStatusFilters } from "./salesDiscountStatusFilters";
 import { templateToSearchParams, type DiscountSortField, type SalesDiscountStatusTemplate } from "./salesDiscountStatusTemplate";
 import { LoadingText } from "../../../shared/LoadingText";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: SalesDiscountStatusFilters;
@@ -78,6 +81,21 @@ export function SalesDiscountStatusReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white p-5 shadow-sm">
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">
+            Discount difference on this report is{" "}
+            <DrillNumber me={auth.me} href="/app/sales/sales">
+              {formatPeso(props.totalDifference)}
+            </DrillNumber>
+            . Same totals the table already shows.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Difference" value={formatPeso(props.totalDifference)} meaning="Sales amount minus invoicing amount from this report." />
+            <KpiCard label="Sales amount" value={formatPeso(props.totalSales)} meaning="The sales total this report already returns." />
+          </div>
+        </div>
+      </Show>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-text-primary">Sales Discount Status</h2>

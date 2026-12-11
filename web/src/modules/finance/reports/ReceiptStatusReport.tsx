@@ -6,6 +6,9 @@ import { receiptStatusExportUrl } from "../../../shared/useReceiptStatusReport";
 import type { ReceiptStatusReportRow } from "../../../shared/useReceiptStatusReport";
 import { formatDisplayDate, receiptStatusLabel, type ReceiptStatusFilters } from "./receiptStatusFilters";
 import { ReportEmptyRow, ReportLoadingRow } from "../../../shared/reports/ReportTableStates";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: ReceiptStatusFilters;
@@ -52,6 +55,21 @@ export function ReceiptStatusReport(props: Props) {
 
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white shadow-sm">
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root border-b border-stroke px-5 py-4">
+          <p class="rpt-note">
+            Sales on this page total{" "}
+            <DrillNumber me={auth.me} href="/app/sales/sales">
+              {formatPeso(props.totalAmount)}
+            </DrillNumber>
+            . Same summary the table already uses.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Amount" value={formatPeso(props.totalAmount)} meaning="The amount total this report already returns." />
+            <KpiCard label="Quantity" value={String(props.totalQty)} meaning="The quantity total this report already returns." />
+          </div>
+        </div>
+      </Show>
       <div class="border-b border-stroke px-5 py-4 text-center">
         <h2 class="text-xl font-bold text-text-primary">SI Receipt Status</h2>
         <div class="mt-2 flex flex-wrap justify-between gap-2 text-sm text-text-secondary">

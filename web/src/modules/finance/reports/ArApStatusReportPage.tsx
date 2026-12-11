@@ -1,6 +1,10 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
-import { createSignal, For, onMount } from "solid-js";
+import { createSignal, For, onMount, Show } from "solid-js";
 import { formatPeso } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { arApStatusExportUrl, useArApStatusReport, type ArApStatusFilters } from "../../../shared/reports/useModuleReports";
 import { Field, inputClass } from "../../../shared/SpreadsheetGrid";
@@ -19,6 +23,7 @@ function defaultFilters(): ArApStatusFilters {
 }
 
 export default function ArApStatusReportPage() {
+  const auth = useAuth();
   const [draft, setDraft] = createSignal<ArApStatusFilters>(defaultFilters());
   const [submitted, setSubmitted] = createSignal<ArApStatusFilters>(defaultFilters());
   const [page, setPage] = createSignal(1);
@@ -57,10 +62,34 @@ export default function ArApStatusReportPage() {
   };
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
+  const pageNet = () => (report.data?.rows ?? []).reduce((sum, row) => sum + (Number(row.net_balance) || 0), 0);
   let reportBodyEl: HTMLDivElement | undefined;
 
   return (
     <FinanceLayout>
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">
+            Combined position as of {submitted().as_of} nets to{" "}
+            <DrillNumber me={auth.me} href="/app/finance/reports/ar-aging">
+              {formatPeso(pageNet())}
+            </DrillNumber>{" "}
+            on this page. Same rows as the table.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard
+              label="Net on this page"
+              value={formatPeso(pageNet())}
+              meaning="Receivable minus payable for the partners on this page."
+            />
+            <KpiCard
+              label="Partners"
+              value={String(report.data?.total ?? 0)}
+              meaning="How many partners this report returned."
+            />
+          </div>
+        </div>
+      </Show>
       <CollapsibleFilterPanel
         title="AR/AP Status"
         description="Combined receivable and payable position as-of a single date — defaults to today, then Search (F8)."

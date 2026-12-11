@@ -1,4 +1,5 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onMount, Show } from "solid-js";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { useReceiptStatusReport } from "../../../shared/useReceiptStatusReport";
 import { ReceiptStatusFilter } from "../../finance/reports/ReceiptStatusFilter";
 import { ReceiptStatusReport } from "../../finance/reports/ReceiptStatusReport";
@@ -20,6 +21,13 @@ export default function SalesSiReceiptStatusPage() {
     order: "desc",
     enabled: submittedFilters() !== null,
   }));
+
+  onMount(() => {
+    if (!simpleViewEnabled()) return;
+    setSubmittedFilters({ ...draftFilters() });
+    setPage(1);
+    setGeneratedAt(new Date());
+  });
 
   return (
     <SalesLayout>

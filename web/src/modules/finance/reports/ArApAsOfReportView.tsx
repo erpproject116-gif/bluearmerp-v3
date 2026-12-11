@@ -1,6 +1,10 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { formatPeso } from "../../../shared/money";
+import { useAuth } from "../../../shared/auth-context";
+import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import {
   arApStatusExportUrl,
@@ -24,6 +28,7 @@ function defaultFilters(mode: Mode): ArApStatusFilters {
 }
 
 export function ArApAsOfReportView(props: Props) {
+  const auth = useAuth();
   const [draft, setDraft] = createSignal<ArApStatusFilters>(defaultFilters(props.mode));
   const [submitted, setSubmitted] = createSignal<ArApStatusFilters | null>(null);
   const [page, setPage] = createSignal(1);
@@ -69,6 +74,32 @@ export function ArApAsOfReportView(props: Props) {
 
   return (
     <div class="space-y-6">
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root">
+          <p class="rpt-note">
+            Open {props.mode === "receivable" ? "customer" : "vendor"} balance as of {draft().as_of} is{" "}
+            <DrillNumber
+              me={auth.me}
+              href={props.mode === "receivable" ? "/app/sales/sales" : "/app/purchases/purchase-receive"}
+            >
+              {formatPeso(totalBalance())}
+            </DrillNumber>
+            . This uses the rows already on this page.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard
+              label="Open balance"
+              value={formatPeso(totalBalance())}
+              meaning="Sum of the open balances on this page. Not a new total from the server."
+            />
+            <KpiCard
+              label="Partners"
+              value={String(report.data?.total ?? 0)}
+              meaning="How many partners this report returned."
+            />
+          </div>
+        </div>
+      </Show>
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">{props.title}</h2>
         <p class="mt-1 text-sm text-text-secondary">
