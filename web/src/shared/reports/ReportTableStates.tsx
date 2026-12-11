@@ -1,3 +1,4 @@
+import { Show } from "solid-js";
 import { uiLabel } from "../branding/uiLabel";
 
 export function ReportLoadingRow(props: { colSpan: number; class?: string }) {
@@ -20,10 +21,13 @@ export function ReportEmptyRow(props: { colSpan: number; class?: string }) {
   );
 }
 
-export function ReportEmptyMessage(props: { class?: string; message?: string }) {
+export function ReportEmptyMessage(props: { class?: string; message?: string; simple?: boolean }) {
   return (
     <p class={props.class ?? "px-5 py-8 text-center text-sm text-text-secondary"}>
       {props.message ?? uiLabel("reports.no_filter_match")}
+      <Show when={props.simple === true}>
+        <span class="rpt-root" />
+      </Show>
     </p>
   );
 }

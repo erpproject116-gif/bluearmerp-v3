@@ -11,9 +11,11 @@ export function DeptReportsHub(props: {
   title: string;
   description: string;
   links: ReportHubLink[];
+  /** Opt-in. Omitted keeps today's hub. */
+  simple?: boolean;
 }) {
   return (
-    <div class="space-y-6">
+    <div class="space-y-6" classList={{ "rpt-root": props.simple === true }}>
       <section class="rounded-xl border border-stroke bg-surface p-6 shadow-sm">
         <h2 class="text-xl font-semibold text-text-primary">{props.title}</h2>
         <p class="mt-1 max-w-2xl text-sm text-text-secondary">{props.description}</p>

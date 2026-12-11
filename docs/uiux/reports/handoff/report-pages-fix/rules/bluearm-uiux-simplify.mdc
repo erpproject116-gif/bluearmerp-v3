@@ -1,0 +1,31 @@
+---
+description: BluearmERP Simple-mode UI rules (SolidJS). Applies to all web UI work.
+globs: web/src/**/*.tsx, web/src/**/*.ts, web/src/**/*.css
+alwaysApply: true
+---
+- NAVIGATION IS KEPT AS-IS (owner, 10 Dec 2026). Never modify, wrap, restyle, reorder or replace the existing sidebar, header (top bar), header feature tabs or module header sub-navs. Protected (read-only): `web/src/shell/**`, `web/src/App.tsx`, `web/src/routes/**`, `web/src/branding-shell.css`, `web/src/theme.css`, `web/src/theme-dark-compat.css`, `web/src/index.css`, `web/src/App.css`, `web/src/shared/branding/**`, `web/src/shared/ModuleAccessGate.tsx`, `web/src/shared/auth-context.tsx`, `web/src/shared/moduleAccess.ts`, `web/src/shared/permissionCodes.ts`. Redesign only the content area inside `<main>`. If a mockup shows a different nav, keep the existing one. If a task seems to need a nav change, stop and ask the owner. `node scripts/check-nav-unchanged.mjs` must pass.
+- MASTER SIMPLE-VIEW SWITCH, DEFAULT OFF (owner, 10 Dec 2026: "We should have a master switch to enable simple view, do not set simple view by default"). One app-wide switch "Enable Simple view" in the content-area **Customize Home** panel (`web/src/modules/dashboard/HomeCustomizePanel.tsx`, one-line addition); state in `web/src/shared/uiMode.ts` → `simpleViewEnabled()`, saved per user on the server (`public.users.simple_view_enabled`, default false; self-only GET/PATCH `/api/v1/users/me/ui-preferences`), localStorage `bluearm.uiMode.simpleViewEnabled:${tenantId}:${userId}` only as cache/offline fallback; server wins on load; missing/error = OFF. Default OFF for every user incl. new users and the demo persona; OFF = Full view = today's screen exactly. Gate every Simple-only layout, label, KPI row, question card, "More details" collapse and "runs on open" behind `simpleViewEnabled()`. No per-page Simple/Full toggles. Mode is presentation only: same API calls, data and permissions in both modes. Never put the switch in the sidebar, account menu or header. Spec: `docs/uiux/reports/handoff/report-pages-fix/MASTER-SWITCH.md`.
+- Do not render a second page `h1` inside content; the shell header owns the page title and breadcrumb.
+- Stack is SolidJS + @solidjs/router. Never write React (no useState/useEffect/JSX from react). Use createSignal, createMemo, Show, For, Switch/Match.
+- New or changed UI uses ONLY components from `web/src/ui/` and tokens from `web/src/ui/tokens.css` (extends `web/src/theme.css`). If a component is missing, add it to `web/src/ui/` with all states and a gallery entry in `/app/__ui` first.
+- Forbidden in new/changed code (check-ui-rules.mjs fails the build):
+  - `fixed inset-0` hand-made overlays → use Modal, Drawer, BottomSheet, ConfirmDialog
+  - raw `<button>`, `<table>`, `<select>` → Button, DataTable/CardList, Select/Combobox
+  - Tailwind palette colours (`bg-red-50`, `text-slate-500`, `border-amber-200`…) → semantic tokens (`text-muted`, `bg-danger-soft`, status tones)
+  - arbitrary values (`text-[10px]`, `w-[317px]`, `#hex` in class names) and text under 12px
+  - `confirm()` / `alert()` / `prompt()`
+  - `outline-none` without `focus-visible` styles
+  - inline `<svg>` or any icon package other than `<Icon>` from `web/src/ui/Icon.tsx` (lucide-solid, heroicons, font icons, emoji used as icons). Need a new icon? Add it to `web/scripts/icons/registry.json` and regenerate.
+  - `@keyframes` or one-off `animation:` outside `web/src/ui/motion.css`; raw ms/s durations or cubic-bezier outside `web/src/ui/` → use `--duration-*` / `--ease-*` tokens or `<Icon animate=…>`
+- Icons: key actions always show icon + word (`<IconLabel>`); icon-only only for close, more, help and bell, with `aria-label`. Status = icon + word + tone. Sizes 16/20/24 only.
+- Motion: only the ten named animations; 150–500ms; transform/opacity only (clip-path draw-in is the one exception); triggered by a user action or state change, never on a timer; loaders are the only loops; everything static under `prefers-reduced-motion: reduce`.
+- Charts: chart.js with `web/src/ui/chartTheme.ts`; ≤4 series + Others, ₱ compact axis, exact ₱ tooltip, horizontal bars on phone (CHARTS.md).
+- Empty states: illustration + one sentence + one Taglish line + ONE primary action; no duplicate primary CTA on the same screen.
+- Copy: plain everyday words from GLOSSARY.md; buttons say what happens ("Save invoice", not "Submit"); errors say what to do next; no developer words (API, CORS, payload, null) in UI text.
+- Every list: 5–6 default columns, Columns picker, one search + ≤2 filter chips, bulk bar only after selection, CardList under 768px, first-use empty vs no-results. Phone navigation is the existing drawer; never add bottom tabs.
+- Every form: ≤6 fields up front, rest under "More details", "(optional)" marks, error summary + inline errors, sticky footer actions on phone.
+- Every document: Guided transaction layout (`GuidedTransaction`: plain status pill, `LifecycleStatus`, `DocumentChain`, ONE `NextAction`, `PostingPreview`, `RelatedDocs`, `ActivityLog`) per GUIDED-TRANSACTION.md. Every module home: `ModuleHub`. Never two primary buttons on one screen.
+- Full mode (master switch OFF, the default) screens stay exactly as today unless the phase says otherwise. No API, permission, numbering or posting changes.
+- Each PR updates `docs/uiux/coverage.csv` for its scope rows.
+- Every dashboard/report: BI components from P01 (`KpiCard` with meaning line, `FilterBar`, `ReportHeader`, `DrillPopover`, `StatementTable`, `AgingBar`, `StatusBoard`, `ExportMenu`, BI states) per BI-AND-REPORTS.md; runs on open only when the master Simple-view switch is ON (with it OFF the existing "Run Report" gate stays); every underlined number drills to its documents.
+- BACKEND §C3 (master switch only): API changes are limited to new `api/migrations/354_user_simple_view_enabled.sql` (+ manual rollback in `api/migrations/rollback/`), new `api/internal/platform/uiprefs/**`, and ONE added line in `api/cmd/server/main.go` registering the route in the protected group. The pref endpoint never takes a user id or tenant id from the request; it uses `auth.FromContext` only, with strict JSON decoding (unknown fields → 400). Do not add the flag to `/auth/me` or user-management updates. Everything else under `api/**` and `supabase/**` stays protected.

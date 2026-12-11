@@ -1,0 +1,13 @@
+---
+description: Report-pages fix scope guard (BluearmERP). Applies while working on report/BI pages.
+globs: web/src/modules/**/reports/**, web/src/shared/reports/**, web/src/shared/charts/**, web/e2e/uiux/reports/**
+alwaysApply: false
+---
+- Scope = report/BI pages only. Allowed files are listed in `report-pages-fix/ALLOWLIST.md` (exact paths). Anything else is read-only; if a change seems needed elsewhere, stop and ask the owner.
+- Do not modify sidebar/header/nav components or shell CSS (see `bluearm-uiux-simplify.mdc` protected list). Reports render under the existing header and its sub-nav.
+- No API, permission, query, numbering, posting or route changes. Reuse the existing fetch calls and export functions. No new endpoints, no new npm packages.
+- Drill-down links: build every link with the existing route paths and hide/disable it when `permissionCodeForHref(href)` is set and `hasPermission(me, code, "read")` is false. Never show document numbers, names or amounts the current report API did not already return to this user.
+- Honest states: government report generators stay "Not yet available" (backend missing); saved-view sharing/pinning and scheduled email are "proposal" (no backend). No fake buttons.
+- No real customer data in tests, fixtures, screenshots or docs; use the existing e2e fixtures. Never write any password or token into files, logs or PRs.
+- Report CSS lives only in `web/src/shared/reports/reports.css` with classes prefixed `rpt-` (scoped under `.rpt-root`).
+- Master Simple-view switch (owner, 10 Dec 2026): reports show the Simple layout (answer first: KPI row, short sentence, main table; runs on open) **only** when `simpleViewEnabled()` from `web/src/shared/uiMode.ts` is true. Default OFF = today's report with its Run button and filters. Do not add a Simple/Full toggle to the report header and do not create `reportMode.ts`. Switch OFF must match the RP0 "before" screenshots; same API calls and permissions in both modes.

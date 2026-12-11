@@ -1,0 +1,28 @@
+<!-- nav-keep-as-is -->
+
+<!-- master-switch-default-off -->
+> **Master switch for Simple view (owner decision, 10 Dec 2026: "We should have a master switch to enable simple view, do not set simple view by default").** ONE app-wide switch "Enable Simple view", **default OFF** for every user (existing, new and the demo persona). OFF = Full view = today's screens, exactly as today. No per-page Simple/Full toggles (removed). The switch lives in the content-area **Customize Home** panel (`web/src/modules/dashboard/HomeCustomizePanel.tsx`, `/app/dashboard`), saved per user **on the server** (`public.users.simple_view_enabled boolean not null default false`, self-only `GET/PATCH /api/v1/users/me/ui-preferences`, owner [pt555u] 10 Dec 2026: follows the user across devices); localStorage `bluearm.uiMode.simpleViewEnabled:${tenantId}:${userId}` is only a cache/offline fallback; server wins on load. Simple-only layouts, labels and "runs on open" behaviour apply **only** when the switch is ON. Spec: `master-switch/MASTER-SWITCH.md`.
+# P02 — Keep the existing navigation; Simple/Full mode plumbing only
+
+> **Owner decision, 10 Dec 2026: "retain the existing sidebar and header navs designs."** This phase no longer builds a new shell.
+> Spec of what stays: `visual-reference/design-system/EXISTING-NAV-KEEP-AS-IS.md`. The previous P02 (SimpleShell, 9 groups, bottom tabs, Simple|Full pill in the top bar, v1.2 module NAV) is **cancelled**.
+
+Scope: `scope/P02-scope.csv` — header feature tabs (TB rows) and redirect-only routes. They must keep working exactly as today; no screen is redesigned in this phase.
+
+## Do
+1. **Do not modify sidebar/header/nav components.** Protected paths (any diff fails `tools/check-nav-unchanged.mjs`): `web/src/shell/**`, `web/src/App.tsx`, `web/src/routes/**`, `web/src/branding-shell.css`, `web/src/theme.css`, `web/src/theme-dark-compat.css`, `web/src/index.css`, `web/src/App.css`, `web/src/shared/branding/**`, `web/src/shared/ModuleAccessGate.tsx`, `web/src/shared/auth-context.tsx`, `web/src/shared/moduleAccess.ts`, `web/src/shared/permissionCodes.ts`.
+2. Copy `tools/check-nav-unchanged.mjs` to `web/scripts/check-nav-unchanged.mjs`; add `"check:nav": "node scripts/check-nav-unchanged.mjs"` to `web/package.json` (the only package.json change). It fails if `git diff --name-only origin/main...HEAD` touches a protected path.
+3. **Nav baseline screenshots.** Playwright `web/e2e/uiux/p02-nav-baseline.spec.ts`: for 6 routes (`/app/dashboard`, `/app/reports`, `/app/finance/acct-i/reports/balance-sheet`, `/app/finance/reports/ar-aging`, `/app/inventory/reports/stock-ageing`, `/app/hr/government-reports`) at 1440×900, 1100×800 (rail) and 390×844 (drawer closed and open), take `toHaveScreenshot` of the `aside` and the `header` only (mask `main`), `maxDiffPixels: 0`. These baselines are compared in every later phase.
+4. **Master Simple-view switch (no visible nav change).** `web/src/shared/uiMode.ts` (new): `simpleViewEnabled()` returns **false** unless the user turned the master switch on; saved per user on the server (see below); localStorage key `bluearm.uiMode.simpleViewEnabled:${tenantId}:${userId}` (same per-user key pattern as `web/src/shared/OnboardingProminentPanel.tsx:18`) is only a cache/offline fallback. Default OFF for every user, including new users and the demo persona. **Server-side per user (owner [pt555u], 10 Dec 2026: the switch follows the user across devices):** new column `public.users.simple_view_enabled boolean not null default false` (migration `api/migrations/354_user_simple_view_enabled.sql`, manual rollback in `api/migrations/rollback/`), new self-only endpoints `GET/PATCH /api/v1/users/me/ui-preferences` in new package `api/internal/platform/uiprefs/`, registered with one added line in `api/cmd/server/main.go` (protected group). localStorage is only a cache/offline fallback; server wins on load; last write wins on toggle; missing/error → OFF. Allowlist §C3. Details: `master-switch/MASTER-SWITCH.md` §Backend. The control `web/src/modules/dashboard/SimpleViewMasterSwitch.tsx` (new) is added with **one line** at the end of the body of the **Customize Home** panel `web/src/modules/dashboard/HomeCustomizePanel.tsx` (opened by the Customize button in the Home content). Never in the app header, sidebar or account menu. No per-page Simple/Full toggles. `VITE_SIMPLE_UI` only makes the Simple code available; it never turns Simple view on. Spec: `master-switch/MASTER-SWITCH.md`.
+5. Every redirect route still resolves to the same target in both modes (`npm run test:e2e:routes:full`).
+6. Approvals inbox (TX-094) moves to P03 as content-only work (A37 layout inside `<main>`).
+
+## Tests
+- `node scripts/check-nav-unchanged.mjs` → 0 protected files touched.
+- `p02-nav-baseline.spec.ts` baselines committed.
+- `npm run test:e2e:routes:full` with the master switch OFF and ON: every route loads; nav screenshots identical between the two.
+- Master switch (M1–M6 in `master-switch/MASTER-SWITCH.md`): fresh profile / new user / demo persona start OFF; with OFF, content matches today's "before" screenshots; no per-page Simple/Full control; the `HomeCustomizePanel.tsx` diff is one line + import.
+- Backend (B1–B8 in `master-switch/MASTER-SWITCH.md` §Backend): after migration every user is OFF; cross-device sync; self-only (no id in path/body); tenant isolation; 401 unauthenticated; rollback works; `go test ./internal/platform/uiprefs/...`; `node scripts/check-report-scope.mjs` passes with only §C3 backend files.
+
+## Stop and verify
+Owner opens the app on a phone and a laptop with `VITE_SIMPLE_UI=1` and sees today's sidebar and header unchanged.

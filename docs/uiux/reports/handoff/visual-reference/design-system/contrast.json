@@ -1,0 +1,247 @@
+[
+ {
+  "pair": "text-primary on surface",
+  "fg": "#1c2434",
+  "bg": "#ffffff",
+  "ratio": 15.54,
+  "result": "PASS"
+ },
+ {
+  "pair": "text-primary on body",
+  "fg": "#1c2434",
+  "bg": "#f1f5f9",
+  "ratio": 14.19,
+  "result": "PASS"
+ },
+ {
+  "pair": "text-secondary on surface",
+  "fg": "#5b6b7c",
+  "bg": "#ffffff",
+  "ratio": 5.47,
+  "result": "PASS"
+ },
+ {
+  "pair": "text-secondary on body",
+  "fg": "#5b6b7c",
+  "bg": "#f1f5f9",
+  "ratio": 4.99,
+  "result": "PASS"
+ },
+ {
+  "pair": "label on surface",
+  "fg": "#475569",
+  "bg": "#ffffff",
+  "ratio": 7.58,
+  "result": "PASS"
+ },
+ {
+  "pair": "text-muted on surface",
+  "fg": "#64748b",
+  "bg": "#ffffff",
+  "ratio": 4.76,
+  "result": "PASS"
+ },
+ {
+  "pair": "text-muted on panel",
+  "fg": "#64748b",
+  "bg": "#f8fafc",
+  "ratio": 4.55,
+  "result": "PASS"
+ },
+ {
+  "pair": "text-disabled on surface (disabled only)",
+  "fg": "#94a3b8",
+  "bg": "#ffffff",
+  "ratio": 2.56,
+  "result": "FAIL"
+ },
+ {
+  "pair": "white on brand-600 (primary button)",
+  "fg": "#ffffff",
+  "bg": "#3c50e0",
+  "ratio": 6.15,
+  "result": "PASS"
+ },
+ {
+  "pair": "white on brand-700 (hover)",
+  "fg": "#ffffff",
+  "bg": "#3641c9",
+  "ratio": 7.62,
+  "result": "PASS"
+ },
+ {
+  "pair": "brand-700 on brand-50 (selected nav)",
+  "fg": "#3641c9",
+  "bg": "#ecf3ff",
+  "ratio": 6.83,
+  "result": "PASS"
+ },
+ {
+  "pair": "brand-600 link on surface",
+  "fg": "#3c50e0",
+  "bg": "#ffffff",
+  "ratio": 6.15,
+  "result": "PASS"
+ },
+ {
+  "pair": "success on success-bg",
+  "fg": "#15803d",
+  "bg": "#f0fdf4",
+  "ratio": 4.79,
+  "result": "PASS"
+ },
+ {
+  "pair": "warning on warning-bg",
+  "fg": "#b45309",
+  "bg": "#fffbeb",
+  "ratio": 4.84,
+  "result": "PASS"
+ },
+ {
+  "pair": "danger on danger-bg",
+  "fg": "#b91c1c",
+  "bg": "#fef2f2",
+  "ratio": 5.91,
+  "result": "PASS"
+ },
+ {
+  "pair": "info on info-bg",
+  "fg": "#0369a1",
+  "bg": "#f0f9ff",
+  "ratio": 5.57,
+  "result": "PASS"
+ },
+ {
+  "pair": "sample on sample-bg",
+  "fg": "#6d28d9",
+  "bg": "#f5f3ff",
+  "ratio": 6.48,
+  "result": "PASS"
+ },
+ {
+  "pair": "status-draft",
+  "fg": "#475569",
+  "bg": "#f1f5f9",
+  "ratio": 6.92,
+  "result": "PASS"
+ },
+ {
+  "pair": "status-open",
+  "fg": "#3641c9",
+  "bg": "#ecf3ff",
+  "ratio": 6.83,
+  "result": "PASS"
+ },
+ {
+  "pair": "status-partial",
+  "fg": "#b45309",
+  "bg": "#fffbeb",
+  "ratio": 4.84,
+  "result": "PASS"
+ },
+ {
+  "pair": "status-done",
+  "fg": "#15803d",
+  "bg": "#f0fdf4",
+  "ratio": 4.79,
+  "result": "PASS"
+ },
+ {
+  "pair": "status-late",
+  "fg": "#b91c1c",
+  "bg": "#fef2f2",
+  "ratio": 5.91,
+  "result": "PASS"
+ },
+ {
+  "pair": "status-void",
+  "fg": "#64748b",
+  "bg": "#f8fafc",
+  "ratio": 4.55,
+  "result": "PASS"
+ },
+ {
+  "pair": "white on danger (destructive button)",
+  "fg": "#ffffff",
+  "bg": "#b91c1c",
+  "ratio": 6.47,
+  "result": "PASS"
+ },
+ {
+  "pair": "accent #0ea5e9 on white (current, as text)",
+  "fg": "#0ea5e9",
+  "bg": "#ffffff",
+  "ratio": 2.77,
+  "result": "FAIL"
+ },
+ {
+  "pair": "slate-400 #94a3b8 on white (current muted use)",
+  "fg": "#94a3b8",
+  "bg": "#ffffff",
+  "ratio": 2.56,
+  "result": "FAIL"
+ },
+ {
+  "pair": "old input border #cbd5e1 vs surface (non-text)",
+  "fg": "#cbd5e1",
+  "bg": "#ffffff",
+  "ratio": 1.48,
+  "result": "FAIL (replaced)"
+ },
+ {
+  "pair": "focus ring brand-600 vs surface (non-text)",
+  "fg": "#3c50e0",
+  "bg": "#ffffff",
+  "ratio": 6.15,
+  "result": "PASS"
+ },
+ {
+  "pair": "dark: text-primary on surface",
+  "fg": "#f1f5f9",
+  "bg": "#1a2332",
+  "ratio": 14.41,
+  "result": "PASS"
+ },
+ {
+  "pair": "dark: text-secondary on surface",
+  "fg": "#b6c2d3",
+  "bg": "#1a2332",
+  "ratio": 8.75,
+  "result": "PASS"
+ },
+ {
+  "pair": "dark: success on success-bg",
+  "fg": "#4ade80",
+  "bg": "#0f2a1b",
+  "ratio": 8.81,
+  "result": "PASS"
+ },
+ {
+  "pair": "dark: danger on danger-bg",
+  "fg": "#f87171",
+  "bg": "#2c1414",
+  "ratio": 6.24,
+  "result": "PASS"
+ },
+ {
+  "pair": "dark: warning on warning-bg",
+  "fg": "#fbbf24",
+  "bg": "#2b2110",
+  "ratio": 9.47,
+  "result": "PASS"
+ },
+ {
+  "pair": "dark: sample on sample-bg",
+  "fg": "#c4b5fd",
+  "bg": "#221a3a",
+  "ratio": 8.91,
+  "result": "PASS"
+ },
+ {
+  "pair": "new --color-stroke-input vs surface (non-text)",
+  "fg": "#8291a6",
+  "bg": "#ffffff",
+  "ratio": 3.21,
+  "result": "PASS"
+ }
+]

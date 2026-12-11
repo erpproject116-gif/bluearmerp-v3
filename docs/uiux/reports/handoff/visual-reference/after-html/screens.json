@@ -1,0 +1,1212 @@
+[
+ {
+  "id": "A01",
+  "slug": "home-owner",
+  "title": "Owner home",
+  "template": "T1",
+  "module": "dashboard",
+  "covers": [
+   "/app/dashboard",
+   "/app/dashboard/onboarding",
+   "/app/dashboard/recent-updates",
+   "/app/dashboard/period-summary"
+  ],
+  "file": "A01-home-owner.html"
+ },
+ {
+  "id": "A02",
+  "slug": "home-cashier",
+  "title": "Cashier home (role-based)",
+  "template": "T1",
+  "module": "dashboard",
+  "covers": [
+   "/app/dashboard?role=cashier"
+  ],
+  "file": "A02-home-cashier.html"
+ },
+ {
+  "id": "A03",
+  "slug": "pos-counter",
+  "title": "Counter (POS)",
+  "template": "T8",
+  "module": "pos",
+  "covers": [
+   "/app/pos"
+  ],
+  "file": "A03-pos-counter.html"
+ },
+ {
+  "id": "A04",
+  "slug": "pos-payment",
+  "title": "Counter: take payment (modal)",
+  "template": "T8",
+  "module": "pos",
+  "covers": [
+   "/app/pos#payment"
+  ],
+  "file": "A04-pos-payment.html"
+ },
+ {
+  "id": "A05",
+  "slug": "pos-close",
+  "title": "Counter: close shift (modal)",
+  "template": "T8",
+  "module": "pos",
+  "covers": [
+   "/app/pos#close-shift",
+   "/app/pos/manage"
+  ],
+  "file": "A05-pos-close.html"
+ },
+ {
+  "id": "A06",
+  "slug": "sales-invoices",
+  "title": "Sales invoices list",
+  "template": "T2",
+  "module": "sales",
+  "covers": [
+   "/app/sales/sales",
+   "/app/selling",
+   "/app/sales/sales/pre-invoicing"
+  ],
+  "file": "A06-sales-invoices.html"
+ },
+ {
+  "id": "A07",
+  "slug": "sales-invoice-new",
+  "title": "New sales invoice (form)",
+  "template": "T4",
+  "module": "sales",
+  "covers": [
+   "/app/sales/sales#new",
+   "/app/sales/sales/price-batch"
+  ],
+  "file": "A07-sales-invoice-new.html"
+ },
+ {
+  "id": "A08",
+  "slug": "sales-invoice-record",
+  "title": "Sales invoice record + document trail",
+  "template": "T3/T5",
+  "module": "sales",
+  "covers": [
+   "/app/sales/sales/:id",
+   "/app/sales/sales/:id/print",
+   "/app/sales/sales/:id/invoice/print"
+  ],
+  "file": "A08-sales-invoice-record.html"
+ },
+ {
+  "id": "A09",
+  "slug": "sales-record-payment",
+  "title": "Record a payment from a customer (modal)",
+  "template": "T4",
+  "module": "sales",
+  "covers": [
+   "/app/finance/official-receipts/new",
+   "/app/finance/official-receipts",
+   "/app/sales/reports/si-receipt-status"
+  ],
+  "file": "A09-sales-record-payment.html"
+ },
+ {
+  "id": "A10",
+  "slug": "flow-quote-to-cash",
+  "title": "Guided flow: quote \u2192 order \u2192 deliver \u2192 bill \u2192 paid",
+  "template": "T5",
+  "module": "sales",
+  "covers": [
+   "/app/quotation/quotations",
+   "/app/sales-order/sales-orders",
+   "/app/sales-order/delivery-receipts",
+   "/app/sales-order/delivery-receipts/new",
+   "/app/sales-order/sales-orders/release"
+  ],
+  "file": "A10-flow-quote-to-cash.html"
+ },
+ {
+  "id": "A11",
+  "slug": "customers-list",
+  "title": "Customers list (replaces Customers & vendors grid)",
+  "template": "T2",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/partners",
+   "/app/crm/clients"
+  ],
+  "file": "A11-customers-list.html"
+ },
+ {
+  "id": "A12",
+  "slug": "customer-drawer",
+  "title": "Customer record drawer",
+  "template": "T3",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/partners#record",
+   "/app/crm/clients/:id"
+  ],
+  "file": "A12-customer-drawer.html"
+ },
+ {
+  "id": "A13",
+  "slug": "customer-add",
+  "title": "Add customer (short modal, progressive disclosure)",
+  "template": "T4",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/partners#new",
+   "/app/inventory/partners/settings"
+  ],
+  "file": "A13-customer-add.html"
+ },
+ {
+  "id": "A14",
+  "slug": "purchase-orders",
+  "title": "Orders to suppliers (PO list)",
+  "template": "T2",
+  "module": "purchase_order",
+  "covers": [
+   "/app/purchase-order/purchase-orders",
+   "/app/buying",
+   "/app/purchase-order/reports/items-to-receive"
+  ],
+  "file": "A14-purchase-orders.html"
+ },
+ {
+  "id": "A15",
+  "slug": "flow-po-receive",
+  "title": "Guided flow: request \u2192 order \u2192 receive \u2192 bill \u2192 pay",
+  "template": "T5",
+  "module": "purchase_order",
+  "covers": [
+   "/app/purchase-order/goods-receipt",
+   "/app/purchases/purchase-receive?view=history",
+   "/app/purchase-request/purchase-requests",
+   "/app/purchase-request/purchase-requests/new",
+   "/app/purchase-order/rfq"
+  ],
+  "file": "A15-flow-po-receive.html"
+ },
+ {
+  "id": "A16",
+  "slug": "supplier-bills",
+  "title": "Supplier bills + pay supplier",
+  "template": "T2",
+  "module": "purchases",
+  "covers": [
+   "/app/purchases/purchase-receive",
+   "/app/purchases/purchase-receive/new",
+   "/app/finance/payment-vouchers",
+   "/app/finance/payment-vouchers/new",
+   "/app/purchases/purchase-receive/payment-status"
+  ],
+  "file": "A16-supplier-bills.html"
+ },
+ {
+  "id": "A17",
+  "slug": "items-list",
+  "title": "Items list",
+  "template": "T2",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/items",
+   "/app/inventory/item-categories",
+   "/app/inventory/units",
+   "/app/inventory/price-lists",
+   "/app/inventory/product-bundles"
+  ],
+  "file": "A17-items-list.html"
+ },
+ {
+  "id": "A18",
+  "slug": "item-add",
+  "title": "Add item (replaces 7-tab item modal)",
+  "template": "T4",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/items#new",
+   "/app/inventory/items/settings"
+  ],
+  "file": "A18-item-add.html"
+ },
+ {
+  "id": "A19",
+  "slug": "stock-on-hand",
+  "title": "Stock on hand by branch",
+  "template": "T2/T6",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/reports/inv-balance-by-location",
+   "/app/inventory/reports/stock-balance",
+   "/app/inventory/reports/on-hand",
+   "/app/inventory",
+   "/app/inventory/stock-movements"
+  ],
+  "file": "A19-stock-on-hand.html"
+ },
+ {
+  "id": "A20",
+  "slug": "flow-move-stock",
+  "title": "Guided flow: move stock (transfer)",
+  "template": "T5",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/stock-entries",
+   "/app/inventory/stock-entries/settings",
+   "/app/inventory/wms/scheduled-receipts"
+  ],
+  "file": "A20-flow-move-stock.html"
+ },
+ {
+  "id": "A21",
+  "slug": "stock-fix",
+  "title": "Fix stock count (adjustment)",
+  "template": "T4/T5",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/stock-adjustments",
+   "/app/inventory/stock-adjustments/settings",
+   "/app/inventory/stock-reconciliation",
+   "/app/inventory/serial-lot/adjustment",
+   "/app/inventory/serial-lot/lot-adjustment"
+  ],
+  "file": "A21-stock-fix.html"
+ },
+ {
+  "id": "A22",
+  "slug": "money-home",
+  "title": "Money in & out home (bookkeeper)",
+  "template": "T1",
+  "module": "finance",
+  "covers": [
+   "/app/finance",
+   "/app/finance/banking",
+   "/app/finance/budgets",
+   "/app/buying/expenses",
+   "/app/purchases/expenses"
+  ],
+  "file": "A22-money-home.html"
+ },
+ {
+  "id": "A23",
+  "slug": "journal-entry",
+  "title": "Manual accounting entry (journal)",
+  "template": "T4",
+  "module": "finance",
+  "covers": [
+   "/app/finance/acct-i/journal-entries",
+   "/app/finance/acct-i/chart-of-accounts",
+   "/app/finance/bookkeeping",
+   "/app/finance/acct-i"
+  ],
+  "file": "A23-journal-entry.html"
+ },
+ {
+  "id": "A24",
+  "slug": "bank-match",
+  "title": "Match bank statement (reconciliation)",
+  "template": "T5",
+  "module": "finance",
+  "covers": [
+   "/app/finance/acct-i/bank-reconciliation",
+   "/app/finance/banking/:id"
+  ],
+  "file": "A24-bank-match.html"
+ },
+ {
+  "id": "A25",
+  "slug": "crm-leads",
+  "title": "Leads & deals board (CRM)",
+  "template": "T2 (board)",
+  "module": "crm",
+  "covers": [
+   "/app/crm/leads",
+   "/app/crm/opportunities",
+   "/app/crm/pipelines/quotations",
+   "/app/crm/dashboard",
+   "/app/crm/leads/dashboard",
+   "/app/crm/follow-up-tasks"
+  ],
+  "file": "A25-crm-leads.html"
+ },
+ {
+  "id": "A26",
+  "slug": "employees",
+  "title": "Employees list",
+  "template": "T2",
+  "module": "hr",
+  "covers": [
+   "/app/hr/employees",
+   "/app/hr",
+   "/app/hr/applicants",
+   "/app/hr/onboarding",
+   "/app/hr/offboarding"
+  ],
+  "file": "A26-employees.html"
+ },
+ {
+  "id": "A27",
+  "slug": "flow-payroll",
+  "title": "Guided flow: pay employees (payroll run)",
+  "template": "T5",
+  "module": "hr",
+  "covers": [
+   "/app/hr/payroll-runs",
+   "/app/hr/pay-items",
+   "/app/hr/attendance",
+   "/app/hr/remittances",
+   "/app/hr/thirteenth-month",
+   "/app/hr/payslips/:payslipId/print"
+  ],
+  "file": "A27-flow-payroll.html"
+ },
+ {
+  "id": "A28",
+  "slug": "leave",
+  "title": "Leave requests",
+  "template": "T2",
+  "module": "hr",
+  "covers": [
+   "/app/hr/leave",
+   "/app/hr/ess",
+   "/app/hr/requests"
+  ],
+  "file": "A28-leave.html"
+ },
+ {
+  "id": "A29",
+  "slug": "reports-catalog",
+  "title": "Reports hub: \"What do you want to know?\" (question-first, searchable)",
+  "template": "BI-H",
+  "module": "reports",
+  "covers": [
+   "/app/reports",
+   "/app/finance/reports",
+   "/app/buying/reports",
+   "/app/selling/reports",
+   "/app/sales-order/reports",
+   "/app/hr/reports",
+   "/app/dashboard/site-map"
+  ],
+  "file": "A29-reports-catalog.html"
+ },
+ {
+  "id": "A30",
+  "slug": "report-pnl",
+  "title": "Report view: profit and loss",
+  "template": "T6",
+  "module": "reports",
+  "covers": [
+   "/app/finance/acct-i/reports/profit-and-loss",
+   "/app/finance/reports/profit-and-loss"
+  ],
+  "file": "A30-report-pnl.html"
+ },
+ {
+  "id": "A31",
+  "slug": "settings-home",
+  "title": "Settings home (grouped, plain words)",
+  "template": "T7",
+  "module": "settings",
+  "covers": [
+   "/app/settings",
+   "/app/settings/company",
+   "/app/inventory/setup",
+   "/app/pos/setup",
+   "/app/quotation/setup",
+   "/app/buying/setup"
+  ],
+  "file": "A31-settings-home.html"
+ },
+ {
+  "id": "A32",
+  "slug": "users-roles",
+  "title": "Users and roles",
+  "template": "T7",
+  "module": "user_management",
+  "covers": [
+   "/app/user-management",
+   "/app/user-management/roles",
+   "/app/user-management/users",
+   "/app/activity-logs"
+  ],
+  "file": "A32-users-roles.html"
+ },
+ {
+  "id": "A33",
+  "slug": "permission-denied",
+  "title": "Permission denied (page state)",
+  "template": "T10",
+  "module": "system",
+  "covers": [
+   "(any gated route)"
+  ],
+  "file": "A33-permission-denied.html"
+ },
+ {
+  "id": "A34",
+  "slug": "error-offline",
+  "title": "Page error + offline (replaces \"Cannot reach the API\" CORS text)",
+  "template": "T10",
+  "module": "system",
+  "covers": [
+   "(any route on network error)"
+  ],
+  "file": "A34-error-offline.html"
+ },
+ {
+  "id": "A35",
+  "slug": "empty-first-use",
+  "title": "Empty state: first use (replaces \"No rows yet. Press F2\")",
+  "template": "T2",
+  "module": "system",
+  "covers": [
+   "(every list on first use)"
+  ],
+  "file": "A35-empty-first-use.html"
+ },
+ {
+  "id": "A36",
+  "slug": "template-applied-services",
+  "title": "Template T2 applied: repair jobs (After-sales)",
+  "template": "T2",
+  "module": "after_sales",
+  "covers": [
+   "/app/after-sales/repair-orders",
+   "/app/services/jobs"
+  ],
+  "file": "A36-template-applied-services.html"
+ },
+ {
+  "id": "A37",
+  "slug": "guided-transaction-anatomy",
+  "title": "Guided transaction pattern (anatomy) on a bill waiting for approval",
+  "template": "GT",
+  "module": "system",
+  "covers": [
+   "/app/dashboard/approvals",
+   "(every document page)"
+  ],
+  "file": "A37-guided-transaction-anatomy.html"
+ },
+ {
+  "id": "A38",
+  "slug": "quote",
+  "title": "Price quote (quotation) guided transaction",
+  "template": "GT",
+  "module": "quotation",
+  "covers": [
+   "/app/quotation/quotations",
+   "/app/quotation/quotations/new",
+   "/app/quotation/quotations/outstanding",
+   "/app/quotation/quotations/status"
+  ],
+  "file": "A38-quote.html"
+ },
+ {
+  "id": "A39",
+  "slug": "customer-order",
+  "title": "Customer order (sales order) with release",
+  "template": "GT",
+  "module": "sales_order",
+  "covers": [
+   "/app/sales-order/sales-orders",
+   "/app/sales-order/sales-orders/new",
+   "/app/sales-order/sales-orders/release",
+   "/app/sales-order/sales-orders/outstanding"
+  ],
+  "file": "A39-customer-order.html"
+ },
+ {
+  "id": "A40",
+  "slug": "delivery",
+  "title": "Delivery receipt guided transaction",
+  "template": "GT",
+  "module": "delivery_receipt",
+  "covers": [
+   "/app/sales-order/delivery-receipts",
+   "/app/sales-order/delivery-receipts/new",
+   "/app/sales-order/shipping/orders",
+   "/app/sales-order/shipping/trips"
+  ],
+  "file": "A40-delivery.html"
+ },
+ {
+  "id": "A41",
+  "slug": "return-credit",
+  "title": "Sales return + credit note guided transaction (FL-04)",
+  "template": "GT",
+  "module": "sales",
+  "covers": [
+   "/app/sales/sales-returns",
+   "/app/sales/credit-notes"
+  ],
+  "file": "A41-return-credit.html"
+ },
+ {
+  "id": "A42",
+  "slug": "purchase-request",
+  "title": "Request to buy (purchase request) with approval",
+  "template": "GT",
+  "module": "purchase_request",
+  "covers": [
+   "/app/purchase-request/purchase-requests",
+   "/app/purchase-request/purchase-requests/new",
+   "/app/purchase-request/purchase-requests/status"
+  ],
+  "file": "A42-purchase-request.html"
+ },
+ {
+  "id": "A43",
+  "slug": "rfq-compare",
+  "title": "Ask suppliers for prices (RFQ) and compare supplier quotes",
+  "template": "GT",
+  "module": "purchase_order",
+  "covers": [
+   "/app/purchase-order/rfq",
+   "/app/purchase-order/rfq/:id",
+   "/app/rfq"
+  ],
+  "file": "A43-rfq-compare.html"
+ },
+ {
+  "id": "A44",
+  "slug": "purchase-return",
+  "title": "Return to supplier + supplier credit (debit memo)",
+  "template": "GT",
+  "module": "purchase_order",
+  "covers": [
+   "/app/purchase-order/purchase-returns",
+   "/app/buying/vendor-credits",
+   "/app/purchases/vendor-credits"
+  ],
+  "file": "A44-purchase-return.html"
+ },
+ {
+  "id": "A51",
+  "slug": "expense-claim",
+  "title": "Expense / reimbursement with approval and payment",
+  "template": "GT",
+  "module": "finance",
+  "covers": [
+   "/app/buying/expenses",
+   "/app/purchases/expenses",
+   "/app/expenses"
+  ],
+  "file": "A51-expense-claim.html"
+ },
+ {
+  "id": "A45",
+  "slug": "work-order",
+  "title": "Work order: issue materials, finished goods, costs",
+  "template": "GT",
+  "module": "manufacturing",
+  "covers": [
+   "/app/manufacturing/work-orders",
+   "/app/production/work-orders",
+   "/app/production/orders/new",
+   "/app/production/issue-station",
+   "/app/production/receive-station",
+   "/app/production/costs"
+  ],
+  "file": "A45-work-order.html"
+ },
+ {
+  "id": "A46",
+  "slug": "bom",
+  "title": "Recipe / bill of materials",
+  "template": "GT",
+  "module": "manufacturing",
+  "covers": [
+   "/app/manufacturing/boms",
+   "/app/production/boms",
+   "/app/inventory/boms",
+   "/app/production/:mode/recipes"
+  ],
+  "file": "A46-bom.html"
+ },
+ {
+  "id": "A60",
+  "slug": "quality-check",
+  "title": "Quality check \u2192 non-conformance \u2192 corrective action",
+  "template": "GT",
+  "module": "quality",
+  "covers": [
+   "/app/quality/qc-requests",
+   "/app/quality/ncrs",
+   "/app/quality/capa"
+  ],
+  "file": "A60-quality-check.html"
+ },
+ {
+  "id": "A47",
+  "slug": "service-job",
+  "title": "Service job: request \u2192 job \u2192 load slip \u2192 billing",
+  "template": "GT",
+  "module": "services",
+  "covers": [
+   "/app/services/requests",
+   "/app/services/jobs",
+   "/app/services/schedule",
+   "/app/services/releases"
+  ],
+  "file": "A47-service-job.html"
+ },
+ {
+  "id": "A48",
+  "slug": "repair-order",
+  "title": "Repair order with warranty check and parts",
+  "template": "GT",
+  "module": "after_sales",
+  "covers": [
+   "/app/after-sales/register-repair",
+   "/app/after-sales/repair-orders",
+   "/app/after-sales/repair-orders/new",
+   "/app/after-sales/repair-orders/parts",
+   "/app/after-sales/warranty"
+  ],
+  "file": "A48-repair-order.html"
+ },
+ {
+  "id": "A49",
+  "slug": "booking",
+  "title": "Bookings calendar and booking guided transaction",
+  "template": "GT",
+  "module": "booking",
+  "covers": [
+   "/app/booking",
+   "/app/booking/bookings",
+   "/app/booking/calendar"
+  ],
+  "file": "A49-booking.html"
+ },
+ {
+  "id": "A50",
+  "slug": "project-costing",
+  "title": "Project job costing: budget vs actual",
+  "template": "GT",
+  "module": "job_costing",
+  "covers": [
+   "/app/job-costing",
+   "/app/operations/job-costing",
+   "/app/inventory/projects"
+  ],
+  "file": "A50-project-costing.html"
+ },
+ {
+  "id": "A53",
+  "slug": "payments-in",
+  "title": "Payments in: receipts applied to invoices",
+  "template": "GT",
+  "module": "finance",
+  "covers": [
+   "/app/finance/official-receipts",
+   "/app/finance/collections",
+   "/app/finance/receivables",
+   "/app/finance/payment-entries"
+  ],
+  "file": "A53-payments-in.html"
+ },
+ {
+  "id": "A54",
+  "slug": "payments-out",
+  "title": "Payments out: disbursements, cheques and 2307",
+  "template": "GT",
+  "module": "finance",
+  "covers": [
+   "/app/finance/payment-vouchers",
+   "/app/finance/payment-vouchers/new",
+   "/app/finance/disbursements",
+   "/app/finance/acct-ii/checks"
+  ],
+  "file": "A54-payments-out.html"
+ },
+ {
+  "id": "A55",
+  "slug": "month-end-close",
+  "title": "Month-end close checklist and year-end close",
+  "template": "GT",
+  "module": "finance",
+  "covers": [
+   "/app/finance/fiscal-years",
+   "/app/finance/acct-i/fiscal-years",
+   "/app/finance/statutory/year-end-close"
+  ],
+  "file": "A55-month-end-close.html"
+ },
+ {
+  "id": "A56",
+  "slug": "bir-forms",
+  "title": "Government forms (BIR): what is due, ready, filed",
+  "template": "GT",
+  "module": "finance",
+  "covers": [
+   "/app/finance/statutory",
+   "/app/finance/statutory/2550",
+   "/app/finance/statutory/2307-certificates",
+   "/app/finance/statutory/1601-eq",
+   "/app/finance/statutory/compensation-wht",
+   "/app/finance/statutory/percentage-tax",
+   "/app/finance/statutory/vat/sales",
+   "/app/finance/statutory/vat/purchases"
+  ],
+  "file": "A56-bir-forms.html"
+ },
+ {
+  "id": "A52",
+  "slug": "fixed-asset",
+  "title": "Fixed asset: acquire, depreciate, dispose",
+  "template": "GT",
+  "module": "fixed_assets",
+  "covers": [
+   "/app/fixed-assets"
+  ],
+  "file": "A52-fixed-asset.html"
+ },
+ {
+  "id": "A57",
+  "slug": "loans-overtime",
+  "title": "Loans, salary advances and overtime into payroll",
+  "template": "GT",
+  "module": "hr",
+  "covers": [
+   "/app/hr/requests",
+   "/app/hr/ess",
+   "/app/hr/pay-items",
+   "/app/hr/attendance",
+   "/app/hr/attendance/entry"
+  ],
+  "file": "A57-loans-overtime.html"
+ },
+ {
+  "id": "A58",
+  "slug": "final-pay-13th",
+  "title": "Final pay and 13th month (special runs)",
+  "template": "GT",
+  "module": "hr",
+  "covers": [
+   "/app/hr/special-runs",
+   "/app/hr/offboarding"
+  ],
+  "file": "A58-final-pay-13th.html"
+ },
+ {
+  "id": "A61",
+  "slug": "people-hub",
+  "title": "People & payroll hub",
+  "template": "Hub",
+  "module": "hr",
+  "covers": [
+   "/app/hr",
+   "/app/hr/workforce"
+  ],
+  "file": "A61-people-hub.html"
+ },
+ {
+  "id": "A59",
+  "slug": "crm-opportunity",
+  "title": "CRM opportunity: lead \u2192 deal \u2192 quote",
+  "template": "GT",
+  "module": "crm",
+  "covers": [
+   "/app/crm/opportunities",
+   "/app/crm/pipelines/quotations",
+   "/app/crm/follow-up-tasks"
+  ],
+  "file": "A59-crm-opportunity.html"
+ },
+ {
+  "id": "A62",
+  "slug": "crm-hub",
+  "title": "CRM hub (leads & deals)",
+  "template": "Hub",
+  "module": "crm",
+  "covers": [
+   "/app/crm/dashboard",
+   "/app/crm/leads/dashboard",
+   "/app/crm/reports/conversion"
+  ],
+  "file": "A62-crm-hub.html"
+ },
+ {
+  "id": "A63",
+  "slug": "sell-hub",
+  "title": "Sales & counter hub",
+  "template": "Hub",
+  "module": "sales",
+  "covers": [
+   "/app/sales",
+   "/app/selling",
+   "/app/sales-order",
+   "/app/quotation"
+  ],
+  "file": "A63-sell-hub.html"
+ },
+ {
+  "id": "A64",
+  "slug": "buy-hub",
+  "title": "Buying hub",
+  "template": "Hub",
+  "module": "purchase_order",
+  "covers": [
+   "/app/buying",
+   "/app/purchase-order",
+   "/app/purchase-request",
+   "/app/purchases"
+  ],
+  "file": "A64-buy-hub.html"
+ },
+ {
+  "id": "A65",
+  "slug": "stock-hub",
+  "title": "Stock hub",
+  "template": "Hub",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory"
+  ],
+  "file": "A65-stock-hub.html"
+ },
+ {
+  "id": "A66",
+  "slug": "make-hub",
+  "title": "Make (production) hub",
+  "template": "Hub",
+  "module": "manufacturing",
+  "covers": [
+   "/app/production",
+   "/app/production/reports",
+   "/app/manufacturing/work-orders"
+  ],
+  "file": "A66-make-hub.html"
+ },
+ {
+  "id": "A67",
+  "slug": "service-hub",
+  "title": "Service & repairs hub (with bookings)",
+  "template": "Hub",
+  "module": "services",
+  "covers": [
+   "/app/services",
+   "/app/after-sales/repair-orders/status",
+   "/app/booking"
+  ],
+  "file": "A67-service-hub.html"
+ },
+ {
+  "id": "A68",
+  "slug": "financial-insights",
+  "title": "Financial Insights: plain-language cash, profit, owed-to-you, you-owe and alerts",
+  "template": "BI-D",
+  "module": "finance",
+  "covers": [
+   "/app/finance/acct-i/financial-insights"
+  ],
+  "file": "A68-financial-insights.html"
+ },
+ {
+  "id": "A69",
+  "slug": "balance-sheet",
+  "title": "Balance sheet (what you own and owe) with expand/collapse and drill-down",
+  "template": "BI-FS",
+  "module": "finance",
+  "covers": [
+   "/app/finance/acct-i/reports/balance-sheet",
+   "/app/finance/reports/balance-sheet"
+  ],
+  "file": "A69-balance-sheet.html"
+ },
+ {
+  "id": "A70",
+  "slug": "cash-flow",
+  "title": "Cash flow statement with cash bridge (and fund statement / cash book family)",
+  "template": "BI-FS",
+  "module": "finance",
+  "covers": [
+   "/app/finance/acct-i/reports/cash-flow-statement",
+   "/app/finance/acct-i/reports/fund-statement",
+   "/app/finance/acct-i/reports/cash-book"
+  ],
+  "file": "A70-cash-flow.html"
+ },
+ {
+  "id": "A71",
+  "slug": "general-ledger",
+  "title": "General ledger with drill-down from any number to the document trail",
+  "template": "BI-LG",
+  "module": "finance",
+  "covers": [
+   "/app/finance/acct-i/reports/general-ledger",
+   "/app/finance/acct-i/reports/cash-book"
+  ],
+  "file": "A71-general-ledger.html"
+ },
+ {
+  "id": "A72",
+  "slug": "trial-balance",
+  "title": "Trial balance with balance check",
+  "template": "BI-FS",
+  "module": "finance",
+  "covers": [
+   "/app/finance/acct-i/reports/trial-balance",
+   "/app/finance/reports/trial-balance"
+  ],
+  "file": "A72-trial-balance.html"
+ },
+ {
+  "id": "A73",
+  "slug": "ar-aging",
+  "title": "Customers who owe you, by how late (AR aging) with buckets and details",
+  "template": "BI-AG",
+  "module": "finance",
+  "covers": [
+   "/app/finance/reports/ar-aging",
+   "/app/finance/reports/ar-aging-details",
+   "/app/finance/reports/ar-by-customer",
+   "/app/sales/reports/ar-by-customer",
+   "/app/selling/reports/receivable-status"
+  ],
+  "file": "A73-ar-aging.html"
+ },
+ {
+  "id": "A74",
+  "slug": "ap-aging",
+  "title": "Suppliers you owe, by how late (AP aging) with buckets and details",
+  "template": "BI-AG",
+  "module": "finance",
+  "covers": [
+   "/app/finance/reports/ap-aging",
+   "/app/finance/reports/ap-aging-details",
+   "/app/finance/reports/ap-by-vendor",
+   "/app/buying/reports/payable-status"
+  ],
+  "file": "A74-ap-aging.html"
+ },
+ {
+  "id": "A75",
+  "slug": "budget-vs-actual",
+  "title": "Budget vs actual with plain over/under lines",
+  "template": "BI-AN",
+  "module": "finance",
+  "covers": [
+   "/app/finance/reports/budget-vs-actual",
+   "/app/finance/budgets",
+   "/app/finance/budgets/:id",
+   "/app/operations/dashboard"
+  ],
+  "file": "A75-budget-vs-actual.html"
+ },
+ {
+  "id": "A76",
+  "slug": "customer-vendor-book",
+  "title": "Customer / supplier statement (customer-vendor book)",
+  "template": "BI-LG",
+  "module": "finance",
+  "covers": [
+   "/app/finance/reports/customer-vendor-book-ar",
+   "/app/finance/reports/customer-vendor-book-ap",
+   "/app/finance/reports/customer-vendor-book-ii-ar",
+   "/app/finance/reports/customer-vendor-book-ii-ap",
+   "/app/finance/reports/ar-ap-status"
+  ],
+  "file": "A76-customer-vendor-book.html"
+ },
+ {
+  "id": "A77",
+  "slug": "receipt-payment-status",
+  "title": "Receipt / payment status board (customers and suppliers)",
+  "template": "BI-ST",
+  "module": "finance",
+  "covers": [
+   "/app/finance/reports/receipt-status",
+   "/app/finance/reports/official-receipt-status",
+   "/app/finance/reports/supplier-payment-status",
+   "/app/sales/reports/official-receipt-status",
+   "/app/sales/reports/si-receipt-status"
+  ],
+  "file": "A77-receipt-payment-status.html"
+ },
+ {
+  "id": "A78",
+  "slug": "inventory-status-ageing",
+  "title": "Stock status and stock ageing (slow movers)",
+  "template": "BI-AG",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/reports/inventory-status",
+   "/app/inventory/reports/stock-ageing",
+   "/app/inventory/reports/on-hand",
+   "/app/inventory/reports/stock-balance",
+   "/app/crm/reports/low-stock"
+  ],
+  "file": "A78-inventory-status-ageing.html"
+ },
+ {
+  "id": "A79",
+  "slug": "stock-ledger-serial-lot",
+  "title": "Stock ledger (item history) with lot / serial view",
+  "template": "BI-LG",
+  "module": "inventory",
+  "covers": [
+   "/app/inventory/reports/stock-ledger",
+   "/app/inventory/reports/inv-book",
+   "/app/inventory/stock-movements",
+   "/app/inventory/serial-lot/reports/book",
+   "/app/inventory/serial-lot/reports/lot-book",
+   "/app/inventory/serial-lot/reports/balance",
+   "/app/inventory/serial-lot/reports/status",
+   "/app/inventory/serial-lot/reports/reconciliation"
+  ],
+  "file": "A79-stock-ledger-serial-lot.html"
+ },
+ {
+  "id": "A80",
+  "slug": "so-analysis-shipment",
+  "title": "Customer orders analysis and shipment status",
+  "template": "BI-AN",
+  "module": "sales-order",
+  "covers": [
+   "/app/sales-order/reports/so-analysis",
+   "/app/sales-order/reports/shipment-status",
+   "/app/sales-order/reports/shipping-order-status",
+   "/app/sales-order/reports/pending-shipment",
+   "/app/sales-order/reports/fulfillment-progress",
+   "/app/sales-order/reports"
+  ],
+  "file": "A80-so-analysis-shipment.html"
+ },
+ {
+  "id": "A81",
+  "slug": "po-analysis",
+  "title": "Supplier orders analysis (on time, complete, returns)",
+  "template": "BI-AN",
+  "module": "purchase-order",
+  "covers": [
+   "/app/purchase-order/reports/po-analysis",
+   "/app/purchase-order/reports/items-to-receive",
+   "/app/buying/reports/purchase-status",
+   "/app/buying/reports/pre-invoicing",
+   "/app/buying/reports"
+  ],
+  "file": "A81-po-analysis.html"
+ },
+ {
+  "id": "A82",
+  "slug": "crm-conversion",
+  "title": "CRM conversion funnel and pipeline report (with quote follow-up reports)",
+  "template": "BI-AN",
+  "module": "crm",
+  "covers": [
+   "/app/crm/reports/conversion",
+   "/app/crm/reports/customer-quotations",
+   "/app/crm/reports/expired-quotations",
+   "/app/crm/reports/item-demand",
+   "/app/crm/dashboard",
+   "/app/crm/leads/dashboard"
+  ],
+  "file": "A82-crm-conversion.html"
+ },
+ {
+  "id": "A83",
+  "slug": "hr-gov-reports",
+  "title": "People reports and government reports (SSS, PhilHealth, Pag-IBIG, BIR)",
+  "template": "BI-GOV",
+  "module": "hr",
+  "covers": [
+   "/app/hr/government-reports",
+   "/app/hr/reports"
+  ],
+  "file": "A83-hr-gov-reports.html"
+ },
+ {
+  "id": "A84",
+  "slug": "production-service-reports",
+  "title": "Production reports (output, waste, yield) and service reports",
+  "template": "BI-AN",
+  "module": "production",
+  "covers": [
+   "/app/production/reports",
+   "/app/services/reports",
+   "/app/after-sales/repair-orders/status",
+   "/app/after-sales/register-repair/status"
+  ],
+  "file": "A84-production-service-reports.html"
+ },
+ {
+  "id": "A85",
+  "slug": "okr-dashboard",
+  "title": "Goals (OKR) dashboard",
+  "template": "BI-D",
+  "module": "okr",
+  "covers": [
+   "/app/okr/dashboard"
+  ],
+  "file": "A85-okr-dashboard.html"
+ },
+ {
+  "id": "A86",
+  "slug": "operations-dashboard",
+  "title": "Operations dashboard (tasks by status, due, overdue, budget)",
+  "template": "BI-D",
+  "module": "operations",
+  "covers": [
+   "/app/operations/dashboard",
+   "/app/sop/dashboard"
+  ],
+  "file": "A86-operations-dashboard.html"
+ },
+ {
+  "id": "A87",
+  "slug": "platform-analytics",
+  "title": "Platform usage analytics (platform staff only)",
+  "template": "BI-D",
+  "module": "platform-command",
+  "covers": [
+   "/app/platform-command/analytics",
+   "/app/platform-command/customers/:id/analytics"
+  ],
+  "file": "A87-platform-analytics.html"
+ },
+ {
+  "id": "A88",
+  "slug": "portal-dashboard",
+  "title": "Client portal home (target of /portal/dashboard redirect)",
+  "template": "BI-D",
+  "module": "public:portal",
+  "covers": [
+   "/portal/dashboard",
+   "/app/hr/client-portal"
+  ],
+  "file": "A88-portal-dashboard.html"
+ },
+ {
+  "id": "A89",
+  "slug": "print-slips",
+  "title": "Printable layout: print slips and status prints (A4, BIR-friendly)",
+  "template": "BI-PR",
+  "module": "sales",
+  "covers": [
+   "/app/sales/reports/print-slips",
+   "/app/sales/reports/print-slips/print",
+   "/app/sales-order/sales-orders/status/print",
+   "/app/quotation/quotations/status/print",
+   "/app/purchase-request/purchase-requests/status/print",
+   "/app/after-sales/repair-orders/status/print",
+   "/app/sales/collective-invoicing/status/print",
+   "/app/sales/reports/discount-status/print"
+  ],
+  "file": "A89-print-slips.html"
+ },
+ {
+  "id": "A90",
+  "slug": "saved-views",
+  "title": "Saved views: name, pin, share and reuse report filters",
+  "template": "BI-SV",
+  "module": "reports",
+  "covers": [
+   "/app/reports/saved-views"
+  ],
+  "file": "A90-saved-views.html"
+ }
+]

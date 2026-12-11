@@ -1,0 +1,30 @@
+phase,id,type,module,name,path,source_file,parent_id,kind,access,field_count,fields,input_types,column_count,columns,filters,bulk_actions,capture_status,capture_desktop,capture_mobile,modal_shots,after_design,template,new_nav_group,ux_issues,severity,notes
+P04,RT-0286,route,pos,PosPage,/app/pos,web/src/modules/pos/PosPage.tsx,,app_static,"module access [ProtectedRoute,PosRoute]",,,,,,,,desktop:data mobile:data (rendered from code),before/0286-app-pos-desktop.png,before/0286-app-pos-mobile.png,,A03 A04 A05,T8,Sales & counter,,,
+P04,RT-0287,route,pos,PosSettingsPage,/app/pos/manage,web/src/modules/pos/PosSettingsPage.tsx,,app_static,module access,,,,,,,,desktop:data mobile:data (rendered from code),before/0287-app-pos-manage-desktop.png,before/0287-app-pos-manage-mobile.png,,A05,T8,Sales & counter,,,
+P04,MD-0215,modal,pos,Shift activity,,web/src/modules/pos/PosActivityFeed.tsx,,custom-overlay,,,,,,,,,,,,,,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0216,modal,pos,Cash drawer,,web/src/modules/pos/PosCashDrawerModal.tsx,,custom-overlay,,,,,,,,,,,,,,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0217,modal,pos,Pick a lot,,web/src/modules/pos/PosLotPickSheet.tsx,,custom-overlay,,,,,,,,,,,,,,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0218,modal,pos,Cart,,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0219,modal,pos,Reprint slip,,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0220,modal,pos,Close shift,,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0221,modal,pos,"(custom overlay, no title)",,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0222,modal,pos,"(custom overlay, no title)",,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0223,modal,pos,Commission,,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0224,modal,pos,"(custom overlay, no title)",,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0225,modal,pos,Select customer,,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0226,modal,pos,Saved bills,,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0227,modal,pos,"(custom overlay, no title)",,web/src/modules/pos/PosPage.tsx,RT-0286,custom-overlay,,,,,,,,,,,,,A03 A04 A05,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,FM-0166,form,pos,PosPage,,web/src/modules/pos/PosPage.tsx,RT-0286,form,,26,Cash counted at close:label; Type:label; Cardholder name (optional):label; Notes:label,"text×18, select×5, LookupCombo×3",,,,,,,,,A03 A04 A05,T4,Sales & counter,UX-03,High,required=0
+P04,MD-0228,modal,pos,"(custom overlay, no title)",,web/src/modules/pos/PosReceiptSlip.tsx,,custom-overlay,,,,,,,,,,,,,,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,MD-0229,modal,pos,Pick a serial,,web/src/modules/pos/PosSerialPickSheet.tsx,,custom-overlay,,,,,,,,,,,,,,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,FM-0167,form,pos,PosSettingsPage,,web/src/modules/pos/PosSettingsPage.tsx,RT-0287,form,,36,Code:label; Name:label; Icon (emoji/text):label; Color:label; Group name:label; Applies to:label; Category:label; Max selectable:label; Default tax type:label; Default location:label; Receipt footer:label,"text×13, checkbox×10, select×6, color×3, search×1, file×1, textarea×1, LookupCombo×1",,,,,,,,,A05,T4,Sales & counter,UX-03,High,required=0
+P04,TBL-0215,table,pos,PosSettingsPage,,web/src/modules/pos/PosSettingsPage.tsx,RT-0287,table,,,,,7,; Image; Product; Category; Price; On POS; ,Search products…; Search item…,Row select,,,,,A05,T2,Sales & counter,UX-05,Low,
+P04,TBL-0216,table,pos,PosSettingsPage,,web/src/modules/pos/PosSettingsPage.tsx,RT-0287,table,,,,,6,; Icon; Name; Order; Active; ,Search products…; Search item…,Row select,,,,,A05,T2,Sales & counter,UX-05,Low,
+P04,TBL-0217,table,pos,PosSettingsPage,,web/src/modules/pos/PosSettingsPage.tsx,RT-0287,table,,,,,5,; When; Action; Target; By,Search products…; Search item…,Row select,,,,,A05,T2,Sales & counter,UX-05,Low,
+P04,MD-0230,modal,pos,End-of-shift report (Z),,web/src/modules/pos/PosShiftReportPanel.tsx,,custom-overlay,,,,,,,,,,,,,,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,TBL-0218,table,pos,PosShiftReportPanel,,web/src/modules/pos/PosShiftReportPanel.tsx,,table,,,,,4,; Sales #; When; Total,,,,,,,,T2,Sales & counter,UX-05,Low,
+P04,TBL-0219,table,pos,PosShiftReportPanel,,web/src/modules/pos/PosShiftReportPanel.tsx,,table,,,,,4,; Session; Cashier; Sales,,,,,,,,T2,Sales & counter,UX-05,Low,
+P04,MD-0231,modal,pos,"(custom overlay, no title)",,web/src/modules/pos/SaleCompletePanel.tsx,,custom-overlay,,,,,,,,,,,,,,T4 (modal/drawer),Sales & counter,UX-04,Medium,
+P04,FL-02,flow,flow,POS sale,/app/pos,,RT-0286,transaction flow,,,,,,,,,,,,,A03 A04,T8,,UX-06,High,step position invisible today; Document trail proposed
+P04,FL-03,flow,flow,POS shift close,/app/pos (close shift) /app/pos/manage,,RT-0286 RT-0287,transaction flow,,,,,,,,,,,,,A05,T8,,UX-06,High,step position invisible today; Document trail proposed
+P04,FL-33,flow,flow,POS refund / void last sale,/app/pos,,RT-0286,transaction flow,,,,,,,,,,,,,A04,T5 (Guided transaction),Sales & counter,UX-06,High,v1.2: TX-018

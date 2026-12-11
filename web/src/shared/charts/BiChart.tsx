@@ -21,6 +21,8 @@ export type BiChartProps = {
   height?: number;
   legend?: boolean;
   onChart?: (chart: Chart | null) => void;
+  /** Opt-in. Omitted keeps today's chart. */
+  simple?: boolean;
 };
 
 function formatValue(n: number, fmt: BiChartProps["valueFormat"]) {
@@ -124,7 +126,7 @@ export function BiChart(props: BiChartProps) {
   });
 
   return (
-    <div class="relative w-full bg-white" style={{ height: `${props.height ?? 220}px` }}>
+    <div class="relative w-full bg-white" classList={{ "rpt-root": props.simple === true }} style={{ height: `${props.height ?? 220}px` }}>
       <canvas ref={canvas} class="bg-white" />
     </div>
   );

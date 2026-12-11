@@ -1,4 +1,4 @@
-import { type Accessor, createSignal, type JSX, Show } from "solid-js";
+import { type Accessor, createSignal, type JSX, onMount, Show } from "solid-js";
 import { getActiveBranchIdCurrent } from "../activeContext";
 import { useAuth } from "../auth-context";
 import { PrintBrandingFooter } from "../branding/PrintBrandingFooter";
@@ -47,6 +47,15 @@ export type ReportPageLayoutProps = {
    * Shows an honesty banner so branch view is not mistaken for branch books.
    */
   companyWideBooksNote?: boolean;
+  /**
+   * Opt-in Simple layout slot. Omitted or false keeps today's filter panel and Run button.
+   * Nothing in this file reads the master switch; the page passes simple only when that switch is on.
+   */
+  simple?: boolean;
+  /** Opt-in. When true, runs the existing onSearch once on open. Default does not. */
+  autoRun?: boolean;
+  /** Opt-in KPI row, rendered only when simple is true. */
+  kpis?: JSX.Element;
 };
 
 export function ReportPageLayout(props: ReportPageLayoutProps) {
@@ -63,12 +72,19 @@ export function ReportPageLayout(props: ReportPageLayoutProps) {
   };
   let reportBodyEl: HTMLDivElement | undefined;
 
+  onMount(() => {
+    if (props.autoRun === true) props.onSearch();
+  });
+
   const exportName = () =>
     (props.exportFilename ?? props.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) ||
     "report";
 
   return (
     <>
+      <Show when={props.simple === true && props.kpis}>
+        <div class="rpt-root">{props.kpis}</div>
+      </Show>
       <CollapsibleFilterPanel
         title={props.title}
         description={props.description}

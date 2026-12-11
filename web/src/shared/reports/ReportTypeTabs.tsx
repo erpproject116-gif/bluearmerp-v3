@@ -6,6 +6,8 @@ type Props = {
   value: () => ReportType;
   onChange: (value: ReportType) => void;
   labels?: Partial<Record<ReportType, string>>;
+  /** Opt-in. Omitted keeps today's tabs. */
+  simple?: boolean;
 };
 
 const DEFAULT_LABELS: Record<ReportType, string> = {
@@ -26,7 +28,7 @@ export function ReportTypeTabs(props: Props) {
     </button>
   );
   return (
-    <div class="mb-4 flex flex-wrap gap-2">
+    <div class="mb-4 flex flex-wrap gap-2" classList={{ "rpt-root": props.simple === true }}>
       {tab("details")}
       {tab("summary")}
       {tab("by_line")}
