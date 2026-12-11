@@ -1,5 +1,7 @@
 import { A } from "@solidjs/router";
 import { For, Show } from "solid-js";
+import { KpiCard } from "../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../shared/uiMode";
 import { useOkrDashboard } from "../../shared/useOkr";
 
 export default function OkrDashboardPage() {
@@ -8,6 +10,14 @@ export default function OkrDashboardPage() {
 
   return (
     <div>
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root mb-4">
+          <p class="rpt-note">{String(s()?.active_count ?? 0)} objectives are active. Same counts as the tiles below.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Active objectives" value={String(s()?.active_count ?? 0)} meaning="The active-objective count this dashboard already shows." />
+          </div>
+        </div>
+      </Show>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-lg font-semibold text-text-primary">OKR dashboard</h1>

@@ -1,5 +1,7 @@
 import { createEffect, createResource, createSignal, For, Show } from "solid-js";
 import { formatPeso } from "../../../shared/money";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { useSearchParams } from "@solidjs/router";
 import { ProtectedRoute } from "../../../shared/ProtectedRoute";
 import { apiFetch } from "../../../shared/api";
@@ -108,6 +110,14 @@ function StatusPrintView() {
 
   return (
     <div class="quotation-print">
+      <Show when={simpleViewEnabled() && data()}>
+        <div class="rpt-root no-print mb-4">
+          <p class="rpt-note">This print has {String(data()?.rows.length ?? 0)} rows. Same rows as the table.</p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Rows" value={String(data()?.rows.length ?? 0)} meaning="The row count this print already loads." />
+          </div>
+        </div>
+      </Show>
       <Show when={data.loading}>
         <p class="quotation-print__loading">Loading all rows for print…</p>
       </Show>

@@ -1,5 +1,7 @@
 import { A } from "@solidjs/router";
-import { createSignal, For } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleViewEnabled } from "../../../shared/uiMode";
 import { apiFetch } from "../../../shared/api";
 import { useToast } from "../../../shared/toast";
 import {
@@ -78,6 +80,16 @@ export default function SellingReportsPage() {
 
   return (
     <div class="space-y-6">
+      <Show when={simpleViewEnabled()}>
+        <div class="rpt-root">
+          <p class="rpt-note">
+            {reportLinks.length} selling reports are linked here. The sales status table returned {String(report.data?.total ?? 0)} rows.
+          </p>
+          <div class="rpt-kpi-row">
+            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count the sales status table already returns." />
+          </div>
+        </div>
+      </Show>
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Selling reports</h2>
         <ul class="mt-3 flex flex-wrap gap-3 text-sm">
