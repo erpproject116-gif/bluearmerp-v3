@@ -15,23 +15,60 @@ vi.mock("../../api", () => ({
 }));
 
 import { apiFetch } from "../../api";
-import { bindUiMode, clearUiModeSignal, setSimpleViewEnabled, simpleViewEnabled, uiModeStorageKey } from "../../uiMode";
+import {
+  bindUiMode,
+  clearUiModeSignal,
+  setSimpleReportsEnabled,
+  setSimpleViewEnabled,
+  simpleReportsEnabled,
+  simpleViewEnabled,
+  uiModeReportsStorageKey,
+  uiModeStorageKey,
+} from "../../uiMode";
 
 const fetchMock = apiFetch as unknown as ReturnType<typeof vi.fn>;
 
+function ensureLocalStorage() {
+  const store = new Map<string, string>();
+  const fake = {
+    getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+    setItem: (k: string, v: string) => {
+      store.set(k, String(v));
+    },
+    removeItem: (k: string) => {
+      store.delete(k);
+    },
+    clear: () => {
+      store.clear();
+    },
+    key: (i: number) => Array.from(store.keys())[i] ?? null,
+    get length() {
+      return store.size;
+    },
+  };
+  Object.defineProperty(globalThis, "localStorage", { value: fake, configurable: true });
+}
+
 beforeEach(() => {
+  ensureLocalStorage();
   localStorage.clear();
   clearUiModeSignal();
   fetchMock.mockReset();
-  fetchMock.mockResolvedValue({ ok: true, status: 200, success: true, data: { simple_view_enabled: false } });
+  fetchMock.mockResolvedValue({
+    ok: true,
+    status: 200,
+    success: true,
+    data: { simple_view_enabled: false, simple_reports_enabled: true },
+  });
 });
 
 describe("uiMode", () => {
-  it("starts OFF when nothing is stored", () => {
+  it("starts with Simple OFF and New Report Pages ON", () => {
     expect(simpleViewEnabled()).toBe(false);
+    expect(simpleReportsEnabled()).toBe(true);
   });
 
-  it("lets the server turn a cached ON back OFF", async () => {
+  it("lets the server turn a cached Simple ON back OFF", async () => {
     const key = uiModeStorageKey(4, 8);
     localStorage.setItem(key, "1");
     bindUiMode(4, 8);
@@ -40,7 +77,7 @@ describe("uiMode", () => {
     expect(localStorage.getItem(key)).toBeNull();
   });
 
-  it("keeps the cache when the network fails", async () => {
+  it("keeps Simple cache when the network fails", async () => {
     const key = uiModeStorageKey(4, 9);
     localStorage.setItem(key, "1");
     fetchMock.mockRejectedValueOnce(new Error("ERR_NETWORK"));
@@ -51,7 +88,7 @@ describe("uiMode", () => {
     expect(localStorage.getItem(key)).toBe("1");
   });
 
-  it("reverts the switch when save fails", async () => {
+  it("reverts Simple when save fails", async () => {
     bindUiMode(4, 10);
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     fetchMock.mockResolvedValueOnce({ ok: false, status: 500, success: false });
@@ -60,7 +97,7 @@ describe("uiMode", () => {
     expect(simpleViewEnabled()).toBe(false);
   });
 
-  it("ignores an older save that returns after a newer one", async () => {
+  it("ignores an older Simple save that returns after a newer one", async () => {
     bindUiMode(4, 11);
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     let releaseFirst: (value: unknown) => void = () => {};
@@ -69,21 +106,75 @@ describe("uiMode", () => {
     });
     fetchMock.mockImplementationOnce(() => first);
     const older = setSimpleViewEnabled(true);
-    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, success: true, data: { simple_view_enabled: false } });
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      success: true,
+      data: { simple_view_enabled: false, simple_reports_enabled: true },
+    });
     await setSimpleViewEnabled(false);
-    releaseFirst({ ok: true, status: 200, success: true, data: { simple_view_enabled: true } });
+    releaseFirst({
+      ok: true,
+      status: 200,
+      success: true,
+      data: { simple_view_enabled: true, simple_reports_enabled: true },
+    });
     await older;
     expect(simpleViewEnabled()).toBe(false);
   });
 
-  it("clears the signal on sign-out without deleting another user's cache", async () => {
+  it("clears signals on sign-out without deleting another user's cache", async () => {
     const key = uiModeStorageKey(4, 12);
+    const reportsKey = uiModeReportsStorageKey(4, 12);
     localStorage.setItem(key, "1");
-    fetchMock.mockResolvedValue({ ok: true, status: 200, success: true, data: { simple_view_enabled: true } });
+    localStorage.setItem(reportsKey, "0");
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      success: true,
+      data: { simple_view_enabled: true, simple_reports_enabled: false },
+    });
     bindUiMode(4, 12);
     await vi.waitFor(() => expect(simpleViewEnabled()).toBe(true));
+    await vi.waitFor(() => expect(simpleReportsEnabled()).toBe(false));
     authEvents.at(-1)?.("SIGNED_OUT");
     expect(simpleViewEnabled()).toBe(false);
+    expect(simpleReportsEnabled()).toBe(true);
     expect(localStorage.getItem(key)).toBe("1");
+    expect(localStorage.getItem(reportsKey)).toBe("0");
+  });
+
+  it("treats missing reports cache as ON and only literal 0 as OFF", () => {
+    bindUiMode(4, 13);
+    expect(simpleReportsEnabled()).toBe(true);
+    const reportsKey = uiModeReportsStorageKey(4, 14);
+    localStorage.setItem(reportsKey, "0");
+    clearUiModeSignal();
+    bindUiMode(4, 14);
+    expect(simpleReportsEnabled()).toBe(false);
+  });
+
+  it("toggles reports independently of Simple view", async () => {
+    bindUiMode(4, 15);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      success: true,
+      data: { simple_view_enabled: false, simple_reports_enabled: false },
+    });
+    const saved = await setSimpleReportsEnabled(false);
+    expect(saved.ok).toBe(true);
+    expect(simpleReportsEnabled()).toBe(false);
+    expect(simpleViewEnabled()).toBe(false);
+  });
+
+  it("reverts reports when save fails", async () => {
+    bindUiMode(4, 16);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 500, success: false });
+    const saved = await setSimpleReportsEnabled(false);
+    expect(saved.ok).toBe(false);
+    expect(simpleReportsEnabled()).toBe(true);
   });
 });

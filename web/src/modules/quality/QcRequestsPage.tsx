@@ -5,6 +5,8 @@ import { SpreadsheetGrid } from "../../shared/SpreadsheetGrid";
 import { useListState } from "../../shared/useListState";
 import { useToast } from "../../shared/toast";
 import { QualityLayout } from "./QualityLayout";
+import { SimpleGate } from "../../ui";
+import { GuidedStub } from "../simple/Set2SimpleViews";
 import { progressStatusLabel } from "../../shared/branding/progressStatus";
 
 type QcRequest = {
@@ -66,8 +68,8 @@ export default function QcRequestsPage() {
     invalidate();
   };
 
-  return (
-    <QualityLayout>
+  const full = (
+    <>
       <div class="mb-4 flex flex-wrap gap-2">
         <For each={STATUS_TABS}>
           {(tab) => (
@@ -127,6 +129,19 @@ export default function QcRequestsPage() {
         searchPlaceholder="Search request no. or partner…"
         onRefresh={invalidate}
       />
+    </>
+  );
+
+  return (
+    <QualityLayout>
+      <SimpleGate fallback={full}>
+        <GuidedStub
+          title="Quality check"
+          why="Hold or release items before they go into stock."
+          steps={["Request inspection", "Review sample", "Record result", "Release or reject"]}
+          next="Open the quality queue"
+        />
+      </SimpleGate>
     </QualityLayout>
   );
 }

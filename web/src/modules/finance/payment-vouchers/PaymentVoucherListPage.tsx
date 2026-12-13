@@ -1,4 +1,7 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createMemo, createSignal, onMount, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapPaymentVouchers } from "../../simple/simpleDocMappers";
 import { formatPeso } from "../../../shared/money";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { SpreadsheetGrid } from "../../../shared/SpreadsheetGrid";
@@ -53,8 +56,35 @@ export function PaymentVoucherListPageInner(props: PageOptions = {}) {
     if (props.openNewOnMount || loc.pathname.endsWith("/new")) openNew();
   });
 
+  const simpleRows = createMemo(() =>
+    mapPaymentVouchers(
+      (list.data?.rows ?? []).map((r) => ({
+        id: r.id,
+        payment_voucher_no: r.payment_no,
+        partner_name: r.vendor_name,
+        total_amount: r.amount_total,
+        status: "posted",
+      })),
+    ),
+  );
+  const simpleView = (
+    <SimpleDocumentList
+      title="Payments out"
+      why="Pay suppliers and record bank outflows."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={setQ}
+      primaryAction={{ label: "New payment voucher", onClick: openNew }}
+    />
+  );
+
   return (
     <FinanceLayout>
+      <SimpleGate
+        fallback={
+          <>
       <Show when={selectedId()}>
         <div class="mb-3 flex justify-end">
           <a
@@ -110,6 +140,11 @@ export function PaymentVoucherListPageInner(props: PageOptions = {}) {
         onRefresh={invalidate}
         settingsHref={FINANCE_SETTINGS_HREF.officialReceipt}
       />
+          </>
+        }
+      >
+        {simpleView}
+      </SimpleGate>
       <PaymentVoucherModal open={modalOpen()} onClose={closeModal} onSaved={() => { invalidate(); closeModal(); }} />
     </FinanceLayout>
   );

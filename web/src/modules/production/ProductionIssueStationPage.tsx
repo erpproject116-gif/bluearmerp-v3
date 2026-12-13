@@ -9,6 +9,7 @@ import { resolveSerialBulk } from "../../shared/resolveSerialBulk";
 import { LotLineCell } from "../../shared/LotLineCell";
 import type { LotBatchRow } from "../../shared/useSerialLotList";
 import { ProductionLayout } from "./ProductionLayout";
+import { PageHeader, SimpleGate } from "../../ui";
 import { jobsHref, parseMfgMode } from "./mfgProductionMode";
 import { mfgSuccess, mfgWarn } from "./mfgToast";
 import { RecordHistoryButton } from "../../shared/RecordHistoryButton";
@@ -327,7 +328,7 @@ export default function ProductionIssueStationPage() {
     await refreshContext();
   };
 
-  return (
+  const fullView = (
     <ProductionLayout>
       <div class="space-y-6">
         <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
@@ -782,5 +783,12 @@ export default function ProductionIssueStationPage() {
         </Show>
       </div>
     </ProductionLayout>
+  );
+
+  return (
+    <SimpleGate
+      fallback={fullView}
+      children={<PageHeader title={stationTitle()} why="Issue materials to a work order when you track serials or lots." />}
+    />
   );
 }

@@ -2,14 +2,16 @@ import { A } from "@solidjs/router";
 import { For, Show, createSignal } from "solid-js";
 import { formatMoney } from "../../shared/money";
 import { useCrmClientsHealth } from "../../shared/useCrmClients";
+import { SimpleGate } from "../../ui";
 import { CrmLayout } from "./CrmLayout";
+import { CrmClientsSimpleView } from "./simple/CrmClientsSimpleView";
 
 export default function CrmClientsPage() {
   const [page, setPage] = createSignal(1);
   const [q, setQ] = createSignal("");
   const list = useCrmClientsHealth(() => ({ page: page(), pageSize: 25, q: q() || undefined }));
 
-  return (
+  const fullView = (
     <CrmLayout>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -110,6 +112,25 @@ export default function CrmClientsPage() {
         </div>
       </Show>
     </CrmLayout>
+  );
+
+  return (
+    <SimpleGate
+      fallback={fullView}
+      children={
+        <CrmLayout>
+          <CrmClientsSimpleView
+            q={q()}
+            setQ={(v) => {
+              setQ(v);
+              setPage(1);
+            }}
+            rows={list.data?.rows ?? []}
+            loading={list.isFetching}
+          />
+        </CrmLayout>
+      }
+    />
   );
 }
 

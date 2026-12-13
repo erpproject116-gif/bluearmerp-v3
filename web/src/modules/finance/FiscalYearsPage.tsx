@@ -5,6 +5,7 @@ import { EntityModal, Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { GridExportButtons } from "../../shared/gridExport";
 import { useToast } from "../../shared/toast";
 import { FinanceLayout } from "./FinanceLayout";
+import { PageHeader, SimpleGate } from "../../ui";
 import { uiLabel } from "../../shared/branding/uiLabel";
 
 type FiscalYear = {
@@ -183,8 +184,8 @@ export default function FiscalYearsPage() {
     void client.invalidateQueries({ queryKey: ["finance-fiscal-periods"] });
   };
 
-  return (
-    <FinanceLayout>
+  const fullView = (
+    <>
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div class="space-y-1 text-sm text-slate-600">
           <p>
@@ -364,7 +365,15 @@ export default function FiscalYearsPage() {
           </div>
         )}
       </Show>
+    </>
+  );
 
+  return (
+    <FinanceLayout>
+      <SimpleGate
+        fallback={fullView}
+        children={<PageHeader title="Fiscal years" why="Which accounting year you post into and which months are locked." />}
+      />
       <EntityModal
         open={modalOpen()}
         title="New fiscal year"

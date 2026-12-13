@@ -1,5 +1,8 @@
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { A, useLocation, useNavigate, useSearchParams } from "@solidjs/router";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapSupplierInvoices } from "../../simple/simpleDocMappers";
 import { formatPeso } from "../../../shared/money";
 import { SpreadsheetGrid, type Column } from "../../../shared/SpreadsheetGrid";
 import { PURCHASES_ENTITY, PURCHASES_SETTINGS_HREF } from "../../../shared/entityTypes";
@@ -266,8 +269,42 @@ export function SupplierInvoiceListPageInner(props: PageOptions = {}) {
     }
   });
 
+  const simpleRows = createMemo(() =>
+    mapSupplierInvoices(
+      (list.data?.rows ?? []).map((r) => ({
+        id: r.id,
+        invoice_no: r.invoice_no,
+        partner_name: r.vendor_name,
+        grand_total: r.grand_total,
+        progress_status: r.progress_status,
+      })),
+    ),
+  );
+  const simpleView = (
+    <SimpleDocumentList
+      title="Purchases from suppliers"
+      why="Receive goods and match supplier bills."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New purchase receive", onClick: openNew }}
+      onOpen={(row) => {
+        const full = list.data?.rows.find((r) => r.id === row.id);
+        if (full) void openEdit(full);
+      }}
+    />
+  );
+
   return (
     <PurchasesLayout>
+      <SimpleGate
+        fallback={
+          <>
       <Show when={searchParams.from === "goods-receipt"}>
         <div class="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950" role="status">
           <p class="font-semibold">Looking for Goods Receipt?</p>
@@ -356,6 +393,11 @@ export function SupplierInvoiceListPageInner(props: PageOptions = {}) {
         onRefresh={invalidate}
         settingsHref={PURCHASES_SETTINGS_HREF.purchases}
       />
+          </>
+        }
+      >
+        {simpleView}
+      </SimpleGate>
       <SupplierInvoiceModal
         open={modalOpen()}
         editing={editing()}

@@ -9,6 +9,9 @@ import {
   type CrmLeadsDashboardSummary,
 } from "../../shared/useCrmDashboard";
 import { CrmLayout } from "./CrmLayout";
+import { SimpleGate } from "../../ui";
+import { CrmHubSimple } from "./simple/CrmHubSimple";
+import { useNavigate } from "@solidjs/router";
 
 const STATUS_LABEL: Record<string, string> = {
   new: "New",
@@ -30,6 +33,7 @@ function agingCount(aging: AgingBucket[] | undefined, bucket: string): number {
 }
 
 export default function CrmLeadsDashboardPage() {
+  const navigate = useNavigate();
   const auth = useAuth();
   const dash = useCrmLeadsDashboard();
   const summary = () => dash.data ?? ({} as CrmLeadsDashboardSummary);
@@ -39,9 +43,8 @@ export default function CrmLeadsDashboardPage() {
     (summary().opportunities_by_stage ?? []).reduce((sum, s) => sum + (s.expected_value ?? 0), 0),
   );
 
-  return (
-    <CrmLayout>
-      
+  const fullView = (
+    <>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             {String(summary().open_lead_count ?? 0)} leads are still open. Expected value on this page is {formatMoney(totalExpected())}.
@@ -162,6 +165,14 @@ export default function CrmLeadsDashboardPage() {
           </Show>
         </section>
       </div>
+    </>
+  );
+
+  return (
+    <CrmLayout>
+      <SimpleGate fallback={fullView}>
+        <CrmHubSimple onNewLead={() => navigate("/app/crm/leads")} />
+      </SimpleGate>
     </CrmLayout>
   );
 }

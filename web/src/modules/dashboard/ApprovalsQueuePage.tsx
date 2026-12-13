@@ -4,6 +4,7 @@ import { showBlockerResult } from "../../shared/handleSaveResult";
 import { useToast } from "../../shared/toast";
 import { DashboardLayout } from "./DashboardLayout";
 import { uiLabel } from "../../shared/branding/uiLabel";
+import { Button, PageHeader, SimpleGate } from "../../ui";
 
 type ApprovalRequest = {
   id: number;
@@ -146,22 +147,8 @@ export default function ApprovalsQueuePage() {
     void load();
   };
 
-  return (
-    <DashboardLayout>
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-semibold text-text-primary">Approvals queue</h2>
-          <p class="text-sm text-text-secondary">Documents waiting for your approval decision.</p>
-        </div>
-        <button
-          type="button"
-          class="rounded-lg border border-stroke px-3 py-2 text-sm font-medium text-text-secondary transition hover:erp-panel"
-          onClick={() => void load()}
-        >
-          Refresh
-        </button>
-      </div>
-
+  const queueBody = () => (
+    <>
       <Show when={!loading()} fallback={<p class="text-sm text-text-secondary">{uiLabel("common.loading")}</p>}>
         <Show
           when={items().length > 0}
@@ -225,6 +212,49 @@ export default function ApprovalsQueuePage() {
           </div>
         </Show>
       </Show>
+    </>
+  );
+
+  const fullHeader = () => (
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-semibold text-text-primary">Approvals queue</h2>
+        <p class="text-sm text-text-secondary">Documents waiting for your approval decision.</p>
+      </div>
+      <button
+        type="button"
+        class="rounded-lg border border-stroke px-3 py-2 text-sm font-medium text-text-secondary transition hover:erp-panel"
+        onClick={() => void load()}
+      >
+        Refresh
+      </button>
+    </div>
+  );
+
+  return (
+    <DashboardLayout>
+      <SimpleGate
+        fallback={
+          <>
+            {fullHeader()}
+            {queueBody()}
+          </>
+        }
+      >
+        <div class="content">
+          <PageHeader
+            crumb="Home"
+            title="Needs your OK"
+            why="Documents waiting for your approval decision."
+            acts={
+              <Button variant="secondary" size="sm" icon="act-refresh" onClick={() => void load()}>
+                Refresh
+              </Button>
+            }
+          />
+          <div style={{ "margin-top": "16px" }}>{queueBody()}</div>
+        </div>
+      </SimpleGate>
     </DashboardLayout>
   );
 }

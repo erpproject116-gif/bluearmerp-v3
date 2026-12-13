@@ -1,9 +1,11 @@
 import { A } from "@solidjs/router";
+import { SimpleGate } from "../../../ui";
 import { ArApAsOfReportView } from "../reports/ArApAsOfReportView";
+import { DisbursementsHubSimpleView } from "../simple/DisbursementsHubSimpleView";
 
 /** Payment Made workspace: open A/P + confirm payment via Payment Voucher. */
 export default function DisbursementsHubPage() {
-  return (
+  const fullView = (
     <div class="space-y-4 p-4 md:p-6">
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -59,4 +61,6 @@ export default function DisbursementsHubPage() {
       />
     </div>
   );
+
+  return <SimpleGate fallback={fullView} children={<DisbursementsHubSimpleView />} />;
 }

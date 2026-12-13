@@ -1,5 +1,7 @@
 import { A } from "@solidjs/router";
 import { For, Show } from "solid-js";
+import { SimpleGate } from "../../ui";
+import { SellingWorkspaceSimpleView } from "./SellingWorkspaceSimpleView";
 import { useAuth } from "../../shared/auth-context";
 import { useSellingWorkspace } from "../../shared/reports/useModuleReports";
 import { uiLabel } from "../../shared/branding/uiLabel";
@@ -37,7 +39,7 @@ export default function SellingWorkspacePage() {
   const auth = useAuth();
   const workspace = useSellingWorkspace();
 
-  return (
+  const fullView = () => (
     <div class="space-y-6">
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <p class="text-sm text-text-secondary">{auth.me?.tenant.company_name}</p>
@@ -113,5 +115,11 @@ export default function SellingWorkspacePage() {
         </Show>
       </section>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={fullView()}>
+      <SellingWorkspaceSimpleView />
+    </SimpleGate>
   );
 }

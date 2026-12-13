@@ -1,5 +1,10 @@
 import { A, Navigate, useLocation, useSearchParams } from "@solidjs/router";
 import { For, Show, createMemo, createSignal } from "solid-js";
+import { SimpleGate, PageHeader } from "../../ui";
+import {
+  DashboardCashierSimpleView,
+  DashboardOwnerSimpleView,
+} from "./simple/DashboardSimpleView";
 import { canManageWorkspaceSetup } from "../../shared/resolveAppEntryPath";
 import { useAuth } from "../../shared/auth-context";
 import { useToast } from "../../shared/toast";
@@ -90,6 +95,80 @@ export default function DashboardPage() {
   const extras = () =>
     selected().filter((id) => id !== "finance" && id !== "day_jobs" && id !== "shortcuts");
 
+  const isCashierHome = () => tab() === "cashier" || params.role === "cashier";
+
+  const fullHome = () => (
+    <>
+      <InstallAppBanner />
+      <div class="mb-5">
+        <DemoReadyCard />
+      </div>
+      <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold text-text-primary">{hello()}</h2>
+          <p class="text-sm text-text-secondary">{company()}</p>
+        </div>
+        <Show when={homeTab() === "dashboard"}>
+          <button
+            type="button"
+            class="rounded-lg border border-stroke px-3 py-1.5 text-sm font-medium text-text-primary hover:bg-slate-50"
+            onClick={openCustomize}
+          >
+            Customize
+          </button>
+        </Show>
+      </div>
+
+      <Show when={showSetupNudge()}>
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50/60 px-4 py-2.5 text-sm">
+          <p class="text-text-primary">
+            Setup is {gettingStarted().percent}% complete
+            <Show when={gettingStarted().next}>
+              {" "}
+              · Next: {gettingStarted().next!.label}
+            </Show>
+          </p>
+          <A
+            href={HOME_ONBOARDING_HREF}
+            class="shrink-0 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700"
+          >
+            Open onboarding
+          </A>
+        </div>
+      </Show>
+
+      <Show when={homeTab() === "dashboard"}>
+        <div class="space-y-6">
+          <Show when={canSeePosRegisterSetup(auth.me)}>
+            <PosRegisterSetupPanel home />
+          </Show>
+          <Show when={selected().includes("finance")}>
+            <HomeFinanceOverview hideIntro />
+          </Show>
+          <Show when={selected().includes("shortcuts")}>
+            <HomeShortcuts />
+          </Show>
+          <Show when={extras().length > 0}>
+            <div class="grid gap-4 lg:grid-cols-2">
+              <For each={extras()}>{(id) => <HomeExtraWidget id={id} />}</For>
+            </div>
+          </Show>
+          <Show when={selected().includes("day_jobs")}>
+            <DayJobsPanel />
+          </Show>
+        </div>
+      </Show>
+
+      <Show when={homeTab() === "onboarding"}>
+        <HomeOnboarding />
+      </Show>
+
+      <Show when={homeTab() === "recent-updates"}>
+        <HomeProductUpdates />
+      </Show>
+    </>
+  );
+
   return (
     <DashboardLayout>
       <Show when={tab() === "intel"}>
@@ -99,73 +178,25 @@ export default function DashboardPage() {
         <Navigate href={HOME_ONBOARDING_HREF} />
       </Show>
       <Show when={tab() !== "intel" && tab() !== "mypage"}>
-        <InstallAppBanner />
-        <div class="mb-5">
-          <DemoReadyCard />
-        </div>
-        <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-semibold text-text-primary">{hello()}</h2>
-            <p class="text-sm text-text-secondary">{company()}</p>
-          </div>
+        <SimpleGate fallback={fullHome()}>
           <Show when={homeTab() === "dashboard"}>
-            <button
-              type="button"
-              class="rounded-lg border border-stroke px-3 py-1.5 text-sm font-medium text-text-primary hover:bg-slate-50"
-              onClick={openCustomize}
-            >
-              Customize
-            </button>
+            <Show when={isCashierHome()} fallback={<DashboardOwnerSimpleView onCustomize={openCustomize} />}>
+              <DashboardCashierSimpleView />
+            </Show>
           </Show>
-        </div>
-
-        <Show when={showSetupNudge()}>
-          <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50/60 px-4 py-2.5 text-sm">
-            <p class="text-text-primary">
-              Setup is {gettingStarted().percent}% complete
-              <Show when={gettingStarted().next}>
-                {" "}
-                · Next: {gettingStarted().next!.label}
-              </Show>
-            </p>
-            <A
-              href={HOME_ONBOARDING_HREF}
-              class="shrink-0 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700"
-            >
-              Open onboarding
-            </A>
-          </div>
-        </Show>
-
-        <Show when={homeTab() === "dashboard"}>
-          <div class="space-y-6">
-            <Show when={canSeePosRegisterSetup(auth.me)}>
-              <PosRegisterSetupPanel home />
-            </Show>
-            <Show when={selected().includes("finance")}>
-              <HomeFinanceOverview hideIntro />
-            </Show>
-            <Show when={selected().includes("shortcuts")}>
-              <HomeShortcuts />
-            </Show>
-            <Show when={extras().length > 0}>
-              <div class="grid gap-4 lg:grid-cols-2">
-                <For each={extras()}>{(id) => <HomeExtraWidget id={id} />}</For>
-              </div>
-            </Show>
-            <Show when={selected().includes("day_jobs")}>
-              <DayJobsPanel />
-            </Show>
-          </div>
-        </Show>
-
-        <Show when={homeTab() === "onboarding"}>
-          <HomeOnboarding />
-        </Show>
-
-        <Show when={homeTab() === "recent-updates"}>
-          <HomeProductUpdates />
-        </Show>
+          <Show when={homeTab() === "onboarding"}>
+            <div class="content">
+              <PageHeader crumb="Home" title="Onboarding" why="Finish setup steps at your own pace." />
+              <HomeOnboarding />
+            </div>
+          </Show>
+          <Show when={homeTab() === "recent-updates"}>
+            <div class="content">
+              <PageHeader crumb="Home" title="Recent updates" why="What changed in BluearmERP." />
+              <HomeProductUpdates />
+            </div>
+          </Show>
+        </SimpleGate>
 
         <HomeCustomizePanel
           open={customizeOpen()}

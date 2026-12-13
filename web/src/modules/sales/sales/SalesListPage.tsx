@@ -1,4 +1,6 @@
 import { createMemo, createSignal, onMount } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SalesInvoicesSimpleView } from "./SalesInvoicesSimpleView";
 import { A, useLocation, useNavigate, useSearchParams } from "@solidjs/router";
 import { apiFetch } from "../../../shared/api";
 import { showBlockerResult } from "../../../shared/handleSaveResult";
@@ -160,8 +162,8 @@ export function SalesListPageInner(props: PageOptions = {}) {
     }
   });
 
-  return (
-    <SalesLayout>
+  const fullList = () => (
+    <>
       <div class="mb-4 rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-3 text-sm text-slate-700">
         <p class="font-medium text-slate-800">Sales — bill the customer</p>
         <p class="mt-1 text-xs">
@@ -355,6 +357,27 @@ export function SalesListPageInner(props: PageOptions = {}) {
           </div>
         }
       />
+    </>
+  );
+
+  return (
+    <SalesLayout>
+      <SimpleGate
+        fallback={fullList()}
+      >
+        <SalesInvoicesSimpleView
+          rows={() => list.data?.rows ?? []}
+          total={() => list.data?.total ?? 0}
+          loading={() => list.isFetching}
+          page={page}
+          pageSize={pageSize}
+          q={q}
+          onSearchChange={setQ}
+          onPageChange={setPage}
+          onOpenRow={(row) => void openEdit(row)}
+          onNew={openNew}
+        />
+      </SimpleGate>
 
       <SalesModal
         open={modalOpen()}

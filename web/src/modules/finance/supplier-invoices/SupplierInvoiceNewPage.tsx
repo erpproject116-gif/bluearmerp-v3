@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
 import { SupplierInvoiceListPageInner } from "./SupplierInvoiceListPage";
 import { QualityInspRequestShell } from "./QualityInspRequestShell";
 
@@ -12,7 +13,7 @@ const WORKSPACE_TABS: { id: WorkspaceTab; label: string }[] = [
 export default function SupplierInvoiceNewPage() {
   const [workspace, setWorkspace] = createSignal<WorkspaceTab>("purchase_invoice_i");
 
-  return (
+  const body = (
     <div>
       <div class="mb-3 flex flex-wrap gap-2 border-b border-stroke pb-3">
         {WORKSPACE_TABS.map((tab) => (
@@ -38,5 +39,11 @@ export default function SupplierInvoiceNewPage() {
         <QualityInspRequestShell />
       </Show>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={body}>
+      <SupplierInvoiceListPageInner openNewOnMount />
+    </SimpleGate>
   );
 }

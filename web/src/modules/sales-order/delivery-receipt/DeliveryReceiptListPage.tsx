@@ -1,5 +1,8 @@
 import { createMemo, createSignal, onMount } from "solid-js";
 import { A, useLocation, useNavigate } from "@solidjs/router";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapDeliveryReceipts } from "../../simple/simpleDocMappers";
 import { SpreadsheetGrid } from "../../../shared/SpreadsheetGrid";
 import { apiFetch } from "../../../shared/api";
 import { useListState } from "../../../shared/useListState";
@@ -88,8 +91,29 @@ export function DeliveryReceiptListPageInner(props: PageOptions = {}) {
     }
   };
 
-  return (
-    <SalesOrderLayout>
+  const simpleRows = createMemo(() => mapDeliveryReceipts(list.data?.rows ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Delivery notes"
+      why="What left the warehouse toward the customer."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New delivery note", onClick: openNew }}
+      onOpen={(row) => {
+        setSelectedId(row.id);
+        openNew();
+      }}
+    />
+  );
+
+  const fullView = (
+    <>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-2 text-sm text-text-secondary">
           <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">
@@ -171,6 +195,12 @@ export function DeliveryReceiptListPageInner(props: PageOptions = {}) {
         statusOptions={STATUS_TABS}
         onRefresh={invalidate}
       />
+    </>
+  );
+
+  return (
+    <SalesOrderLayout>
+      <SimpleGate fallback={fullView}>{simpleView}</SimpleGate>
 
       <DeliveryReceiptModal
         open={modalOpen()}

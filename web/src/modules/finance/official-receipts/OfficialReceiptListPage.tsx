@@ -1,4 +1,7 @@
-import { createSignal, onMount } from "solid-js";
+import { createMemo, createSignal, onMount } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapOfficialReceipts } from "../../simple/simpleDocMappers";
 import { formatPeso } from "../../../shared/money";
 import { useLocation, useNavigate, useSearchParams } from "@solidjs/router";
 import { apiFetch } from "../../../shared/api";
@@ -84,8 +87,39 @@ export function OfficialReceiptListPageInner(props: PageOptions = {}) {
     }
   });
 
+  const simpleRows = createMemo(() =>
+    mapOfficialReceipts(
+      (list.data?.rows ?? []).map((r) => ({
+        id: r.id,
+        official_receipt_no: r.receipt_no,
+        partner_name: r.customer_name,
+        total_amount: r.amount_total,
+        status: "posted",
+      })),
+    ),
+  );
+
+  const simpleView = (
+    <SimpleDocumentList
+      title="Payments in"
+      why="Official receipts applied to customer invoices."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={setQ}
+      primaryAction={{ label: "New official receipt", onClick: openNew }}
+      onOpen={(row) => {
+        const full = list.data?.rows.find((r) => r.id === row.id);
+        if (full) void openEdit(full);
+      }}
+    />
+  );
+
   return (
     <FinanceLayout>
+      <SimpleGate
+        fallback={
       <SpreadsheetGrid
         columns={[
           { key: "date_no_display", header: "Date-no", clickable: true },
@@ -147,6 +181,10 @@ export function OfficialReceiptListPageInner(props: PageOptions = {}) {
         onRefresh={invalidate}
         settingsHref={FINANCE_SETTINGS_HREF.officialReceipt}
       />
+        }
+      >
+        {simpleView}
+      </SimpleGate>
 
       <OfficialReceiptModal
         open={modalOpen()}

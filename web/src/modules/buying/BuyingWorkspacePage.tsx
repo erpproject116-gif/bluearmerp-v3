@@ -1,7 +1,9 @@
 import { A } from "@solidjs/router";
 import { For, Show } from "solid-js";
+import { SimpleGate } from "../../ui";
 import { useAuth } from "../../shared/auth-context";
 import { useBuyingWorkspace } from "../../shared/reports/useModuleReports";
+import { BuyingHubSimpleView } from "./simple/BuyingHubSimpleView";
 
 type KpiTile = {
   label: string;
@@ -32,7 +34,7 @@ export default function BuyingWorkspacePage() {
   const auth = useAuth();
   const workspace = useBuyingWorkspace();
 
-  return (
+  const fullView = (
     <div class="space-y-6">
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <p class="text-sm text-text-secondary">{auth.me?.tenant.company_name}</p>
@@ -109,4 +111,6 @@ export default function BuyingWorkspacePage() {
       </section>
     </div>
   );
+
+  return <SimpleGate fallback={fullView} children={<BuyingHubSimpleView />} />;
 }

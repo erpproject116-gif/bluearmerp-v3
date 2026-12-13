@@ -1,5 +1,8 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
-import { createSignal, Index, onMount, Show } from "solid-js";
+import { createMemo, createSignal, Index, onMount, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapRfq } from "../../simple/simpleDocMappers";
 import { useNavigate, useSearchParams } from "@solidjs/router";
 import { apiFetch } from "../../../shared/api";
 import { ActivityHistoryLink } from "../../../shared/ActivityHistoryLink";
@@ -185,8 +188,37 @@ export default function RfqListPage() {
     invalidate();
   };
 
+  const simpleRows = createMemo(() =>
+    mapRfq(
+      (list.data?.rows ?? []).map((r) => ({
+        ...r,
+        title: `${r.line_count} line(s)`,
+      })),
+    ),
+  );
+
+  const simpleView = (
+    <SimpleDocumentList
+      title="Supplier quotes"
+      why="Ask suppliers for prices before you order."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New RFQ", onClick: () => setCreateOpen(true) }}
+      onOpen={(row) => navigate(`/app/purchase-order/rfq/${row.id}`)}
+    />
+  );
+
   return (
     <div class="space-y-4">
+      <SimpleGate
+        fallback={
+          <>
       <h1 class="text-xl font-semibold text-slate-900">
         {view() === "outstanding" ? "Outstanding RFQ" : view() === "history" ? "RFQ history" : "Request for Quotation"}
       </h1>
@@ -267,6 +299,11 @@ export default function RfqListPage() {
         statusOptions={RFQ_STATUS_OPTIONS}
         onRefresh={invalidate}
       />
+          </>
+        }
+      >
+        {simpleView}
+      </SimpleGate>
 
       <Show when={createOpen()}>
         <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">

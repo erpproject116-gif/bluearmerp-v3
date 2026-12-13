@@ -1,4 +1,4 @@
-import { type Accessor, createSignal, type JSX, onMount, Show } from "solid-js";
+import { type Accessor, createEffect, createSignal, type JSX, Show } from "solid-js";
 import { getActiveBranchIdCurrent } from "../activeContext";
 import { useAuth } from "../auth-context";
 import { PrintBrandingFooter } from "../branding/PrintBrandingFooter";
@@ -8,6 +8,7 @@ import { CollapsibleFilterPanel } from "../CollapsibleFilterPanel";
 import { GridExportButtons } from "../gridExport";
 import { PageJumpControl } from "../PageJumpControl";
 import { PageSizeSelect } from "../pageSize";
+import { bindUiMode, simpleReportsEnabled } from "../uiMode";
 import {
   inferReportDatePreset,
   localISODate,
@@ -48,13 +49,13 @@ export type ReportPageLayoutProps = {
    */
   companyWideBooksNote?: boolean;
   /**
-   * Opt-in report layout slot. Report pages pass this so the updated layout is their default view.
-   * Omitted or false keeps today's filter panel. This file does not read the master switch.
+   * Opt-in report layout slot. Takes effect only when "Enable New Report Pages" is ON
+   * (`simpleReportsEnabled()`, default ON). Omitted/false or reports toggle OFF keeps the classic filter panel.
    */
   simple?: boolean;
-  /** Opt-in. When true, runs the existing onSearch once on open. Default does not. */
+  /** Opt-in. Runs onSearch on open only when simpleReportsEnabled() is also ON. */
   autoRun?: boolean;
-  /** Opt-in KPI row, rendered only when simple is true. */
+  /** Opt-in KPI row, rendered only when simple is true and new report pages are enabled. */
   kpis?: JSX.Element;
 };
 
@@ -72,9 +73,18 @@ export function ReportPageLayout(props: ReportPageLayoutProps) {
   };
   let reportBodyEl: HTMLDivElement | undefined;
 
-  onMount(() => {
-    if (props.autoRun === true) props.onSearch();
+  let autoRunDone = false;
+  createEffect(() => {
+    const id = auth.me?.user.id;
+    const tenantId = auth.me?.active_tenant_id ?? auth.me?.tenant.id;
+    if (id && tenantId) bindUiMode(tenantId, id);
+    if (!autoRunDone && props.autoRun === true && simpleReportsEnabled()) {
+      autoRunDone = true;
+      props.onSearch();
+    }
   });
+
+  const simpleActive = () => props.simple === true && simpleReportsEnabled();
 
   const exportName = () =>
     (props.exportFilename ?? props.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) ||
@@ -82,7 +92,7 @@ export function ReportPageLayout(props: ReportPageLayoutProps) {
 
   return (
     <>
-      <Show when={props.simple === true && props.kpis}>
+      <Show when={simpleActive() && props.kpis}>
         <div class="rpt-root">{props.kpis}</div>
       </Show>
       <CollapsibleFilterPanel

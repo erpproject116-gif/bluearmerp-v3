@@ -1,5 +1,8 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { SimpleGate } from "../../ui";
+import { SimpleDocumentList } from "../simple/SimpleDocumentList";
+import { mapJournalEntries } from "../simple/simpleDocMappers";
 import { useSearchParams } from "@solidjs/router";
 import { apiFetch } from "../../shared/api";
 import { formatMoney } from "../../shared/money";
@@ -344,8 +347,31 @@ export default function JournalEntriesPage() {
     invalidate();
   };
 
+  const simpleRows = createMemo(() => mapJournalEntries(list.data?.rows ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Journal entries"
+      why="Manual debits and credits when you need an adjusting entry."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New journal entry", onClick: openCreate }}
+      onOpen={(row) => {
+        setSelectedId(row.id);
+        void openEdit((list.data?.rows ?? []).find((r) => r.id === row.id));
+      }}
+    />
+  );
+
   return (
     <div class="space-y-4">
+      <SimpleGate
+        fallback={
       <SpreadsheetGrid<JournalEntryRow>
         columns={[
           {
@@ -483,6 +509,10 @@ export default function JournalEntriesPage() {
         exportFilename="journal-entries"
         exportTitle="Journal Entries"
       />
+        }
+      >
+        {simpleView}
+      </SimpleGate>
 
       <EntityModal
         open={modalOpen()}

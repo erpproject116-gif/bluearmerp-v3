@@ -5,6 +5,8 @@ import { apiFetch } from "../../../shared/api";
 import { useToast } from "../../../shared/toast";
 import { useBooksHealth, type BooksHealthException } from "../../../shared/reports/useModuleReports";
 import { acctINavLinks } from "../../../shell/acct-i-nav";
+import { SimpleGate } from "../../../ui";
+import { ProjectsAssetsBirSimple } from "../../simple/Set2SimpleViews";
 
 type ChecklistItem = {
   id: string;
@@ -171,7 +173,7 @@ export default function BookkeepingHubPage() {
     void client.invalidateQueries({ queryKey: ["finance-books-health"] });
   };
 
-  return (
+  const full = (
     <div class="space-y-6 p-4 md:p-6">
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -337,6 +339,12 @@ export default function BookkeepingHubPage() {
         </ul>
       </section>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={full}>
+      <ProjectsAssetsBirSimple variant="close" />
+    </SimpleGate>
   );
 }
 

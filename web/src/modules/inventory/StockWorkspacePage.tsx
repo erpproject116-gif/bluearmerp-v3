@@ -1,6 +1,8 @@
 import { A } from "@solidjs/router";
 import { For, Show } from "solid-js";
+import { SimpleGate } from "../../ui";
 import { useAuth } from "../../shared/auth-context";
+import { StockHubSimpleView } from "./simple/StockHubSimpleView";
 import { useInventoryWorkspace, useLowStockAlerts } from "../../shared/reports/useModuleReports";
 import { ReconciliationBanner } from "../../shared/ReconciliationBanner";
 import { StocksHowItFits } from "./StocksHowItFits";
@@ -47,7 +49,7 @@ export default function StockWorkspacePage() {
   const workspace = useInventoryWorkspace();
   const alerts = useLowStockAlerts();
 
-  return (
+  const fullView = (
     <div class="space-y-6">
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h1 class="text-lg font-semibold text-text-primary">Stocks</h1>
@@ -220,4 +222,6 @@ export default function StockWorkspacePage() {
       </section>
     </div>
   );
+
+  return <SimpleGate fallback={fullView} children={<StockHubSimpleView />} />;
 }

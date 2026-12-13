@@ -17,6 +17,8 @@ import { CrmTaskCell } from "../../../shared/CrmTaskCell";
 import { useCrmTaskSummaries } from "../../../shared/useCrmTaskSummaries";
 import { serialTraceHref } from "../serial-lot/openSerialTrace";
 import { AfterSalesLayout } from "./AfterSalesLayout";
+import { SimpleGate } from "../../../ui";
+import { GenericListSimple } from "../../simple/Set2SimpleViews";
 
 function paramStr(raw: string | string[] | undefined): string {
   if (typeof raw === "string") return raw.trim();
@@ -143,8 +145,8 @@ export default function CustomerWarrantyPage() {
     invalidate();
   };
 
-  return (
-    <AfterSalesLayout>
+  const full = (
+    <>
       <div class="mb-3 rounded-lg border border-brand-100 bg-brand-50/60 px-3 py-2 text-xs text-slate-700">
         Sold serials with customer coverage. Unit dates and history →{" "}
         <A href="/app/inventory/serial-lot/registry" class="font-medium text-brand-700 hover:underline">
@@ -375,6 +377,27 @@ export default function CustomerWarrantyPage() {
           </select>
         </Field>
       </EntityModal>
+    </>
+  );
+
+  return (
+    <AfterSalesLayout>
+      <SimpleGate fallback={full}>
+        <GenericListSimple
+          title="Warranty lookup"
+          why="Check coverage end dates for sold serials."
+          columns={[
+            { key: "serial_no", header: "Serial" },
+            { key: "item_code", header: "Item" },
+            { key: "partner_name", header: "Customer" },
+            { key: "warranty_end", header: "Coverage ends" },
+            { key: "status", header: "Status" },
+          ]}
+          rows={(list.data?.rows ?? []) as unknown as Record<string, unknown>[]}
+          loading={list.isFetching}
+          rowKey={(r) => String(r.id)}
+        />
+      </SimpleGate>
     </AfterSalesLayout>
   );
 }

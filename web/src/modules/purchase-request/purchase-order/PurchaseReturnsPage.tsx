@@ -1,5 +1,8 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
-import { createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapPurchaseReturns } from "../../simple/simpleDocMappers";
 import { apiFetch } from "../../../shared/api";
 import { LookupCombo, type LookupOption } from "../../../shared/LookupCombo";
 import { modalDismissClass } from "../../../shared/Modal";
@@ -143,8 +146,21 @@ export default function PurchaseReturnsPage() {
     invalidate();
   };
 
-  return (
-    <div class="space-y-4">
+  const simpleRows = createMemo(() => mapPurchaseReturns(list.data ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Purchase returns"
+      why="Send goods back to a supplier after receive."
+      rows={simpleRows()}
+      loading={list.isLoading}
+      primaryAction={{ label: "New return", onClick: () => setCreateOpen(true) }}
+      q=""
+      onSearch={() => {}}
+    />
+  );
+
+  const fullList = (
+    <>
       <div class="flex items-center justify-between">
         <h1 class="text-xl font-semibold text-slate-900">Purchase Returns</h1>
         <button
@@ -201,6 +217,12 @@ export default function PurchaseReturnsPage() {
           </tbody>
         </table>
       </Show>
+    </>
+  );
+
+  return (
+    <div class="space-y-4">
+      <SimpleGate fallback={fullList}>{simpleView}</SimpleGate>
 
       <Show when={createOpen()}>
         <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">

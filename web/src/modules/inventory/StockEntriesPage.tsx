@@ -1,4 +1,7 @@
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createMemo, createSignal, onCleanup, onMount, Show } from "solid-js";
+import { SimpleGate } from "../../ui";
+import { SimpleDocumentList } from "../simple/SimpleDocumentList";
+import { mapStockTransferLines } from "../simple/simpleDocMappers";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
 import { ActivityHistoryLink } from "../../shared/ActivityHistoryLink";
@@ -183,8 +186,30 @@ export default function StockEntriesPage() {
     invalidate();
   };
 
-  return (
-    <div class="space-y-4">
+  const simpleRows = createMemo(() => mapStockTransferLines(list.data?.rows ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Stock transfers"
+      why="Move quantities between branches or bins."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setDraftQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New transfer", onClick: openNew }}
+      onOpen={(row) => {
+        const full = list.data?.rows.find((r) => r.id === row.id);
+        if (full) openRow(full);
+      }}
+    />
+  );
+
+  const fullView = (
+    <>
       <CollapsibleFilterPanel
         title="Stocks Transfer"
         description="Move stock between locations. Qty out and Qty in are the same item quantity; Serial/Lot is a tracking count. Press F8 to search."
@@ -367,6 +392,12 @@ export default function StockEntriesPage() {
         onRefresh={invalidate}
         newLabel="New transfer"
       />
+    </>
+  );
+
+  return (
+    <div class="space-y-4">
+      <SimpleGate fallback={fullView}>{simpleView}</SimpleGate>
 
       <LocationTransferModal
         open={createOpen()}

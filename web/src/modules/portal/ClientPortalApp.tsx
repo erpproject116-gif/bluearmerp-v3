@@ -6,6 +6,8 @@ import { portalFetch } from "../../shared/portal-api";
 import { HrEmpty, HrNotice, HrPlanned, HrTcard } from "../hr/HrUi";
 import { PortalHrTab } from "./PortalHrTab";
 import { PortalLayout, PORTAL_BASE } from "./PortalLayout";
+import { SimpleGate } from "../../ui";
+import { PortalDashboardSimple } from "../simple/Set2SimpleViews";
 
 type PortalOrder = { id: number; order_date: string; order_no: string; status: string; grand_total: number };
 type PortalInvoice = { id: number; order_date: string; sales_no: string; status: string; grand_total: number };
@@ -91,6 +93,15 @@ export default function ClientPortalApp() {
 
   return (
     <PortalLayout title={meta().title} subtitle={meta().subtitle}>
+      <Show when={seg() === ""}>
+        <SimpleGate
+          fallback={
+            <HrEmpty title="Dashboard" hint="Use the menu to open orders, people, or billing for your account." />
+          }
+        >
+          <PortalDashboardSimple />
+        </SimpleGate>
+      </Show>
       <Show when={planned()}>
         <HrNotice>
           <b>Planned</b> for this portal surface. Needs backend before live actions.

@@ -1,5 +1,8 @@
 import { createMemo, createSignal, onMount, Show } from "solid-js";
 import { useLocation, useNavigate, useSearchParams } from "@solidjs/router";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapSalesOrders } from "../../simple/simpleDocMappers";
 import { apiFetch } from "../../../shared/api";
 import { showBlockerResult } from "../../../shared/handleSaveResult";
 import { GenerateOtherSlipsMenu } from "../../../shared/GenerateOtherSlipsMenu";
@@ -152,8 +155,30 @@ export function SalesOrderListPageInner(props: PageOptions = {}) {
     }
   });
 
+  const simpleRows = createMemo(() => mapSalesOrders(list.data?.rows ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Customer orders"
+      why="Reserve stock and plan delivery from confirmed demand."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New sales order", onClick: openNew }}
+      onOpen={(row) => {
+        const full = list.data?.rows.find((r) => r.id === row.id);
+        if (full) void openEdit(full);
+      }}
+    />
+  );
+
   return (
     <SalesOrderLayout>
+      <SimpleGate fallback={
       <SpreadsheetGrid
         columns={[
           { key: "date_no_display", header: "Date-no", clickable: true },
@@ -313,6 +338,9 @@ export function SalesOrderListPageInner(props: PageOptions = {}) {
           </div>
         }
       />
+      }>
+        {simpleView}
+      </SimpleGate>
 
       <SalesOrderModal open={modalOpen()} editing={editing()} readOnly={viewingDeleted()} onClose={closeModal} onSaved={invalidate} />
       <lifecycle.Dialog />

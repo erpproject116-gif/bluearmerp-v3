@@ -1,0 +1,172 @@
+/* Micro-interactions for web/src/ui — transform / opacity only (draw-in uses clip-path). */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-icon[data-animate="draw"] {
+    animation: ic-draw var(--duration-slower) var(--ease-out-strong) both;
+  }
+  .ui-icon[data-animate="spin"] {
+    animation: ic-spin var(--duration-loop) linear infinite;
+    transform-origin: 50% 50%;
+  }
+  .ui-icon[data-animate="pulse"] {
+    animation: ic-pulse var(--duration-deliberate) var(--ease-out-strong) both;
+    transform-origin: 50% 50%;
+  }
+  .ui-icon[data-animate="nudge"] {
+    animation: ic-nudge var(--duration-deliberate) var(--ease-in-out) both;
+    transform-origin: 50% 8%;
+  }
+  .ui-icon[data-animate="shake"],
+  .shake {
+    animation: ic-shake var(--duration-slower) var(--ease-in-out) both;
+  }
+  .ui-icon[data-animate="float"],
+  .illus-float.play {
+    animation: ic-float var(--duration-deliberate) var(--ease-out-strong) both;
+  }
+  .pulse-ring {
+    position: relative;
+  }
+  .pulse-ring.play:after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    animation: ic-ring var(--duration-deliberate) var(--ease-out-strong) both;
+  }
+  .toast.enter {
+    animation: toast-in var(--duration-slower) var(--ease-out-strong) both;
+  }
+  .toast.leave {
+    animation: toast-out var(--duration-base) var(--ease-standard) both;
+  }
+  .ba-simple .sk:after {
+    animation: sk-sweep var(--duration-shimmer) linear infinite;
+  }
+
+  @keyframes ic-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+      opacity: 0.4;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+  @keyframes ic-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes ic-pulse {
+    0% {
+      transform: scale(0.85);
+      opacity: 0.6;
+    }
+    55% {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes ic-ring {
+    from {
+      transform: scale(0.7);
+      opacity: 0.45;
+    }
+    to {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+  @keyframes ic-nudge {
+    0% {
+      transform: rotate(0);
+    }
+    20% {
+      transform: rotate(-14deg);
+    }
+    45% {
+      transform: rotate(10deg);
+    }
+    70% {
+      transform: rotate(-5deg);
+    }
+    100% {
+      transform: rotate(0);
+    }
+  }
+  @keyframes ic-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-4px);
+    }
+    40% {
+      transform: translateX(4px);
+    }
+    60% {
+      transform: translateX(-3px);
+    }
+    80% {
+      transform: translateX(2px);
+    }
+  }
+  @keyframes ic-float {
+    0% {
+      transform: translateY(6px);
+      opacity: 0;
+    }
+    60% {
+      transform: translateY(-3px);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes toast-in {
+    from {
+      transform: translateY(8px) scale(0.98);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes toast-out {
+    to {
+      transform: translateY(6px);
+      opacity: 0;
+    }
+  }
+  @keyframes sk-sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-micro: 0ms;
+    --duration-slower: 0ms;
+    --duration-deliberate: 0ms;
+  }
+  .ba-simple .btn:active,
+  .ba-simple .btn.active {
+    transform: none;
+  }
+  .ba-simple .sk:after {
+    display: none;
+  }
+}

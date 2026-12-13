@@ -9,6 +9,8 @@ import {
   wizardFoundationSteps,
 } from "../../shared/setupProgress";
 import { PageCoachMark } from "../../shared/PageCoachMark";
+import { SimpleGate } from "../../ui";
+import { SettingsHomeSimple } from "../simple/Set2SimpleViews";
 
 const STEP_COPY: Record<string, { title: string; why: string; action: string; link?: string; ackStep?: string }> = {
   company: {
@@ -146,7 +148,7 @@ export default function SetupWizardPage() {
     navigate("/app/dashboard");
   };
 
-  return (
+  const wizard = (
     <div class="mx-auto max-w-2xl p-6">
       <PageCoachMark
         storageKey="bluearm:coach:setup-wizard"
@@ -242,5 +244,13 @@ export default function SetupWizardPage() {
         </div>
       </Show>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={wizard}>
+      <div class="mx-auto max-w-3xl p-6">
+        <SettingsHomeSimple />
+      </div>
+    </SimpleGate>
   );
 }

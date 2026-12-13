@@ -16,6 +16,8 @@ import { useDocumentDraft } from "../../shared/useDocumentDraft";
 import { DRAFT_ENTITY } from "../../shared/entityTypes";
 import { hasPermission, useAuth } from "../../shared/auth-context";
 import { formatAmount, formatPeso } from "../../shared/money";
+import { SimpleGate } from "../../ui";
+import { ProjectsAssetsBirSimple } from "../simple/Set2SimpleViews";
 
 const STATUS_OPTIONS: FixedAssetStatus[] = ["active", "fully_depreciated", "disposed"];
 
@@ -149,7 +151,7 @@ export default function FixedAssetsPage() {
     toast.success(`Depreciation posted: ${formatPeso(res.data?.total_amount ?? 0)}`);
   };
 
-  return (
+  const full = (
     <div>
       <div class="mb-3 flex flex-wrap items-center gap-2">
         <label class="text-sm text-text-secondary">
@@ -276,5 +278,11 @@ export default function FixedAssetsPage() {
         </Field>
       </EntityModal>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={full}>
+      <ProjectsAssetsBirSimple variant="assets" />
+    </SimpleGate>
   );
 }

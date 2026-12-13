@@ -6,6 +6,7 @@ import { Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { parseAndDedupeSerialBulkInput } from "../../shared/serialBulkParse";
 import { parseAndDedupeLotBulkInput } from "../../shared/lotBulkParse";
 import { ProductionLayout } from "./ProductionLayout";
+import { PageHeader, SimpleGate } from "../../ui";
 import { jobsHref, parseMfgMode } from "./mfgProductionMode";
 import { mfgSuccess, mfgWarn } from "./mfgToast";
 import { DEFAULT_SERIAL_PREFIX } from "../../shared/printCode128Labels";
@@ -290,7 +291,7 @@ export default function ProductionReceiveStationPage() {
     await refreshContext();
   };
 
-  return (
+  const fullView = (
     <ProductionLayout>
       <div class="space-y-6">
         <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
@@ -493,5 +494,12 @@ export default function ProductionReceiveStationPage() {
         </Show>
       </div>
     </ProductionLayout>
+  );
+
+  return (
+    <SimpleGate
+      fallback={fullView}
+      children={<PageHeader title="Receive finished goods" why="Stock in completed output from a work order." />}
+    />
   );
 }
