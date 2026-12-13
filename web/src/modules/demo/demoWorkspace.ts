@@ -136,7 +136,7 @@ export function onRequestPersonaPicker(listener: () => void): () => void {
   return () => personaPickerListeners.delete(listener);
 }
 
+/** Open the role picker for this click only. Does not clear skip/seen state — the first-run modal still shows only once. */
 export function requestPersonaPicker(): void {
-  writePersonaPickerSkipped(false);
   personaPickerListeners.forEach((l) => l());
 }

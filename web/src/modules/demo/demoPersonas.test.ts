@@ -10,8 +10,13 @@ import {
 import { filterAppModulesForPersona, personaAllowsPath } from "./demoPersonaNav";
 import { shouldShowDemoChecklist } from "./DemoChecklist";
 import {
+  DEMO_PERSONA_SKIPPED_KEY,
   DEMO_PERSONA_STORAGE_KEY,
   isDemoTourWorkspace,
+  readPersonaPickerSkipped,
+  requestPersonaPicker,
+  shouldShowDemoPersonaPicker,
+  writePersonaPickerSkipped,
   writeStoredDemoPersona,
 } from "./demoWorkspace";
 
@@ -114,14 +119,42 @@ describe("menu filter per persona", () => {
   });
 });
 
+function ensureLocalStorage() {
+  if (typeof globalThis.localStorage?.getItem === "function") return;
+  const store = new Map<string, string>();
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+      setItem: (k: string, v: string) => {
+        store.set(k, String(v));
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+      clear: () => store.clear(),
+    },
+  });
+}
+
 describe("HomeOnboarding demo checklist gate", () => {
   beforeEach(() => {
+    ensureLocalStorage();
     localStorage.removeItem(DEMO_PERSONA_STORAGE_KEY);
+    localStorage.removeItem(DEMO_PERSONA_SKIPPED_KEY);
   });
 
   it("detects demo tour workspace", () => {
     expect(isDemoTourWorkspace(demoMe())).toBe(true);
     expect(isDemoTourWorkspace(null)).toBe(false);
+  });
+
+  it("Switch role opens picker without clearing first-run skip so the modal does not stick", () => {
+    writePersonaPickerSkipped(true);
+    expect(shouldShowDemoPersonaPicker(demoMe())).toBe(false);
+    requestPersonaPicker();
+    expect(readPersonaPickerSkipped()).toBe(true);
+    expect(shouldShowDemoPersonaPicker(demoMe())).toBe(false);
   });
 
   it("shows checklist when demo persona is stored", () => {
