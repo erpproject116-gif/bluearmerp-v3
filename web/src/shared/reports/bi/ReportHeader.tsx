@@ -7,6 +7,7 @@ export type ReportFreshness = "closed" | "updated" | "stale";
 export function ReportHeader(props: {
   title: string;
   period: string;
+  why?: string;
   basis?: string;
   scope?: string;
   freshness?: ReportFreshness;
@@ -17,16 +18,26 @@ export function ReportHeader(props: {
     <div class="rpt-h">
       <div>
         <h2 class="rpt-title">{props.title}</h2>
-        <p class="rpt-meta">
-          {props.period}
-          <Show when={props.basis}> · {props.basis}</Show>
-          <Show when={props.scope}> · {props.scope}</Show>
-        </p>
-        <Show when={props.freshnessLabel}>
-          <p class="rpt-meta" data-freshness={props.freshness ?? "updated"}>
-            {props.freshnessLabel}
-          </p>
+        <Show when={props.why}>
+          <p class="rpt-why">{props.why}</p>
         </Show>
+        <div class="rpt-rh">
+          <b>{props.period}</b>
+          <Show when={props.basis}>
+            <span class="rpt-dot" aria-hidden="true" />
+            <span>{props.basis}</span>
+          </Show>
+          <Show when={props.scope}>
+            <span class="rpt-dot" aria-hidden="true" />
+            <span>{props.scope}</span>
+          </Show>
+          <Show when={props.freshnessLabel}>
+            <span class="rpt-dot" aria-hidden="true" />
+            <span class="rpt-fresh" data-freshness={props.freshness ?? "updated"}>
+              {props.freshnessLabel}
+            </span>
+          </Show>
+        </div>
       </div>
       <div class="rpt-actions">{props.actions}</div>
     </div>

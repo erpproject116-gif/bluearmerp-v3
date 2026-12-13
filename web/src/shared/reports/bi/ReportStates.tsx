@@ -3,8 +3,18 @@ import "../reports.css";
 
 export function ReportSkeleton() {
   return (
-    <div class="rpt-state" role="status">
-      Loading report…
+    <div class="rpt-state" role="status" aria-busy="true" aria-label="Loading report">
+      <div class="rpt-sk-row">
+        <span class="rpt-sk" />
+        <span class="rpt-sk" />
+        <span class="rpt-sk" />
+      </div>
+      <div class="rpt-kpi-row">
+        <span class="rpt-sk rpt-sk-kpi" />
+        <span class="rpt-sk rpt-sk-kpi" />
+        <span class="rpt-sk rpt-sk-kpi" />
+        <span class="rpt-sk rpt-sk-kpi" />
+      </div>
     </div>
   );
 }

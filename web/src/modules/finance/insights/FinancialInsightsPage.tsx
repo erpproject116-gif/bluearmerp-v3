@@ -14,6 +14,9 @@ import { ReportDateRangePicker } from "../../../shared/reports/ReportDateRangePi
 import { FinanceLayout } from "../FinanceLayout";
 import { InsightsMonthChart } from "./InsightsMonthChart";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
+import { ReportError, ReportSkeleton, StaleBanner } from "../../../shared/reports/bi/ReportStates";
+import "../../../shared/reports/reports.css";
 
 type MetricRow = {
   key: string;
@@ -546,49 +549,47 @@ export default function FinancialInsightsPage() {
 
   return (
     <FinanceLayout>
-      <div class="w-full space-y-6">
-        <Show when={overview.data}>
-          <div class="rpt-root">
-            <p class="rpt-note">{overview.data?.reading || "Posted books for this period. The figures below are the same ones as today."}</p>
-            <div class="rpt-kpi-row">
-              <For each={primary().slice(0, 4)}>
-                {(row) => (
-                  <KpiCard
-                    label={row.label}
-                    value={fmtMetric(row, row.current)}
-                    meaning="From the posted books for this period."
-                    tone={row.favorable ? "good" : "neutral"}
-                  />
-                )}
-              </For>
-            </div>
-          </div>
-        </Show>
-        <div class="flex flex-wrap items-end justify-end gap-3">
-          <A href="/app/reports#reports-bi" class="text-sm text-brand-700 hover:underline">
-            Ops Business intelligence
-          </A>
-        </div>
+      <div class="rpt-root">
+        <ReportHeader
+          title="Financial Insights"
+          why="How the business is doing this period, in plain words."
+          period={
+            overview.data
+              ? `${overview.data.current_from} → ${overview.data.current_to}`
+              : `${range().from} → ${range().to}`
+          }
+          basis="Posted entries only"
+          scope="All branches"
+          freshness="updated"
+          freshnessLabel={
+            overview.data
+              ? `Compared with ${overview.data.compare_from} → ${overview.data.compare_to}`
+              : undefined
+          }
+          actions={
+            <A href="/app/reports#reports-bi" class="rpt-btn">
+              Ops Business intelligence
+            </A>
+          }
+        />
 
-        <div class="flex flex-wrap items-end gap-3 rounded-xl border border-stroke bg-white p-4 shadow-sm">
-          <div>
-            <span class="mb-1 block text-xs font-medium text-text-secondary">Period</span>
-            <ReportDateRangePicker from={range().from} to={range().to} preset={range().preset} onApply={applyRange} />
-          </div>
-          <label class="block">
-            <span class="mb-1 block text-xs font-medium text-text-secondary">Compare to</span>
+        <div class="rpt-fbar">
+          <span class="rpt-fchip rpt-on">Period</span>
+          <ReportDateRangePicker from={range().from} to={range().to} preset={range().preset} onApply={applyRange} />
+          <label class="rpt-meta">
+            Compare to
             <select
-              class="rounded-lg border border-stroke px-3 py-2 text-sm"
+              class="rpt-search"
               value={comparison()}
               onChange={(e) => setParams({ ...params, comparison: e.currentTarget.value }, { replace: true })}
             >
               <For each={COMPARISON_OPTIONS}>{(opt) => <option value={opt.value}>{opt.label}</option>}</For>
             </select>
           </label>
-          <label class="block">
-            <span class="mb-1 block text-xs font-medium text-text-secondary">Trend interval</span>
+          <label class="rpt-meta">
+            Trend
             <select
-              class="rounded-lg border border-stroke px-3 py-2 text-sm"
+              class="rpt-search"
               value={interval()}
               onChange={(e) => setParams({ ...params, interval: e.currentTarget.value }, { replace: true })}
             >
@@ -598,11 +599,11 @@ export default function FinancialInsightsPage() {
             </select>
           </label>
           <Show when={comparison() === "custom"}>
-            <label class="block">
-              <span class="mb-1 block text-xs font-medium text-text-secondary">Compare from</span>
+            <label class="rpt-meta">
+              Compare from
               <input
                 type="date"
-                class="rounded-lg border border-stroke px-3 py-2 text-sm"
+                class="rpt-search"
                 value={compareFrom()}
                 onInput={(e) => {
                   setCompareFrom(e.currentTarget.value);
@@ -610,11 +611,11 @@ export default function FinancialInsightsPage() {
                 }}
               />
             </label>
-            <label class="block">
-              <span class="mb-1 block text-xs font-medium text-text-secondary">Compare to</span>
+            <label class="rpt-meta">
+              Compare to
               <input
                 type="date"
-                class="rounded-lg border border-stroke px-3 py-2 text-sm"
+                class="rpt-search"
                 value={compareTo()}
                 onInput={(e) => {
                   setCompareTo(e.currentTarget.value);
@@ -626,83 +627,73 @@ export default function FinancialInsightsPage() {
         </div>
 
         <Show when={overview.isError}>
-          <p class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-            {(overview.error as Error)?.message ?? "Could not load insights."}
-          </p>
+          <ReportError
+            message={(overview.error as Error)?.message ?? "Could not load insights."}
+            onRetry={() => void overview.refetch()}
+          />
         </Show>
         <Show when={overview.isLoading}>
-          <p class="text-sm text-text-secondary">Loading financial insights…</p>
+          <ReportSkeleton />
         </Show>
 
         <Show when={overview.data}>
           {(d) => (
             <>
               <Show when={d().data_quality?.incomplete}>
-                <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                  {d().data_quality.message}{" "}
-                  <A href={d().data_quality.href || "/app/finance/bookkeeping"} class="font-medium underline">
+                <StaleBanner
+                  message={d().data_quality.message || "Some books look incomplete."}
+                  onRefresh={() => void overview.refetch()}
+                />
+                <p class="rpt-note">
+                  <A href={d().data_quality.href || "/app/finance/bookkeeping"} class="rpt-link">
                     Open Bookkeeping
                   </A>
                 </p>
               </Show>
 
-              <p class="text-xs text-text-secondary">
-                Current {d().current_from} → {d().current_to}
-                {" · "}
-                vs {d().compare_from} → {d().compare_to}
-                {" · "}
-                YTD {d().ytd_from} → {d().ytd_to}
-              </p>
-
               <Show when={!d().has_journal_data}>
-                <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                <p class="rpt-state">
                   No posted journal activity in these windows yet.{" "}
-                  <A href="/app/finance/acct-i/journal-entries" class="font-medium underline">
+                  <A href="/app/finance/acct-i/journal-entries" class="rpt-link">
                     Open journal entries
                   </A>
                 </p>
               </Show>
 
               <Show when={!!d().reading}>
-                <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
-                  <p class="text-sm font-medium text-text-primary">{d().reading}</p>
-                  <button
-                    type="button"
-                    class="mt-2 text-sm font-medium text-brand-700 hover:underline"
-                    onClick={() => setActionAsked(true)}
-                  >
-                    What should I do?
-                  </button>
-                  <Show when={!!actionParagraph()}>
-                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-text-secondary">{actionParagraph()}</p>
-                  </Show>
-                </div>
+                <section class="rpt-say">
+                  <div>
+                    <p>
+                      <b>In plain words:</b> {d().reading}
+                    </p>
+                    <button type="button" class="rpt-btn" onClick={() => setActionAsked(true)}>
+                      What should I do?
+                    </button>
+                    <Show when={!!actionParagraph()}>
+                      <p class="rpt-note rpt-action-copy">{actionParagraph()}</p>
+                    </Show>
+                  </div>
+                </section>
               </Show>
 
-              <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <For each={primary()}>
+              <section class="rpt-kpi-row">
+                <For each={primary().slice(0, 4)}>
                   {(row) => (
-                    <A
+                    <KpiCard
+                      label={plainMetricLabel(row.key, row.label)}
+                      value={fmtMetric(row, row.current)}
+                      meaning={`Prior ${fmtMetric(row, row.previous)}. From the posted books for this period.`}
+                      tone={row.favorable === false ? "bad" : row.favorable ? "good" : "neutral"}
+                      change={`${row.direction === "up" ? "↑" : row.direction === "down" ? "↓" : "→"} ${fmtMetric(row, row.change)} (${fmtChange(row)})`}
+                      changeTone={row.favorable === false ? "bad" : row.favorable ? "good" : "neutral"}
                       href={row.href || "/app/finance/acct-i/reports/profit-and-loss"}
-                      class={`block rounded-xl border p-4 shadow-sm transition hover:border-brand-300 ${
-                        (d().reading_focus ?? []).includes(row.key)
-                          ? "border-brand-500 bg-brand-50 ring-2 ring-brand-200"
-                          : "border-stroke bg-white"
-                      }`}
-                    >
-                      <div class="text-xs font-semibold uppercase tracking-wide text-text-secondary">{row.label}</div>
-                      <div class="mt-2 text-xl font-bold text-text-primary">{fmtMetric(row, row.current)}</div>
-                      <div class={`mt-1 text-sm ${tone(row.favorable)}`}>
-                        {row.direction === "up" ? "↑" : row.direction === "down" ? "↓" : "→"}{" "}
-                        {fmtMetric(row, row.change)} ({fmtChange(row)})
-                      </div>
-                      <div class="mt-1 text-xs text-text-secondary">Prior: {fmtMetric(row, row.previous)}</div>
-                    </A>
+                      emphasis={(d().reading_focus ?? []).includes(row.key)}
+                    />
                   )}
                 </For>
               </section>
 
-              <section>
+              <section class="rpt-section">
                 <InsightsMonthChart
                   dateFrom={range().from}
                   dateTo={range().to}
@@ -712,37 +703,31 @@ export default function FinancialInsightsPage() {
                 />
               </section>
 
-              <section class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
-                <h2 class="mb-3 text-sm font-semibold text-text-primary">Key changes</h2>
-                <Show when={(d().key_changes?.length ?? 0) > 0} fallback={<p class="text-sm text-text-secondary">No material movements in this comparison.</p>}>
-                  <ul class="space-y-2">
+              <section class="rpt-section">
+                <h2 class="rpt-section-title">Key changes</h2>
+                <Show when={(d().key_changes?.length ?? 0) > 0} fallback={<p class="rpt-note">No material movements in this comparison.</p>}>
+                  <ul class="rpt-todo">
                     <For each={d().key_changes ?? []}>
                       {(kc) => (
-                        <li
-                          class={`flex flex-wrap items-center justify-between gap-2 text-sm ${
-                            (d().reading_focus ?? []).includes(kc.key) ? "rounded-lg bg-brand-50 px-2 py-1" : ""
-                          }`}
-                        >
-                          <span class="font-medium text-text-primary">
+                        <li class="rpt-todo-row">
+                          <span>
                             {plainMetricLabel(kc.key, kc.label)}{" "}
-                            <span class={tone(kc.favorable)}>
+                            <span class={`rpt-change ${kc.favorable === false ? "rpt-bad" : kc.favorable ? "rpt-good" : ""}`}>
                               {kc.direction === "up" ? "↑" : kc.direction === "down" ? "↓" : "→"} {formatPeso(kc.change)}
                               <Show when={kc.change_label === "New"}>
-                                <span class="ml-1 font-normal text-text-secondary">(started from about zero)</span>
+                                <span class="rpt-note"> (started from about zero)</span>
                               </Show>
                               <Show when={!!kc.change_label && kc.change_label !== "New" && kc.change_label !== "N/A"}>
-                                <span class="ml-1 font-normal">({kc.change_label})</span>
+                                <span> ({kc.change_label})</span>
                               </Show>
                             </span>
                             <Show when={kc.material && !(d().key_changes ?? []).every((row) => row.material)}>
-                              <span class="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-900">
-                                Material
-                              </span>
+                              <span class="rpt-pill rpt-partial">Material</span>
                             </Show>
                           </span>
                           <button
                             type="button"
-                            class="text-xs font-medium text-brand-700 hover:underline"
+                            class="rpt-btn"
                             onClick={() => openWhy(kc.key)}
                           >
                             Why did this change?
@@ -754,11 +739,11 @@ export default function FinancialInsightsPage() {
                 </Show>
               </section>
 
-              <section ref={whySection} class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
-                <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
-                  <h2 class="text-sm font-semibold text-text-primary">Why did this change?</h2>
+              <section ref={whySection} class="rpt-section">
+                <div class="rpt-h">
+                  <h2 class="rpt-section-title">Why did this change?</h2>
                   <select
-                    class="rounded-lg border border-stroke px-3 py-1.5 text-sm"
+                    class="rpt-search"
                     value={whyMetric()}
                     onChange={(e) => openWhy(e.currentTarget.value)}
                   >
@@ -831,37 +816,39 @@ export default function FinancialInsightsPage() {
                 </Show>
               </section>
 
-              <section class="overflow-x-auto rounded-xl border border-stroke bg-white shadow-sm">
-                <div class="border-b border-stroke px-4 py-3">
-                  <h2 class="text-sm font-semibold text-text-primary">Period comparison</h2>
-                </div>
-                <table class="min-w-full text-left text-sm">
-                  <thead class="bg-slate-50 text-xs uppercase text-text-secondary">
+              <section class="rpt-section rpt-table-wrap">
+                <h2 class="rpt-section-title">Period comparison</h2>
+                <table class="rpt-table">
+                  <thead>
                     <tr>
-                      <th class="px-3 py-2">Metric</th>
-                      <th class="px-3 py-2 text-right">Current</th>
-                      <th class="px-3 py-2 text-right">Previous</th>
-                      <th class="px-3 py-2 text-right">Change</th>
-                      <th class="px-3 py-2 text-right">Change %</th>
-                      <th class="px-3 py-2 text-right">YTD</th>
-                      <th class="px-3 py-2 text-right">Prior YTD</th>
+                      <th class="rpt-th">Metric</th>
+                      <th class="rpt-th">Current</th>
+                      <th class="rpt-th">Previous</th>
+                      <th class="rpt-th">Change</th>
+                      <th class="rpt-th">Change %</th>
+                      <th class="rpt-th">YTD</th>
+                      <th class="rpt-th">Prior YTD</th>
                     </tr>
                   </thead>
                   <tbody>
                     <For each={tableRows()}>
                       {(row) => (
-                        <tr class="border-t border-stroke/70">
-                          <td class="px-3 py-2 font-medium text-text-primary">
-                            <A href={row.href || "#"} class="hover:underline">
+                        <tr>
+                          <td class="rpt-td">
+                            <A href={row.href || "#"} class="rpt-link">
                               {row.label}
                             </A>
                           </td>
-                          <td class="px-3 py-2 text-right tabular-nums">{fmtMetric(row, row.current)}</td>
-                          <td class="px-3 py-2 text-right tabular-nums text-text-secondary">{fmtMetric(row, row.previous)}</td>
-                          <td class={`px-3 py-2 text-right tabular-nums ${tone(row.favorable)}`}>{fmtMetric(row, row.change)}</td>
-                          <td class={`px-3 py-2 text-right tabular-nums ${tone(row.favorable)}`}>{fmtChange(row)}</td>
-                          <td class="px-3 py-2 text-right tabular-nums">{fmtMetric(row, row.ytd)}</td>
-                          <td class="px-3 py-2 text-right tabular-nums text-text-secondary">{fmtMetric(row, row.prior_ytd)}</td>
+                          <td class="rpt-td rpt-num">{fmtMetric(row, row.current)}</td>
+                          <td class="rpt-td rpt-num rpt-meta">{fmtMetric(row, row.previous)}</td>
+                          <td class={`rpt-td rpt-num ${row.favorable === false ? "rpt-bad" : row.favorable ? "rpt-good" : ""}`}>
+                            {fmtMetric(row, row.change)}
+                          </td>
+                          <td class={`rpt-td rpt-num ${row.favorable === false ? "rpt-bad" : row.favorable ? "rpt-good" : ""}`}>
+                            {fmtChange(row)}
+                          </td>
+                          <td class="rpt-td rpt-num">{fmtMetric(row, row.ytd)}</td>
+                          <td class="rpt-td rpt-num rpt-meta">{fmtMetric(row, row.prior_ytd)}</td>
                         </tr>
                       )}
                     </For>
@@ -869,34 +856,34 @@ export default function FinancialInsightsPage() {
                 </table>
               </section>
 
-              <div class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
-                <h2 class="mb-3 text-sm font-semibold text-text-primary">Margins %</h2>
-                <Show when={(trends.data?.buckets?.length ?? 0) > 0} fallback={<p class="text-sm text-text-secondary">No margin points.</p>}>
+              <section class="rpt-section">
+                <h2 class="rpt-section-title">Margins %</h2>
+                <Show when={(trends.data?.buckets?.length ?? 0) > 0} fallback={<p class="rpt-note">No margin points.</p>}>
                   <BiChart type="bar" labels={trendLabels()} datasets={marginDatasets()} height={240} legend />
                 </Show>
-              </div>
+              </section>
 
-              <p class="text-xs text-text-secondary">
+              <p class="rpt-note">
                 Drill:{" "}
                 <A
                   href={`/app/finance/acct-i/reports/profit-and-loss?date_from=${d().current_from}&date_to=${d().current_to}`}
-                  class="text-brand-700 hover:underline"
+                  class="rpt-link"
                 >
                   Profit &amp; Loss
                 </A>
                 {" · "}
                 <A
                   href={`/app/finance/acct-i/reports/general-ledger?date_from=${d().current_from}&date_to=${d().current_to}`}
-                  class="text-brand-700 hover:underline"
+                  class="rpt-link"
                 >
                   General ledger
                 </A>
                 {" · "}
-                <A href="/app/finance/acct-i/journal-entries" class="text-brand-700 hover:underline">
+                <A href="/app/finance/acct-i/journal-entries" class="rpt-link">
                   Journal entries
                 </A>
                 {" · "}
-                <A href="/app/finance/bookkeeping" class="text-brand-700 hover:underline">
+                <A href="/app/finance/bookkeeping" class="rpt-link">
                   Books health
                 </A>
               </p>

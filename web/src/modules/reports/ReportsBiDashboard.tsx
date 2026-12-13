@@ -1,6 +1,9 @@
 import { A, useSearchParams } from "@solidjs/router";
 import { For, Show, createMemo, createSignal } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../shared/reports/bi/ReportHeader";
+import { ReportError, ReportSkeleton } from "../../shared/reports/bi/ReportStates";
+import "../../shared/reports/reports.css";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
 import { formatPeso } from "../../shared/money";
@@ -128,25 +131,25 @@ function writeReportsAction(key: string, text: string) {
   }
 }
 
-function Kpi(props: { label: string; value: string; href?: string; warn?: boolean; emphasis?: boolean }) {
-  const body = (
-    <div
-      class={`rounded-xl border bg-white p-4 shadow-sm ${
-        props.emphasis ? "border-brand-500 bg-brand-50 ring-2 ring-brand-200" : props.warn ? "border-amber-300" : "border-stroke"
-      }`}
-    >
-      <div class="text-xs font-semibold uppercase tracking-wide text-text-secondary">{props.label}</div>
-      <div class={`mt-2 text-xl font-bold ${props.emphasis ? "text-text-primary" : props.warn ? "text-amber-700" : "text-brand-600"}`}>
-        {props.value}
-      </div>
-    </div>
-  );
-  return props.href ? (
-    <A href={props.href} class="block transition hover:opacity-90">
-      {body}
-    </A>
-  ) : (
-    body
+function Kpi(props: {
+  label: string;
+  value: string;
+  meaning: string;
+  href?: string;
+  warn?: boolean;
+  emphasis?: boolean;
+}) {
+  return (
+    <KpiCard
+      label={props.label}
+      value={props.value}
+      meaning={props.meaning}
+      href={props.href}
+      emphasis={props.emphasis}
+      tone={props.warn ? "bad" : "neutral"}
+      change={props.warn ? "Needs attention" : undefined}
+      changeTone={props.warn ? "bad" : "neutral"}
+    />
   );
 }
 
@@ -245,106 +248,107 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
   };
 
   return (
-    <div class="space-y-6">
-      <Show when={q.data}>
-        {(d) => (
-          <div class="rpt-root">
-            <p class="rpt-note">{reportsLead(d()).sentence} Same figures as the cards below.</p>
-            <div class="rpt-kpi-row">
-              <KpiCard label="Sales in this period" value={formatPeso(d().sales_in_window)} meaning="The sales total this dashboard already shows." />
-            </div>
-          </div>
-        )}
-      </Show>
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">Dashboard &amp; charts</p>
-          <h2 class="text-xl font-bold text-text-primary">Business intelligence</h2>
-          <p class="mt-1 text-sm text-text-secondary">
-            Sales, cash, and what is still unpaid. Profit after everything from the posted books is on{" "}
-            <A href="/app/finance/acct-i/financial-insights" class="font-medium text-brand-700 hover:underline">
-              Financial Insights
-            </A>
-            .
-          </p>
-          <Show when={q.data}>
-            {(d) => (
-              <p class="mt-1 text-sm text-text-secondary">
-                {d().window_label} · as of {d().as_of}
-                <Show when={d().company_name}> · {d().company_name}</Show>
-              </p>
-            )}
-          </Show>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-sm text-text-secondary">Filters :</span>
-          <ReportDateRangePicker
-            from={range().from}
-            to={range().to}
-            preset={range().preset}
-            onApply={applyRange}
-          />
-          <A href="/app/dashboard" class="rounded-lg border border-stroke bg-white px-3 py-1.5 text-sm font-semibold text-text-primary hover:bg-slate-50">
-            Home
+    <div class="rpt-root">
+      <ReportHeader
+        title="Business intelligence"
+        why="Sales, cash, and what is still unpaid — same figures as the cards below."
+        period={q.data ? `${q.data.window_label} · as of ${q.data.as_of}` : `${range().from} → ${range().to}`}
+        basis="Posted sales and books where available"
+        scope={q.data?.company_name || "All branches"}
+        freshness="updated"
+        freshnessLabel={q.data ? `Updated ${q.data.as_of}` : undefined}
+        actions={
+          <A href="/app/finance/acct-i/financial-insights" class="rpt-btn">
+            Financial Insights
           </A>
-        </div>
+        }
+      />
+
+      <div class="rpt-fbar">
+        <span class="rpt-fchip rpt-on">Period</span>
+        <ReportDateRangePicker
+          from={range().from}
+          to={range().to}
+          preset={range().preset}
+          onApply={applyRange}
+        />
+        <A href="/app/dashboard" class="rpt-btn">
+          Home
+        </A>
       </div>
 
       <Show when={q.isError}>
-        <p class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          {(q.error as Error)?.message ?? "Could not load period summary."}
-        </p>
+        <ReportError
+          message={(q.error as Error)?.message ?? "Could not load period summary."}
+          onRetry={() => void q.refetch()}
+        />
       </Show>
       <Show when={q.isLoading}>
-        <p class="text-sm text-text-secondary">Loading dashboard charts…</p>
+        <ReportSkeleton />
       </Show>
 
       <Show when={q.data}>
         {(d) => (
           <>
-            <section class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
-              <p class="text-sm font-medium text-text-primary">{reportsLead(d()).sentence}</p>
-              <A href={reportsLead(d()).href} class="mt-1 inline-block text-sm font-medium text-brand-700 hover:underline">
-                {reportsLead(d()).focus === "ar"
-                  ? "Open who owes you"
-                  : reportsLead(d()).focus === "ap"
-                    ? "Open who you owe"
-                    : "Open sales"}
-              </A>
-              <button
-                type="button"
-                class="mt-2 block text-sm font-medium text-brand-700 hover:underline"
-                onClick={() => setActionAsked(true)}
-              >
-                What should I do?
-              </button>
-              <Show when={!!actionParagraph()}>
-                <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-text-secondary">{actionParagraph()}</p>
-              </Show>
+            <section class="rpt-say">
+              <div>
+                <p>
+                  <b>In plain words:</b> {reportsLead(d()).sentence}
+                </p>
+                <A href={reportsLead(d()).href} class="rpt-link">
+                  {reportsLead(d()).focus === "ar"
+                    ? "Open who owes you"
+                    : reportsLead(d()).focus === "ap"
+                      ? "Open who you owe"
+                      : "Open sales"}
+                </A>
+                <button
+                  type="button"
+                  class="rpt-btn"
+                  onClick={() => setActionAsked(true)}
+                >
+                  What should I do?
+                </button>
+                <Show when={!!actionParagraph()}>
+                  <p class="rpt-note rpt-action-copy">{actionParagraph()}</p>
+                </Show>
+              </div>
             </section>
 
-            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <section class="rpt-kpi-row">
               <Kpi
                 label="Sales in this period"
                 value={formatPeso(d().sales_in_window)}
+                meaning="Sales total for the selected dates."
                 href="/app/sales/sales"
                 emphasis={reportsLead(d()).focus === "sales"}
               />
-              <Kpi label="Sales this month" value={formatPeso(d().sales_mtd)} href="/app/sales/sales" />
-              <Kpi label="Sales this year" value={formatPeso(d().sales_ytd)} href="/app/sales/sales" />
-              <Kpi label="Cash this year" value={formatPeso(d().cash_net_ytd)} href="/app/finance/collections" />
               <Kpi
-                label="Cash in and cash out this month"
+                label="Sales this month"
+                value={formatPeso(d().sales_mtd)}
+                meaning="Month-to-date sales."
+                href="/app/sales/sales"
+              />
+              <Kpi
+                label="Cash this year"
+                value={formatPeso(d().cash_net_ytd)}
+                meaning="Cash in minus cash out year to date."
+                href="/app/finance/collections"
+              />
+              <Kpi
+                label="Cash in / out this month"
                 value={`${formatPeso(d().cash_inflow_mtd)} / ${formatPeso(d().cash_outflow_mtd)}`}
+                meaning="Money that came in and went out this month."
                 href="/app/finance/disbursements"
                 emphasis={reportsLead(d()).focus === "sales"}
               />
             </section>
 
-            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <section class="rpt-kpi-row">
               <Kpi
                 label="Money customers owe"
                 value={`${formatPeso(d().ar_total)} / ${formatPeso(d().ar_overdue)} overdue`}
+                meaning={(d().ar_overdue ?? 0) > 0 ? "Some invoices are late." : "Nothing overdue right now."}
                 href="/app/finance/reports/ar-aging"
                 warn={(d().ar_overdue ?? 0) > 0}
                 emphasis={reportsLead(d()).focus === "ar"}
@@ -352,6 +356,7 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
               <Kpi
                 label="Money you owe"
                 value={`${formatPeso(d().ap_total)} / ${formatPeso(d().ap_overdue)} overdue`}
+                meaning={(d().ap_overdue ?? 0) > 0 ? "Some supplier bills are late." : "Supplier bills look current."}
                 href="/app/finance/reports/ap-aging"
                 warn={(d().ap_overdue ?? 0) > 0}
                 emphasis={reportsLead(d()).focus === "ap"}
@@ -359,29 +364,31 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
               <Kpi
                 label="Orders still open"
                 value={`${int(d().pending_so)} sales / ${int(d().pending_po)} purchases / ${int(d().pending_pr)} requests`}
+                meaning="Sales orders, purchase orders, and requests still open."
                 href="/app/sales-order/sales-orders"
               />
               <Kpi
                 label="Low stock and none left"
                 value={`${int(d().low_stock_count)} / ${int(d().zero_stock_count)}`}
+                meaning="Items running low or out of stock."
                 href="/app/inventory/find-stock"
                 warn={(d().low_stock_count ?? 0) + (d().zero_stock_count ?? 0) > 0}
               />
             </section>
 
-            <section>
-              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-semibold text-text-primary">Profit in the books</h3>
-                <div class="flex flex-wrap gap-3 text-xs">
+            <section class="rpt-section">
+              <div class="rpt-h">
+                <h3 class="rpt-section-title">Profit in the books</h3>
+                <div class="rpt-actions">
                   <A
                     href={withReportDateQuery(
                       "/app/finance/acct-i/financial-insights",
                       range().from,
                       range().to,
                     )}
-                    class="font-medium text-brand-700 hover:underline"
+                    class="rpt-link"
                   >
-                    Financial Insights (compare periods)
+                    Financial Insights
                   </A>
                   <A
                     href={withReportDateQuery(
@@ -389,16 +396,16 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
                       range().from,
                       range().to,
                     )}
-                    class="font-medium text-brand-700 hover:underline"
+                    class="rpt-link"
                   >
-                    Open the profit and loss
+                    Open profit and loss
                   </A>
                 </div>
               </div>
               <Show
                 when={d().has_journal_pnl}
                 fallback={
-                  <p class="rounded-lg border border-dashed border-stroke bg-white px-3 py-3 text-sm text-text-secondary">
+                  <p class="rpt-note">
                     No posted books in this window yet.{" "}
                     <A
                       href={withReportDateQuery(
@@ -406,7 +413,7 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
                         range().from,
                         range().to,
                       )}
-                      class="font-medium text-brand-700 hover:underline"
+                      class="rpt-link"
                     >
                       Open the profit and loss
                     </A>{" "}
@@ -414,10 +421,11 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
                   </p>
                 }
               >
-                <div class="grid gap-3 sm:grid-cols-3">
+                <div class="rpt-kpi-row">
                   <Kpi
                     label="Sales in the books"
                     value={formatPeso(d().pnl_income)}
+                    meaning="Posted income for this window."
                     href={withReportDateQuery(
                       "/app/finance/acct-i/reports/profit-and-loss",
                       range().from,
@@ -427,6 +435,7 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
                   <Kpi
                     label="Costs in the books"
                     value={formatPeso(d().pnl_expense)}
+                    meaning="Posted costs for this window."
                     href={withReportDateQuery(
                       "/app/finance/acct-i/reports/profit-and-loss",
                       range().from,
@@ -436,6 +445,7 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
                   <Kpi
                     label="Profit after everything"
                     value={formatPeso(d().pnl_net)}
+                    meaning="What is left after all posted costs."
                     href={withReportDateQuery(
                       "/app/finance/acct-i/reports/profit-and-loss",
                       range().from,
@@ -453,55 +463,56 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
               interval="month"
               height={280}
               showInsightsLink
+              simple
             />
 
-            <section class="grid gap-4 lg:grid-cols-2">
-              <div class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
-                <h3 class="mb-3 text-sm font-semibold text-text-primary">Top customers</h3>
-                <Show when={(d().top_customers?.length ?? 0) > 0} fallback={<p class="text-sm text-text-secondary">No sales in this window.</p>}>
-                  <ul class="space-y-2">
+            <div class="rpt-two">
+              <section class="rpt-section">
+                <h3 class="rpt-section-title">Top customers</h3>
+                <Show when={(d().top_customers?.length ?? 0) > 0} fallback={<p class="rpt-note">No sales in this window.</p>}>
+                  <ul class="rpt-todo">
                     <For each={d().top_customers ?? []}>
                       {(row) => (
-                        <li class="flex items-center justify-between gap-2 text-sm">
-                          <span class="truncate text-text-primary">{row.label}</span>
-                          <span class="font-semibold text-brand-600">{formatPeso(row.amount)}</span>
+                        <li class="rpt-todo-row">
+                          <span>{row.label}</span>
+                          <b class="rpt-num">{formatPeso(row.amount)}</b>
                         </li>
                       )}
                     </For>
                   </ul>
                 </Show>
-              </div>
-              <div class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
-                <h3 class="mb-3 text-sm font-semibold text-text-primary">Top items (qty)</h3>
-                <Show when={(d().top_items?.length ?? 0) > 0} fallback={<p class="text-sm text-text-secondary">No line qty in this window.</p>}>
-                  <ul class="space-y-2">
+              </section>
+              <section class="rpt-section">
+                <h3 class="rpt-section-title">Top items (qty)</h3>
+                <Show when={(d().top_items?.length ?? 0) > 0} fallback={<p class="rpt-note">No line qty in this window.</p>}>
+                  <ul class="rpt-todo">
                     <For each={d().top_items ?? []}>
                       {(row) => (
-                        <li class="flex items-center justify-between gap-2 text-sm">
-                          <span class="truncate text-text-primary">{row.label}</span>
-                          <span class="font-semibold text-brand-600">{int(row.amount)}</span>
+                        <li class="rpt-todo-row">
+                          <span>{row.label}</span>
+                          <b class="rpt-num">{int(row.amount)}</b>
                         </li>
                       )}
                     </For>
                   </ul>
                 </Show>
-              </div>
-            </section>
+              </section>
+            </div>
 
-            <section class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
-              <h3 class="mb-3 text-sm font-semibold text-text-primary">
+            <section class="rpt-section">
+              <h3 class="rpt-section-title">
                 Risk signals
                 <Show when={(d().red_flag_total ?? 0) > 0}>
-                  <span class="ml-2 text-amber-700">({int(d().red_flag_total)})</span>
+                  <span class="rpt-badge rpt-count">{int(d().red_flag_total)}</span>
                 </Show>
               </h3>
-              <Show when={(d().red_flags?.length ?? 0) > 0} fallback={<p class="text-sm text-text-secondary">No major risk signals.</p>}>
-                <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <Show when={(d().red_flags?.length ?? 0) > 0} fallback={<p class="rpt-note">No major risk signals.</p>}>
+                <div class="rpt-todo">
                   <For each={d().red_flags ?? []}>
                     {(f) => (
-                      <A href={f.href || "/app/reports"} class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
-                        <div class="font-semibold text-amber-900">{f.label}</div>
-                        <div class="text-amber-800">{int(f.count)}</div>
+                      <A href={f.href || "/app/reports"} class="rpt-todo-row">
+                        <span class="rpt-pill rpt-late">{f.label}</span>
+                        <span>{int(f.count)}</span>
                       </A>
                     )}
                   </For>
@@ -510,14 +521,14 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
             </section>
 
             <Show when={(d().overdue_alerts?.length ?? 0) > 0}>
-              <section class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
-                <h3 class="mb-3 text-sm font-semibold text-text-primary">Who still owes you</h3>
-                <ul class="space-y-2">
+              <section class="rpt-section">
+                <h3 class="rpt-section-title">Who still owes you</h3>
+                <ul class="rpt-todo">
                   <For each={d().overdue_alerts ?? []}>
                     {(row) => (
-                      <li class="flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <span class="text-text-primary">{row.label}</span>
-                        <span class="font-semibold text-amber-700">
+                      <li class="rpt-todo-row">
+                        <span>{row.label}</span>
+                        <span class="rpt-pill rpt-late">
                           {formatPeso(row.amount)}
                           <Show when={row.count}> · {row.count}d</Show>
                         </span>
@@ -529,14 +540,14 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
             </Show>
 
             <Show when={(d().profit_products?.length ?? 0) > 0}>
-              <section class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
-                <h3 class="mb-3 text-sm font-semibold text-text-primary">Margin by product (90d)</h3>
-                <ul class="space-y-2">
+              <section class="rpt-section">
+                <h3 class="rpt-section-title">Margin by product (90d)</h3>
+                <ul class="rpt-todo">
                   <For each={d().profit_products ?? []}>
                     {(row) => (
-                      <li class="flex items-center justify-between gap-2 text-sm">
-                        <span class="truncate">{row.label}</span>
-                        <span class="font-semibold text-brand-600">{formatPeso(row.amount)}</span>
+                      <li class="rpt-todo-row">
+                        <span>{row.label}</span>
+                        <b class="rpt-num">{formatPeso(row.amount)}</b>
                       </li>
                     )}
                   </For>
@@ -544,7 +555,7 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
               </section>
             </Show>
 
-            <p class="text-xs text-text-secondary">
+            <p class="rpt-note">
               Snapshot uses the selected date range. Charts below show live operations data.
             </p>
           </>
