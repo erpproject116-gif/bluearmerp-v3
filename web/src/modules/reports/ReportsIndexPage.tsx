@@ -1,10 +1,10 @@
 import { A, useSearchParams } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
 import { reportsDateRangeFromQuery, withReportDateQuery } from "../../shared/reports/ReportDatePresets";
 import { ReportsBiDashboard } from "./ReportsBiDashboard";
+import "../../shared/reports/reports.css";
 
 type ReportCatalogEntry = {
   key: string;
@@ -338,17 +338,16 @@ export default function ReportsIndexPage() {
 
   return (
     <div class="w-full space-y-5">
-      
-        <div class="rpt-root">
-          <p class="rpt-note">This catalog lists {String((catalog.data ?? []).length)} reports.</p>
-          <div class="rpt-kpi-row">
-            <KpiCard label="Reports" value={String((catalog.data ?? []).length)} meaning="The report count this catalog already returns." />
-          </div>
-        </div>
-      
       {/* BI dashboard — period summary + ops intelligence charts (formerly ?tab=intel / period-summary) */}
-      <section id="reports-bi" class="scroll-mt-4 rounded-xl border border-brand-200 bg-surface p-5 shadow-sm">
+      <section id="reports-bi" class="scroll-mt-4">
         <ReportsBiDashboard opsVariant="full" />
+        <Show when={(catalog.data ?? []).length > 0}>
+          <div class="rpt-root">
+            <p class="rpt-note">
+              This catalog lists {String((catalog.data ?? []).length)} reports below. Search or pick a category when you know the name.
+            </p>
+          </div>
+        </Show>
       </section>
 
       {/* Hero + search */}
