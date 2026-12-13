@@ -180,11 +180,6 @@ function fmtChange(row: MetricRow) {
   return `${sign}${row.change_pct.toFixed(1)}%`;
 }
 
-function tone(fav: boolean | null | undefined) {
-  if (fav == null) return "text-text-secondary";
-  return fav ? "text-emerald-700" : "text-rose-700";
-}
-
 const BAIKO_WHY_PREFIX = "baiko-insights-why:";
 
 function metricSlice(metrics: MetricRow[] | undefined, key: string) {
