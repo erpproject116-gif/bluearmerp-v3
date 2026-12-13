@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createSignal, For, onMount, Show, type JSX } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import { A } from "@solidjs/router";
 import { apiFetch } from "../../shared/api";
@@ -12,6 +12,13 @@ import { fetchLocationOptions, fetchPartnerOptions } from "../../shared/useDocum
 import { useToast } from "../../shared/toast";
 import { hasPermission, useAuth } from "../../shared/auth-context";
 import { isTenantModuleEnabled } from "../../shared/moduleAccess";
+import { PageHeader, SimpleGate } from "../../ui";
+
+function withServiceSimple(title: string, why: string, full: () => JSX.Element) {
+  return (
+    <SimpleGate fallback={full()} children={<PageHeader title={title} why={why} />} />
+  );
+}
 
 type Row = { id: number; [key: string]: unknown };
 
@@ -56,7 +63,7 @@ export function ServiceRequestsPage() {
     void boot();
   });
 
-  return (
+  return withServiceSimple("Service requests", "Customer intake before a job is opened.", () => (
     <>
       <SpreadsheetGrid
         columns={[
@@ -185,7 +192,7 @@ export function ServiceRequestsPage() {
         <CustomFieldsSection entityType="svc_request" values={customValues} onChange={setCustom} />
       </WideEntityModal>
     </>
-  );
+  ));
 }
 
 export function ServiceJobsPage() {
@@ -503,7 +510,7 @@ export function TechnicianSchedulePage() {
     void svc<Row[]>("/schedule").then(setRows).catch((err) => toast.warning(err instanceof Error ? err.message : "Could not load the schedule."));
   });
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  return (
+  return withServiceSimple("Technician schedule", "Who is booked for which service job.", () => (
     <div class="space-y-4">
       <div class="grid grid-cols-2 gap-2 md:grid-cols-7">
         <For each={days}>{(day) => <div class="rounded-lg border border-stroke p-2 text-sm font-medium">{day}</div>}</For>
@@ -526,7 +533,7 @@ export function TechnicianSchedulePage() {
         settingsHref="/app/services/jobs/settings"
       />
     </div>
-  );
+  ));
 }
 
 export function ServiceReleasePage() {
@@ -546,7 +553,7 @@ export function ServiceReleasePage() {
   onMount(() => {
     void load().catch((err) => toast.warning(err instanceof Error ? err.message : "Could not load slips."));
   });
-  return (
+  return withServiceSimple("Service release slips", "Hand-offs of equipment without moving company stock.", () => (
     <>
       <SpreadsheetGrid
         columns={[
@@ -613,7 +620,7 @@ export function ServiceReleasePage() {
         <p class="text-sm text-text-secondary">A serial is released whole. A quantity can be partial. This slip does not move company stock.</p>
       </WideEntityModal>
     </>
-  );
+  ));
 }
 
 export function ServiceHistoryPage() {

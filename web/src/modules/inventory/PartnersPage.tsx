@@ -1,4 +1,6 @@
 import { createSignal, For } from "solid-js";
+import { SimpleGate } from "../../ui";
+import { PartnersSimpleView } from "./simple/PartnersSimpleView";
 import { useSearchParams } from "@solidjs/router";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
@@ -249,7 +251,10 @@ export default function PartnersPage() {
   };
 
   return (
-    <div>
+    <>
+      <SimpleGate
+        fallback={
+          <div>
       <div class="mb-3">
         <h1 class="text-lg font-semibold text-text-primary">{pageTitle()}</h1>
         <p class="text-sm text-text-secondary">
@@ -338,6 +343,25 @@ export default function PartnersPage() {
         }
       />
       <lifecycle.BulkDialog />
+          </div>
+        }
+      >
+        <PartnersSimpleView
+          kindFilter={kindFilter()}
+          pageTitle={pageTitle()}
+          q={q()}
+          setQ={setQ}
+          statusFilter={statusFilter()}
+          setStatusFilter={setStatusFilter}
+          rows={list.data?.rows ?? []}
+          loading={list.isFetching}
+          total={list.data?.total ?? 0}
+          page={page()}
+          pageSize={pageSize()}
+          onOpen={openEdit}
+          onNew={() => void openNew()}
+        />
+      </SimpleGate>
       <EntityModal
         open={modalOpen()}
         title={editing() ? `Edit ${form().partner_kind === "vendor" ? "vendor" : "customer"}` : `New ${kindFilter() === "vendor" ? "vendor" : "customer"}`}
@@ -585,6 +609,6 @@ export default function PartnersPage() {
           onChange={setCustom}
         />
       </EntityModal>
-    </div>
+    </>
   );
 }

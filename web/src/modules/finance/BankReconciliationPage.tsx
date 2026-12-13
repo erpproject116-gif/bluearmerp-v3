@@ -11,6 +11,7 @@ import { inputClass } from "../../shared/SpreadsheetGrid";
 import { GridExportButtons } from "../../shared/gridExport";
 import { useToast } from "../../shared/toast";
 import { FinanceLayout } from "./FinanceLayout";
+import { PageHeader, SimpleGate, KpiTile } from "../../ui";
 import { uiLabel } from "../../shared/branding/uiLabel";
 
 type BankAccount = { id: number; bank_account_code: string; bank_account_name: string };
@@ -169,8 +170,22 @@ export default function BankReconciliationPage() {
     refresh();
   };
 
-  return (
-    <FinanceLayout>
+  const simpleView = (
+  <>
+    <PageHeader
+      title="Bank reconciliation"
+      why="Match what the bank shows with receipts and payments you recorded."
+    />
+    <div class="kgrid">
+      <KpiTile label="Statement lines" value={String(statementCount())} hint="Imported from your bank file" icon="mod-money" />
+      <KpiTile label="Unmatched payments" value={String(unmatchedCount())} hint="Still need a statement line" icon="ui-warning" iconTone="warn" />
+    </div>
+    <p class="banner info">Use Full view to import CSV, pick a line, and confirm matches.</p>
+  </>
+  );
+
+  const fullView = (
+    <>
       <div class="mb-4 rounded-xl border border-stroke bg-slate-50 px-4 py-3 text-sm text-text-secondary">
         <p class="font-medium text-text-primary">Weekly bank reconciliation</p>
         <ol class="mt-2 list-decimal space-y-1 pl-5">
@@ -396,6 +411,12 @@ export default function BankReconciliationPage() {
           </div>
         </div>
       </Show>
+    </>
+  );
+
+  return (
+    <FinanceLayout>
+      <SimpleGate fallback={fullView}>{simpleView}</SimpleGate>
     </FinanceLayout>
   );
 }

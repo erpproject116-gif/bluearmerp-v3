@@ -1,7 +1,9 @@
 import { uiLabel } from "../../shared/branding/uiLabel";
 import { A } from "@solidjs/router";
 import { For, Show } from "solid-js";
+import { SimpleGate } from "../../ui";
 import { useAuth } from "../../shared/auth-context";
+import { FinanceHubSimpleView } from "./simple/FinanceHubSimpleView";
 import { isTenantFeatureEnabled } from "../../shared/moduleAccess";
 import { useFinanceWorkspace } from "../../shared/reports/useModuleReports";
 import { acctINavLinks } from "../../shell/acct-i-nav";
@@ -42,7 +44,7 @@ export default function FinanceWorkspacePage() {
   const showAcctI = () => isTenantFeatureEnabled(auth.me, "finance.acct_i", "finance");
   const showAcctII = () => isTenantFeatureEnabled(auth.me, "finance.acct_ii", "finance");
 
-  return (
+  const fullView = (
     <div class="space-y-6">
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <p class="text-sm text-text-secondary">{auth.me?.tenant.company_name}</p>
@@ -152,4 +154,6 @@ export default function FinanceWorkspacePage() {
       </section>
     </div>
   );
+
+  return <SimpleGate fallback={fullView} children={<FinanceHubSimpleView />} />;
 }

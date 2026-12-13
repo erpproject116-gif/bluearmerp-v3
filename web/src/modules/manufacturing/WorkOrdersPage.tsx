@@ -8,6 +8,8 @@ import { FormErrorSummary } from "../../shared/FormErrorSummary";
 import { collectRequiredFieldErrors, handleSaveResult } from "../../shared/handleSaveResult";
 import type { FormErrors } from "../../shared/formValidation";
 import { useToast } from "../../shared/toast";
+import { SimpleGate } from "../../ui";
+import { GuidedStub } from "../simple/Set2SimpleViews";
 import { useDocumentDraft } from "../../shared/useDocumentDraft";
 import { DRAFT_ENTITY } from "../../shared/entityTypes";
 import { useListState } from "../../shared/useListState";
@@ -1049,7 +1051,7 @@ export default function WorkOrdersPage() {
     ];
   });
 
-  return (
+  const full = (
     <>
       <SpreadsheetGrid<WorkOrder>
         columns={columns()}
@@ -1451,5 +1453,17 @@ export default function WorkOrdersPage() {
       />
       <InvBookLedgerModal open={ledgerRow() != null} row={ledgerRow()} onClose={() => setLedgerRow(null)} />
     </>
+  );
+
+  return (
+    <SimpleGate fallback={full}>
+      <GuidedStub
+        title="Work order"
+        why="Release materials, track progress, and finish goods when the job is done."
+        steps={["Draft order", "Release materials", "Record output", "Complete and post"]}
+        next="Start a work order"
+        onPrimary={openNew}
+      />
+    </SimpleGate>
   );
 }

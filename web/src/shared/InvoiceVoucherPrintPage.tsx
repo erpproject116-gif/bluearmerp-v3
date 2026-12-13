@@ -1,4 +1,5 @@
 import { useParams } from "@solidjs/router";
+import { PageHeader, SimpleGate } from "../ui";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { InvoiceDocumentPrintView } from "./InvoiceDocumentPrintView";
 
@@ -20,7 +21,10 @@ function PurchaseInvoicePrintByPurchaseIdInner() {
 export function SalesInvoicePrintPage() {
   return (
     <ProtectedRoute>
-      <SalesInvoicePrintInner />
+      <SimpleGate
+        fallback={<SalesInvoicePrintInner />}
+        children={<PageHeader title="Sales invoice print" why="Print layout — use Full view to print." />}
+      />
     </ProtectedRoute>
   );
 }

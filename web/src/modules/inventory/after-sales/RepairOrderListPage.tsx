@@ -7,6 +7,8 @@ import { INVENTORY_SETTINGS_HREF } from "../../../shared/entityTypes";
 import { useListState } from "../../../shared/useListState";
 import { useInvalidateRepairOrders, useRepairOrderList, type RepairOrderRow } from "../../../shared/useRepairOrderList";
 import { AfterSalesLayout } from "./AfterSalesLayout";
+import { SimpleGate } from "../../../ui";
+import { RepairJobsListSimple } from "../../simple/Set2SimpleViews";
 import { RepairOrderModal, type RepairOrderDetail } from "./RepairOrderModal";
 import { openRepairOrderPrint } from "./repairOrderPrint";
 import { REPAIR_PROGRESS_STEPS, coverageDecisionLabel, repairProgressLabel, supplierRecoveryLabel } from "./repairProgress";
@@ -64,8 +66,8 @@ export function RepairOrderListPageInner(props: PageOptions = {}) {
     }
   });
 
-  return (
-    <AfterSalesLayout>
+  const full = (
+    <>
       <div class="mb-3 rounded-lg border border-brand-100 bg-brand-50/60 px-3 py-2 text-xs text-slate-700">
         Repair jobs and service work. For sold serials with customer coverage, see{" "}
         <A href="/app/after-sales/warranty" class="font-medium text-brand-700 hover:underline">
@@ -179,6 +181,14 @@ export function RepairOrderListPageInner(props: PageOptions = {}) {
           Status filter: leave as All or choose a repair step. Repair Order Status view presets this filter.
         </p>
       </Show>
+    </>
+  );
+
+  return (
+    <AfterSalesLayout>
+      <SimpleGate fallback={full}>
+        <RepairJobsListSimple onAdd={openNew} />
+      </SimpleGate>
 
       <RepairOrderModal
         open={modalOpen()}

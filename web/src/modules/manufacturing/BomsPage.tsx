@@ -9,6 +9,8 @@ import { FormErrorSummary } from "../../shared/FormErrorSummary";
 import { collectRequiredFieldErrors, handleSaveResult, showClientValidationBlocker } from "../../shared/handleSaveResult";
 import type { FormErrors } from "../../shared/formValidation";
 import { useToast } from "../../shared/toast";
+import { SimpleGate } from "../../ui";
+import { GuidedStub } from "../simple/Set2SimpleViews";
 import { useDocumentDraft } from "../../shared/useDocumentDraft";
 import { DRAFT_ENTITY } from "../../shared/entityTypes";
 import { useListState } from "../../shared/useListState";
@@ -752,7 +754,7 @@ export default function BomsPage() {
 
   const listEmpty = () => !list.isFetching && (list.data?.total ?? 0) === 0 && !q() && !statusFilter();
 
-  return (
+  const full = (
     <>
       <Show when={mode() === "recipe" && listEmpty()}>
         <section class="mb-4 rounded-xl border border-orange-200 bg-orange-50/60 p-5">
@@ -1377,5 +1379,17 @@ export default function BomsPage() {
         </Show>
       </EntityModal>
     </>
+  );
+
+  return (
+    <SimpleGate fallback={full}>
+      <GuidedStub
+        title="Recipe (BOM)"
+        why="List ingredients, batch size and yield before you run production."
+        steps={["Define batch", "Add ingredients", "Set yield bands", "Activate recipe"]}
+        next="Create or edit a recipe"
+        onPrimary={openNew}
+      />
+    </SimpleGate>
   );
 }

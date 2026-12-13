@@ -1,0 +1,169 @@
+/* BluearmERP Simple mode — additive tokens only (extends web/src/theme.css). */
+@theme {
+  --color-brand-200: #c2d5ff;
+  --color-brand-300: #93b0fb;
+  --color-brand-800: #2b339c;
+  --color-brand-900: #1f2670;
+
+  --color-stroke-strong: #cbd5e1;
+  --color-stroke-input: #8291a6;
+  --color-text-muted: #64748b;
+  --color-text-disabled: #94a3b8;
+
+  --color-success: #15803d;
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-info: #0369a1;
+  --color-info-bg: #f0f9ff;
+  --color-info-border: #bae6fd;
+  --color-sample: #6d28d9;
+  --color-sample-bg: #f5f3ff;
+  --color-sample-border: #ddd6fe;
+
+  --color-status-draft: #475569;
+  --color-status-draft-bg: #f1f5f9;
+  --color-status-open: #3641c9;
+  --color-status-open-bg: #ecf3ff;
+  --color-status-partial: #b45309;
+  --color-status-partial-bg: #fffbeb;
+  --color-status-done: #15803d;
+  --color-status-done-bg: #f0fdf4;
+  --color-status-late: #b91c1c;
+  --color-status-late-bg: #fef2f2;
+  --color-status-void: #64748b;
+  --color-status-void-bg: #f8fafc;
+
+  --font-num: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-md: 1rem;
+  --text-md--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-2: 0 4px 12px -2px rgb(16 24 40 / 0.1), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-3: 0 20px 40px -12px rgb(16 24 40 / 0.25);
+  --shadow-focus: 0 0 0 3px var(--color-brand-200);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --duration-micro: 150ms;
+  --duration-slower: 320ms;
+  --duration-deliberate: 450ms;
+  --duration-loop: 800ms;
+  --duration-shimmer: 1400ms;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-stroke-sm: 2;
+  --icon-stroke-md: 1.75;
+  --icon-stroke-lg: 1.5;
+
+  --chart-1: #3c50e0;
+  --chart-2: #0f766e;
+  --chart-3: #b45309;
+  --chart-4: #7c3aed;
+  --chart-other: #8291a6;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+  --chart-tooltip-bg: #1c2434;
+  --chart-tooltip-fg: #ffffff;
+  --chart-good: #15803d;
+  --chart-bad: #b91c1c;
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+
+:root {
+  --ease: var(--ease-standard);
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+  --tap-min: 44px;
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-dropdown: 40;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-modal-stacked: 70;
+  --z-toast: 80;
+  --z-tooltip: 90;
+}
+
+html[data-theme="dark"] {
+  --color-stroke-strong: #4b5d75;
+  --color-stroke-input: #7184a0;
+  --color-text-muted: #a3b1c4;
+  --color-text-disabled: #6b7c93;
+  --color-success: #4ade80;
+  --color-success-bg: #0f2a1b;
+  --color-success-border: #1f5135;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #2b2110;
+  --color-warning-border: #5c4413;
+  --color-danger: #f87171;
+  --color-danger-bg: #2c1414;
+  --color-danger-border: #5f2424;
+  --color-info: #38bdf8;
+  --color-info-bg: #0c2433;
+  --color-info-border: #164e6b;
+  --color-sample: #c4b5fd;
+  --color-sample-bg: #221a3a;
+  --color-sample-border: #4c3a85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-micro: 0ms;
+    --duration-slower: 0ms;
+    --duration-deliberate: 0ms;
+  }
+}

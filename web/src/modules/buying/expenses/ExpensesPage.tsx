@@ -1,5 +1,8 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
-import { createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapExpenses } from "../../simple/simpleDocMappers";
 import { useSearchParams } from "@solidjs/router";
 import { apiFetch } from "../../../shared/api";
 import { handleSaveResult } from "../../../shared/handleSaveResult";
@@ -222,8 +225,21 @@ export default function ExpensesPage() {
     setPayOpen(row);
   };
 
-  return (
-    <div class="space-y-4 p-4 md:p-6">
+  const simpleRows = createMemo(() => mapExpenses(list.data ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Expenses"
+      why="Day-to-day spending not tied to a purchase order."
+      rows={simpleRows()}
+      loading={list.isLoading}
+      primaryAction={{ label: "New expense", onClick: openCreate }}
+      q=""
+      onSearch={() => {}}
+    />
+  );
+
+  const fullList = (
+    <>
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="text-xl font-semibold text-text-primary">Expenses</h1>
@@ -332,6 +348,12 @@ export default function ExpensesPage() {
           </tbody>
         </table>
       </Show>
+    </>
+  );
+
+  return (
+    <div class="space-y-4 p-4 md:p-6">
+      <SimpleGate fallback={fullList}>{simpleView}</SimpleGate>
 
       <Show when={formOpen()}>
         <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">

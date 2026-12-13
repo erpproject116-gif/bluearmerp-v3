@@ -1,4 +1,4 @@
-import { createSignal, For } from "solid-js";
+import { Show, createSignal, For } from "solid-js";
 import { DateInput } from "../../shared/DateInput";
 import { EntityModal, Field, SpreadsheetGrid, inputClass } from "../../shared/SpreadsheetGrid";
 import {
@@ -14,6 +14,8 @@ import { useToast } from "../../shared/toast";
 import { useDocumentDraft } from "../../shared/useDocumentDraft";
 import { DRAFT_ENTITY } from "../../shared/entityTypes";
 import { CrmLayout } from "./CrmLayout";
+import { SimpleGate } from "../../ui";
+import { CrmOpportunityGuidedSimple, CrmOpportunityListSimple } from "./simple/CrmOpportunitySimple";
 
 const STAGE_OPTIONS: OpportunityStage[] = [
   "prospect",
@@ -112,8 +114,7 @@ export default function OpportunitiesPage() {
     invalidate();
   };
 
-  return (
-    <CrmLayout>
+  const fullView = (
       <SpreadsheetGrid
         columns={[
           { key: "title", header: "Opportunity", clickable: true },
@@ -144,6 +145,26 @@ export default function OpportunitiesPage() {
         onSearchChange={setQ}
         searchPlaceholder="Search opportunities…"
       />
+  );
+
+  return (
+    <CrmLayout>
+      <SimpleGate fallback={fullView}>
+        <Show
+          when={selected()}
+          fallback={
+            <CrmOpportunityListSimple
+              onNew={openNew}
+              onOpen={(row) => {
+                setSelected(row);
+                setSelectedId(row.id);
+              }}
+            />
+          }
+        >
+          <CrmOpportunityGuidedSimple row={selected()!} onEdit={() => openEdit(selected()!)} />
+        </Show>
+      </SimpleGate>
 
       <EntityModal
         open={modalOpen()}

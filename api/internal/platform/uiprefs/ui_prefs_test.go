@@ -16,7 +16,7 @@ import (
 
 type memStore struct {
 	mu   sync.Mutex
-	rows map[k]bool
+	rows map[k]Prefs
 }
 
 type k struct {
@@ -24,29 +24,36 @@ type k struct {
 	tenant int64
 }
 
-func (m *memStore) Get(_ context.Context, userID, tenantID int64) (bool, bool, error) {
+func (m *memStore) Get(_ context.Context, userID, tenantID int64) (Prefs, bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	v, ok := m.rows[k{userID, tenantID}]
 	return v, ok, nil
 }
 
-func (m *memStore) Set(_ context.Context, userID, tenantID int64, enabled bool) (bool, error) {
+func (m *memStore) Set(_ context.Context, userID, tenantID int64, patch PrefsPatch) (Prefs, bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	key := k{userID, tenantID}
-	if _, ok := m.rows[key]; !ok {
-		return false, nil
+	cur, ok := m.rows[key]
+	if !ok {
+		return Prefs{}, false, nil
 	}
-	m.rows[key] = enabled
-	return true, nil
+	if patch.SimpleViewEnabled != nil {
+		cur.SimpleViewEnabled = *patch.SimpleViewEnabled
+	}
+	if patch.SimpleReportsEnabled != nil {
+		cur.SimpleReportsEnabled = *patch.SimpleReportsEnabled
+	}
+	m.rows[key] = cur
+	return cur, true, nil
 }
 
 func seed() *memStore {
-	return &memStore{rows: map[k]bool{
-		{user: 1, tenant: 10}: false,
-		{user: 2, tenant: 10}: false,
-		{user: 1, tenant: 20}: false,
+	return &memStore{rows: map[k]Prefs{
+		{user: 1, tenant: 10}: {SimpleViewEnabled: false, SimpleReportsEnabled: true},
+		{user: 2, tenant: 10}: {SimpleViewEnabled: false, SimpleReportsEnabled: true},
+		{user: 1, tenant: 20}: {SimpleViewEnabled: false, SimpleReportsEnabled: true},
 	}}
 }
 
@@ -86,14 +93,18 @@ func TestDefaultOffAndSelfOnly(t *testing.T) {
 	get := httptest.NewRequest(http.MethodGet, "/users/me/ui-preferences", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, asUser(get, 1, 10, false, 0, ""))
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"simple_view_enabled":false`) {
+	if rec.Code != http.StatusOK ||
+		!strings.Contains(rec.Body.String(), `"simple_view_enabled":false`) ||
+		!strings.Contains(rec.Body.String(), `"simple_reports_enabled":true`) {
 		t.Fatalf("default get: %d %s", rec.Code, rec.Body.String())
 	}
 
 	patch := httptest.NewRequest(http.MethodPatch, "/users/me/ui-preferences", strings.NewReader(`{"simple_view_enabled":true}`))
 	rec = httptest.NewRecorder()
 	h.ServeHTTP(rec, asUser(patch, 1, 10, false, 0, ""))
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"simple_view_enabled":true`) {
+	if rec.Code != http.StatusOK ||
+		!strings.Contains(rec.Body.String(), `"simple_view_enabled":true`) ||
+		!strings.Contains(rec.Body.String(), `"simple_reports_enabled":true`) {
 		t.Fatalf("patch self: %d %s", rec.Code, rec.Body.String())
 	}
 
@@ -109,6 +120,28 @@ func TestDefaultOffAndSelfOnly(t *testing.T) {
 	h.ServeHTTP(rec, asUser(otherTenant, 1, 20, false, 0, ""))
 	if !strings.Contains(rec.Body.String(), `"simple_view_enabled":false`) {
 		t.Fatalf("other tenant changed: %s", rec.Body.String())
+	}
+}
+
+func TestReportsToggleIndependent(t *testing.T) {
+	store := seed()
+	h := router(store)
+
+	patch := httptest.NewRequest(http.MethodPatch, "/users/me/ui-preferences", strings.NewReader(`{"simple_reports_enabled":false}`))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, asUser(patch, 1, 10, false, 0, ""))
+	if rec.Code != http.StatusOK ||
+		!strings.Contains(rec.Body.String(), `"simple_reports_enabled":false`) ||
+		!strings.Contains(rec.Body.String(), `"simple_view_enabled":false`) {
+		t.Fatalf("reports off: %d %s", rec.Code, rec.Body.String())
+	}
+
+	get := httptest.NewRequest(http.MethodGet, "/users/me/ui-preferences", nil)
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, asUser(get, 1, 10, false, 0, ""))
+	if !strings.Contains(rec.Body.String(), `"simple_reports_enabled":false`) ||
+		!strings.Contains(rec.Body.String(), `"simple_view_enabled":false`) {
+		t.Fatalf("reports stayed: %s", rec.Body.String())
 	}
 }
 
@@ -154,7 +187,7 @@ func TestReadOnlyModesBlocked(t *testing.T) {
 		t.Fatalf("support %d", rec.Code)
 	}
 	got, _, _ := store.Get(context.Background(), 1, 10)
-	if got {
+	if got.SimpleViewEnabled {
 		t.Fatal("blocked patch wrote a value")
 	}
 }
@@ -170,22 +203,41 @@ func TestMissingUser(t *testing.T) {
 }
 
 func TestMigrationFilesAreLockSafeAndReversible(t *testing.T) {
-	up, err := os.ReadFile("../../../migrations/354_user_simple_view_enabled.sql")
+	up354, err := os.ReadFile("../../../migrations/354_user_simple_view_enabled.sql")
 	if err != nil {
 		t.Fatal(err)
 	}
-	text := string(up)
-	if !strings.Contains(text, "set local lock_timeout = '5s'") {
-		t.Fatal("missing lock_timeout")
+	text354 := string(up354)
+	if !strings.Contains(text354, "set local lock_timeout = '5s'") {
+		t.Fatal("missing lock_timeout on 354")
 	}
-	if !strings.Contains(text, "simple_view_enabled boolean not null default false") {
+	if !strings.Contains(text354, "simple_view_enabled boolean not null default false") {
 		t.Fatal("column must default false")
 	}
-	down, err := os.ReadFile("../../../migrations/rollback/354_user_simple_view_enabled.down.sql")
+	down354, err := os.ReadFile("../../../migrations/rollback/354_user_simple_view_enabled.down.sql")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(down), "drop column if exists simple_view_enabled") {
+	if !strings.Contains(string(down354), "drop column if exists simple_view_enabled") {
 		t.Fatal("rollback must drop the column")
+	}
+
+	up355, err := os.ReadFile("../../../migrations/355_user_simple_reports_enabled.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text355 := string(up355)
+	if !strings.Contains(text355, "set local lock_timeout = '5s'") {
+		t.Fatal("missing lock_timeout on 355")
+	}
+	if !strings.Contains(text355, "simple_reports_enabled boolean not null default true") {
+		t.Fatal("reports column must default true")
+	}
+	down355, err := os.ReadFile("../../../migrations/rollback/355_user_simple_reports_enabled.down.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(down355), "drop column if exists simple_reports_enabled") {
+		t.Fatal("rollback must drop simple_reports_enabled")
 	}
 }

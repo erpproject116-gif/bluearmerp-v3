@@ -81,6 +81,7 @@ import {
   pushRecentCheckout,
   type PosLastCheckout,
 } from "./posShellV2";
+import { SimpleGate } from "../../ui";
 import type { PosReceiptFormat } from "../../shared/usePos";
 
 async function fetchLocations(q: string): Promise<LookupOption[]> {
@@ -114,7 +115,10 @@ function formatPosApiError(res: {
   return formatPosCashierError(res);
 }
 
-export default function PosPage() {
+type PosPageInnerProps = { simpleUi?: boolean };
+
+function PosPageInner(props: PosPageInnerProps = {}) {
+  const shellV2 = () => POS_CASHIER_SHELL_V2 || Boolean(props.simpleUi);
   const auth = useAuth();
   const branding = useBranding();
   const toast = useToast();
@@ -339,7 +343,7 @@ export default function PosPage() {
     categoryId: activeCategory(),
     q: search().trim() || undefined,
     locationId: session.data?.location_id ?? null,
-    stock: POS_CASHIER_SHELL_V2 ? stockFilter() : "all",
+    stock: shellV2() ? stockFilter() : "all",
   }));
 
   const sessionHasQueuedCheckout = createMemo(() => {
@@ -416,7 +420,7 @@ export default function PosPage() {
     } else if (line?.lot_batch_id) {
       toast.info(`Lot #${line.lot_batch_id} · FEFO`);
     }
-    if (POS_CASHIER_SHELL_V2) setCartSheetOpen(true);
+    if (shellV2()) setCartSheetOpen(true);
     invalidate();
     if (opts?.trackSerial && line && !lineHasSerial(line)) {
       setSerialPickLine(line);
@@ -452,7 +456,7 @@ export default function PosPage() {
   const addItem = async (item: PosCatalogItem) => {
     const s = session.data;
     if (!s?.id) return;
-    if (POS_CASHIER_SHELL_V2 && item.stock_status === "sold_out") {
+    if (shellV2() && item.stock_status === "sold_out") {
       toast.warning(
         item.track_lot
           ? "No sellable lots at this register — transfer stock or pick another location."
@@ -754,7 +758,7 @@ export default function PosPage() {
       return;
     }
     const label = window.prompt(
-      POS_CASHIER_SHELL_V2
+      shellV2()
         ? "Name this saved bill (e.g. Table 5, John):"
         : "Label for this bill (e.g. Table 5, John):",
       "",
@@ -765,7 +769,7 @@ export default function PosPage() {
       toast.warning(res.message ?? "Could not save bill.");
       return;
     }
-    toast.success(POS_CASHIER_SHELL_V2 ? "Bill saved — open Saved bills to resume." : "Bill saved.");
+    toast.success(shellV2() ? "Bill saved — open Saved bills to resume." : "Bill saved.");
     invalidate();
   };
 
@@ -858,7 +862,7 @@ export default function PosPage() {
 
   const handleSearchKey = async (e: KeyboardEvent) => {
     if (e.key !== "Enter") return;
-    const scanEnabled = POS_CASHIER_SHELL_V2 || !!settings.data?.enable_barcode;
+    const scanEnabled = shellV2() || !!settings.data?.enable_barcode;
     if (!scanEnabled) return;
     const code = search().trim();
     if (!code) return;
@@ -1075,7 +1079,7 @@ export default function PosPage() {
 
   return (
     <div
-      class={`flex flex-col text-slate-900 ${POS_CASHIER_SHELL_V2 ? "h-dvh max-h-dvh" : "h-screen"}`}
+      class={`flex flex-col text-slate-900 ${shellV2() ? "h-dvh max-h-dvh" : "h-screen"}`}
       style={{
         "background-color": theme().surface,
         "--pos-primary": theme().primary,
@@ -1083,7 +1087,7 @@ export default function PosPage() {
         "--pos-header-bg": theme().header_bg,
         "--pos-header-text": theme().header_text,
         "--pos-btn-text": theme().button_text,
-        ...(POS_CASHIER_SHELL_V2
+        ...(shellV2()
           ? {
               "padding-top": "env(safe-area-inset-top)",
               "padding-bottom": "env(safe-area-inset-bottom)",
@@ -1092,7 +1096,7 @@ export default function PosPage() {
       }}
     >
       <header
-        class={`flex items-center justify-between border-b border-slate-200 ${POS_CASHIER_SHELL_V2 ? "px-3 py-2 sm:px-5 sm:py-3" : "px-5 py-3"}`}
+        class={`flex items-center justify-between border-b border-slate-200 ${shellV2() ? "px-3 py-2 sm:px-5 sm:py-3" : "px-5 py-3"}`}
         style={{ "background-color": "var(--pos-header-bg)", color: "var(--pos-header-text)" }}
       >
         <div class="flex min-w-0 items-center gap-3">
@@ -1119,7 +1123,7 @@ export default function PosPage() {
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-2">
-          <Show when={POS_CASHIER_SHELL_V2 && session.data}>
+          <Show when={shellV2() && session.data}>
             <PosMoreMenu
               items={[
                 {
@@ -1189,7 +1193,7 @@ export default function PosPage() {
               ]}
             />
           </Show>
-          <Show when={!POS_CASHIER_SHELL_V2 && session.data}>
+          <Show when={!shellV2() && session.data}>
             <button
               type="button"
               class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-black/5"
@@ -1208,13 +1212,13 @@ export default function PosPage() {
               })()}
             </button>
           </Show>
-          <Show when={!POS_CASHIER_SHELL_V2}>
+          <Show when={!shellV2()}>
             <WorkflowGuideHeaderControl
               compact
               class="relative inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-black/5"
             />
           </Show>
-          <Show when={!POS_CASHIER_SHELL_V2 && hasPermission(auth.me, "pos.manage", "read")}>
+          <Show when={!shellV2() && hasPermission(auth.me, "pos.manage", "read")}>
             <A
               href="/app/pos/manage"
               class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-black/5"
@@ -1222,7 +1226,7 @@ export default function PosPage() {
               {posLabel("manage")}
             </A>
           </Show>
-          <Show when={!POS_CASHIER_SHELL_V2}>
+          <Show when={!shellV2()}>
             <A
               href="/app/documentation/kb/pos-checkout-guide"
               class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-black/5"
@@ -1231,7 +1235,7 @@ export default function PosPage() {
               Help
             </A>
           </Show>
-          <Show when={!POS_CASHIER_SHELL_V2 && session.data}>
+          <Show when={!shellV2() && session.data}>
             <button
               type="button"
               class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-black/5"
@@ -1259,7 +1263,7 @@ export default function PosPage() {
           </A>
         </div>
       </header>
-      <Show when={POS_CASHIER_SHELL_V2}>
+      <Show when={shellV2()}>
         <PosInstallCoach />
       </Show>
       <Show when={!deviceOnline()}>
@@ -1352,7 +1356,7 @@ export default function PosPage() {
           </div>
         }
       >
-        <div class={`relative flex flex-1 overflow-hidden ${POS_CASHIER_SHELL_V2 ? "pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}>
+        <div class={`relative flex flex-1 overflow-hidden ${shellV2() ? "pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}>
           <CategoryRail
             categories={categories.data ?? []}
             activeId={activeCategory()}
@@ -1372,7 +1376,7 @@ export default function PosPage() {
                   type="search"
                   class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm focus:border-emerald-500 focus:bg-white focus:outline-none"
                   placeholder={
-                    POS_CASHIER_SHELL_V2 || settings.data?.enable_barcode
+                    shellV2() || settings.data?.enable_barcode
                       ? "Ready to scan — item code or serial, then Enter"
                       : posLabel("search_placeholder")
                   }
@@ -1381,7 +1385,7 @@ export default function PosPage() {
                   onKeyDown={handleSearchKey}
                 />
               </div>
-              <Show when={POS_CASHIER_SHELL_V2}>
+              <Show when={shellV2()}>
                 <p class="mt-1.5 text-[11px] text-slate-400">
                   Scan to sell only. Stock-in and barcode printing stay in Inventory / Purchases.
                 </p>
@@ -1470,7 +1474,7 @@ export default function PosPage() {
           </section>
 
           <OrderPanel
-            class={POS_CASHIER_SHELL_V2 ? "hidden lg:flex" : undefined}
+            class={shellV2() ? "hidden lg:flex" : undefined}
             orderType={orderType()}
             orderTypes={orderTypes()}
             onOrderType={setOrderType}
@@ -1498,7 +1502,7 @@ export default function PosPage() {
             labels={settings.data?.ui_labels}
           />
 
-          <Show when={POS_CASHIER_SHELL_V2}>
+          <Show when={shellV2()}>
             {/* Mobile sticky Pay bar (< lg). Tablet landscape (≥ lg) uses side cart. */}
             <div
               class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white px-3 pt-2 lg:hidden"
@@ -1640,7 +1644,7 @@ export default function PosPage() {
           commissions={commissions()}
           onCommissionsChange={setCommissions}
           labels={settings.data?.ui_labels}
-          shellV2={POS_CASHIER_SHELL_V2}
+          shellV2={shellV2()}
           onCancel={() => setShowPayment(false)}
           onConfirm={checkout}
         />
@@ -1741,7 +1745,7 @@ export default function PosPage() {
           currentIdNo={privilegeIdNo()}
           currentName={privilegeName()}
           currentGuests={guests()}
-          allowGuests={!POS_CASHIER_SHELL_V2 || isRestaurantProfile()}
+          allowGuests={!shellV2() || isRestaurantProfile()}
           max={subtotalLines()}
           seniorPct={settings.data?.privilege_senior_pct ?? 20}
           pwdPct={settings.data?.privilege_pwd_pct ?? 20}
@@ -1767,7 +1771,7 @@ export default function PosPage() {
             <h3 class="mb-1 text-lg font-semibold">Close shift</h3>
             <p class="mb-4 text-sm text-slate-500">
               Count the drawer and enter closing cash.
-              {POS_CASHIER_SHELL_V2 ? " Closing does not post a revenue journal entry." : " Shift summary (X/Z report)."}
+              {shellV2() ? " Closing does not post a revenue journal entry." : " Shift summary (X/Z report)."}
             </p>
 
             <div class="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
@@ -1823,7 +1827,7 @@ export default function PosPage() {
                       <span>Expected cash in drawer</span>
                       <span class="tabular-nums">{money(rep().expected_cash)}</span>
                     </div>
-                    <Show when={POS_CASHIER_SHELL_V2}>
+                    <Show when={shellV2()}>
                       <p class="mt-1 text-[11px] text-slate-400">
                         Opening + cash sales + cash in − cash out. Coin exchange is not included.
                       </p>
@@ -1969,7 +1973,7 @@ export default function PosPage() {
         </div>
       </Show>
 
-      <Show when={POS_CASHIER_SHELL_V2 && showCashDrawer() && session.data}>
+      <Show when={shellV2() && showCashDrawer() && session.data}>
         <PosCashDrawerModal
           sessionId={session.data!.id}
           formatError={formatPosApiError}
@@ -1980,11 +1984,11 @@ export default function PosPage() {
         />
       </Show>
 
-      <Show when={POS_CASHIER_SHELL_V2 && showActivity() && session.data}>
+      <Show when={shellV2() && showActivity() && session.data}>
         <PosActivityFeed sessionId={session.data!.id} onClose={() => setShowActivity(false)} />
       </Show>
 
-      <Show when={POS_CASHIER_SHELL_V2 && showShiftReport() && session.data}>
+      <Show when={shellV2() && showShiftReport() && session.data}>
         <PosShiftReportPanel
           sessionId={session.data!.id}
           locationId={session.data!.location_id}
@@ -3132,5 +3136,13 @@ function OrderPanel(props: {
         </button>
       </div>
     </aside>
+  );
+}
+
+export default function PosPage() {
+  return (
+    <SimpleGate fallback={<PosPageInner />}>
+      <PosPageInner simpleUi />
+    </SimpleGate>
   );
 }

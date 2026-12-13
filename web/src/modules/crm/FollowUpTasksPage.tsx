@@ -21,6 +21,8 @@ import {
 import { useListState } from "../../shared/useListState";
 import { useToast } from "../../shared/toast";
 import { CrmLayout } from "./CrmLayout";
+import { SimpleGate } from "../../ui";
+import { CrmFollowUpSimple } from "./simple/CrmFollowUpSimple";
 
 const STORAGE_KEY = "crm-follow-up-view";
 
@@ -104,8 +106,8 @@ export default function FollowUpTasksPage() {
     invalidate();
   };
 
-  return (
-    <CrmLayout>
+  const full = (
+    <>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <ViewModeToggle value={viewMode()} onChange={setViewMode} storageKey={STORAGE_KEY} />
         <div class="flex flex-wrap items-center gap-2">
@@ -183,6 +185,20 @@ export default function FollowUpTasksPage() {
           )}
         />
       </Show>
+    </>
+  );
+
+  return (
+    <CrmLayout>
+      <SimpleGate fallback={full}>
+        <CrmFollowUpSimple
+          onNew={() => crmTask.openCreate()}
+          onOpen={(id) => {
+            const row = (list.data?.rows ?? []).find((r) => r.id === id);
+            if (row) openTask(row);
+          }}
+        />
+      </SimpleGate>
     </CrmLayout>
   );
 }

@@ -4,6 +4,9 @@ import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import { canViewCrmAnalytics, useAuth } from "../../shared/auth-context";
 import { useCrmDashboard, type CrmDashboardSummary } from "../../shared/useCrmDashboard";
 import { CrmLayout } from "./CrmLayout";
+import { SimpleGate } from "../../ui";
+import { CrmHubSimple } from "./simple/CrmHubSimple";
+import { useNavigate } from "@solidjs/router";
 
 type KpiTile = {
   label: string;
@@ -77,6 +80,7 @@ function TopList(props: { title: string; items: { item_code: string; item_name: 
 }
 
 export default function CrmDashboardPage() {
+  const navigate = useNavigate();
   const auth = useAuth();
   const dash = useCrmDashboard();
   const summary = () => dash.data ?? ({} as CrmDashboardSummary);
@@ -85,9 +89,8 @@ export default function CrmDashboardPage() {
     tiles.filter((t) => !t.analyticsOnly || analytics()),
   );
 
-  return (
-    <CrmLayout>
-      
+  const fullView = (
+    <>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             {String(summary().expired_quotations_count ?? 0)} quotations are past their date. Same counts as the tiles below.
@@ -146,6 +149,14 @@ export default function CrmDashboardPage() {
           href={analytics() ? "/app/crm/reports/customer-quotations" : "/app/crm/pipelines/quotations"}
         />
       </div>
+    </>
+  );
+
+  return (
+    <CrmLayout>
+      <SimpleGate fallback={fullView}>
+        <CrmHubSimple onNewLead={() => navigate("/app/crm/leads")} />
+      </SimpleGate>
     </CrmLayout>
   );
 }

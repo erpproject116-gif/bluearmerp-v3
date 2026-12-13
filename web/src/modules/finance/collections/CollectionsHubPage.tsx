@@ -1,9 +1,11 @@
 import { A } from "@solidjs/router";
+import { SimpleGate } from "../../../ui";
 import { ArApAsOfReportView } from "../reports/ArApAsOfReportView";
+import { CollectionsHubSimpleView } from "../simple/CollectionsHubSimpleView";
 
 /** Unified receivables workspace: open balances + confirm payment via Official Receipt. */
 export default function CollectionsHubPage() {
-  return (
+  const fullView = (
     <div class="space-y-4 p-4 md:p-6">
       <header class="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -52,4 +54,6 @@ export default function CollectionsHubPage() {
       />
     </div>
   );
+
+  return <SimpleGate fallback={fullView} children={<CollectionsHubSimpleView />} />;
 }

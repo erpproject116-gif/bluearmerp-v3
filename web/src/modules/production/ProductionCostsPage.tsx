@@ -7,6 +7,7 @@ import { formatMoney } from "../../shared/money";
 import { defaultReportDateRange, ReportPageLayout } from "../../shared/reports/ReportPageLayout";
 import { Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { RecordCostsModal } from "./RecordCostsModal";
+import { PageHeader, SimpleGate } from "../../ui";
 
 type CostRow = {
   work_order_id: number;
@@ -107,7 +108,7 @@ export default function ProductionCostsPage() {
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
   const rows = () => report.data?.rows ?? [];
 
-  return (
+  const fullReport = (
     <ReportPageLayout
       title="Production costs"
       description={NOTE}
@@ -240,5 +241,12 @@ export default function ProductionCostsPage() {
         onSaved={() => void report.refetch()}
       />
     </ReportPageLayout>
+  );
+
+  return (
+    <SimpleGate
+      fallback={fullReport}
+      children={<PageHeader title="Production costs" why="Material, labor, and overhead by work order." />}
+    />
   );
 }

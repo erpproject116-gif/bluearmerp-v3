@@ -1,5 +1,8 @@
 import { createMemo, createSignal, onMount } from "solid-js";
 import { A, useLocation, useNavigate, useSearchParams } from "@solidjs/router";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapQuotations } from "../../simple/simpleDocMappers";
 import { apiFetch } from "../../../shared/api";
 import { GenerateOtherSlipsMenu } from "../../../shared/GenerateOtherSlipsMenu";
 import { SpreadsheetGrid } from "../../../shared/SpreadsheetGrid";
@@ -175,8 +178,32 @@ export function QuotationListPageInner(props: PageOptions = {}) {
     }
   });
 
+  const simpleRows = createMemo(() => mapQuotations(list.data?.rows ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Price quotes"
+      why="Send prices to customers before you commit stock."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New quotation", onClick: openNew }}
+      onOpen={(row) => {
+        const full = list.data?.rows.find((r) => r.id === row.id);
+        if (full) void openEdit(full);
+      }}
+    />
+  );
+
   return (
     <QuotationLayout>
+      <SimpleGate
+        fallback={
+          <>
       <div class="mb-3 rounded-lg border border-brand-100 bg-brand-50/60 px-3 py-2 text-xs text-slate-700">
         Create and edit quote documents here. For a stage board of the same quotes, open{" "}
         <A href="/app/crm/pipelines/quotations" class="font-medium text-brand-700 hover:underline">
@@ -356,6 +383,11 @@ export function QuotationListPageInner(props: PageOptions = {}) {
           </div>
         }
       />
+          </>
+        }
+      >
+        {simpleView}
+      </SimpleGate>
 
       <QuotationModal open={modalOpen()} editing={editing()} readOnly={viewingDeleted()} onClose={closeModal} onSaved={invalidate} />
       <lifecycle.Dialog />

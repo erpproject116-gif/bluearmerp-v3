@@ -17,7 +17,8 @@
     "export:help-corpus": "vitest run src/modules/help-assistant/exportHelpCorpus.test.ts src/modules/help-assistant/exportGoldenQueries.test.ts",
     "format:cms-articles": "vitest run src/modules/cms/formatCmsArticles.export.test.ts",
     "check:nav": "node scripts/check-nav-unchanged.mjs",
-    "check:report-scope": "node scripts/check-report-scope.mjs docs/uiux/reports/handoff/report-pages-fix/allowlist.json"
+    "check:report-scope": "node scripts/check-report-scope.mjs docs/uiux/reports/handoff/report-pages-fix/allowlist.json",
+    "check:ui": "node scripts/check-ui-rules.mjs"
   },
   "dependencies": {
     "@solidjs/router": "^0.16.1",

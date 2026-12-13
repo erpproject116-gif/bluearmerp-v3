@@ -1,5 +1,8 @@
 import { A, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapGoodsReceipts } from "../../simple/simpleDocMappers";
 import { SpreadsheetGrid } from "../../../shared/SpreadsheetGrid";
 import { ModalFormGuide } from "../../../shared/ModalFormGuide";
 import { GenerateOtherSlipsMenu } from "../../../shared/GenerateOtherSlipsMenu";
@@ -109,8 +112,35 @@ export default function GoodsReceiptListPage() {
     status: statusFilter() || undefined,
   }));
 
-  return (
-    <PurchaseRequestLayout>
+  const simpleRows = createMemo(() =>
+    mapGoodsReceipts(
+      (list.data?.rows ?? []).map((r) => ({
+        id: r.id,
+        purchase_order_no: r.purchase_order_no,
+        status: r.status,
+        partner_name: r.location_name,
+      })),
+    ),
+  );
+  const simpleView = (
+    <SimpleDocumentList
+      title="Receive history"
+      why="Posted and draft receives for audit and reverse."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New receive", href: "/app/purchases/purchase-receive/new" }}
+      onOpen={(row) => setSelectedId(row.id)}
+    />
+  );
+
+  const fullView = (
+    <>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-2 text-sm text-text-secondary">
           <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-950">
@@ -285,6 +315,12 @@ export default function GoodsReceiptListPage() {
           />
         }
       />
+    </>
+  );
+
+  return (
+    <PurchaseRequestLayout>
+      <SimpleGate fallback={fullView}>{simpleView}</SimpleGate>
 
       <Show when={selectedId()}>
         <GoodsReceiptScanPanel grId={selectedId()!} onClose={() => setSelectedId(null)} />

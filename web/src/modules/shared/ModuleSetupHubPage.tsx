@@ -11,6 +11,7 @@ import {
 } from "../../shared/moduleSetupScopes";
 import { getActiveTenantId } from "../../shared/activeContext";
 import { processPolicyQueryKey } from "../../shared/useProcessPolicy";
+import { PageHeader, SimpleGate } from "../../ui";
 
 type ProcessPolicy = {
   tenant_id: number;
@@ -244,7 +245,7 @@ export default function ModuleSetupHubPage() {
     hasPermission(auth.me, "settings.tenant_modules", "read") ||
     Boolean(auth.me?.user?.is_tenant_owner || auth.me?.user?.is_store_admin);
 
-  return (
+  const fullView = (
     <div class="mx-auto max-w-3xl space-y-6">
       <Show when={scope()} fallback={<p class="text-sm text-text-secondary">Unknown setup page.</p>}>
         {(sc) => (
@@ -378,4 +379,14 @@ export default function ModuleSetupHubPage() {
       </Show>
     </div>
   );
+
+  const simpleView = (
+    <Show when={scope()} fallback={<p class="text-sm text-text-secondary">Unknown setup page.</p>}>
+      {(sc) => (
+        <PageHeader title={sc().title} why={`${sc().blurb} Use Full view to change process rules.`} />
+      )}
+    </Show>
+  );
+
+  return <SimpleGate fallback={fullView}>{simpleView}</SimpleGate>;
 }

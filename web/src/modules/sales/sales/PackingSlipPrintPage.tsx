@@ -16,6 +16,7 @@ import { PrintBrandingHeader } from "../../../shared/branding/PrintBrandingHeade
 import { PrintBrandingFooter } from "../../../shared/branding/PrintBrandingFooter";
 import "../../quotation/quotation/quotationPrint.css";
 import { PrintLoading } from "../../../shared/LoadingText";
+import { PageHeader, SimpleGate } from "../../../ui";
 
 type LineRow = NonNullable<SalesDetail["lines"]>[number];
 
@@ -178,7 +179,10 @@ function PrintDocument(props: { payload: SalesPrintPayload }) {
 export function PackingSlipPrintPage() {
   return (
     <ProtectedRoute>
-      <PackingSlipPrintView />
+      <SimpleGate
+        fallback={<PackingSlipPrintView />}
+        children={<PageHeader title="Packing slip" why="Print layout — switch to Full view to print." />}
+      />
     </ProtectedRoute>
   );
 }

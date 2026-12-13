@@ -1,4 +1,6 @@
 import { A } from "@solidjs/router";
+import { SimpleGate } from "../../../ui";
+import { ProjectsAssetsBirSimple } from "../../simple/Set2SimpleViews";
 
 const links = [
   {
@@ -74,7 +76,7 @@ const links = [
 ];
 
 export default function StatutoryHubPage() {
-  return (
+  const full = (
     <div class="mx-auto max-w-3xl space-y-6 p-4">
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">BIR statutory hub</h2>
@@ -97,5 +99,11 @@ export default function StatutoryHubPage() {
         ))}
       </ul>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={full}>
+      <ProjectsAssetsBirSimple variant="bir" />
+    </SimpleGate>
   );
 }

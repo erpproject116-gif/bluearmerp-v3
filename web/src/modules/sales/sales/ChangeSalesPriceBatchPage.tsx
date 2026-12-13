@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import { PageHeader, SimpleGate } from "../../../ui";
 import { useToast } from "../../../shared/toast";
 import {
   patchPriceBatchLines,
@@ -65,8 +66,8 @@ export default function ChangeSalesPriceBatchPage() {
     invalidate();
   };
 
-  return (
-    <SalesLayout>
+  const fullView = (
+    <>
       <ChangeSalesPriceBatchFilter value={draftFilters} onChange={setDraftFilters} onSearch={search} onReset={reset} />
 
       <Show when={submittedFilters()}>
@@ -92,6 +93,20 @@ export default function ChangeSalesPriceBatchPage() {
           </button>
         </div>
       </Show>
+    </>
+  );
+
+  return (
+    <SalesLayout>
+      <SimpleGate
+        fallback={fullView}
+        children={
+          <PageHeader
+            title="Change sales prices"
+            why="Update selling prices in bulk — run a search in Full view first."
+          />
+        }
+      />
     </SalesLayout>
   );
 }

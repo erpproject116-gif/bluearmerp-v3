@@ -1,4 +1,5 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createMemo, createSignal, For, onMount, Show } from "solid-js";
+import { SimpleGate, PageHeader, DataTable, KpiTile } from "../../../ui";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { ReportPageLayout } from "../../../shared/reports/ReportPageLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
@@ -50,7 +51,37 @@ export default function OnHandReportPage() {
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
 
-  return (
+  const simpleRows = createMemo(() =>
+    (report.data?.rows ?? []).map((row, i) => ({
+      id: i,
+      item: `${row.item_code} — ${row.item_name}`,
+      location: row.location_name,
+      on_hand: row.qty_on_hand,
+      below: row.below_safety ? "Yes" : "",
+    })),
+  );
+
+  const simpleView = (
+    <div class="content-stack">
+      <PageHeader title="On hand" why="How much stock you have by item and location." />
+      <KpiTile label="Rows" value={String(report.data?.total ?? 0)} hint="As of your last search" icon="mod-stock" />
+      <DataTable
+        columns={[
+          { key: "item", header: "Item" },
+          { key: "location", header: "Location" },
+          { key: "on_hand", header: "On hand", class: "text-right" },
+          { key: "below", header: "Below safety" },
+        ]}
+        rows={simpleRows()}
+        rowKey={(r) => r.id}
+        loading={report.isFetching}
+        emptyTitle="Run a search in Full view first"
+        emptyMessage="Simple view shows the same rows after you search."
+      />
+    </div>
+  );
+
+  const fullView = (
     <>
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Inventory Balance (On Hand)</h2>
@@ -153,4 +184,6 @@ export default function OnHandReportPage() {
       </ReportPageLayout>
     </>
   );
+
+  return <SimpleGate fallback={fullView}>{simpleView}</SimpleGate>;
 }

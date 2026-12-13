@@ -12,6 +12,8 @@ import { useToast } from "../../shared/toast";
 import { buildRequiredChecks, useFormFieldSettings } from "../../shared/useFormFieldSettings";
 import { useInventoryList, useInvalidateInventoryList } from "../../shared/useInventoryList";
 import { useListState } from "../../shared/useListState";
+import { SimpleGate } from "../../ui";
+import { GenericListSimple } from "../simple/Set2SimpleViews";
 
 type Project = { id: number; project_code: string; project_name: string; status: string; custom_values?: Record<string, unknown> };
 
@@ -80,7 +82,7 @@ export default function ProjectsPage() {
     invalidate("projects");
   };
 
-  return (
+  const full = (
     <div>
       <SpreadsheetGrid
         columns={[
@@ -160,5 +162,24 @@ export default function ProjectsPage() {
         <CustomFieldsSection entityType={INVENTORY_ENTITY.projects} values={customValues} onChange={setCustom} />
       </EntityModal>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={full}>
+      <GenericListSimple
+        title="Projects"
+        why="Track costs and billing by project."
+        addLabel="New project"
+        onAdd={() => void openNew()}
+        columns={[
+          { key: "project_code", header: "Code" },
+          { key: "project_name", header: "Name" },
+          { key: "status", header: "Status" },
+        ]}
+        rows={(list.data?.rows ?? []) as unknown as Record<string, unknown>[]}
+        loading={list.isFetching}
+        rowKey={(r) => String(r.id)}
+      />
+    </SimpleGate>
   );
 }

@@ -13,6 +13,8 @@ import { useDocumentDraft } from "../../shared/useDocumentDraft";
 import { useFormFieldSettings } from "../../shared/useFormFieldSettings";
 import { useToast } from "../../shared/toast";
 import { HrLayout } from "./HrLayout";
+import { SimpleGate } from "../../ui";
+import { GuidedStub } from "../simple/Set2SimpleViews";
 import { HrBadge, HrEmpty, HrPageHead, HrTcard, type HrBadgeTone } from "./HrUi";
 
 type LeaveType = { id: number; code: string; name: string; is_active: boolean };
@@ -276,8 +278,8 @@ export default function LeavePage() {
     void qc.invalidateQueries({ queryKey: ["hr-leave-balances"] });
   };
 
-  return (
-    <HrLayout>
+  const full = (
+    <>
       <HrPageHead
         title="Leave"
         subtitle="Balances, requests and approval. Approved leave updates the DTR."
@@ -699,6 +701,20 @@ export default function LeavePage() {
           </div>
         )}
       </Show>
+    </>
+  );
+
+  return (
+    <HrLayout>
+      <SimpleGate fallback={full}>
+        <GuidedStub
+          title="Leave requests"
+          why="Workers ask for time off; you approve before it hits payroll."
+          steps={["Draft", "Submitted", "Approved", "Payroll"]}
+          next="Review requests waiting for approval"
+          onPrimary={() => setRequestOpen(true)}
+        />
+      </SimpleGate>
     </HrLayout>
   );
 }

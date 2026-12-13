@@ -1,0 +1,494 @@
+{
+ "mod-home": {
+  "lucide": "house",
+  "group": "module",
+  "label": "Home",
+  "taglish": "Bahay / simula"
+ },
+ "mod-sell": {
+  "lucide": "receipt-text",
+  "group": "module",
+  "label": "Sales & counter",
+  "taglish": "Benta"
+ },
+ "mod-pos": {
+  "lucide": "store",
+  "group": "module",
+  "label": "Counter (POS)",
+  "taglish": "Kahera"
+ },
+ "mod-buy": {
+  "lucide": "shopping-cart",
+  "group": "module",
+  "label": "Buying",
+  "taglish": "Pamimili"
+ },
+ "mod-stock": {
+  "lucide": "package",
+  "group": "module",
+  "label": "Stock",
+  "taglish": "Paninda / stock"
+ },
+ "mod-money": {
+  "lucide": "wallet",
+  "group": "module",
+  "label": "Money in & out",
+  "taglish": "Pera"
+ },
+ "mod-people": {
+  "lucide": "users",
+  "group": "module",
+  "label": "People & payroll",
+  "taglish": "Tauhan"
+ },
+ "mod-payroll": {
+  "lucide": "banknote",
+  "group": "module",
+  "label": "Pay employees",
+  "taglish": "Sweldo"
+ },
+ "mod-reports": {
+  "lucide": "chart-column",
+  "group": "module",
+  "label": "Reports",
+  "taglish": "Ulat"
+ },
+ "mod-settings": {
+  "lucide": "settings",
+  "group": "module",
+  "label": "Settings",
+  "taglish": "Ayos"
+ },
+ "mod-crm": {
+  "lucide": "handshake",
+  "group": "module",
+  "label": "Leads & deals (CRM)",
+  "taglish": "Kliyente"
+ },
+ "mod-customers": {
+  "lucide": "contact",
+  "group": "module",
+  "label": "Customers",
+  "taglish": "Suki"
+ },
+ "mod-suppliers": {
+  "lucide": "truck",
+  "group": "module",
+  "label": "Suppliers",
+  "taglish": "Supplier"
+ },
+ "mod-bank": {
+  "lucide": "landmark",
+  "group": "module",
+  "label": "Bank & cash",
+  "taglish": "Bangko"
+ },
+ "mod-production": {
+  "lucide": "factory",
+  "group": "module",
+  "label": "Make products",
+  "taglish": "Paggawa"
+ },
+ "mod-service": {
+  "lucide": "wrench",
+  "group": "module",
+  "label": "Repairs & service",
+  "taglish": "Serbisyo"
+ },
+ "mod-more": {
+  "lucide": "layout-grid",
+  "group": "module",
+  "label": "More tools",
+  "taglish": "Iba pa"
+ },
+ "act-new": {
+  "lucide": "plus",
+  "group": "action",
+  "label": "New / Add",
+  "taglish": "Bago"
+ },
+ "act-edit": {
+  "lucide": "pencil",
+  "group": "action",
+  "label": "Edit",
+  "taglish": "Baguhin"
+ },
+ "act-save": {
+  "lucide": "check",
+  "group": "action",
+  "label": "Save",
+  "taglish": "I-save"
+ },
+ "act-delete": {
+  "lucide": "trash-2",
+  "group": "action",
+  "label": "Delete",
+  "taglish": "Burahin"
+ },
+ "act-print": {
+  "lucide": "printer",
+  "group": "action",
+  "label": "Print",
+  "taglish": "I-print"
+ },
+ "act-export": {
+  "lucide": "download",
+  "group": "action",
+  "label": "Export / download",
+  "taglish": "I-download"
+ },
+ "act-import": {
+  "lucide": "upload",
+  "group": "action",
+  "label": "Import / upload",
+  "taglish": "I-upload"
+ },
+ "act-approve": {
+  "lucide": "badge-check",
+  "group": "action",
+  "label": "Approve",
+  "taglish": "Aprubahan"
+ },
+ "act-send": {
+  "lucide": "send",
+  "group": "action",
+  "label": "Send",
+  "taglish": "Ipadala"
+ },
+ "act-search": {
+  "lucide": "search",
+  "group": "action",
+  "label": "Search",
+  "taglish": "Hanapin"
+ },
+ "act-filter": {
+  "lucide": "funnel",
+  "group": "action",
+  "label": "Filter",
+  "taglish": "Salain"
+ },
+ "act-more": {
+  "lucide": "ellipsis",
+  "group": "action",
+  "label": "More actions",
+  "taglish": "Iba pa"
+ },
+ "act-close": {
+  "lucide": "x",
+  "group": "action",
+  "label": "Close",
+  "taglish": "Isara"
+ },
+ "act-back": {
+  "lucide": "arrow-left",
+  "group": "action",
+  "label": "Back",
+  "taglish": "Bumalik"
+ },
+ "act-refresh": {
+  "lucide": "refresh-cw",
+  "group": "action",
+  "label": "Sync / refresh",
+  "taglish": "I-refresh"
+ },
+ "act-columns": {
+  "lucide": "columns-3",
+  "group": "action",
+  "label": "Columns",
+  "taglish": "Mga column"
+ },
+ "act-transfer": {
+  "lucide": "arrow-right-left",
+  "group": "action",
+  "label": "Move stock",
+  "taglish": "Ilipat"
+ },
+ "act-undo": {
+  "lucide": "undo-2",
+  "group": "action",
+  "label": "Undo",
+  "taglish": "Ibalik"
+ },
+ "act-view": {
+  "lucide": "eye",
+  "group": "action",
+  "label": "View",
+  "taglish": "Tingnan"
+ },
+ "act-notify": {
+  "lucide": "bell",
+  "group": "action",
+  "label": "Notifications",
+  "taglish": "Abiso"
+ },
+ "act-help": {
+  "lucide": "circle-help",
+  "group": "action",
+  "label": "Help",
+  "taglish": "Tulong"
+ },
+ "act-menu": {
+  "lucide": "menu",
+  "group": "action",
+  "label": "Menu",
+  "taglish": "Menu"
+ },
+ "act-calendar": {
+  "lucide": "calendar",
+  "group": "action",
+  "label": "Pick a date",
+  "taglish": "Petsa"
+ },
+ "st-draft": {
+  "lucide": "pencil-line",
+  "group": "status",
+  "label": "Draft",
+  "taglish": "Draft pa"
+ },
+ "st-pending": {
+  "lucide": "clock",
+  "group": "status",
+  "label": "Waiting / pending",
+  "taglish": "Naghihintay"
+ },
+ "st-approved": {
+  "lucide": "circle-check",
+  "group": "status",
+  "label": "Approved / done",
+  "taglish": "Aprubado"
+ },
+ "st-paid": {
+  "lucide": "hand-coins",
+  "group": "status",
+  "label": "Paid",
+  "taglish": "Bayad na"
+ },
+ "st-partial": {
+  "lucide": "circle-dashed",
+  "group": "status",
+  "label": "Partly paid / partly done",
+  "taglish": "Kulang pa"
+ },
+ "st-overdue": {
+  "lucide": "clock-alert",
+  "group": "status",
+  "label": "Overdue / late",
+  "taglish": "Lampas na"
+ },
+ "st-void": {
+  "lucide": "ban",
+  "group": "status",
+  "label": "Void / cancelled",
+  "taglish": "Kanselado"
+ },
+ "st-synced": {
+  "lucide": "cloud-check",
+  "group": "status",
+  "label": "Synced",
+  "taglish": "Naka-sync"
+ },
+ "st-offline": {
+  "lucide": "cloud-off",
+  "group": "status",
+  "label": "Offline",
+  "taglish": "Walang internet"
+ },
+ "ui-success": {
+  "lucide": "circle-check-big",
+  "group": "feedback",
+  "label": "Success",
+  "taglish": "Tapos na"
+ },
+ "ui-warning": {
+  "lucide": "triangle-alert",
+  "group": "feedback",
+  "label": "Warning",
+  "taglish": "Babala"
+ },
+ "ui-error": {
+  "lucide": "circle-alert",
+  "group": "feedback",
+  "label": "Error",
+  "taglish": "May mali"
+ },
+ "ui-info": {
+  "lucide": "info",
+  "group": "feedback",
+  "label": "Info",
+  "taglish": "Paalala"
+ },
+ "ui-lock": {
+  "lucide": "lock",
+  "group": "feedback",
+  "label": "No access",
+  "taglish": "Walang access"
+ },
+ "ui-loading": {
+  "lucide": "loader-circle",
+  "group": "feedback",
+  "label": "Loading",
+  "taglish": "Naglo-load"
+ },
+ "ui-sample": {
+  "lucide": "sparkles",
+  "group": "feedback",
+  "label": "Sample data",
+  "taglish": "Sample"
+ },
+ "ui-chevron-down": {
+  "lucide": "chevron-down",
+  "group": "ui",
+  "label": "Open list",
+  "taglish": ""
+ },
+ "ui-chevron-left": {
+  "lucide": "chevron-left",
+  "group": "ui",
+  "label": "Previous",
+  "taglish": ""
+ },
+ "ui-chevron-right": {
+  "lucide": "chevron-right",
+  "group": "ui",
+  "label": "Next",
+  "taglish": ""
+ },
+ "ui-arrow-right": {
+  "lucide": "arrow-right",
+  "group": "ui",
+  "label": "Go",
+  "taglish": ""
+ },
+ "ui-document": {
+  "lucide": "file-text",
+  "group": "ui",
+  "label": "Document",
+  "taglish": ""
+ },
+ "ui-boxes": {
+  "lucide": "boxes",
+  "group": "ui",
+  "label": "Many items",
+  "taglish": ""
+ },
+ "ui-inbox": {
+  "lucide": "inbox",
+  "group": "ui",
+  "label": "Empty",
+  "taglish": ""
+ },
+ "ui-up": {
+  "lucide": "trending-up",
+  "group": "ui",
+  "label": "Going up",
+  "taglish": ""
+ },
+ "ui-down": {
+  "lucide": "trending-down",
+  "group": "ui",
+  "label": "Going down",
+  "taglish": ""
+ },
+ "ui-cart-plus": {
+  "lucide": "shopping-cart",
+  "group": "ui",
+  "label": "Order",
+  "taglish": ""
+ },
+ "bi-bar": {
+  "lucide": "chart-no-axes-column",
+  "group": "bi",
+  "label": "Column chart",
+  "taglish": "Bar chart"
+ },
+ "bi-line": {
+  "lucide": "chart-line",
+  "group": "bi",
+  "label": "Trend over time",
+  "taglish": "Takbo"
+ },
+ "bi-pie": {
+  "lucide": "chart-pie",
+  "group": "bi",
+  "label": "Share of total",
+  "taglish": "Hati"
+ },
+ "bi-drill": {
+  "lucide": "list-tree",
+  "group": "bi",
+  "label": "See the documents behind this number",
+  "taglish": "Tingnan ang pinanggalingan"
+ },
+ "bi-saved": {
+  "lucide": "bookmark",
+  "group": "bi",
+  "label": "Saved view",
+  "taglish": "Naka-save na view"
+ },
+ "bi-pin": {
+  "lucide": "pin",
+  "group": "bi",
+  "label": "Pin to home",
+  "taglish": "I-pin"
+ },
+ "bi-compare": {
+  "lucide": "arrow-left-right",
+  "group": "bi",
+  "label": "Compare periods",
+  "taglish": "Ikumpara"
+ },
+ "bi-aging": {
+  "lucide": "hourglass",
+  "group": "bi",
+  "label": "How long unpaid (aging)",
+  "taglish": "Gaano katagal"
+ },
+ "bi-statement": {
+  "lucide": "file-spreadsheet",
+  "group": "bi",
+  "label": "Financial statement",
+  "taglish": "Pahayag pinansyal"
+ },
+ "bi-table": {
+  "lucide": "table",
+  "group": "bi",
+  "label": "Table view",
+  "taglish": "Talaan"
+ },
+ "bi-target": {
+  "lucide": "target",
+  "group": "bi",
+  "label": "Goal / target",
+  "taglish": "Layunin"
+ },
+ "bi-gauge": {
+  "lucide": "gauge",
+  "group": "bi",
+  "label": "Health score",
+  "taglish": "Kalagayan"
+ },
+ "bi-funnel": {
+  "lucide": "chart-bar-decreasing",
+  "group": "bi",
+  "label": "Funnel (stage to stage)",
+  "taglish": "Daloy"
+ },
+ "bi-stale": {
+  "lucide": "history",
+  "group": "bi",
+  "label": "Figures may be old",
+  "taglish": "Luma na ang datos"
+ },
+ "bi-balance": {
+  "lucide": "scale",
+  "group": "bi",
+  "label": "Balanced / in balance",
+  "taglish": "Balanse"
+ },
+ "bi-rotate": {
+  "lucide": "smartphone",
+  "group": "bi",
+  "label": "Turn your phone for the wide view",
+  "taglish": "Iikot ang phone"
+ }
+}

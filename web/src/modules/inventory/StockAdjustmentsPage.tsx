@@ -1,4 +1,7 @@
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createMemo, createSignal, onCleanup, onMount, Show } from "solid-js";
+import { SimpleGate } from "../../ui";
+import { SimpleDocumentList } from "../simple/SimpleDocumentList";
+import { mapStockAdjustments } from "../simple/simpleDocMappers";
 import { A } from "@solidjs/router";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { DateInput } from "../../shared/DateInput";
@@ -207,8 +210,33 @@ export default function StockAdjustmentsPage() {
     invalidate();
   };
 
-  return (
-    <div class="space-y-4">
+  const simpleRows = createMemo(() => mapStockAdjustments(list.data?.rows ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Stock adjustments"
+      why="Fix on-hand counts when physical stock differs from the book."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setDraftQ(v);
+        setPage(1);
+      }}
+      primaryAction={{ label: "New adjustment", onClick: openNew }}
+      onOpen={(row) => {
+        const full = list.data?.rows.find((r) => r.id === row.id);
+        if (full) {
+          setEditRequestId(full.id);
+          setAdjustOpen(true);
+        }
+      }}
+    />
+  );
+
+  const fullView = (
+    <>
       <CollapsibleFilterPanel
         title="Stock adjustments"
         description="Quantity change requests by item and location. Stock updates only after approval. Pending items also appear in Approvals. Default range is the last 90 days — clear the date filters to see all. Press F8 to search."
@@ -437,6 +465,12 @@ export default function StockAdjustmentsPage() {
           </div>
         </div>
       </Show>
+    </>
+  );
+
+  return (
+    <div class="space-y-4">
+      <SimpleGate fallback={fullView}>{simpleView}</SimpleGate>
 
       <InvBookLedgerModal
         open={ledgerRow() != null}

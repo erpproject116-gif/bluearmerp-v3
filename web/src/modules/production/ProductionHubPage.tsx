@@ -5,6 +5,8 @@ import { floorStatusLabel } from "./mfgRules";
 import { PageCoachMark } from "../../shared/PageCoachMark";
 import { newAssemblyOrderHref, newCuttingOrderHref, newRecipeOrderHref } from "./mfgProductionMode";
 import { InstallAppBanner } from "../../shell/InstallAppBanner";
+import { SimpleGate } from "../../ui";
+import { MakeHubSimple } from "../simple/Set2SimpleViews";
 
 type DashboardKPI = {
   total_production_today: number;
@@ -112,7 +114,7 @@ export function ProductionHubPage() {
     return pending ?? loadDashboard();
   });
 
-  return (
+  const full = (
     <div class="space-y-5">
       <InstallAppBanner />
       <PageCoachMark
@@ -295,6 +297,12 @@ export function ProductionHubPage() {
         </div>
       </div>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={full}>
+      <MakeHubSimple />
+    </SimpleGate>
   );
 }
 

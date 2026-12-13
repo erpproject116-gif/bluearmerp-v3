@@ -14,6 +14,8 @@ import {
   useTenantUserList,
   type TenantUserRow,
 } from "../../../shared/useUserManagement";
+import { SimpleGate } from "../../../ui";
+import { UsersRolesSimple } from "../../simple/Set2SimpleViews";
 import {
   fetchUserDataScopes,
   saveUserDataScopes,
@@ -616,7 +618,7 @@ export default function UsersPage() {
       .sort(([a], [b]) => a.localeCompare(b));
   };
 
-  return (
+  const usersGrid = (
     <div class="space-y-3">
       <p class="text-sm text-text-secondary">
         Invite people and set their <strong>Access</strong> (job + branches + home) in one place. The company owner
@@ -768,6 +770,14 @@ export default function UsersPage() {
         ]}
         onRefresh={() => invalidate.users()}
       />
+    </div>
+  );
+
+  return (
+    <>
+      <SimpleGate fallback={usersGrid}>
+        <UsersRolesSimple />
+      </SimpleGate>
 
       <Show when={menuOpenId() != null && menuPos() && menuRow()}>
         <Portal>
@@ -1250,6 +1260,6 @@ export default function UsersPage() {
           </div>
         </Show>
       </EntityModal>
-    </div>
+    </>
   );
 }

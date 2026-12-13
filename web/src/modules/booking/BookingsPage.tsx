@@ -7,6 +7,8 @@ import { Modal } from "../../shared/Modal";
 import { useToast } from "../../shared/toast";
 import { useListState } from "../../shared/useListState";
 import { LookupCombo } from "../../shared/LookupCombo";
+import { SimpleGate } from "../../ui";
+import { GenericListSimple, ServiceHubSimple } from "../simple/Set2SimpleViews";
 
 export type Booking = {
   id: number;
@@ -133,7 +135,7 @@ export default function BookingsPage() {
     invalidate();
   };
 
-  return (
+  const full = (
     <div class="space-y-4">
       <div>
         <h1 class="text-2xl font-semibold text-text-primary">Booking</h1>
@@ -243,6 +245,32 @@ export default function BookingsPage() {
         }}
       />
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={full}>
+      <Show
+        when={setupTab() === "bookings"}
+        fallback={<ServiceHubSimple />}
+      >
+        <GenericListSimple
+          title="Bookings"
+          why="Schedule people, rooms, or services for customers."
+          addLabel="New booking"
+          onAdd={openNew}
+          columns={[
+            { key: "booking_no", header: "Booking #" },
+            { key: "starts_at", header: "Starts" },
+            { key: "title", header: "Title" },
+            { key: "partner_name", header: "Customer" },
+            { key: "status", header: "Status" },
+          ]}
+          rows={(list.data?.rows ?? []) as unknown as Record<string, unknown>[]}
+          loading={list.isFetching}
+          rowKey={(r) => String(r.id)}
+        />
+      </Show>
+    </SimpleGate>
   );
 }
 

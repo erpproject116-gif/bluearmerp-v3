@@ -17,6 +17,8 @@ import { exportPayrollRegisterCsv } from "../../shared/hrCsvImport";
 import { apiFetch } from "../../shared/api";
 import { useToast } from "../../shared/toast";
 import { HrLayout } from "./HrLayout";
+import { SimpleGate } from "../../ui";
+import { GuidedStub } from "../simple/Set2SimpleViews";
 import { useManpowerMode } from "./manpowerMode";
 import { HrBadge, HrEmpty, HrNotice, HrPageHead, HrSteps, HrTcard, HrWizardNav, type HrBadgeTone } from "./HrUi";
 import type { Cutoff } from "./attendanceShared";
@@ -195,8 +197,8 @@ export default function PayrollRunsPage() {
     invalidate();
   };
 
-  return (
-    <HrLayout>
+  const full = (
+    <>
       <HrPageHead
         title="Payroll runs"
         subtitle="Compute, review and post payroll per cut-off."
@@ -651,6 +653,24 @@ export default function PayrollRunsPage() {
       </Show>
 
       <ClientPayrollReport periods={periods.data ?? []} />
+    </>
+  );
+
+  return (
+    <HrLayout>
+      <SimpleGate fallback={full}>
+        <GuidedStub
+          title="Pay employees"
+          why="Pull time, compute pay, review, then post and lock the run."
+          steps={PAY_STEPS}
+          next="Start or open a payroll run"
+          onPrimary={() => {
+            setWizStep(0);
+            setApproved(false);
+            setRunOpen(true);
+          }}
+        />
+      </SimpleGate>
     </HrLayout>
   );
 }

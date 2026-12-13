@@ -7,6 +7,8 @@ import { formatAmount } from "../../shared/money";
 import { useToast } from "../../shared/toast";
 import { HrBadge, HrPageHead, type HrBadgeTone } from "./HrUi";
 import { HrLayout } from "./HrLayout";
+import { SimpleGate } from "../../ui";
+import { HrHubSimple } from "../simple/Set2SimpleViews";
 import { useManpowerMode } from "./manpowerMode";
 
 type Site = {
@@ -646,6 +648,9 @@ export default function HrOverviewPage() {
 
   return (
     <HrLayout>
+      <SimpleGate
+        fallback={
+          <>
       <div classList={{ "hr-dash-loading": overview.isPending }}>
         <HrPageHead
           crumb={<>HR &amp; Payroll › Overview › HR Overview</>}
@@ -1489,6 +1494,11 @@ export default function HrOverviewPage() {
           </div>
         </div>
       </Show>
+          </>
+        }
+      >
+        <HrHubSimple />
+      </SimpleGate>
     </HrLayout>
   );
 }

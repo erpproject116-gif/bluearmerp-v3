@@ -1,5 +1,8 @@
 import { A, useNavigate, useSearchParams } from "@solidjs/router";
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapPurchaseOrders } from "../../simple/simpleDocMappers";
 import { hasDocSeed } from "../../../shared/docSeed";
 import { apiFetch } from "../../../shared/api";
 import { LookupCombo, type LookupOption } from "../../../shared/LookupCombo";
@@ -387,8 +390,41 @@ export default function PurchaseOrderListPage() {
     setPoModalOpen(true);
   };
 
+  const simpleRows = createMemo(() => mapPurchaseOrders(list.data?.rows ?? []));
+
+  const simpleView = (
+    <SimpleDocumentList
+      title="Orders to suppliers"
+      why="Send orders, track deliveries, and match supplier bills."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      searchPlaceholder="Search PO no. or supplier"
+      primaryAction={{
+        label: "New order to supplier",
+        onClick: () => {
+          setEditingPoId(null);
+          setViewingDeleted(false);
+          setPoModalOpen(true);
+        },
+      }}
+      onOpen={(row) => {
+        const full = list.data?.rows.find((r) => r.id === row.id);
+        if (full) void openPo(full);
+      }}
+    />
+  );
+
   return (
     <PurchaseRequestLayout>
+      <SimpleGate
+        fallback={
+          <>
       <InlineTip tipId="po-list-receive-tip" class="mb-3 rounded-lg border border-brand-100 bg-brand-50/60 px-3 py-2 text-xs text-slate-700">
         <p class="font-medium text-slate-800">Buy path: Purchase Order → Purchase Receive → Payment Made</p>
         <p class="mt-1">
@@ -642,6 +678,11 @@ export default function PurchaseOrderListPage() {
         }
         onRefresh={invalidate}
       />
+          </>
+        }
+      >
+        {simpleView}
+      </SimpleGate>
 
       <CreateFromPrModal
         open={fromPrOpen()}

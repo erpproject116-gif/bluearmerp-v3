@@ -23,6 +23,8 @@ import { DRAFT_ENTITY, HR_ENTITY, HR_SETTINGS_HREF } from "../../shared/entityTy
 import { useMasterLifecycle } from "../../shared/masterLifecycle";
 import { HrBadge, HrPageHead, type HrBadgeTone } from "./HrUi";
 import { HrLayout } from "./HrLayout";
+import { SimpleGate } from "../../ui";
+import { EmployeesListSimple } from "../simple/Set2SimpleViews";
 import { EmployeeExtrasPanel } from "./EmployeeExtrasPanel";
 import { EmployeeAssignmentPanel } from "./EmployeeAssignmentPanel";
 import { DemoFillButton } from "./DemoFillButton";
@@ -927,6 +929,8 @@ export default function HrEmployeesPage() {
         }
       />
 
+      <SimpleGate
+        fallback={
       <div class="hr-tcard-grid">
         <SpreadsheetGrid
           columns={[
@@ -1068,6 +1072,10 @@ export default function HrEmployeesPage() {
           </button>
         </div>
       </div>
+        }
+      >
+        <EmployeesListSimple onAdd={openNew} onOpen={openEdit} />
+      </SimpleGate>
       <lifecycle.BulkDialog />
       <EntityModal
         open={modalOpen()}

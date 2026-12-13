@@ -3,6 +3,8 @@ import { apiFetch } from "../../shared/api";
 import { Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { useToast } from "../../shared/toast";
 import { HrLayout } from "./HrLayout";
+import { SimpleGate } from "../../ui";
+import { GenericListSimple } from "../simple/Set2SimpleViews";
 import { HrBadge, HrEmpty, HrPageHead, HrTcard, type HrBadgeTone } from "./HrUi";
 
 type RequestRow = {
@@ -175,8 +177,8 @@ export default function RequestsPage() {
     void refetchPending();
   };
 
-  return (
-    <HrLayout>
+  const full = (
+    <>
       <HrPageHead
         title="Requests"
         subtitle="Employee requests from self-service: loans, salary advances, pay questions, certificates, resignations."
@@ -487,6 +489,37 @@ export default function RequestsPage() {
           </div>
         )}
       </Show>
+    </>
+  );
+
+  return (
+    <HrLayout>
+      <SimpleGate fallback={full}>
+        <GenericListSimple
+          title="Loans and requests"
+          why="Approve loans, advances, certificates and other worker requests."
+          addLabel="Open next pending"
+          onAdd={() => {
+            const pending = (pendingAll() ?? []).find((r) => r.status === "pending");
+            if (pending) openApprove(pending);
+            else toast.warning("No pending requests right now.");
+          }}
+          columns={[
+            { key: "employee_name", header: "Employee" },
+            { key: "kind_label", header: "Type" },
+            { key: "status_label", header: "Status" },
+            { key: "submitted", header: "Submitted" },
+          ]}
+          rows={rows().map((r) => ({
+            ...r,
+            kind_label: kindLabel(r.kind),
+            status_label: statusLabel(r.status),
+            submitted: formatSubmitted(r.created_at),
+          }))}
+          loading={requests.loading}
+          rowKey={(r) => String(r.id)}
+        />
+      </SimpleGate>
     </HrLayout>
   );
 }

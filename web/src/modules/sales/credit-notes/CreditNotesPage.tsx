@@ -1,6 +1,9 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { A } from "@solidjs/router";
-import { createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapVendorCredits } from "../../simple/simpleDocMappers";
 import { apiFetch } from "../../../shared/api";
 import { handleSaveResult } from "../../../shared/handleSaveResult";
 import { formatPeso } from "../../../shared/money";
@@ -203,8 +206,31 @@ export default function CreditNotesPage() {
     invalidate();
   };
 
-  return (
-    <div class="space-y-4 p-4 md:p-6">
+  const simpleRows = createMemo(() =>
+    mapVendorCredits(
+      (list.data ?? []).map((c) => ({
+        id: c.id,
+        credit_no: c.credit_no,
+        vendor_name: c.customer_name,
+        amount_total: c.amount_total,
+        status: c.status,
+      })),
+    ),
+  );
+  const simpleView = (
+    <SimpleDocumentList
+      title="Credit notes"
+      why="Customer balances you can apply to future invoices."
+      rows={simpleRows()}
+      loading={list.isLoading}
+      primaryAction={{ label: "New credit note", onClick: () => setCreateOpen(true) }}
+      q=""
+      onSearch={() => {}}
+    />
+  );
+
+  const fullList = (
+    <>
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="text-xl font-semibold text-text-primary">Credit Notes</h1>
@@ -319,6 +345,12 @@ export default function CreditNotesPage() {
           </tbody>
         </table>
       </Show>
+    </>
+  );
+
+  return (
+    <div class="space-y-4 p-4 md:p-6">
+      <SimpleGate fallback={fullList}>{simpleView}</SimpleGate>
 
       <Show when={createOpen()}>
         <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">

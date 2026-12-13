@@ -1,4 +1,7 @@
-import { createSignal, onMount, Show, onCleanup } from "solid-js";
+import { createMemo, createSignal, onMount, Show, onCleanup } from "solid-js";
+import { SimpleGate } from "../../ui";
+import { SimpleDocumentList } from "../simple/SimpleDocumentList";
+import { mapItems } from "../simple/simpleDocMappers";
 import { apiFetch } from "../../shared/api";
 import { formatAmount } from "../../shared/money";
 import { PRICE_LEVEL_KEYS, SAFETY_DOC_TYPES } from "../../shared/itemMasterConstants";
@@ -472,8 +475,35 @@ export default function ItemsPage() {
     return { id: pick.id, label: `${pick.item_code} — ${pick.item_name}` };
   };
 
+  const simpleRows = createMemo(() => mapItems(list.data?.rows ?? []));
+
+  const simpleView = (
+    <SimpleDocumentList
+      title="Items"
+      why="Products you sell, buy, or keep on the shelf."
+      rows={simpleRows()}
+      loading={list.isFetching}
+      total={list.data?.total}
+      q={q()}
+      onSearch={(v) => {
+        setQ(v);
+        setPage(1);
+      }}
+      searchPlaceholder="Search code or name"
+      amountHeader="Sales price"
+      primaryAction={{ label: "Add item", onClick: () => void openNew() }}
+      onOpen={(row) => {
+        const full = list.data?.rows.find((r) => r.id === row.id);
+        if (full) openEdit(full);
+      }}
+    />
+  );
+
   return (
     <div class="space-y-4">
+      <SimpleGate
+        fallback={
+          <>
       <CollapsibleFilterPanel
         title="Items"
         description="Search by code or name, filter by status, then Search (F8). Use Advanced (F3) for category, type, and tracking filters."
@@ -727,6 +757,11 @@ export default function ItemsPage() {
           </>
         }
       />
+          </>
+        }
+      >
+        {simpleView}
+      </SimpleGate>
       <lifecycle.BulkDialog />
       <BulkItemEditModal
         open={bulkEditOpen()}

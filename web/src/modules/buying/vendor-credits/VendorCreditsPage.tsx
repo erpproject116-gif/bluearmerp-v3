@@ -1,6 +1,9 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { A } from "@solidjs/router";
-import { createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
+import { SimpleDocumentList } from "../../simple/SimpleDocumentList";
+import { mapVendorCredits } from "../../simple/simpleDocMappers";
 import { apiFetch } from "../../../shared/api";
 import { CustomFieldsSection, collectCustomFieldErrors } from "../../../shared/CustomFieldsSection";
 import { handleSaveResult } from "../../../shared/handleSaveResult";
@@ -187,8 +190,21 @@ export default function VendorCreditsPage() {
     invalidate();
   };
 
-  return (
-    <div class="space-y-4 p-4 md:p-6">
+  const simpleRows = createMemo(() => mapVendorCredits(list.data ?? []));
+  const simpleView = (
+    <SimpleDocumentList
+      title="Vendor credits"
+      why="Money back from suppliers — apply to bills or refund."
+      rows={simpleRows()}
+      loading={list.isLoading}
+      primaryAction={{ label: "New vendor credit", onClick: () => setCreateOpen(true) }}
+      q=""
+      onSearch={() => {}}
+    />
+  );
+
+  const fullList = (
+    <>
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="text-xl font-semibold text-text-primary">Vendor Credits</h1>
@@ -295,6 +311,12 @@ export default function VendorCreditsPage() {
           </tbody>
         </table>
       </Show>
+    </>
+  );
+
+  return (
+    <div class="space-y-4 p-4 md:p-6">
+      <SimpleGate fallback={fullList}>{simpleView}</SimpleGate>
 
       <Show when={createOpen()}>
         <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">

@@ -1,9 +1,8 @@
 import DocAreaOverviewPage from "../../shared/DocAreaOverviewPage";
+import { SimpleGate } from "../../ui";
+import { DocAreaOverviewSimple } from "../simple/DocAreaOverviewSimple";
 
-export default function QuotationOverviewPage() {
-  return (
-    <DocAreaOverviewPage
-      config={{
+const config = {
         title: "Quotation",
         description: "Price and send quotes — then convert open quotes into sales orders.",
         actions: [
@@ -31,7 +30,15 @@ export default function QuotationOverviewPage() {
           { label: "New sales order", href: "/app/sales-order/sales-orders/new" },
           { label: "Sales overview", href: "/app/sales" },
         ],
-      }}
+};
+
+export default function QuotationOverviewPage() {
+  return (
+    <SimpleGate
+      fallback={<DocAreaOverviewPage config={config} />}
+      children={
+        <DocAreaOverviewSimple title={config.title} description={config.description} actions={config.actions} />
+      }
     />
   );
 }

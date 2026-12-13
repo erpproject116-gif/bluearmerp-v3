@@ -7,6 +7,8 @@ import { ActivityHistoryLink } from "../../../shared/ActivityHistoryLink";
 import { useListState } from "../../../shared/useListState";
 import { useToast } from "../../../shared/toast";
 import { AfterSalesLayout } from "./AfterSalesLayout";
+import { SimpleGate } from "../../../ui";
+import { ServiceHubSimple } from "../../simple/Set2SimpleViews";
 
 export type RepairRegistrationRow = {
   id: number;
@@ -78,9 +80,8 @@ export default function RegisterRepairListPage() {
     invalidate();
   };
 
-  return (
-    <AfterSalesLayout>
-      <SpreadsheetGrid
+  const full = (
+    <SpreadsheetGrid
         columns={[
           { key: "date_no_display", header: "Date-no", clickable: true },
           { key: "registration_no", header: "Registration No.", clickable: true },
@@ -147,6 +148,13 @@ export default function RegisterRepairListPage() {
         ]}
         onRefresh={invalidate}
       />
+  );
+
+  return (
+    <AfterSalesLayout>
+      <SimpleGate fallback={full}>
+        <ServiceHubSimple />
+      </SimpleGate>
     </AfterSalesLayout>
   );
 }

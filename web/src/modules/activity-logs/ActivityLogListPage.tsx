@@ -5,6 +5,8 @@ import { entityRecordHref } from "../../shared/entityRoutes";
 import { useListState } from "../../shared/useListState";
 import { useActivityLogList } from "../../shared/useActivityLogList";
 import { ActivityLogFilterPanel, ActivityLogLayout } from "./ActivityLogLayout";
+import { SimpleGate } from "../../ui";
+import { GenericListSimple } from "../simple/Set2SimpleViews";
 
 function formatTimestamp(iso: string): string {
   try {
@@ -101,9 +103,8 @@ export default function ActivityLogListPage() {
     setPage(1);
   };
 
-  return (
-    <ActivityLogLayout>
-      <div class="flex min-h-0 flex-1 flex-col gap-4 p-5">
+  const full = (
+    <div class="flex min-h-0 flex-1 flex-col gap-4 p-5">
         <ActivityLogFilterPanel
           draftFilters={draftFilters}
           setDraftFilters={setDraftFilters}
@@ -213,6 +214,28 @@ export default function ActivityLogListPage() {
           }}
         </Show>
       </div>
+  );
+
+  return (
+    <ActivityLogLayout>
+      <SimpleGate fallback={full}>
+        <GenericListSimple
+          title="Activity log"
+          why="See who changed records and when."
+          addLabel="Filter in full view"
+          columns={[
+            { key: "when", header: "When" },
+            { key: "actor_name", header: "Who" },
+            { key: "summary", header: "What happened" },
+          ]}
+          rows={(list.data?.rows ?? []).map((r) => ({
+            ...r,
+            when: formatTimestamp(r.created_at),
+          }))}
+          loading={list.isFetching}
+          rowKey={(r) => String(r.id)}
+        />
+      </SimpleGate>
     </ActivityLogLayout>
   );
 }

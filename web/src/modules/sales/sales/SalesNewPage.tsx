@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import { SimpleGate } from "../../../ui";
 import { SalesListPageInner } from "./SalesListPage";
 import type { SalesTemplateCode } from "./SalesLineGrid";
 import { GoodsReceiptIShell } from "./GoodsReceiptIShell";
@@ -22,7 +23,7 @@ export default function SalesNewPage() {
   const [workspace, setWorkspace] = createSignal<WorkspaceTab>("sales_invoice_i");
   const [templateCode, setTemplateCode] = createSignal<SalesTemplateCode>("default");
 
-  return (
+  const body = (
     <div>
       <div class="mb-3 flex flex-wrap gap-2 border-b border-stroke pb-3">
         {WORKSPACE_TABS.map((tab) => (
@@ -67,5 +68,11 @@ export default function SalesNewPage() {
         <ShippingOrdersPageInner openNewOnMount embed />
       </Show>
     </div>
+  );
+
+  return (
+    <SimpleGate fallback={body}>
+      <SalesListPageInner openNewOnMount templateCode={templateCode()} />
+    </SimpleGate>
   );
 }

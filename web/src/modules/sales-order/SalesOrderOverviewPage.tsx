@@ -1,9 +1,8 @@
 import DocAreaOverviewPage from "../../shared/DocAreaOverviewPage";
+import { SimpleGate } from "../../ui";
+import { DocAreaOverviewSimple } from "../simple/DocAreaOverviewSimple";
 
-export default function SalesOrderOverviewPage() {
-  return (
-    <DocAreaOverviewPage
-      config={{
+const config = {
         title: "Sales Order",
         description: "Confirm demand, reserve stock, and track fulfillment before billing.",
         actions: [
@@ -31,7 +30,15 @@ export default function SalesOrderOverviewPage() {
           { label: "SO analysis", href: "/app/sales-order/reports/so-analysis" },
           { label: "New Sales", href: "/app/sales/sales/new" },
         ],
-      }}
+};
+
+export default function SalesOrderOverviewPage() {
+  return (
+    <SimpleGate
+      fallback={<DocAreaOverviewPage config={config} />}
+      children={
+        <DocAreaOverviewSimple title={config.title} description={config.description} actions={config.actions} />
+      }
     />
   );
 }

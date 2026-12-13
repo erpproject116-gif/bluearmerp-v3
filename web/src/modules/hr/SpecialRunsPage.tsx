@@ -5,6 +5,8 @@ import { LookupCombo } from "../../shared/LookupCombo";
 import { Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { useToast } from "../../shared/toast";
 import { HrLayout } from "./HrLayout";
+import { SimpleGate } from "../../ui";
+import { GuidedStub } from "../simple/Set2SimpleViews";
 import { HrPageHead, HrTcard } from "./HrUi";
 import { formatAmount, formatPeso } from "../../shared/money";
 
@@ -90,8 +92,8 @@ export default function SpecialRunsPage() {
     setFinalPreview(res.data ?? null);
   };
 
-  return (
-    <HrLayout>
+  const full = (
+    <>
       <HrPageHead title="Special runs" subtitle="13th month and final pay. Preview before posting." />
 
       <div class="grid gap-4 lg:grid-cols-2">
@@ -235,6 +237,20 @@ export default function SpecialRunsPage() {
           </div>
         </div>
       </Show>
+    </>
+  );
+
+  return (
+    <HrLayout>
+      <SimpleGate fallback={full}>
+        <GuidedStub
+          title="13th month and final pay"
+          why="Run special payroll outside the regular period — preview totals before you post."
+          steps={["Pick run type", "Preview amounts", "Review employees", "Post payslips"]}
+          next="Open 13th month or final pay"
+          onPrimary={() => setThirteenthOpen(true)}
+        />
+      </SimpleGate>
     </HrLayout>
   );
 }

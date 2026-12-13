@@ -15,6 +15,8 @@ import { useToast } from "../../shared/toast";
 import { useDocumentDraft } from "../../shared/useDocumentDraft";
 import { DRAFT_ENTITY } from "../../shared/entityTypes";
 import { CrmLayout } from "./CrmLayout";
+import { SimpleGate } from "../../ui";
+import { CrmLeadsBoardSimple } from "./simple/CrmLeadsBoardSimple";
 
 const STATUS_OPTIONS: LeadStatus[] = ["new", "contacted", "qualified", "lost", "converted"];
 
@@ -136,8 +138,8 @@ export default function LeadsPage() {
     navigate(target);
   };
 
-  return (
-    <CrmLayout>
+  const fullView = (
+    <>
       <div class="mb-3 flex flex-wrap items-center gap-3">
         <label class="flex items-center gap-2 text-sm text-text-secondary">
           Status
@@ -203,6 +205,16 @@ export default function LeadsPage() {
         onSearchChange={setQ}
         searchPlaceholder="Search leads…"
       />
+    </>
+  );
+
+  return (
+    <CrmLayout>
+      <SimpleGate
+        fallback={fullView}
+      >
+        <CrmLeadsBoardSimple onAddLead={openNew} onOpenLead={openEdit} />
+      </SimpleGate>
 
       <EntityModal
         open={modalOpen()}
