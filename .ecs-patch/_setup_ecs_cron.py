@@ -26,7 +26,7 @@ systemctl enable crond 2>/dev/null || systemctl enable cron 2>/dev/null || true
 systemctl start crond 2>/dev/null || systemctl start cron 2>/dev/null || true
 mkdir -p /etc/bluearm
 docker inspect bluearm-api --format '{{range .Config.Env}}{{println .}}{{end}}' > /tmp/bluearm-api.env
-grep -E '^(CHANGE_ALERT_JOB_SECRET|CRM_JOB_SECRET|PLATFORM_JOB_SECRET)=' /tmp/bluearm-api.env > /etc/bluearm/cron.env || true
+grep -E '^(CHANGE_ALERT_JOB_SECRET|CRM_JOB_SECRET|PLATFORM_JOB_SECRET|DEMO_JOB_SECRET)=' /tmp/bluearm-api.env > /etc/bluearm/cron.env || true
 chmod 700 /etc/bluearm
 chmod 600 /etc/bluearm/cron.env
 cat > /usr/local/bin/bluearm-cron-post << 'EOS'
@@ -52,12 +52,15 @@ chmod 755 /usr/local/bin/bluearm-cron-post
   echo '10 10 * * 5 /usr/local/bin/bluearm-cron-post /api/v1/platform/jobs/weekly-bi-digest X-Change-Alert-Job-Secret CHANGE_ALERT_JOB_SECRET >> /var/log/bluearm-cron.log 2>&1 # bluearm-cron'
   echo '0 1 1 * * /usr/local/bin/bluearm-cron-post /api/v1/platform/jobs/monthly-bi-digest X-Change-Alert-Job-Secret CHANGE_ALERT_JOB_SECRET >> /var/log/bluearm-cron.log 2>&1 # bluearm-cron'
   echo '30 10 * * * /usr/local/bin/bluearm-cron-post /api/v1/crm/jobs/evaluate-alerts X-CRM-Job-Secret CRM_JOB_SECRET >> /var/log/bluearm-cron.log 2>&1 # bluearm-cron'
+  echo '*/15 * * * * /usr/local/bin/bluearm-cron-post /api/v1/demo/jobs/pool-refill X-Demo-Job-Secret DEMO_JOB_SECRET >> /var/log/bluearm-cron.log 2>&1 # bluearm-cron'
+  echo '5 * * * * /usr/local/bin/bluearm-cron-post /api/v1/demo/jobs/cleanup X-Demo-Job-Secret DEMO_JOB_SECRET >> /var/log/bluearm-cron.log 2>&1 # bluearm-cron'
   echo '# bluearm-cron END'
 ) | crontab -
 touch /var/log/bluearm-cron.log
 chmod 644 /var/log/bluearm-cron.log
 /usr/local/bin/bluearm-cron-post /api/v1/crm/jobs/evaluate-alerts X-CRM-Job-Secret CRM_JOB_SECRET || echo CRM_SMOKE_FAILED
 /usr/local/bin/bluearm-cron-post /api/v1/platform/jobs/change-alert-digest X-Change-Alert-Job-Secret CHANGE_ALERT_JOB_SECRET || echo DIGEST_SMOKE_FAILED
+/usr/local/bin/bluearm-cron-post /api/v1/demo/jobs/pool-refill X-Demo-Job-Secret DEMO_JOB_SECRET || echo POOL_REFILL_SMOKE_FAILED
 echo CRON_LIST_START
 crontab -l | grep bluearm-cron || true
 echo CRON_LIST_END

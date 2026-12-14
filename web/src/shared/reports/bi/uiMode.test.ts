@@ -177,4 +177,25 @@ describe("uiMode", () => {
     expect(saved.ok).toBe(false);
     expect(simpleReportsEnabled()).toBe(true);
   });
+
+  it("does not re-GET when bindUiMode is called again for the same user (demo me polling)", async () => {
+    bindUiMode(4, 17);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      success: true,
+      data: { simple_view_enabled: true, simple_reports_enabled: true },
+    });
+    const saved = await setSimpleViewEnabled(true);
+    expect(saved.ok).toBe(true);
+    expect(simpleViewEnabled()).toBe(true);
+    const callsAfterSave = fetchMock.mock.calls.length;
+    // Simulate DemoReadyCard /auth/me refresh remounting SimpleGate.
+    bindUiMode(4, 17);
+    bindUiMode(4, 17);
+    await Promise.resolve();
+    expect(fetchMock.mock.calls.length).toBe(callsAfterSave);
+    expect(simpleViewEnabled()).toBe(true);
+  });
 });

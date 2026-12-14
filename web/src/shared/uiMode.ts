@@ -90,21 +90,26 @@ export function clearUiModeSignal() {
  * First paint uses this browser's cache. Then GET replaces it. Server wins.
  * View: offline with no cache stays OFF.
  * Reports: offline with no cache stays ON.
+ *
+ * Same tenant+user: do not re-GET. Demo seed polling refreshes /auth/me every few
+ * seconds; remounting SimpleGate would otherwise race a just-saved toggle and
+ * snap Simple back OFF.
  */
 export function bindUiMode(tenantId: number, userId: number) {
   installUiModeSessionWatch();
   const viewKey = uiModeStorageKey(tenantId, userId);
   const reportsKey = uiModeReportsStorageKey(tenantId, userId);
-  if (boundViewKey !== viewKey || boundReportsKey !== reportsKey) {
-    boundViewKey = viewKey;
-    boundReportsKey = reportsKey;
-    const cachedView = readViewCache(viewKey);
-    const cachedReports = readReportsCache(reportsKey);
-    serverView = cachedView;
-    serverReports = cachedReports;
-    setViewEnabled(cachedView);
-    setReportsEnabled(cachedReports);
+  if (boundViewKey === viewKey && boundReportsKey === reportsKey) {
+    return;
   }
+  boundViewKey = viewKey;
+  boundReportsKey = reportsKey;
+  const cachedView = readViewCache(viewKey);
+  const cachedReports = readReportsCache(reportsKey);
+  serverView = cachedView;
+  serverReports = cachedReports;
+  setViewEnabled(cachedView);
+  setReportsEnabled(cachedReports);
   void refreshFromServer();
 }
 

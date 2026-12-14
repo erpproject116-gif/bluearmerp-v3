@@ -218,10 +218,10 @@ export const DEMO_PERSONAS: DemoPersona[] = [
       sharedDoc,
     ],
     floorNav: [
+      { id: "home", label: "Home", href: dash },
       { id: "sell", label: "Sell", href: DEMO_CANONICAL_ROUTES.pos },
       { id: "stock", label: "Stock", href: DEMO_CANONICAL_ROUTES.findStock },
       { id: "items", label: "Items", href: DEMO_CANONICAL_ROUTES.items },
-      { id: "help", label: "Help", href: sharedDoc },
     ],
     tourSteps: [
       {

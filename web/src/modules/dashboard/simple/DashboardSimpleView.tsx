@@ -308,13 +308,13 @@ export function DashboardOwnerSimpleView(props: { onCustomize: () => void }) {
       </Show>
 
       <div style={{ "margin-top": "16px" }}>
-        <SimpleViewMasterSwitch />
+        <SimpleViewMasterSwitch bare />
       </div>
     </div>
   );
 }
 
-export function DashboardCashierSimpleView() {
+export function DashboardCashierSimpleView(props: { onCustomize: () => void }) {
   const auth = useAuth();
   const session = usePosCurrentSession();
   const [report] = createResource(session.data, async (s) => fetchSessionReport(s.id));
@@ -352,6 +352,11 @@ export function DashboardCashierSimpleView() {
               </>
             )}
           </Show>
+        }
+        acts={
+          <Button variant="secondary" size="sm" onClick={props.onCustomize}>
+            Customize
+          </Button>
         }
       />
 
@@ -396,7 +401,9 @@ export function DashboardCashierSimpleView() {
         </div>
       </div>
 
-      <SimpleViewMasterSwitch />
+      <div style={{ "margin-top": "16px" }}>
+        <SimpleViewMasterSwitch bare />
+      </div>
     </div>
   );
 }

@@ -34,7 +34,7 @@ export default function GuestDemoPreparingPage() {
       return;
     }
     try {
-      setDetail("Preparing your sample store…");
+      setDetail("Preparing your sample store… This can take up to a minute the first time.");
       let token = "";
       if (status.turnstile_required) {
         token = await runInvisibleTurnstile(turnstileSiteKey);
@@ -42,6 +42,7 @@ export default function GuestDemoPreparingPage() {
       const data = await claimGuestPracticeStore(token);
       if (data.pool_empty) {
         setError(data.message ?? "All practice stores are busy. Try again in a minute, or use your email.");
+        setDetail(null);
         return;
       }
       if (data.session) {
