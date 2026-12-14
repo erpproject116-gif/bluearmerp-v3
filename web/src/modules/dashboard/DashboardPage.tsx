@@ -23,6 +23,8 @@ import { HOME_ONBOARDING_HREF, resolveHomeTab } from "./homeTabs";
 import { useHomeLayout, useSaveHomeLayout } from "./useHomeLayout";
 import { InstallAppBanner } from "../../shell/InstallAppBanner";
 import { DemoReadyCard } from "../../shared/DemoReadyCard";
+import { isDemoTourWorkspace } from "../demo/demoWorkspace";
+import { SimpleViewMasterSwitch } from "./SimpleViewMasterSwitch";
 import PosRegisterSetupPanel, { canSeePosRegisterSetup } from "../pos/PosRegisterSetupPanel";
 
 /** Home: Dashboard · Onboarding · Recent updates (product releases). */
@@ -119,6 +121,16 @@ export default function DashboardPage() {
         </Show>
       </div>
 
+      <Show when={isDemoTourWorkspace(auth.me) && homeTab() === "dashboard"}>
+        <div class="mb-5 rounded-lg border border-stroke bg-white px-4 py-3">
+          <p class="text-sm font-medium text-text-primary">Screen layout</p>
+          <p class="mt-0.5 text-xs text-text-secondary">
+            Turn on Simple view to try the plainer screens in this practice store.
+          </p>
+          <SimpleViewMasterSwitch bare />
+        </div>
+      </Show>
+
       <Show when={showSetupNudge()}>
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50/60 px-4 py-2.5 text-sm">
           <p class="text-text-primary">
@@ -181,7 +193,7 @@ export default function DashboardPage() {
         <SimpleGate fallback={fullHome()}>
           <Show when={homeTab() === "dashboard"}>
             <Show when={isCashierHome()} fallback={<DashboardOwnerSimpleView onCustomize={openCustomize} />}>
-              <DashboardCashierSimpleView />
+              <DashboardCashierSimpleView onCustomize={openCustomize} />
             </Show>
           </Show>
           <Show when={homeTab() === "onboarding"}>

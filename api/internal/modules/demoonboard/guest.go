@@ -116,7 +116,29 @@ func (s *service) postGuest(w http.ResponseWriter, r *http.Request) {
 	}
 
 	claimed, err := s.claimReadyGuestTenant(ctx, anchor, authUserID, email, fullName)
+	if errors.Is(err, errGuestPoolEmpty) {
+		// Cron refill may be down, or Manila midnight wiped yesterday's ready rows.
+		// Warm one store now so "Try it now" still works (rate limits still apply).
+		logGuestMetric("pool_empty_warming", map[string]any{"ip": ip})
+		if warmErr := s.warmOneGuestPoolTenant(ctx, s.cfg.GuestPoolIndustry, anchor); warmErr != nil {
+			logGuestMetric("pool_empty_warm_failed", map[string]any{"ip": ip, "err": warmErr.Error()})
+			logGuestMetric("pool_empty", map[string]any{"ip": ip})
+			if s.cfg.GuestSessionMode == "server" {
+				_ = supabaseadmin.DeleteAuthUser(ctx, authUserID)
+			}
+			response.OK(w, map[string]any{
+				"pool_empty": true,
+				"message":    "All practice stores are busy. Try again in a minute, or use your email.",
+				"fallback":   "/demo",
+			}, "Pool empty.")
+			return
+		}
+		claimed, err = s.claimReadyGuestTenant(ctx, anchor, authUserID, email, fullName)
+	}
 	if err != nil {
+		if s.cfg.GuestSessionMode == "server" {
+			_ = supabaseadmin.DeleteAuthUser(ctx, authUserID)
+		}
 		if errors.Is(err, errGuestPoolEmpty) {
 			logGuestMetric("pool_empty", map[string]any{"ip": ip})
 			response.OK(w, map[string]any{
@@ -127,9 +149,6 @@ func (s *service) postGuest(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		logGuestMetric("guest_claim_failed", map[string]any{"ip": ip, "err": err.Error()})
-		if s.cfg.GuestSessionMode == "server" {
-			_ = supabaseadmin.DeleteAuthUser(ctx, authUserID)
-		}
 		response.Err(w, http.StatusInternalServerError, "Could not open practice store.", "ERR_INTERNAL")
 		return
 	}

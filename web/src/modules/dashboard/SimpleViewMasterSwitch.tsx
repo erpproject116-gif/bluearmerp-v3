@@ -8,8 +8,8 @@ import {
   simpleViewEnabled,
 } from "../../shared/uiMode";
 
-/** Two independent per-user switches. Live in Customize Home only. */
-export function SimpleViewMasterSwitch() {
+/** Two independent per-user switches. Customize Home (and demo Home). */
+export function SimpleViewMasterSwitch(props: { bare?: boolean }) {
   const auth = useAuth();
   const [viewSaveError, setViewSaveError] = createSignal("");
   const [reportsSaveError, setReportsSaveError] = createSignal("");
@@ -35,7 +35,11 @@ export function SimpleViewMasterSwitch() {
   };
 
   return (
-    <div class="mt-4 space-y-4 border-t border-stroke pt-4">
+    <div
+      class={
+        props.bare ? "space-y-4" : "mt-4 space-y-4 border-t border-stroke pt-4"
+      }
+    >
       <label class="flex cursor-pointer items-start gap-3">
         <input
           type="checkbox"
