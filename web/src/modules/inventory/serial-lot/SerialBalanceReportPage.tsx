@@ -1,10 +1,12 @@
-import { createSignal, onMount } from "solid-js";
+import { createSignal, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { useNavigate } from "@solidjs/router";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
 import { DateInput } from "../../../shared/DateInput";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { Field, SpreadsheetGrid, inputClass } from "../../../shared/SpreadsheetGrid";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import {
   serialBalanceExportUrl,
   useSerialBalanceReport,
@@ -103,12 +105,22 @@ export default function SerialBalanceReportPage() {
   return (
     <SerialLotLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
-          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <ReportHeader
+            title="Serial inv. balance"
+            period="As-of date you set"
+            basis="Serial-tracked on-hand"
+            scope="Location filters"
+          />
+          <p class="rpt-note">
+            {String(report.data?.total ?? 0)} serial lines — same total as the table.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+            <KpiCard label="Lines" value={String(report.data?.total ?? 0)} meaning="Uses this report's total field." />
           </div>
         </div>
+        </Show>
       
       <CollapsibleFilterPanel
         title="Serial Inv. Balance"

@@ -1,5 +1,6 @@
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../shared/reports/bi/ReportHeader";
 import { useSearchParams } from "@solidjs/router";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { DateInput } from "../../shared/DateInput";
@@ -9,6 +10,7 @@ import { Field, SpreadsheetGrid, inputClass, type Column } from "../../shared/Sp
 import { ActivityHistoryLink } from "../../shared/ActivityHistoryLink";
 import { useListState } from "../../shared/useListState";
 import { applyColumnLabels, listViewKey, useColumnLabelSettings } from "../../shared/useColumnLabelSettings";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 import { StockAdjustmentModal } from "./StockAdjustmentModal";
 import { InvBookLedgerModal, type InvBookLedgerTarget } from "./reports/InvBookLedgerModal";
 
@@ -134,12 +136,22 @@ export default function StockMovementsPage() {
   return (
     <div class="space-y-4">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root">
-          <p class="rpt-note">This list returned {String(list.data?.total ?? 0)} movements. Same rows as the grid.</p>
+          <ReportHeader
+            title="Stock movements"
+            period="Last 90 days by default"
+            basis="Posted stock movements"
+            scope="Search filters you set"
+          />
+          <p class="rpt-note">
+            {String(list.data?.total ?? 0)} movements match your filters — same total as the grid.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Movements" value={String(list.data?.total ?? 0)} meaning="The row count this list already returns." />
+            <KpiCard label="Movements" value={String(list.data?.total ?? 0)} meaning="Uses this list's total field." />
           </div>
         </div>
+        </Show>
       
       <CollapsibleFilterPanel
         title="Stock Movements"

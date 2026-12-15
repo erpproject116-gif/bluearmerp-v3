@@ -1,9 +1,11 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { useAuth } from "../../../shared/auth-context";
 import { getAccessToken } from "../../../shared/api";
 import { lowStockExportUrl, useLowStockReport, type LowStockFilters } from "../../../shared/useCrmReports";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import { CrmLayout } from "../CrmLayout";
 
 export default function LowStockReportPage() {
@@ -60,12 +62,22 @@ export default function LowStockReportPage() {
   return (
     <CrmLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
-          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <ReportHeader
+            title="Low stock"
+            period="As of your search"
+            basis="On-hand below reorder"
+            scope="All locations"
+          />
+          <p class="rpt-note">
+            {String(report.data?.total ?? 0)} SKUs below reorder — same total as the table.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+            <KpiCard label="SKUs" value={String(report.data?.total ?? 0)} meaning="Uses this report's total field." />
           </div>
         </div>
+        </Show>
       
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Low stock</h2>

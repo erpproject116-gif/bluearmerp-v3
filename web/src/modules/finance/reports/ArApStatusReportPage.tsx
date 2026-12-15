@@ -1,5 +1,5 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
-import { createSignal, For, onMount } from "solid-js";
+import { createSignal, For, onMount, Show } from "solid-js";
 import { formatPeso } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
@@ -9,6 +9,7 @@ import { arApStatusExportUrl, useArApStatusReport, type ArApStatusFilters } from
 import { Field, inputClass } from "../../../shared/SpreadsheetGrid";
 import { GridExportButtons } from "../../../shared/gridExport";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import { FinanceLayout } from "../FinanceLayout";
 
 const TYPE_TABS = [
@@ -67,6 +68,7 @@ export default function ArApStatusReportPage() {
   return (
     <FinanceLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Combined position as of {submitted().as_of} nets to{" "}
@@ -88,6 +90,7 @@ export default function ArApStatusReportPage() {
             />
           </div>
         </div>
+        </Show>
       
       <CollapsibleFilterPanel
         title="AR/AP Status"

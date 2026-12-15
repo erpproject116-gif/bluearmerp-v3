@@ -1,10 +1,10 @@
 # Report pages fix — changelog
 
-Date: 11 Dec 2026  
-Branch: `uiux/report-pages-fix`
+Date: 15 Dec 2026  
+Branch: `uiux/report-pages-finish`
 
 ## What changed
-Simple view is one switch in Customize Home, default off. Off keeps today's Run button, filters, and layout. On shows a short answer and a KPI row on the report screens in this change. The answer uses numbers the page already loaded. No new API, permission, or route.
+Two independent Customize Home toggles: **Enable Simple view** (non-reports, default OFF) and **Enable New Report Pages** (reports, default ON). Reports OFF restores classic Run/filters/tables everywhere. Reports ON wraps Set 1 report routes in `.rpt-root` with v1.3 chrome (`ReportPageLayout` dual layout, `ReportHeader`, sticky filter bar, KPI/AgingBar where wired). KPI answers reuse numbers the page already loaded. No new API, permission, or route.
 
 ## Screens
 - RP2: 10 money statements.

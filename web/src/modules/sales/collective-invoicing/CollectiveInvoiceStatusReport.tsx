@@ -14,6 +14,7 @@ import { createSignal } from "solid-js";
 import { LoadingText } from "../../../shared/LoadingText";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: CollectiveInvoiceStatusFilters;
@@ -32,8 +33,6 @@ type Props = {
   onPageChange: (page: number) => void;
   onSort: (field: InvoiceSortField) => void;
 };
-
-
 
 function sortIndicator(active: boolean, order: "asc" | "desc") {
   if (!active) return "";
@@ -125,6 +124,7 @@ export function CollectiveInvoiceStatusReport(props: Props) {
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white p-5 shadow-sm">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Invoices on this report total{" "}
@@ -138,6 +138,7 @@ export function CollectiveInvoiceStatusReport(props: Props) {
             <KpiCard label="Tax" value={formatPeso(props.totalTax)} meaning="The tax total this report already returns." />
           </div>
         </div>
+        </Show>
       
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>

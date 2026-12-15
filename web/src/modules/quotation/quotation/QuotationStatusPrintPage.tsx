@@ -7,6 +7,7 @@ import { apiFetch } from "../../../shared/api";
 import { fetchAllPaginatedPages } from "../../../shared/fetchAllPaginated";
 import { StatusReportPrintDocument, type StatusPrintColumn } from "../../../shared/statusReportPrint";
 import type { QuotationStatusReportRow } from "../../../shared/useQuotationStatusReport";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import {
   defaultStatusFilters,
   filtersToSearchParams,
@@ -29,8 +30,6 @@ const QUOTE_STATUS_PRINT_COLUMNS_META = [
   { key: "qty", label: "Qty" },
   { key: "line_total", label: "Line Total" },
 ] as const;
-
-
 
 function quotationStatusPrintColumns(): StatusPrintColumn<QuotationStatusReportRow>[] {
   return [
@@ -110,12 +109,14 @@ function StatusPrintView() {
   return (
     <div class="quotation-print">
       <Show when={data()}>
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root no-print mb-4">
           <p class="rpt-note">This print has {String(data()?.rows.length ?? 0)} rows. Same rows as the table.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Rows" value={String(data()?.rows.length ?? 0)} meaning="The row count this print already loads." />
           </div>
         </div>
+        </Show>
       </Show>
       <Show when={data.loading}>
         <p class="quotation-print__loading">Loading all rows for print…</p>

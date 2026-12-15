@@ -12,6 +12,7 @@ import {
 import { defaultReportDateRange } from "../../../shared/reports/ReportPageLayout";
 import { ReportDateRangePicker } from "../../../shared/reports/ReportDateRangePicker";
 import { FinanceLayout } from "../FinanceLayout";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import { InsightsMonthChart } from "./InsightsMonthChart";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
@@ -178,6 +179,11 @@ function fmtChange(row: MetricRow) {
   if (row.change_pct == null) return "—";
   const sign = row.change_pct > 0 ? "+" : "";
   return `${sign}${row.change_pct.toFixed(1)}%`;
+}
+
+function tone(fav: boolean | null | undefined) {
+  if (fav == null) return "text-text-secondary";
+  return fav ? "text-emerald-700" : "text-rose-700";
 }
 
 const BAIKO_WHY_PREFIX = "baiko-insights-why:";
@@ -544,6 +550,362 @@ export default function FinancialInsightsPage() {
 
   return (
     <FinanceLayout>
+      <Show
+        when={simpleReportsEnabled()}
+        fallback={
+          <>
+      <div class="w-full space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">General ledger</p>
+              <h1 class="text-2xl font-semibold text-text-primary">Financial Insights</h1>
+              <p class="mt-1 max-w-2xl text-sm text-text-secondary">
+                Owner cockpit from <span class="font-medium text-text-primary">posted journals</span> — same truth as
+                Profit &amp; Loss. Operational sales stay under Reports → Business intelligence.
+              </p>
+          </div>
+          <A href="/app/reports#reports-bi" class="text-sm text-brand-700 hover:underline">
+            Ops Business intelligence
+          </A>
+        </div>
+
+        <div class="flex flex-wrap items-end gap-3 rounded-xl border border-stroke bg-white p-4 shadow-sm">
+          <div>
+            <span class="mb-1 block text-xs font-medium text-text-secondary">Period</span>
+            <ReportDateRangePicker from={range().from} to={range().to} preset={range().preset} onApply={applyRange} />
+          </div>
+          <label class="block">
+            <span class="mb-1 block text-xs font-medium text-text-secondary">Compare to</span>
+            <select
+              class="rounded-lg border border-stroke px-3 py-2 text-sm"
+              value={comparison()}
+              onChange={(e) => setParams({ ...params, comparison: e.currentTarget.value }, { replace: true })}
+            >
+              <For each={COMPARISON_OPTIONS}>{(opt) => <option value={opt.value}>{opt.label}</option>}</For>
+            </select>
+          </label>
+          <label class="block">
+            <span class="mb-1 block text-xs font-medium text-text-secondary">Trend interval</span>
+            <select
+              class="rounded-lg border border-stroke px-3 py-2 text-sm"
+              value={interval()}
+              onChange={(e) => setParams({ ...params, interval: e.currentTarget.value }, { replace: true })}
+            >
+              <option value="month">Monthly</option>
+              <option value="quarter">Quarterly</option>
+              <option value="year">Yearly</option>
+            </select>
+          </label>
+          <Show when={comparison() === "custom"}>
+            <label class="block">
+              <span class="mb-1 block text-xs font-medium text-text-secondary">Compare from</span>
+              <input
+                type="date"
+                class="rounded-lg border border-stroke px-3 py-2 text-sm"
+                value={compareFrom()}
+                onInput={(e) => {
+                  setCompareFrom(e.currentTarget.value);
+                  setParams({ ...params, compare_from: e.currentTarget.value }, { replace: true });
+                }}
+              />
+            </label>
+            <label class="block">
+              <span class="mb-1 block text-xs font-medium text-text-secondary">Compare to</span>
+              <input
+                type="date"
+                class="rounded-lg border border-stroke px-3 py-2 text-sm"
+                value={compareTo()}
+                onInput={(e) => {
+                  setCompareTo(e.currentTarget.value);
+                  setParams({ ...params, compare_to: e.currentTarget.value }, { replace: true });
+                }}
+              />
+            </label>
+          </Show>
+        </div>
+
+        <Show when={overview.isError}>
+          <p class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            {(overview.error as Error)?.message ?? "Could not load insights."}
+          </p>
+        </Show>
+        <Show when={overview.isLoading}>
+          <p class="text-sm text-text-secondary">Loading financial insights…</p>
+        </Show>
+
+        <Show when={overview.data}>
+          {(d) => (
+            <>
+              <Show when={d().data_quality?.incomplete}>
+                <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  {d().data_quality.message}{" "}
+                  <A href={d().data_quality.href || "/app/finance/bookkeeping"} class="font-medium underline">
+                    Open Bookkeeping
+                  </A>
+                </p>
+              </Show>
+
+              <p class="text-xs text-text-secondary">
+                Current {d().current_from} → {d().current_to}
+                {" · "}
+                vs {d().compare_from} → {d().compare_to}
+                {" · "}
+                YTD {d().ytd_from} → {d().ytd_to}
+              </p>
+
+              <Show when={!d().has_journal_data}>
+                <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  No posted journal activity in these windows yet.{" "}
+                  <A href="/app/finance/acct-i/journal-entries" class="font-medium underline">
+                    Open journal entries
+                  </A>
+                </p>
+              </Show>
+
+              <Show when={!!d().reading}>
+                <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
+                  <p class="text-sm font-medium text-text-primary">{d().reading}</p>
+                  <button
+                    type="button"
+                    class="mt-2 text-sm font-medium text-brand-700 hover:underline"
+                    onClick={() => setActionAsked(true)}
+                  >
+                    What should I do?
+                  </button>
+                  <Show when={!!actionParagraph()}>
+                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-text-secondary">{actionParagraph()}</p>
+                  </Show>
+                </div>
+              </Show>
+
+              <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <For each={primary()}>
+                  {(row) => (
+                    <A
+                      href={row.href || "/app/finance/acct-i/reports/profit-and-loss"}
+                      class={`block rounded-xl border p-4 shadow-sm transition hover:border-brand-300 ${
+                        (d().reading_focus ?? []).includes(row.key)
+                          ? "border-brand-500 bg-brand-50 ring-2 ring-brand-200"
+                          : "border-stroke bg-white"
+                      }`}
+                    >
+                      <div class="text-xs font-semibold uppercase tracking-wide text-text-secondary">{row.label}</div>
+                      <div class="mt-2 text-xl font-bold text-text-primary">{fmtMetric(row, row.current)}</div>
+                      <div class={`mt-1 text-sm ${tone(row.favorable)}`}>
+                        {row.direction === "up" ? "↑" : row.direction === "down" ? "↓" : "→"}{" "}
+                        {fmtMetric(row, row.change)} ({fmtChange(row)})
+                      </div>
+                      <div class="mt-1 text-xs text-text-secondary">Prior: {fmtMetric(row, row.previous)}</div>
+                    </A>
+                  )}
+                </For>
+              </section>
+
+              <section>
+                <InsightsMonthChart
+                  dateFrom={range().from}
+                  dateTo={range().to}
+                  interval={interval()}
+                  height={280}
+                  simple={false}
+                />
+              </section>
+
+              <section class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
+                <h2 class="mb-3 text-sm font-semibold text-text-primary">Key changes</h2>
+                <Show when={(d().key_changes?.length ?? 0) > 0} fallback={<p class="text-sm text-text-secondary">No material movements in this comparison.</p>}>
+                  <ul class="space-y-2">
+                    <For each={d().key_changes ?? []}>
+                      {(kc) => (
+                        <li
+                          class={`flex flex-wrap items-center justify-between gap-2 text-sm ${
+                            (d().reading_focus ?? []).includes(kc.key) ? "rounded-lg bg-brand-50 px-2 py-1" : ""
+                          }`}
+                        >
+                          <span class="font-medium text-text-primary">
+                            {plainMetricLabel(kc.key, kc.label)}{" "}
+                            <span class={tone(kc.favorable)}>
+                              {kc.direction === "up" ? "↑" : kc.direction === "down" ? "↓" : "→"} {formatPeso(kc.change)}
+                              <Show when={kc.change_label === "New"}>
+                                <span class="ml-1 font-normal text-text-secondary">(started from about zero)</span>
+                              </Show>
+                              <Show when={!!kc.change_label && kc.change_label !== "New" && kc.change_label !== "N/A"}>
+                                <span class="ml-1 font-normal">({kc.change_label})</span>
+                              </Show>
+                            </span>
+                            <Show when={kc.material && !(d().key_changes ?? []).every((row) => row.material)}>
+                              <span class="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-900">
+                                Material
+                              </span>
+                            </Show>
+                          </span>
+                          <button
+                            type="button"
+                            class="text-xs font-medium text-brand-700 hover:underline"
+                            onClick={() => openWhy(kc.key)}
+                          >
+                            Why did this change?
+                          </button>
+                        </li>
+                      )}
+                    </For>
+                  </ul>
+                </Show>
+              </section>
+
+              <section ref={whySection} class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
+                <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+                  <h2 class="text-sm font-semibold text-text-primary">Why did this change?</h2>
+                  <select
+                    class="rounded-lg border border-stroke px-3 py-1.5 text-sm"
+                    value={whyMetric()}
+                    onChange={(e) => openWhy(e.currentTarget.value)}
+                  >
+                    <For each={WHY_METRICS}>{(m) => <option value={m.value}>{m.label}</option>}</For>
+                  </select>
+                </div>
+                <Show
+                  when={!whyBusy()}
+                  fallback={
+                    <div class="space-y-2" role="status" aria-live="polite">
+                      <p class="text-sm text-text-secondary">Loading this line…</p>
+                      <div class="h-3 w-3/4 animate-pulse rounded bg-slate-100" />
+                      <div class="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
+                    </div>
+                  }
+                >
+                  <Show when={(contributors.data?.rows?.length ?? 0) > 0}>
+                    <ul class="divide-y divide-stroke/70">
+                      <For each={contributors.data?.rows ?? []}>
+                        {(row) => (
+                          <li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                            <div>
+                              <A href={row.href} class="font-medium text-brand-700 hover:underline">
+                                {row.account_code} · {row.account_name}
+                              </A>
+                              <p class="text-xs text-text-secondary">
+                                {formatPeso(row.previous)} → {formatPeso(row.current)}
+                              </p>
+                            </div>
+                            <span class={`tabular-nums font-semibold ${row.change >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
+                              {row.change >= 0 ? "+" : ""}
+                              {formatPeso(row.change)}
+                            </span>
+                          </li>
+                        )}
+                      </For>
+                    </ul>
+                  </Show>
+                  <Show when={(contributors.data?.rows?.length ?? 0) === 0}>
+                    <p class="text-sm text-text-secondary">
+                      {contributors.data?.explanation || "No single account explains this change. The movement is in the total."}
+                    </p>
+                    <Show when={!!contributors.data?.href}>
+                      <A href={contributors.data?.href || "#"} class="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline">
+                        {contributors.data?.href_label || "Open the report"}
+                      </A>
+                    </Show>
+                  </Show>
+                  <Show when={!!baikoParagraph()}>
+                    <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-text-secondary">{baikoParagraph()}</p>
+                  </Show>
+                  <Show when={whyMetric() === "accounts_receivable" && (overdueCustomers.data?.overdue_alerts?.length ?? 0) > 0}>
+                    <p class="mb-2 mt-4 text-sm font-medium text-text-primary">Who still owes you</p>
+                    <ul class="space-y-1 text-sm">
+                      <For each={overdueCustomers.data?.overdue_alerts ?? []}>
+                        {(row) => (
+                          <li class="flex flex-wrap justify-between gap-2">
+                            <span>
+                              {row.customer_name || "Customer"} · {row.sales_no}
+                              <Show when={!!row.due_date}>
+                                <span class="text-text-secondary"> · due {row.due_date}</span>
+                              </Show>
+                            </span>
+                            <span class="tabular-nums">{formatPeso(row.balance)}</span>
+                          </li>
+                        )}
+                      </For>
+                    </ul>
+                  </Show>
+                </Show>
+              </section>
+
+              <section class="overflow-x-auto rounded-xl border border-stroke bg-white shadow-sm">
+                <div class="border-b border-stroke px-4 py-3">
+                  <h2 class="text-sm font-semibold text-text-primary">Period comparison</h2>
+                </div>
+                <table class="min-w-full text-left text-sm">
+                  <thead class="bg-slate-50 text-xs uppercase text-text-secondary">
+                    <tr>
+                      <th class="px-3 py-2">Metric</th>
+                      <th class="px-3 py-2 text-right">Current</th>
+                      <th class="px-3 py-2 text-right">Previous</th>
+                      <th class="px-3 py-2 text-right">Change</th>
+                      <th class="px-3 py-2 text-right">Change %</th>
+                      <th class="px-3 py-2 text-right">YTD</th>
+                      <th class="px-3 py-2 text-right">Prior YTD</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <For each={tableRows()}>
+                      {(row) => (
+                        <tr class="border-t border-stroke/70">
+                          <td class="px-3 py-2 font-medium text-text-primary">
+                            <A href={row.href || "#"} class="hover:underline">
+                              {row.label}
+                            </A>
+                          </td>
+                          <td class="px-3 py-2 text-right tabular-nums">{fmtMetric(row, row.current)}</td>
+                          <td class="px-3 py-2 text-right tabular-nums text-text-secondary">{fmtMetric(row, row.previous)}</td>
+                          <td class={`px-3 py-2 text-right tabular-nums ${tone(row.favorable)}`}>{fmtMetric(row, row.change)}</td>
+                          <td class={`px-3 py-2 text-right tabular-nums ${tone(row.favorable)}`}>{fmtChange(row)}</td>
+                          <td class="px-3 py-2 text-right tabular-nums">{fmtMetric(row, row.ytd)}</td>
+                          <td class="px-3 py-2 text-right tabular-nums text-text-secondary">{fmtMetric(row, row.prior_ytd)}</td>
+                        </tr>
+                      )}
+                    </For>
+                  </tbody>
+                </table>
+              </section>
+
+              <div class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
+                <h2 class="mb-3 text-sm font-semibold text-text-primary">Margins %</h2>
+                <Show when={(trends.data?.buckets?.length ?? 0) > 0} fallback={<p class="text-sm text-text-secondary">No margin points.</p>}>
+                  <BiChart type="bar" labels={trendLabels()} datasets={marginDatasets()} height={240} legend />
+                </Show>
+              </div>
+
+              <p class="text-xs text-text-secondary">
+                Drill:{" "}
+                <A
+                  href={`/app/finance/acct-i/reports/profit-and-loss?date_from=${d().current_from}&date_to=${d().current_to}`}
+                  class="text-brand-700 hover:underline"
+                >
+                  Profit &amp; Loss
+                </A>
+                {" · "}
+                <A
+                  href={`/app/finance/acct-i/reports/general-ledger?date_from=${d().current_from}&date_to=${d().current_to}`}
+                  class="text-brand-700 hover:underline"
+                >
+                  General ledger
+                </A>
+                {" · "}
+                <A href="/app/finance/acct-i/journal-entries" class="text-brand-700 hover:underline">
+                  Journal entries
+                </A>
+                {" · "}
+                <A href="/app/finance/bookkeeping" class="text-brand-700 hover:underline">
+                  Books health
+                </A>
+              </p>
+            </>
+          )}
+        </Show>
+      </div>
+          </>
+        }
+      >
       <div class="rpt-root">
         <ReportHeader
           title="Financial Insights"
@@ -886,6 +1248,7 @@ export default function FinancialInsightsPage() {
           )}
         </Show>
       </div>
+      </Show>
     </FinanceLayout>
   );
 }

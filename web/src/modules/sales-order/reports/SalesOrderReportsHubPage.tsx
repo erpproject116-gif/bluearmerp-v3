@@ -1,6 +1,9 @@
+import { Show } from "solid-js";
 
 import { DeptReportsHub } from "../../../shared/reports/DeptReportsHub";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 const links = [
   { label: "Fulfillment progress", href: "/app/sales-order/reports/fulfillment-progress", blurb: "Delivery and billing completion by order." },
@@ -16,12 +19,19 @@ export default function SalesOrderReportsHubPage() {
   return (
     <>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
-          <p class="rpt-note">{links.length} sales order reports are on this page.</p>
+          <ReportHeader
+            title="Sales order reports"
+            period="Set dates on each report"
+            why="Delivery and order reports for the sales order desk."
+          />
+          <p class="rpt-note">{links.length} report cards are listed below.</p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Reports" value={String(links.length)} meaning="The report cards already on this page." />
+            <KpiCard label="Reports" value={String(links.length)} meaning="Cards already on this hub." />
           </div>
         </div>
+        </Show>
       
     <DeptReportsHub
       simple

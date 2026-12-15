@@ -4,6 +4,7 @@ import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../../shared/api";
 import { BiChart } from "../../../shared/charts/BiChart";
 import { formatPeso } from "../../../shared/money";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import "../../../shared/reports/reports.css";
 
 export type InsightsTrendBucket = {
@@ -127,7 +128,7 @@ export function InsightsMonthChart(props: InsightsMonthChartProps) {
   return (
     <div
       class={`rounded-xl border border-stroke bg-white p-4 shadow-sm ${props.class ?? ""}`}
-      classList={{ "rpt-root": props.simple === true }}
+      classList={{ "rpt-root": props.simple === true && simpleReportsEnabled() }}
     >
       <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>

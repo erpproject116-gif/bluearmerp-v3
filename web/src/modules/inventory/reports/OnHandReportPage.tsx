@@ -129,16 +129,18 @@ export default function OnHandReportPage() {
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
         simple
+        basis="On-hand balances"
+        scope="Branch and location filters"
         kpis={
           <div>
             <p class="rpt-note">
-              This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.
+              {String(report.data?.total ?? 0)} lines match your filters — same total as the table.
             </p>
             <div class="rpt-kpi-row">
               <KpiCard
-                label="Rows"
+                label="Lines"
                 value={String(report.data?.total ?? 0)}
-                meaning="The row count this report already returns."
+                meaning="Uses this report's total field."
               />
             </div>
           </div>

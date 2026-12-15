@@ -6,8 +6,10 @@ import { arAgingExportUrl, useArAgingReport, type AgingFilters } from "../../../
 import { FinanceLayout } from "../FinanceLayout";
 import { formatMoney } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
+import { AgingBar } from "../../../shared/reports/bi/AgingBar";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -72,6 +74,9 @@ export default function ArAgingReportPage() {
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
         simple
+        basis="Posted receivables"
+        scope="All branches"
+        periodLabel={`As of ${filters().as_of ?? ""}`}
         kpis={
           <div>
             <p class="rpt-note">
@@ -81,7 +86,7 @@ export default function ArAgingReportPage() {
               </DrillNumber>{" "}
               as of {filters().as_of}. This is the same grand total already on this report.
             </p>
-            <div class="rpt-kpi-row">
+            <div class="rpt-kpi-row rpt-kgrid3">
               <KpiCard
                 label="Still owed"
                 value={formatMoney(sum()?.total ?? 0)}
@@ -94,6 +99,17 @@ export default function ArAgingReportPage() {
                 tone={(sum()?.over_90 ?? 0) > 0 ? "bad" : "neutral"}
               />
             </div>
+            <Show when={sum()}>
+              <AgingBar
+                buckets={[
+                  { id: "current", label: "Not yet due", amount: sum()?.current ?? 0, tone: 0 },
+                  { id: "1-30", label: "1–30", amount: sum()?.days_1_30 ?? 0, tone: 1 },
+                  { id: "31-60", label: "31–60", amount: sum()?.days_31_60 ?? 0, tone: 2 },
+                  { id: "61-90", label: "61–90", amount: sum()?.days_61_90 ?? 0, tone: 3 },
+                  { id: "90+", label: "Over 90", amount: sum()?.over_90 ?? 0, tone: 4 },
+                ]}
+              />
+            </Show>
           </div>
         }
         onSearch={search}
@@ -104,7 +120,7 @@ export default function ArAgingReportPage() {
         }}
         onExportCsv={() => void downloadReportCsv(arAgingExportUrl(filters()), "ar-aging.csv")}
       >
-        <Show when={submitted() && sum()}>
+        <Show when={submitted() && sum() && !simpleReportsEnabled()}>
           <div class="grid gap-2 border-b border-stroke px-5 py-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
             <span class="tabular-nums">
               Current: <span class="font-medium">{formatMoney(sum()?.current ?? 0)}</span>

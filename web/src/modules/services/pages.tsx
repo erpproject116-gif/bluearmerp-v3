@@ -12,6 +12,7 @@ import { fetchLocationOptions, fetchPartnerOptions } from "../../shared/useDocum
 import { useToast } from "../../shared/toast";
 import { hasPermission, useAuth } from "../../shared/auth-context";
 import { isTenantModuleEnabled } from "../../shared/moduleAccess";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 import { PageHeader, SimpleGate } from "../../ui";
 
 function withServiceSimple(title: string, why: string, full: () => JSX.Element) {
@@ -670,12 +671,14 @@ export function ServiceReportsPage() {
   return (
     <>
     
+      <Show when={simpleReportsEnabled()}>
       <div class="rpt-root mb-4">
         <p class="rpt-note">Service records on this page add up to {String(cardTotal())}. Same counts as the cards.</p>
         <div class="rpt-kpi-row">
           <KpiCard label="Records" value={String(cardTotal())} meaning="Sum of the counts already on these cards. Not revenue." />
         </div>
       </div>
+      </Show>
     
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <For each={cards()}>

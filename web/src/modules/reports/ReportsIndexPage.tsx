@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show }
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
 import { reportsDateRangeFromQuery, withReportDateQuery } from "../../shared/reports/ReportDatePresets";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 import { ReportsBiDashboard } from "./ReportsBiDashboard";
 import "../../shared/reports/reports.css";
 
@@ -342,11 +343,13 @@ export default function ReportsIndexPage() {
       <section id="reports-bi" class="scroll-mt-4">
         <ReportsBiDashboard opsVariant="full" />
         <Show when={(catalog.data ?? []).length > 0}>
+          <Show when={simpleReportsEnabled()}>
           <div class="rpt-root">
             <p class="rpt-note">
               This catalog lists {String((catalog.data ?? []).length)} reports below. Search or pick a category when you know the name.
             </p>
           </div>
+          </Show>
         </Show>
       </section>
 

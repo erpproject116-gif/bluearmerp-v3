@@ -15,6 +15,7 @@ import { defaultPartnerBookFilters, formatDisplayDate, partnerBookExportUrl } fr
 import { usePartnerBookReport } from "../../../shared/usePartnerBookReport";
 import { FinanceLayout } from "../FinanceLayout";
 import { InlineTip } from "../../../shared/inlineGuides";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 type Props = { bookType: PartnerBookType };
 
@@ -105,6 +106,7 @@ export default function CustomerVendorBookPage(props: Props) {
   return (
     <FinanceLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Running balance at the end of this page is{" "}
@@ -129,6 +131,7 @@ export default function CustomerVendorBookPage(props: Props) {
             />
           </div>
         </div>
+        </Show>
       
       <CollapsibleFilterPanel
         title={title()}

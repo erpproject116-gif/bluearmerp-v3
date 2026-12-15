@@ -3,6 +3,7 @@ import { For, Show, createMemo } from "solid-js";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import { canViewCrmAnalytics, useAuth } from "../../shared/auth-context";
 import { formatMoney } from "../../shared/money";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 import {
   useCrmLeadsDashboard,
   type AgingBucket,
@@ -45,6 +46,7 @@ export default function CrmLeadsDashboardPage() {
 
   const fullView = (
     <>
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             {String(summary().open_lead_count ?? 0)} leads are still open. Expected value on this page is {formatMoney(totalExpected())}.
@@ -54,6 +56,7 @@ export default function CrmLeadsDashboardPage() {
             <KpiCard label="Expected value" value={formatMoney(totalExpected())} meaning="Sum of expected value already on this page." />
           </div>
         </div>
+        </Show>
       
       <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>

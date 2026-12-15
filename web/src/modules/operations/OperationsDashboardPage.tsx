@@ -8,6 +8,7 @@ import { formatMoney } from "../../shared/money";
 import { OperationsLayout } from "./OperationsLayout";
 import { OperationsWorkspaceSelector, useOperationsWorkspace } from "./operationsWorkspace";
 import { uiLabel } from "../../shared/branding/uiLabel";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 
 type BVAData = {
   project_code?: string;
@@ -46,6 +47,7 @@ export default function OperationsDashboardPage() {
   return (
     <OperationsLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             {workspaceId()
@@ -60,6 +62,7 @@ export default function OperationsDashboardPage() {
             />
           </div>
         </div>
+        </Show>
       
       <OperationsWorkspaceSelector class="mb-4" />
 

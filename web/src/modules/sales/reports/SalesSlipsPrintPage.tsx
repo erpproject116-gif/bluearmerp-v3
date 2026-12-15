@@ -9,6 +9,7 @@ import { formatMoney, formatPrintDate, partyContact, type SalesPrintPayload } fr
 import { PrintBrandingHeader } from "../../../shared/branding/PrintBrandingHeader";
 import { PrintBrandingFooter } from "../../../shared/branding/PrintBrandingFooter";
 import { PrintPreviewTable, type PrintPreviewColumn } from "../../../shared/PrintPreviewTable";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import "../../quotation/quotation/quotationPrint.css";
 
 type SaleLine = {
@@ -116,12 +117,14 @@ function PrintView() {
   return (
     <div class="quotation-print">
       <Show when={data()}>
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root no-print mb-4">
           <p class="rpt-note">This print has {String(data()?.length ?? 0)} slips. Same slips as the pages below.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Slips" value={String(data()?.length ?? 0)} meaning="The slip count this print already loads." />
           </div>
         </div>
+        </Show>
       </Show>
       <Show when={data.loading}><p class="quotation-print__loading">Loading slips…</p></Show>
       <Show when={data.error}><p class="quotation-print__error">{String(data.error)}</p></Show>

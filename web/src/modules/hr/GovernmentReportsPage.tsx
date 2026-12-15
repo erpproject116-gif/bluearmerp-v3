@@ -1,11 +1,13 @@
 import { createMemo, createResource, createSignal, For, Show } from "solid-js";
 import { apiFetch } from "../../shared/api";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../shared/reports/bi/ReportHeader";
 import { Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { useToast } from "../../shared/toast";
 import { HrLayout } from "./HrLayout";
 import { HrEmpty, HrNotice, HrPageHead, HrTcard } from "./HrUi";
 import { formatAmount } from "../../shared/money";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 
 type Row = { employee_no: string; employee_name: string; tin: string; withholding: number };
 
@@ -64,14 +66,26 @@ export default function GovernmentReportsPage() {
   return (
     <HrLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
+          <ReportHeader
+            title="Government reports"
+            period={`Tax year ${year()}`}
+            basis="Withholding from posted payslips"
+            why="Statutory file generators are not yet available."
+          />
           <p class="rpt-note">
-            {GENERATORS.length} statutory generators are not yet available. The withholding list has {String((rows() ?? []).length)} rows for {year()}.
+            {String((rows() ?? []).length)} withholding rows for {year()} — same list as the table below.
           </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Withholding rows" value={String((rows() ?? []).length)} meaning="Rows already stored on payslips for this year. Not a generated agency file." />
+            <KpiCard
+              label="Withholding rows"
+              value={String((rows() ?? []).length)}
+              meaning="Rows already on payslips for this year — not a generated agency file."
+            />
           </div>
         </div>
+        </Show>
       
       <HrPageHead
         title={
@@ -81,7 +95,6 @@ export default function GovernmentReportsPage() {
         }
         subtitle="Generate statutory files from posted payroll."
       />
-
 
       <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <For each={[...GENERATORS]}>

@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { defaultReportDateRange, ReportPageLayout } from "../../../shared/reports/ReportPageLayout";
 import {
   balanceSheetExportUrl,
@@ -8,6 +8,7 @@ import {
 import { FinanceLayout } from "../FinanceLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { MoneyCell } from "../../../shared/MoneyCell";
+import { formatMoney } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
@@ -49,6 +50,20 @@ export default function BalanceSheetReportPage() {
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
 
+  const pageBuckets = createMemo(() => {
+    let assets = 0;
+    let liabilities = 0;
+    let equity = 0;
+    for (const row of report.data?.rows ?? []) {
+      const amt = Number(row.amount) || 0;
+      const t = (row.account_type ?? "").toLowerCase();
+      if (t.includes("asset")) assets += amt;
+      else if (t.includes("liab")) liabilities += amt;
+      else if (t.includes("equity") || t.includes("capital")) equity += amt;
+    }
+    return { assets, liabilities, equity };
+  });
+
   return (
     <FinanceLayout>
       <ReportPageLayout
@@ -77,11 +92,21 @@ export default function BalanceSheetReportPage() {
               </DrillNumber>{" "}
               accounts.
             </p>
-            <div class="rpt-kpi-row">
+            <div class="rpt-kpi-row rpt-kgrid3">
               <KpiCard
-                label="Accounts on this page"
-                value={String(report.data?.rows.length ?? 0)}
-                meaning="Same rows as the table below. This count is not a new total from the server."
+                label="What you own"
+                value={formatMoney(pageBuckets().assets)}
+                meaning="Asset rows on this page only — same figures as the table."
+              />
+              <KpiCard
+                label="What you owe"
+                value={formatMoney(pageBuckets().liabilities)}
+                meaning="Liability rows on this page only."
+              />
+              <KpiCard
+                label="Owner's share"
+                value={formatMoney(pageBuckets().equity)}
+                meaning="Equity rows on this page only."
               />
             </div>
           </div>

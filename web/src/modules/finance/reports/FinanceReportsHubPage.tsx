@@ -1,6 +1,8 @@
+import { Show } from "solid-js";
 
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { DeptReportsHub } from "../../../shared/reports/DeptReportsHub";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 const links = [
   { label: "A/R aging", href: "/app/finance/reports/ar-aging", blurb: "How long customers have owed us." },
@@ -24,12 +26,14 @@ export default function FinanceReportsHubPage() {
   return (
     <>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">{links.length} accounting reports are on this page.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Reports" value={String(links.length)} meaning="The report cards already on this page." />
           </div>
         </div>
+        </Show>
       
     <DeptReportsHub
       simple

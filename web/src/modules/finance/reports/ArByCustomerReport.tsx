@@ -9,6 +9,7 @@ import { ReportEmptyRow, ReportLoadingRow } from "../../../shared/reports/Report
 import { GridExportButtons } from "../../../shared/gridExport";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: ArByCustomerFilters;
@@ -21,8 +22,6 @@ type Props = {
   generatedAt: () => Date;
   onPageChange: (page: number) => void;
 };
-
-
 
 export function ArByCustomerReport(props: Props) {
   const auth = useAuth();
@@ -67,6 +66,7 @@ export function ArByCustomerReport(props: Props) {
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white shadow-sm">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root border-b border-stroke px-5 py-4">
           <p class="rpt-note">
             Customers on this page still owe{" "}
@@ -88,6 +88,7 @@ export function ArByCustomerReport(props: Props) {
             />
           </div>
         </div>
+        </Show>
       
       <div class="border-b border-stroke px-5 py-4 text-center">
         <div class="mb-3 flex justify-end">

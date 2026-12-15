@@ -1,6 +1,24 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@solidjs/testing-library";
 import type { MeData } from "../../auth-context";
+
+vi.mock("../../api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../api")>();
+  return {
+    ...actual,
+    apiFetch: vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      success: true,
+      data: { simple_view_enabled: false, simple_reports_enabled: true },
+    })),
+    getSupabase: vi.fn(async () => ({
+      auth: {
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      },
+    })),
+  };
+});
 
 vi.mock("@solidjs/router", () => ({
   A: (props: { href: string; class?: string; children?: unknown }) => (
@@ -83,6 +101,25 @@ import { DeptReportsHub } from "../DeptReportsHub";
 import { BiChart } from "../../charts/BiChart";
 import { biPalette, limitBiSeries } from "../../charts/biChartDefaults";
 import { registerBiCharts } from "../../charts/registerBiCharts";
+import { apiFetch } from "../../api";
+import {
+  clearUiModeSignal,
+  setSimpleReportsEnabled,
+  simpleReportsEnabled,
+} from "../../uiMode";
+
+const fetchMock = apiFetch as unknown as ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  clearUiModeSignal();
+  fetchMock.mockReset();
+  fetchMock.mockResolvedValue({
+    ok: true,
+    status: 200,
+    success: true,
+    data: { simple_view_enabled: false, simple_reports_enabled: true },
+  });
+});
 
 function member(level: "read" | "deny"): MeData {
   return {
@@ -158,6 +195,57 @@ describe("shared report parts keep today's output", () => {
     expect(onSearch).not.toHaveBeenCalled();
     expect(container.querySelector(".rpt-root")).toBeNull();
     expect(container.textContent).not.toContain("rows");
+  });
+
+  it("ReportPageLayout hides KPIs and skips autoRun when New Report Pages is OFF", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      success: true,
+      data: { simple_view_enabled: false, simple_reports_enabled: false },
+    });
+    const saved = await setSimpleReportsEnabled(false);
+    expect(saved.ok).toBe(true);
+    expect(simpleReportsEnabled()).toBe(false);
+
+    const onSearch = vi.fn();
+    const { container } = render(() => (
+      <ReportPageLayout
+        title="Books"
+        simple
+        autoRun
+        kpis={<p>KPI answer</p>}
+        onSearch={onSearch}
+        onReset={() => {}}
+        submitted={false}
+      >
+        <p>rows</p>
+      </ReportPageLayout>
+    ));
+    expect(screen.getByRole("button", { name: "Run Report" })).toBeTruthy();
+    expect(container.querySelector(".rpt-root")).toBeNull();
+    expect(container.textContent).not.toContain("KPI answer");
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it("ReportPageLayout shows KPIs when New Report Pages is ON", async () => {
+    expect(simpleReportsEnabled()).toBe(true);
+    const onSearch = vi.fn();
+    const { container } = render(() => (
+      <ReportPageLayout
+        title="Books"
+        simple
+        kpis={<p>KPI answer</p>}
+        onSearch={onSearch}
+        onReset={() => {}}
+        submitted={false}
+      >
+        <p>rows</p>
+      </ReportPageLayout>
+    ));
+    expect(container.querySelector(".rpt-root")).toBeTruthy();
+    expect(container.textContent).toContain("KPI answer");
+    expect(screen.getByRole("button", { name: "Run Report" })).toBeTruthy();
   });
 
   it("ReportDatePresets keeps the period label", () => {

@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 import { defaultReportDateRange, ReportPageLayout } from "../../../shared/reports/ReportPageLayout";
 import { queryParamFirst } from "../../../shared/reports/ReportDatePresets";
@@ -57,6 +57,18 @@ export default function ProfitAndLossReportPage() {
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
 
+  const pageBuckets = createMemo(() => {
+    let income = 0;
+    let expense = 0;
+    for (const row of report.data?.rows ?? []) {
+      const amt = Number(row.amount) || 0;
+      const t = (row.account_type ?? "").toLowerCase();
+      if (t.includes("income") || t.includes("revenue")) income += amt;
+      else if (t.includes("expense") || t.includes("cost")) expense += amt;
+    }
+    return { income, expense };
+  });
+
   return (
     <FinanceLayout>
       <ReportPageLayout
@@ -85,7 +97,18 @@ export default function ProfitAndLossReportPage() {
               </DrillNumber>
               .
             </p>
-            <div class="rpt-kpi-row">
+            <div class="rpt-kpi-row rpt-kgrid3">
+              <KpiCard
+                label="Income (this page)"
+                value={formatMoney(pageBuckets().income)}
+                meaning="Income rows on this page only — same figures as the table."
+                tone="good"
+              />
+              <KpiCard
+                label="Expenses (this page)"
+                value={formatMoney(pageBuckets().expense)}
+                meaning="Expense rows on this page only."
+              />
               <KpiCard
                 label="Net total"
                 value={report.data?.totalAmount == null ? "—" : formatMoney(report.data.totalAmount)}

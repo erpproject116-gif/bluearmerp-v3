@@ -8,6 +8,7 @@ import { formatDisplayDate, receiptStatusLabel, type ReceiptStatusFilters } from
 import { ReportEmptyRow, ReportLoadingRow } from "../../../shared/reports/ReportTableStates";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: ReceiptStatusFilters;
@@ -22,8 +23,6 @@ type Props = {
   generatedAt: () => Date;
   onPageChange: (page: number) => void;
 };
-
-
 
 export function ReceiptStatusReport(props: Props) {
   const auth = useAuth();
@@ -55,6 +54,7 @@ export function ReceiptStatusReport(props: Props) {
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white shadow-sm">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root border-b border-stroke px-5 py-4">
           <p class="rpt-note">
             Sales on this page total{" "}
@@ -68,6 +68,7 @@ export function ReceiptStatusReport(props: Props) {
             <KpiCard label="Quantity" value={String(props.totalQty)} meaning="The quantity total this report already returns." />
           </div>
         </div>
+        </Show>
       
       <div class="border-b border-stroke px-5 py-4 text-center">
         <h2 class="text-xl font-bold text-text-primary">SI Receipt Status</h2>

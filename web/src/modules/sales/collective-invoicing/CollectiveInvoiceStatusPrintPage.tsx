@@ -19,8 +19,7 @@ import {
 import { parseTemplateFromSearch } from "./collectiveInvoiceStatusTemplate";
 import "../../quotation/quotation/quotationPrint.css";
 import { PrintLoading } from "../../../shared/LoadingText";
-
-
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 async function fetchAllRows(filters: CollectiveInvoiceStatusFilters, template: ReturnType<typeof parseTemplateFromSearch>) {
   const rows: CollectiveInvoiceStatusRow[] = [];
@@ -91,12 +90,14 @@ function PrintView() {
   return (
     <div class="quotation-print">
       <Show when={data()}>
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root no-print mb-4 px-4">
           <p class="rpt-note">This print has {String(data()?.rows.length ?? 0)} rows. Same rows as the table.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Rows" value={String(data()?.rows.length ?? 0)} meaning="The row count this print already loads." />
           </div>
         </div>
+        </Show>
       </Show>
       <div class="no-print mb-4 flex gap-2 p-4">
         <button type="button" class="rounded-lg border border-stroke px-3 py-1.5 text-sm" onClick={() => setSettingsOpen(true)}>

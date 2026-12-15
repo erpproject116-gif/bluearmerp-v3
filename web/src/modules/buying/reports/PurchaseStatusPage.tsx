@@ -1,9 +1,11 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
 import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { formatPeso } from "../../../shared/money";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { ReportTypeTabs, type ReportType } from "../../../shared/reports/ReportTypeTabs";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import {
   defaultPurchaseStatusFilters,
   purchaseStatusExportUrl,
@@ -55,12 +57,22 @@ export default function PurchaseStatusPage() {
   return (
     <div class="space-y-6">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root">
-          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <ReportHeader
+            title="Purchase status"
+            period="Date range you set"
+            basis="Posted purchase documents"
+            scope="Report type tab you pick"
+          />
+          <p class="rpt-note">
+            {String(report.data?.total ?? 0)} lines match your filters — same total as the table.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+            <KpiCard label="Lines" value={String(report.data?.total ?? 0)} meaning="Uses this report's total field." />
           </div>
         </div>
+        </Show>
       
       <PurchaseStatusFilter
         value={draftFilters}
