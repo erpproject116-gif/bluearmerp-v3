@@ -1,0 +1,19 @@
+---
+description: BluearmERP workflow - OpenSpec planning, real check commands, NAV LOCK and guard scripts, on-demand engineering skills.
+alwaysApply: true
+---
+
+# BluearmERP workflow
+
+- **Planning lives in OpenSpec:** `openspec/changes/<change>/` (proposal, specs, design, tasks; e.g. `report-pages-fix`). Do not start a parallel plan or spec system. Follow the OpenSpec flow: propose, wait for the owner's OK, apply, archive.
+- **Existing rules win.** Keep following every rule already in `.cursor/rules/` (NAV LOCK in `bluearm-uiux-simplify.mdc`, report scope in `bluearm-report-pages.mdc`, demo/onboarding, navigation, form fields, pgx tx safety, etc.). This rule adds workflow only.
+- **Stack:** `web/` is SolidJS + @solidjs/router, Tailwind v4, Vite, Vitest, Playwright. `api/` is Go. Postgres/Supabase.
+- **Checks (run from `web/` unless noted):**
+  - `npm run check:nav` → `web/scripts/check-nav-unchanged.mjs` (NAV LOCK; must pass)
+  - `npm run check:ui` → `web/scripts/check-ui-rules.mjs`
+  - `npm run check:report-scope` → `web/scripts/check-report-scope.mjs` (report-pages allowlist)
+  - `npm run build` (tsc -b && vite build), `npm run test` (vitest), `npm run test:e2e` when UI behaviour changed
+  - API: `go build ./...` and `go test ./...` from `api/` when Go code changed
+- **Protected:** sidebar, header, shell and the protected list in `bluearm-uiux-simplify.mdc`. Never edit guard scripts or rule files to make a check pass. Do not run seed/purge/reset SQL scripts in `scripts/` or touch `.env` without explicit approval.
+- **On-demand skills** (from the `john-engineering` plugin): `/grill-change`, `/red-team-change`, `/review-change`, `/diagnose-bug`, `/scope-check`, `/handoff-session`. Before "done": run the checks above and `/scope-check`.
+- **Git:** leave changes uncommitted unless the owner asks for a commit.
