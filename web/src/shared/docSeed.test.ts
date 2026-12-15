@@ -39,6 +39,36 @@ describe("docSeed", () => {
     expect(takeDocSeed("sales_order")).toBeNull();
   });
 
+  it("purchases seed carries Smart Bill header fields", () => {
+    stageDocSeed("purchases", {
+      partner_name: "Acme Supplies",
+      vendor_invoice_no: "SI-42",
+      invoice_date: "2026-03-15",
+      due_date: "2026-04-15",
+      notes: "Scanned",
+      needs_qty_review: true,
+      lines: [{ item_name: "Widget", qty: 2, unit_price: 10 }],
+    });
+    const seed = takeDocSeed("purchases");
+    expect(seed?.vendor_invoice_no).toBe("SI-42");
+    expect(seed?.invoice_date).toBe("2026-03-15");
+    expect(seed?.due_date).toBe("2026-04-15");
+    expect(seed?.notes).toBe("Scanned");
+    expect(seed?.lines?.[0]?.item_name).toBe("Widget");
+    expect(takeDocSeed("purchases")).toBeNull();
+  });
+
+  it("purchases seed carries Phase 2 withholding lines", () => {
+    stageDocSeed("purchases", {
+      partner_name: "Vendor",
+      withholding_lines: [{ tax_code_id: 9, base_amount: 1000, rate_pct: 1, atc_code: "WI010" }],
+    });
+    const seed = takeDocSeed("purchases");
+    expect(seed?.withholding_lines?.[0]?.tax_code_id).toBe(9);
+    expect(seed?.withholding_lines?.[0]?.atc_code).toBe("WI010");
+    expect(takeDocSeed("purchases")).toBeNull();
+  });
+
   it("takeDocSeed rejects malformed payloads", () => {
     sessionStorage.setItem(docSeedKey("sales"), "not-json{");
     expect(takeDocSeed("sales")).toBeNull();

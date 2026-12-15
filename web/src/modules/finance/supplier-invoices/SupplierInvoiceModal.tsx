@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, lazy, Show, Suspense } from "solid-js";
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { apiFetch } from "../../../shared/api";
 import { invalidateRecordHistory } from "../../../shared/invalidateRecordHistory";
@@ -67,12 +67,18 @@ import {
   type PurchaseRequestLineRow,
 } from "../../purchase-request/purchase-request/PurchaseRequestLineGrid";
 import { docSeedLinePatch, takeDocSeed } from "../../../shared/docSeed";
+import { Button } from "../../../ui/Button";
 import { SupplierInvoiceApprovalPanel } from "./SupplierInvoiceApprovalPanel";
 import { tryAutoSavePurchaseInvoice } from "../../../shared/invoiceApi";
 import { TermHint } from "../../../shared/TermHint";
 import { A } from "@solidjs/router";
 import { CustomFieldsSection, validateCustomFields } from "../../../shared/CustomFieldsSection";
 import { useCustomValues } from "../../../shared/useCustomValues";
+import type { BillImportApplyPayload } from "./BillImportModal";
+
+const BillImportModal = lazy(() =>
+  import("./BillImportModal").then((m) => ({ default: m.BillImportModal })),
+);
 
 export type { SupplierInvoiceDetail as PurchaseDetail };
 
@@ -169,6 +175,7 @@ export function SupplierInvoiceModal(props: Props) {
   const [slipBarcode, setSlipBarcode] = createSignal("");
   const [slipBarcodeBusy, setSlipBarcodeBusy] = createSignal(false);
   const [historyOpen, setHistoryOpen] = createSignal(false);
+  const [billImportOpen, setBillImportOpen] = createSignal(false);
   const [showNewVendor, setShowNewVendor] = createSignal(false);
   const [newVendorName, setNewVendorName] = createSignal("");
   const [showNewLocation, setShowNewLocation] = createSignal(false);
@@ -306,6 +313,56 @@ export function SupplierInvoiceModal(props: Props) {
 
   let seededNewLines = false;
 
+  const applyBillImport = (payload: BillImportApplyPayload) => {
+    if (payload.partner_id) setPartnerId(payload.partner_id);
+    if (payload.partner_name) setVendorLabel(payload.partner_name);
+    const h = payload.header;
+    if (h.vendor_invoice_no) setVendorInvoiceNo(h.vendor_invoice_no);
+    if (h.invoice_date) {
+      setInvoiceDate(h.invoice_date);
+      void loadPreview(h.invoice_date);
+    }
+    if (h.due_date) setDueDate(h.due_date);
+    if (h.notes) setNotes(h.notes);
+    const mapped = payload.lines.slice(0, 200).map((line, index) => ({
+      ...emptyPurchaseRequestLine(index + 1),
+      ...docSeedLinePatch({
+        item_id: line.item_id,
+        item_code: line.item_code,
+        item_name: line.item_name || line.description,
+        description: line.description,
+        qty: line.qty,
+        unit: line.unit,
+        unit_id: line.unit_id,
+        unit_code: line.unit_code,
+        unit_price: line.unit_price,
+        remarks: line.remarks,
+      }),
+    }));
+    if (mapped.length > 0) {
+      setLines(mapped);
+    }
+    const wht = (payload.withholding_lines ?? [])
+      .filter((w) => w.tax_code_id && Number(w.base_amount) > 0)
+      .slice(0, 10)
+      .map((w) => ({
+        tax_code_id: w.tax_code_id ?? null,
+        code: w.code || w.atc_code || "",
+        rate_pct: w.rate_pct ?? 0,
+        base_amount: String(w.base_amount),
+      }));
+    if (wht.length > 0) {
+      setWithholdingLines(wht);
+    }
+    if (payload.needs_qty_review || payload.lines.some((l) => !l.item_id)) {
+      toast.warning("Bill scan applied — review unmatched items and quantities before saving.");
+    } else if (wht.length > 0) {
+      toast.success("Bill scan applied with withholding — review and save when ready.");
+    } else {
+      toast.success("Bill scan applied — review and save when ready.");
+    }
+  };
+
   createEffect(() => {
     if (!props.open) {
       setCreatedInvoice(null);
@@ -353,7 +410,7 @@ export function SupplierInvoiceModal(props: Props) {
         ...emptyPurchaseRequestLine(index + 1),
         ...docSeedLinePatch(line),
       }));
-      setInvoiceDate(todayISO());
+      setInvoiceDate(seed?.invoice_date?.trim() || todayISO());
       setPartnerId(seed?.partner_id ?? null);
       setVendorLabel(seed?.partner_name ?? "");
       setPicUserId(null);
@@ -364,14 +421,23 @@ export function SupplierInvoiceModal(props: Props) {
       setProjectId(null);
       setProjectLabel("");
       setProjectName("");
-      setDueDate("");
+      setDueDate(seed?.due_date?.trim() || "");
       setPaymentTerms("");
-      setVendorInvoiceNo("");
+      setVendorInvoiceNo(seed?.vendor_invoice_no?.trim() || "");
       setReference("");
-      setNotes("");
+      setNotes(seed?.notes?.trim() || "");
       setProgressStatus("unconfirmed");
       loadCustom({});
-      setWithholdingLines([]);
+      const seedWht = (seed?.withholding_lines ?? [])
+        .filter((w) => w.tax_code_id && Number(w.base_amount) > 0)
+        .slice(0, 10)
+        .map((w) => ({
+          tax_code_id: w.tax_code_id,
+          code: w.code || w.atc_code || "",
+          rate_pct: w.rate_pct ?? 0,
+          base_amount: String(w.base_amount),
+        }));
+      setWithholdingLines(seedWht);
       seededNewLines = seedLines.length > 0;
       if (seededNewLines) {
         setLines(seedLines);
@@ -382,7 +448,7 @@ export function SupplierInvoiceModal(props: Props) {
         setLines([emptyPurchaseRequestLine(1)]);
       }
       setActiveTab("details");
-      void loadPreview(todayISO());
+      void loadPreview(seed?.invoice_date?.trim() || todayISO());
     }
   });
 
@@ -874,40 +940,47 @@ export function SupplierInvoiceModal(props: Props) {
         activeTab={activeTab()}
         onTabChange={(id) => setActiveTab(id as "details" | "invoice")}
         headerActions={
-          <Show when={effectiveEditing()}>
-            <DocumentEmailToolbar
-              docId={effectiveEditing()?.id}
-              sendUrl="/api/v1/finance/supplier-invoices/{id}/send-email"
-              title="Email purchase"
-              defaultSubject={buildDocumentEmailSubject(
-                firstLineItemName(lines()),
-                "Purchase",
-                auth.me?.tenant.company_name,
-              )}
-              defaultBody={buildDocumentEmailBody({
-                docTypeLabel: "Purchase",
-                partyLabel: "Vendor",
-                partyName: vendorLabel(),
-                referenceNo: invoiceNo(),
-                dateLabel: "Invoice date",
-                date: invoiceDate(),
-                dueDate: dueDate(),
-                currencyCode: currencies().find((c) => c.id === currencyId())?.currency_code,
-                grandTotal: lines().reduce((s, ln) => s + (Number(ln.line_total) || 0), 0),
-                paymentTerms: paymentTerms(),
-                notes: notes(),
-                lines: lines(),
-                companyName: auth.me?.tenant.company_name,
-              })}
-            />
-            <button
-              type="button"
-              class="rounded-lg border border-stroke px-3 py-1.5 text-sm font-medium text-text-secondary hover:bg-slate-50"
-              onClick={() => setHistoryOpen(true)}
-            >
-              History
-            </button>
-          </Show>
+          <>
+            <Show when={!effectiveEditing() && !props.readOnly && hasPermission(auth.me, "purchases.purchases_new", "write")}>
+              <Button variant="secondary" size="sm" icon="act-import" onClick={() => setBillImportOpen(true)}>
+                Import from scan
+              </Button>
+            </Show>
+            <Show when={effectiveEditing()}>
+              <DocumentEmailToolbar
+                docId={effectiveEditing()?.id}
+                sendUrl="/api/v1/finance/supplier-invoices/{id}/send-email"
+                title="Email purchase"
+                defaultSubject={buildDocumentEmailSubject(
+                  firstLineItemName(lines()),
+                  "Purchase",
+                  auth.me?.tenant.company_name,
+                )}
+                defaultBody={buildDocumentEmailBody({
+                  docTypeLabel: "Purchase",
+                  partyLabel: "Vendor",
+                  partyName: vendorLabel(),
+                  referenceNo: invoiceNo(),
+                  dateLabel: "Invoice date",
+                  date: invoiceDate(),
+                  dueDate: dueDate(),
+                  currencyCode: currencies().find((c) => c.id === currencyId())?.currency_code,
+                  grandTotal: lines().reduce((s, ln) => s + (Number(ln.line_total) || 0), 0),
+                  paymentTerms: paymentTerms(),
+                  notes: notes(),
+                  lines: lines(),
+                  companyName: auth.me?.tenant.company_name,
+                })}
+              />
+              <button
+                type="button"
+                class="rounded-lg border border-stroke px-3 py-1.5 text-sm font-medium text-text-secondary hover:bg-slate-50"
+                onClick={() => setHistoryOpen(true)}
+              >
+                History
+              </button>
+            </Show>
+          </>
         }
       >
         <LifecycleReadOnlyShell readOnly={props.readOnly ?? false}>
@@ -1509,6 +1582,16 @@ export function SupplierInvoiceModal(props: Props) {
           void recalculatePurchaseRequestLines(lines(), t.id, t).then(setLines);
         }}
       />
+
+      <Show when={billImportOpen()}>
+        <Suspense fallback={null}>
+          <BillImportModal
+            open
+            onClose={() => setBillImportOpen(false)}
+            onApply={(payload) => applyBillImport(payload)}
+          />
+        </Suspense>
+      </Show>
     </>
   );
 }

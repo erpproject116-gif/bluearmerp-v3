@@ -88,6 +88,35 @@ test.describe("Copilot seed handoffs", () => {
     await page.getByRole("button", { name: /^Cancel$/i }).click();
   });
 
+  test("purchases doc seed prefills header fields on create", async ({ page }) => {
+    test.skip(!demoAuthAvailable(), "Set E2E_DEMO_PASSWORD or E2E_BENCH_TOKEN");
+    test.setTimeout(90_000);
+
+    await demoSignIn(page);
+    await assertApiReachable(page);
+
+    await page.evaluate(() => {
+      sessionStorage.setItem(
+        "bluearm.docSeed.purchases",
+        JSON.stringify({
+          partner_name: "Copilot Seed Vendor",
+          vendor_invoice_no: "SI-SEED-1",
+          invoice_date: "2026-03-15",
+          needs_qty_review: true,
+          lines: [{ item_code: "SEED-01", item_name: "Copilot Seeded Item", qty: 1 }],
+        }),
+      );
+    });
+    await page.goto("/app/purchases/purchase-receive/new");
+
+    await expect(page.getByRole("heading", { name: /Purchase Receive/i })).toBeVisible({ timeout: 25_000 });
+    await expectInputWithValue(page, "Copilot Seeded Item");
+    await expectInputWithValue(page, "Copilot Seed Vendor");
+    await expectInputWithValue(page, "SI-SEED-1");
+    const remaining = await page.evaluate(() => sessionStorage.getItem("bluearm.docSeed.purchases"));
+    expect(remaining).toBeNull();
+  });
+
   test("serial/lot seed stages the paste buffer on the receive page", async ({ page }) => {
     test.skip(!demoAuthAvailable(), "Set E2E_DEMO_PASSWORD or E2E_BENCH_TOKEN");
     test.setTimeout(90_000);

@@ -4,8 +4,17 @@ import "testing"
 
 func TestSanitizeDocSeedPayload(t *testing.T) {
 	payload := map[string]any{
-		"partner_id":       float64(7),
-		"partner_name":     "Acme Corp",
+		"partner_id":         float64(7),
+		"partner_name":       "Acme Corp",
+		"vendor_invoice_no":  "SI-42",
+		"invoice_date":       "2026-03-15",
+		"due_date":           "2026-04-15",
+		"notes":              "Scanned bill",
+		"withholding_lines": []any{
+			map[string]any{"tax_code_id": float64(9), "base_amount": float64(1000), "rate_pct": float64(1), "atc_code": "WI010", "code": "EWT1"},
+			map[string]any{"tax_code_id": float64(0), "base_amount": float64(50)},
+			map[string]any{"tax_code_id": float64(2), "base_amount": float64(0)},
+		},
 		"ui":               "/evil",
 		"api":              "/evil",
 		"needs_qty_review": true,
@@ -17,6 +26,20 @@ func TestSanitizeDocSeedPayload(t *testing.T) {
 	out := sanitizeDocSeedPayload(payload)
 	if out["partner_id"] != int64(7) || out["partner_name"] != "Acme Corp" {
 		t.Fatalf("partner not kept: %v", out)
+	}
+	if out["vendor_invoice_no"] != "SI-42" || out["invoice_date"] != "2026-03-15" || out["due_date"] != "2026-04-15" {
+		t.Fatalf("header fields not kept: %v", out)
+	}
+	if out["notes"] != "Scanned bill" {
+		t.Fatalf("notes not kept: %v", out["notes"])
+	}
+	wht, _ := out["withholding_lines"].([]any)
+	if len(wht) != 1 {
+		t.Fatalf("expected 1 valid withholding line, got %d (%v)", len(wht), wht)
+	}
+	wrow := wht[0].(map[string]any)
+	if wrow["tax_code_id"] != int64(9) || wrow["base_amount"] != float64(1000) || wrow["atc_code"] != "WI010" {
+		t.Fatalf("withholding fields lost: %v", wrow)
 	}
 	if _, ok := out["ui"]; ok {
 		t.Fatal("ui must be dropped")

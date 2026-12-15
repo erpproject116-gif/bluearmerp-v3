@@ -81,7 +81,8 @@ func sanitizeSeedLines(rawLines any) []any {
 }
 
 // sanitizeDocSeedPayload allowlists the generalized document seed:
-// partner + bounded lines + review flag. ui/api and anything else is dropped.
+// partner + bounded lines + review flag + purchases header fields.
+// ui/api and anything else is dropped.
 func sanitizeDocSeedPayload(payload map[string]any) map[string]any {
 	out := map[string]any{}
 	if id, ok := toPositiveInt64(payload["partner_id"]); ok {
@@ -92,13 +93,74 @@ func sanitizeDocSeedPayload(payload map[string]any) map[string]any {
 			out[key] = value
 		}
 	}
+	// Purchases / Smart Bill header fields (Phase 1).
+	if value := boundedString(payload["vendor_invoice_no"], 80); value != "" {
+		out["vendor_invoice_no"] = value
+	}
+	if value := boundedString(payload["invoice_date"], 32); value != "" {
+		out["invoice_date"] = value
+	}
+	if value := boundedString(payload["due_date"], 32); value != "" {
+		out["due_date"] = value
+	}
+	if value := boundedString(payload["notes"], 2_000); value != "" {
+		out["notes"] = value
+	}
 	if lines := sanitizeSeedLines(payload["lines"]); len(lines) > 0 {
 		out["lines"] = lines
+	}
+	if wht := sanitizeWithholdingSeedLines(payload["withholding_lines"]); len(wht) > 0 {
+		out["withholding_lines"] = wht
 	}
 	if flag, ok := payload["needs_qty_review"].(bool); ok && flag {
 		out["needs_qty_review"] = true
 	}
 	return out
+}
+
+// sanitizeWithholdingSeedLines allowlists purchases WHT seed rows (Phase 2).
+// Max 10 rows; requires tax_code_id and base_amount > 0.
+func sanitizeWithholdingSeedLines(raw any) []any {
+	if raw == nil {
+		return nil
+	}
+	encoded, err := json.Marshal(raw)
+	if err != nil {
+		return nil
+	}
+	var rows []map[string]any
+	if json.Unmarshal(encoded, &rows) != nil {
+		return nil
+	}
+	if len(rows) > 10 {
+		rows = rows[:10]
+	}
+	clean := make([]any, 0, len(rows))
+	for _, row := range rows {
+		id, ok := toPositiveInt64(row["tax_code_id"])
+		if !ok {
+			continue
+		}
+		base, ok := toFloat(row["base_amount"])
+		if !ok || base <= 0 {
+			continue
+		}
+		out := map[string]any{
+			"tax_code_id": id,
+			"base_amount": base,
+		}
+		if rate, ok := toFloat(row["rate_pct"]); ok && rate >= 0 {
+			out["rate_pct"] = rate
+		}
+		if code := boundedString(row["code"], 40); code != "" {
+			out["code"] = code
+		}
+		if atc := boundedString(row["atc_code"], 40); atc != "" {
+			out["atc_code"] = atc
+		}
+		clean = append(clean, out)
+	}
+	return clean
 }
 
 // docSeedHasContent reports whether a sanitized doc-seed payload actually seeds
