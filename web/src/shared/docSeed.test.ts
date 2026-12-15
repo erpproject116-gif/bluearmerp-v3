@@ -58,6 +58,17 @@ describe("docSeed", () => {
     expect(takeDocSeed("purchases")).toBeNull();
   });
 
+  it("purchases seed carries Phase 2 withholding lines", () => {
+    stageDocSeed("purchases", {
+      partner_name: "Vendor",
+      withholding_lines: [{ tax_code_id: 9, base_amount: 1000, rate_pct: 1, atc_code: "WI010" }],
+    });
+    const seed = takeDocSeed("purchases");
+    expect(seed?.withholding_lines?.[0]?.tax_code_id).toBe(9);
+    expect(seed?.withholding_lines?.[0]?.atc_code).toBe("WI010");
+    expect(takeDocSeed("purchases")).toBeNull();
+  });
+
   it("takeDocSeed rejects malformed payloads", () => {
     sessionStorage.setItem(docSeedKey("sales"), "not-json{");
     expect(takeDocSeed("sales")).toBeNull();

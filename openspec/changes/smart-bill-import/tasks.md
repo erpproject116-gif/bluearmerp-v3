@@ -8,3 +8,4 @@
 - [x] Doc seed header allowlist (Go + TS + tests)
 - [x] BillImportModal + SupplierInvoiceModal apply + Import entry
 - [x] Acceptance: sanitizer, check:nav, RFQ regression, prefill never Save
+- [x] Phase 2: WHT extract/match on parse + withholding_lines seed allowlist + modal apply (no certificate create)

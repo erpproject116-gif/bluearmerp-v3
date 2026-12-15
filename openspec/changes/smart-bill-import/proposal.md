@@ -23,7 +23,7 @@ PH SMEs get supplier invoices and receipts as photos/PDFs. RFQ OCR exists but **
 | B3 Permission | `purchases.purchases_new` |
 | B4 Extra Internal AI | None — verify only |
 | B5 API path | `/api/v1/purchases/bill-import/*` |
-| 2307 | Not Phase 1 (Phase 2 = WHT seed only) |
+| 2307 | Phase 2 = WHT seed/modal prefill only (no certificate auto-create) |
 | OCR | Bill-specific client forked from RFQ OCR helpers |
 
 ## What does NOT change

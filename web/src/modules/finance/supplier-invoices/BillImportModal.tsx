@@ -33,11 +33,22 @@ export type BillImportLine = {
   include: boolean;
 };
 
+export type BillImportWithholdingLine = {
+  tax_code_id?: number | null;
+  atc_code?: string;
+  code?: string;
+  rate_pct?: number;
+  base_amount: number;
+  matched?: boolean;
+  include?: boolean;
+};
+
 export type BillImportApplyPayload = {
   header: BillImportHeader;
   partner_id?: number | null;
   partner_name?: string;
   lines: BillImportLine[];
+  withholding_lines?: BillImportWithholdingLine[];
   needs_qty_review: boolean;
 };
 
@@ -64,10 +75,12 @@ export function BillImportModal(props: Props) {
   const [candidates, setCandidates] = createSignal<PartnerCandidate[]>([]);
   const [partnerId, setPartnerId] = createSignal<number | null>(null);
   const [partnerName, setPartnerName] = createSignal("");
+  const [whtLines, setWhtLines] = createSignal<BillImportWithholdingLine[]>([]);
   let fileInputRef: HTMLInputElement | undefined;
 
   const unmatchedCount = () => lines().filter((l) => l.include && !l.item_id).length;
   const includedCount = () => lines().filter((l) => l.include).length;
+  const includedWht = () => whtLines().filter((w) => w.include !== false && w.tax_code_id && w.base_amount > 0);
 
   const reset = () => {
     setBusy(false);
@@ -78,6 +91,7 @@ export function BillImportModal(props: Props) {
     setCandidates([]);
     setPartnerId(null);
     setPartnerName("");
+    setWhtLines([]);
   };
 
   const close = () => {
@@ -99,6 +113,7 @@ export function BillImportModal(props: Props) {
         header?: BillImportHeader;
         lines?: Omit<BillImportLine, "include">[];
         partner_candidates?: PartnerCandidate[];
+        withholding_lines?: BillImportWithholdingLine[];
       }>("/api/v1/purchases/bill-import/parse", {
         method: "POST",
         body: JSON.stringify({
@@ -131,6 +146,13 @@ export function BillImportModal(props: Props) {
       } else if (hdr.vendor_name) {
         setPartnerName(hdr.vendor_name);
       }
+
+      setWhtLines(
+        (parseRes.data?.withholding_lines ?? []).map((w) => ({
+          ...w,
+          include: Boolean(w.tax_code_id && w.base_amount > 0),
+        })),
+      );
 
       const parsedLines = (parseRes.data?.lines ?? []).map((ln) => ({
         ...ln,
@@ -187,6 +209,7 @@ export function BillImportModal(props: Props) {
       partner_id: partnerId(),
       partner_name: partnerName() || header().vendor_name || "",
       lines: included,
+      withholding_lines: includedWht(),
       needs_qty_review: included.some((l) => !l.qty || Number(l.qty) <= 0 || !l.item_id),
     });
     close();
@@ -287,6 +310,44 @@ export function BillImportModal(props: Props) {
                 </div>
               </div>
             </Show>
+          </div>
+        </Show>
+
+        <Show when={whtLines().length > 0}>
+          <div class="rounded-lg border border-stroke p-3 text-sm">
+            <p class="font-medium text-text-primary">Withholding (2307)</p>
+            <p class="mt-1 text-text-secondary">
+              Review before apply. Certificates are still created later from Finance → 2307 after you save and pay.
+            </p>
+            <ul class="mt-2 space-y-2">
+              <For each={whtLines()}>
+                {(w, index) => (
+                  <li class="flex flex-wrap items-start gap-3 rounded-md border border-stroke px-3 py-2">
+                    <label class="flex items-center gap-2 pt-0.5">
+                      <input
+                        type="checkbox"
+                        checked={w.include !== false}
+                        disabled={!w.tax_code_id || !(w.base_amount > 0)}
+                        onChange={(e) => {
+                          const next = [...whtLines()];
+                          next[index()] = { ...w, include: e.currentTarget.checked };
+                          setWhtLines(next);
+                        }}
+                      />
+                      <span class="sr-only">Include withholding line</span>
+                    </label>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-medium text-text-primary">
+                        {w.atc_code || w.code || "EWT"} · {w.rate_pct ?? "?"}%</div>
+                      <p class="text-text-secondary">Base {w.base_amount || "—"}</p>
+                      <Show when={!w.matched || !w.tax_code_id}>
+                        <p class="text-warning">Unmatched ATC — pick a withholding code on the Purchases form</p>
+                      </Show>
+                    </div>
+                  </li>
+                )}
+              </For>
+            </ul>
           </div>
         </Show>
 

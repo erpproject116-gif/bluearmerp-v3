@@ -29,6 +29,14 @@ export type DocSeedLine = {
   remarks?: string;
 };
 
+export type DocSeedWithholdingLine = {
+  tax_code_id: number;
+  base_amount: number | string;
+  rate_pct?: number;
+  code?: string;
+  atc_code?: string;
+};
+
 export type DocSeed = {
   partner_id?: number | null;
   partner_name?: string;
@@ -38,6 +46,8 @@ export type DocSeed = {
   invoice_date?: string;
   due_date?: string;
   notes?: string;
+  /** Purchases WHT prefill (Phase 2). */
+  withholding_lines?: DocSeedWithholdingLine[];
   needs_qty_review?: boolean;
   lines?: DocSeedLine[];
 };

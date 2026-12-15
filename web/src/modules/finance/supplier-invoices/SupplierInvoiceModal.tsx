@@ -342,8 +342,22 @@ export function SupplierInvoiceModal(props: Props) {
     if (mapped.length > 0) {
       setLines(mapped);
     }
+    const wht = (payload.withholding_lines ?? [])
+      .filter((w) => w.tax_code_id && Number(w.base_amount) > 0)
+      .slice(0, 10)
+      .map((w) => ({
+        tax_code_id: w.tax_code_id ?? null,
+        code: w.code || w.atc_code || "",
+        rate_pct: w.rate_pct ?? 0,
+        base_amount: String(w.base_amount),
+      }));
+    if (wht.length > 0) {
+      setWithholdingLines(wht);
+    }
     if (payload.needs_qty_review || payload.lines.some((l) => !l.item_id)) {
       toast.warning("Bill scan applied — review unmatched items and quantities before saving.");
+    } else if (wht.length > 0) {
+      toast.success("Bill scan applied with withholding — review and save when ready.");
     } else {
       toast.success("Bill scan applied — review and save when ready.");
     }
@@ -414,7 +428,16 @@ export function SupplierInvoiceModal(props: Props) {
       setNotes(seed?.notes?.trim() || "");
       setProgressStatus("unconfirmed");
       loadCustom({});
-      setWithholdingLines([]);
+      const seedWht = (seed?.withholding_lines ?? [])
+        .filter((w) => w.tax_code_id && Number(w.base_amount) > 0)
+        .slice(0, 10)
+        .map((w) => ({
+          tax_code_id: w.tax_code_id,
+          code: w.code || w.atc_code || "",
+          rate_pct: w.rate_pct ?? 0,
+          base_amount: String(w.base_amount),
+        }));
+      setWithholdingLines(seedWht);
       seededNewLines = seedLines.length > 0;
       if (seededNewLines) {
         setLines(seedLines);

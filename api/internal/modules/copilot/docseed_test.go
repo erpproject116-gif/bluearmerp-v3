@@ -10,10 +10,14 @@ func TestSanitizeDocSeedPayload(t *testing.T) {
 		"invoice_date":       "2026-03-15",
 		"due_date":           "2026-04-15",
 		"notes":              "Scanned bill",
-		"withholding_lines":  []any{map[string]any{"tax_code_id": 1}},
-		"ui":                 "/evil",
-		"api":                "/evil",
-		"needs_qty_review":   true,
+		"withholding_lines": []any{
+			map[string]any{"tax_code_id": float64(9), "base_amount": float64(1000), "rate_pct": float64(1), "atc_code": "WI010", "code": "EWT1"},
+			map[string]any{"tax_code_id": float64(0), "base_amount": float64(50)},
+			map[string]any{"tax_code_id": float64(2), "base_amount": float64(0)},
+		},
+		"ui":               "/evil",
+		"api":              "/evil",
+		"needs_qty_review": true,
 		"lines": []any{
 			map[string]any{"item_id": float64(3), "item_code": "PEN-01", "item_name": "Pen", "qty": float64(0)},
 			map[string]any{"item_name": "", "item_code": "", "description": ""},
@@ -29,8 +33,13 @@ func TestSanitizeDocSeedPayload(t *testing.T) {
 	if out["notes"] != "Scanned bill" {
 		t.Fatalf("notes not kept: %v", out["notes"])
 	}
-	if _, ok := out["withholding_lines"]; ok {
-		t.Fatal("withholding_lines must be dropped in Phase 1")
+	wht, _ := out["withholding_lines"].([]any)
+	if len(wht) != 1 {
+		t.Fatalf("expected 1 valid withholding line, got %d (%v)", len(wht), wht)
+	}
+	wrow := wht[0].(map[string]any)
+	if wrow["tax_code_id"] != int64(9) || wrow["base_amount"] != float64(1000) || wrow["atc_code"] != "WI010" {
+		t.Fatalf("withholding fields lost: %v", wrow)
 	}
 	if _, ok := out["ui"]; ok {
 		t.Fatal("ui must be dropped")

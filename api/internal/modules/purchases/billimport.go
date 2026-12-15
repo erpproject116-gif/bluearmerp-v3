@@ -85,6 +85,8 @@ func parseBillImport(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		candidates := lookupVendorCandidates(r.Context(), pool, tu.TenantID, header)
+		whtHints := extractBillWithholdingHints(fullText)
+		whtLines := matchBillWithholdingCodes(r.Context(), pool, tu.TenantID, whtHints)
 		response.OK(w, map[string]any{
 			"document_type":      string(docType),
 			"blocked":            false,
@@ -93,6 +95,7 @@ func parseBillImport(pool *pgxpool.Pool) http.HandlerFunc {
 			"line_count":         len(lines),
 			"table_detected":     result.TableDetected,
 			"partner_candidates": candidates,
+			"withholding_lines":  whtLines,
 		}, "Bill parsed.")
 	}
 }
