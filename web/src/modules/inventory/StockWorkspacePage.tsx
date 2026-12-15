@@ -1,12 +1,27 @@
-import { A } from "@solidjs/router";
-import { For, Show } from "solid-js";
-import { SimpleGate } from "../../ui";
-import { useAuth } from "../../shared/auth-context";
-import { StockHubSimpleView } from "./simple/StockHubSimpleView";
-import { useInventoryWorkspace, useLowStockAlerts } from "../../shared/reports/useModuleReports";
+import { A, useNavigate } from "@solidjs/router";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { Button, SimpleGate } from "../../ui";
+import { getActiveBranchCurrent } from "../../shared/activeContext";
+import { hasPermission, useAuth } from "../../shared/auth-context";
+import { stageDocSeed } from "../../shared/docSeed";
+import {
+  fetchPickWaves,
+  useInventoryWorkspace,
+  useLowStockAlerts,
+  type LowStockAlertRow,
+  type PickWaveLine,
+} from "../../shared/reports/useModuleReports";
 import { ReconciliationBanner } from "../../shared/ReconciliationBanner";
+import { useToast } from "../../shared/toast";
+import { inputClass } from "../../shared/SpreadsheetGrid";
+import { StockHubSimpleView } from "./simple/StockHubSimpleView";
 import { StocksHowItFits } from "./StocksHowItFits";
 import { StocksDay1Setup } from "./StocksDay1Setup";
+import {
+  alertSelectionKey,
+  alertsToPurchaseRequestSeed,
+  crossLocationSelectionError,
+} from "./reorderSuggestion";
 
 type KpiTile = {
   label: string;
@@ -18,8 +33,8 @@ type KpiTile = {
 const tiles: KpiTile[] = [
   { label: "Active items", value: (s) => s.active_items, href: "/app/inventory/items" },
   { label: "Active locations", value: (s) => s.active_locations, href: "/app/inventory/locations" },
-  { label: "Low stock SKUs", value: (s) => s.low_stock_skus, href: "/app/inventory/reports/on-hand?below_safety=1", accent: "text-amber-600" },
-  { label: "Negative stock SKUs", value: (s) => s.negative_stock_skus, href: "/app/inventory/stock-reconciliation", accent: "text-red-600" },
+  { label: "Low stock SKUs", value: (s) => s.low_stock_skus, href: "/app/inventory/reports/on-hand?below_safety=1", accent: "text-warning" },
+  { label: "Negative stock SKUs", value: (s) => s.negative_stock_skus, href: "/app/inventory/stock-reconciliation", accent: "text-danger" },
   { label: "Open stock entries", value: (s) => s.open_stock_entries, href: "/app/inventory/stock-entries" },
 ];
 
@@ -44,10 +59,84 @@ const reportLinks = [
   { label: "Stock Reconciliation", href: "/app/inventory/stock-reconciliation" },
 ];
 
+function todayISO(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export default function StockWorkspacePage() {
   const auth = useAuth();
+  const navigate = useNavigate();
+  const toast = useToast();
   const workspace = useInventoryWorkspace();
   const alerts = useLowStockAlerts();
+
+  const [selectedKeys, setSelectedKeys] = createSignal<Set<string>>(new Set());
+  const canCreatePr = () => hasPermission(auth.me, "purchase_request.purchase_requests", "write");
+
+  const selectedRows = createMemo((): LowStockAlertRow[] => {
+    const keys = selectedKeys();
+    return (alerts.data ?? []).filter((row) => keys.has(alertSelectionKey(row)));
+  });
+
+  const toggleAlert = (row: LowStockAlertRow) => {
+    const key = alertSelectionKey(row);
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const createPurchaseRequest = () => {
+    const rows = selectedRows();
+    if (rows.length === 0) {
+      toast.warning("Select at least one low-stock item.");
+      return;
+    }
+    const cross = crossLocationSelectionError(rows);
+    if (cross) {
+      toast.warning(cross);
+      return;
+    }
+    if (!canCreatePr()) {
+      toast.warning("You do not have permission to create a purchase request.");
+      return;
+    }
+    stageDocSeed("purchase_request", alertsToPurchaseRequestSeed(rows));
+    navigate("/app/purchase-request/purchase-requests/new");
+  };
+
+  const [pickDate, setPickDate] = createSignal(todayISO());
+  const [pickThisBranch, setPickThisBranch] = createSignal(false);
+  const [pickLines, setPickLines] = createSignal<PickWaveLine[] | null>(null);
+  const [pickBusy, setPickBusy] = createSignal(false);
+  const [pickError, setPickError] = createSignal<string | null>(null);
+
+  const loadPickWave = async () => {
+    const date = pickDate().trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      toast.warning("Choose a delivery date.");
+      return;
+    }
+    setPickBusy(true);
+    setPickError(null);
+    try {
+      const branch = getActiveBranchCurrent();
+      const locationId = pickThisBranch() && branch?.id ? branch.id : null;
+      const result = await fetchPickWaves({ delivery_date: date, location_id: locationId });
+      setPickLines(result.lines);
+    } catch (err) {
+      setPickLines(null);
+      setPickError(err instanceof Error ? err.message : "Could not load the pick list.");
+    } finally {
+      setPickBusy(false);
+    }
+  };
 
   const fullView = (
     <div class="space-y-6">
@@ -157,30 +246,126 @@ export default function StockWorkspacePage() {
       </section>
 
       <Show when={(alerts.data?.length ?? 0) > 0}>
-        <section class="rounded-xl border border-amber-200 bg-amber-50/50 p-5 shadow-sm">
-          <div class="mb-3 flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-amber-900">Safety stock alerts</h3>
+        <section class="rounded-xl border border-warning-border bg-warning-bg p-5 shadow-sm">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-warning">Safety stock alerts</h3>
             <A href="/app/inventory/reports/on-hand" class="text-xs font-medium text-brand-600 hover:underline">
               View all on-hand
             </A>
           </div>
-          <ul class="divide-y divide-amber-200/60 text-sm">
+          <p class="mb-3 text-xs text-text-secondary">
+            Suggested qty is the shortfall only. Open purchase requests and orders are not deducted. Pick items from
+            one location, then create a purchase request to review before saving.
+          </p>
+          <ul class="divide-y divide-warning-border text-sm">
             <For each={alerts.data ?? []}>
-              {(row) => (
-                <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <span>
-                    <span class="font-medium">{row.item_code}</span> — {row.location_name}
-                  </span>
-                  <span class="text-amber-800">
-                    {row.qty_on_hand.toLocaleString()} on hand · reorder {row.reorder_level.toLocaleString()} · short{" "}
-                    {row.shortfall.toLocaleString()}
-                  </span>
-                </li>
-              )}
+              {(row) => {
+                const key = alertSelectionKey(row);
+                return (
+                  <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
+                      <input
+                        type="checkbox"
+                        class="mt-1"
+                        checked={selectedKeys().has(key)}
+                        onChange={() => toggleAlert(row)}
+                        aria-label={`Select ${row.item_code} at ${row.location_name}`}
+                      />
+                      <span>
+                        <span class="font-medium">{row.item_code}</span> — {row.location_name}
+                      </span>
+                    </label>
+                    <span class="text-warning">
+                      {row.qty_on_hand.toLocaleString()} on hand · reorder {row.reorder_level.toLocaleString()} · short{" "}
+                      {row.shortfall.toLocaleString()}
+                    </span>
+                  </li>
+                );
+              }}
             </For>
           </ul>
+          <Show when={canCreatePr()}>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={selectedRows().length === 0}
+                onClick={() => createPurchaseRequest()}
+              >
+                Create purchase request
+              </Button>
+              <span class="text-xs text-text-secondary">
+                {selectedRows().length > 0
+                  ? `${selectedRows().length} selected — opens a draft to review`
+                  : "Select items first"}
+              </span>
+            </div>
+          </Show>
         </section>
       </Show>
+
+      <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
+        <h3 class="mb-1 text-sm font-semibold text-text-primary">Pick list by delivery date</h3>
+        <p class="mb-3 text-sm text-text-secondary">
+          Read-only list of open sales order lines for a delivery day. Does not release or move stock.
+        </p>
+        <div class="flex flex-wrap items-end gap-3">
+          <label class="text-sm text-text-secondary">
+            Delivery date
+            <input
+              type="date"
+              class={`${inputClass} mt-1 block`}
+              value={pickDate()}
+              onInput={(e) => setPickDate(e.currentTarget.value)}
+            />
+          </label>
+          <label class="flex items-center gap-2 text-sm text-text-secondary">
+            <input
+              type="checkbox"
+              checked={pickThisBranch()}
+              onChange={(e) => setPickThisBranch(e.currentTarget.checked)}
+            />
+            This branch only
+          </label>
+          <Button variant="secondary" size="sm" loading={pickBusy()} onClick={() => void loadPickWave()}>
+            Show pick list
+          </Button>
+        </div>
+        <Show when={pickError()}>
+          <p class="mt-3 text-sm text-danger" role="alert">
+            {pickError()}
+          </p>
+        </Show>
+        <Show when={pickLines() !== null}>
+          <Show
+            when={(pickLines()?.length ?? 0) > 0}
+            fallback={<p class="mt-3 text-sm text-text-secondary">No open order lines for that date.</p>}
+          >
+            <ul class="mt-3 divide-y divide-stroke text-sm">
+              <For each={pickLines() ?? []}>
+                {(line) => (
+                  <li class="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                    <span>
+                      <span class="font-medium text-text-primary">{line.sales_order_no}</span>
+                      <span class="text-text-secondary">
+                        {" "}
+                        · {line.partner_name || "—"} · {line.location_name || "—"}
+                      </span>
+                      <span class="mt-0.5 block">
+                        <span class="font-medium">{line.item_code}</span>
+                        <Show when={line.item_name}>
+                          <span class="text-text-secondary"> — {line.item_name}</span>
+                        </Show>
+                      </span>
+                    </span>
+                    <span class="text-text-primary">{line.qty.toLocaleString()}</span>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
+        </Show>
+      </section>
 
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h3 class="mb-1 text-sm font-semibold text-text-primary">Movement history (Inv. Books)</h3>

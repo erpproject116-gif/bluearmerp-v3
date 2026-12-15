@@ -948,14 +948,52 @@ export type LowStockAlertRow = {
 
 export function useLowStockAlerts() {
   return createQuery(() => ({
-    queryKey: ["inventory-low-stock-alerts"],
+    queryKey: ["inventory-low-stock-alerts", 50],
     queryFn: async () => {
-      const res = await apiFetch<LowStockAlertRow[]>("/api/v1/inventory/workspace/low-stock-alerts?limit=15");
+      const res = await apiFetch<LowStockAlertRow[]>("/api/v1/inventory/workspace/low-stock-alerts?limit=50");
       if (!res.success) throw new Error(res.message ?? "Failed to load alerts");
       return res.data ?? [];
     },
     staleTime: 30_000,
   }));
+}
+
+export type PickWaveLine = {
+  sales_order_id: number;
+  sales_order_no: string;
+  delivery_date: string;
+  partner_name: string;
+  location_id: number;
+  location_name: string;
+  line_id: number;
+  line_no: number;
+  item_id: number;
+  item_code: string;
+  item_name: string;
+  qty: number;
+  track_lot: boolean;
+  catch_weight: boolean;
+};
+
+export type PickWaveResult = {
+  delivery_date: string;
+  lines: PickWaveLine[];
+};
+
+export async function fetchPickWaves(params: {
+  delivery_date: string;
+  location_id?: number | null;
+}): Promise<PickWaveResult> {
+  const qs = new URLSearchParams({ delivery_date: params.delivery_date });
+  if (params.location_id != null && params.location_id > 0) {
+    qs.set("location_id", String(params.location_id));
+  }
+  const res = await apiFetch<PickWaveResult>(`/api/v1/inventory/pick-waves?${qs}`);
+  if (!res.success || !res.data) throw new Error(res.message ?? "Failed to load pick wave");
+  return {
+    delivery_date: res.data.delivery_date,
+    lines: res.data.lines ?? [],
+  };
 }
 
 export type BuyingWorkspaceSummary = {

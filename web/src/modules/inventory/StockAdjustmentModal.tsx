@@ -1,5 +1,6 @@
 import { createEffect, createSignal, Show } from "solid-js";
 import { apiFetch } from "../../shared/api";
+import { getActiveBranchCurrent } from "../../shared/activeContext";
 import { EntityModal, inputClass } from "../../shared/SpreadsheetGrid";
 import { ModalField } from "../../shared/ModalField";
 import { CustomFieldsSection, collectCustomFieldErrors } from "../../shared/CustomFieldsSection";
@@ -22,6 +23,7 @@ import {
   stockAdjustmentTrackingKind,
   trackedAdjustmentMessage,
 } from "./stockAdjustmentRules";
+import { applyInventoryScanToLines, resolveInventoryItemCode, type InventoryScanItem } from "./inventoryScan";
 
 export type StockAdjustmentInitialItem = {
   id: number;
@@ -105,6 +107,8 @@ export function StockAdjustmentModal(props: Props) {
   const [requestStatus, setRequestStatus] = createSignal<string | null>(null);
   /** Skip silent draft auto-apply when opening with prefilled items from Items. */
   const [skipDraftAutoApply, setSkipDraftAutoApply] = createSignal(false);
+  const [scanCode, setScanCode] = createSignal("");
+  const [scanBusy, setScanBusy] = createSignal(false);
   let lastOpen = false;
 
   const reset = () => {
@@ -114,6 +118,68 @@ export function StockAdjustmentModal(props: Props) {
     setCustomValues({});
     setDraftRequestId(null);
     setRequestStatus(null);
+    setScanCode("");
+  };
+
+  const lookupScanItem = async (code: string): Promise<InventoryScanItem | null> => {
+    const qs = new URLSearchParams({ page: "1", pageSize: "20", status: "active", q: code });
+    const res = await apiFetch<
+      { id: number; item_code: string; item_name: string; track_serial: boolean; track_lot: boolean }[]
+    >(`/api/v1/inventory/items?${qs}`);
+    const rows = (res.data ?? []).map((i) => ({
+      id: i.id,
+      item_code: i.item_code,
+      item_name: i.item_name,
+      track_serial: i.track_serial,
+      track_lot: i.track_lot,
+    }));
+    const resolved = resolveInventoryItemCode(code, rows);
+    if (resolved.kind === "miss") return null;
+    return resolved.item;
+  };
+
+  const applyScan = async () => {
+    if (readOnly()) return;
+    const code = scanCode().trim();
+    if (!code || scanBusy()) return;
+    setScanBusy(true);
+    try {
+      const item = await lookupScanItem(code);
+      if (!item) {
+        toast.warning("No item matched that code.");
+        return;
+      }
+      const tracked = resolveInventoryItemCode(code, [item]);
+      if (tracked.kind === "tracked") {
+        toast.warning(
+          item.track_serial
+            ? "This item uses serials. Fix qty on Serial adjustment, not here."
+            : "This item uses lots. Fix qty on Lot adjustment, not here.",
+        );
+        setScanCode("");
+        return;
+      }
+      const branch = getActiveBranchCurrent();
+      const next = applyInventoryScanToLines({
+        lines: lines(),
+        item,
+        locationId: branch?.id ?? null,
+        locationLabel: branch?.name ?? "",
+      });
+      if (!next) {
+        toast.warning("Could not add that item to the adjustment.");
+        return;
+      }
+      setLines(next);
+      setScanCode("");
+      setFieldErrors((prev) => {
+        const copy = { ...prev };
+        delete copy.lines;
+        return copy;
+      });
+    } finally {
+      setScanBusy(false);
+    }
   };
 
   createEffect(() => {
@@ -429,9 +495,34 @@ export function StockAdjustmentModal(props: Props) {
         )}
       </ModalField>
       <Show when={fieldErrors().lines}>
-        <p class="col-span-full text-sm text-red-700" role="alert">
+        <p class="col-span-full text-sm text-danger" role="alert">
           {fieldErrors().lines}
         </p>
+      </Show>
+      <Show when={!readOnly()}>
+        <div class="col-span-full space-y-1">
+          <label class="block text-sm font-medium text-text-primary" for="stock-adj-scan">
+            Scan item code
+          </label>
+          <input
+            id="stock-adj-scan"
+            class={inputClass}
+            value={scanCode()}
+            disabled={scanBusy()}
+            placeholder="Scan or type item code, then Enter"
+            autocomplete="off"
+            onInput={(e) => setScanCode(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void applyScan();
+              }
+            }}
+          />
+          <p class="text-xs text-text-secondary">
+            Adds 1 to the change qty for that item at your current branch. Serial and lot items are not added here.
+          </p>
+        </div>
       </Show>
       <StockAdjustmentLineGrid lines={lines} onChange={setLines} disabled={readOnly()} settings={byKey} />
       <div class="col-span-full">
