@@ -13,6 +13,7 @@ import { CrmLayout } from "./CrmLayout";
 import { SimpleGate } from "../../ui";
 import { CrmHubSimple } from "./simple/CrmHubSimple";
 import { useNavigate } from "@solidjs/router";
+import { LeadsBySourceReportPanel } from "./reports/LeadsBySourceReportPanel";
 
 const STATUS_LABEL: Record<string, string> = {
   new: "New",
@@ -68,13 +69,13 @@ export default function CrmLeadsDashboardPage() {
           </p>
         </div>
         <div class="flex gap-2 text-sm">
-          <A href="/app/crm/leads" class="rounded-lg border border-stroke px-3 py-1.5 hover:bg-slate-50">
+          <A href="/app/crm/leads" class="rounded-lg border border-stroke px-3 py-1.5 hover:bg-surface">
             All leads
           </A>
-          <A href="/app/crm/opportunities" class="rounded-lg border border-stroke px-3 py-1.5 hover:bg-slate-50">
+          <A href="/app/crm/opportunities" class="rounded-lg border border-stroke px-3 py-1.5 hover:bg-surface">
             Opportunities
           </A>
-          <A href="/app/crm/follow-up-tasks" class="rounded-lg border border-stroke px-3 py-1.5 hover:bg-slate-50">
+          <A href="/app/crm/follow-up-tasks" class="rounded-lg border border-stroke px-3 py-1.5 hover:bg-surface">
             Follow-ups
           </A>
         </div>
@@ -91,11 +92,11 @@ export default function CrmLeadsDashboardPage() {
         </A>
         <A href="/app/crm/follow-up-tasks" class="rounded-xl border border-stroke bg-white p-4 shadow-sm transition hover:shadow-md">
           <p class="text-xs font-medium uppercase tracking-wide text-text-secondary">Follow-ups overdue</p>
-          <p class="mt-2 text-3xl font-bold text-red-600">{summary().follow_ups_overdue ?? 0}</p>
+          <p class="mt-2 text-3xl font-bold text-danger">{summary().follow_ups_overdue ?? 0}</p>
         </A>
         <A href="/app/crm/follow-up-tasks" class="rounded-xl border border-stroke bg-white p-4 shadow-sm transition hover:shadow-md">
           <p class="text-xs font-medium uppercase tracking-wide text-text-secondary">Follow-ups due soon</p>
-          <p class="mt-2 text-3xl font-bold text-amber-600">{summary().follow_ups_due_soon ?? 0}</p>
+          <p class="mt-2 text-3xl font-bold text-warning">{summary().follow_ups_due_soon ?? 0}</p>
         </A>
         <div class="rounded-xl border border-stroke bg-white p-4 shadow-sm">
           <p class="text-xs font-medium uppercase tracking-wide text-text-secondary">Pipeline value</p>
@@ -168,6 +169,8 @@ export default function CrmLeadsDashboardPage() {
           </Show>
         </section>
       </div>
+
+      <LeadsBySourceReportPanel />
     </>
   );
 
