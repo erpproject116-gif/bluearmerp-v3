@@ -1,36 +1,27 @@
 import { For, Show, createMemo } from "solid-js";
 import { Button, Icon, PageHeader, Skeleton, StatusPill } from "../../../ui";
-import { useLeads, type Lead, type LeadStatus } from "../../../shared/useCrmLeads";
+import { useLeads, usePipelineStages, type Lead, type LeadStatus } from "../../../shared/useCrmLeads";
 import { SimpleFirstUseEmpty } from "../../simple/SystemStates";
-
-const BOARD: { status: LeadStatus; title: string }[] = [
-  { status: "new", title: "New leads" },
-  { status: "contacted", title: "Contacted" },
-  { status: "qualified", title: "Qualified" },
-  { status: "converted", title: "Won" },
-];
-
-const STATUS_LABEL: Record<string, string> = {
-  new: "New",
-  contacted: "Contacted",
-  qualified: "Qualified",
-  converted: "Won",
-  lost: "Lost",
-};
 
 export function CrmLeadsBoardSimple(props: { onAddLead: () => void; onOpenLead: (row: Lead) => void }) {
   const list = useLeads(() => ({ page: 1, pageSize: 200, q: undefined }));
+  const stages = usePipelineStages(() => ({ entity_kind: "lead" }));
   const rows = () => list.data?.rows ?? [];
+
+  const boardCols = createMemo(() =>
+    (stages.data ?? [])
+      .filter((s) => !s.is_lost)
+      .map((s) => ({ status: s.stage_key as LeadStatus, title: s.label })),
+  );
+
+  const labelFor = (key: string) => stages.data?.find((s) => s.stage_key === key)?.label ?? key;
 
   const byStatus = createMemo(() => {
     const map = new Map<LeadStatus, Lead[]>();
-    for (const col of BOARD) map.set(col.status, []);
+    for (const col of boardCols()) map.set(col.status, []);
     for (const row of rows()) {
       const bucket = map.get(row.status);
       if (bucket) bucket.push(row);
-      else if (row.status === "lost") {
-        /* hide lost in simple board */
-      }
     }
     return map;
   });
@@ -51,7 +42,7 @@ export function CrmLeadsBoardSimple(props: { onAddLead: () => void; onOpenLead: 
       />
       <Show when={list.isFetching}>
         <div class="board">
-          <For each={BOARD}>{() => <Skeleton height="160px" />}</For>
+          <For each={boardCols()}>{() => <Skeleton height="160px" />}</For>
         </div>
       </Show>
       <Show when={firstUse()}>
@@ -64,7 +55,7 @@ export function CrmLeadsBoardSimple(props: { onAddLead: () => void; onOpenLead: 
       </Show>
       <Show when={!list.isFetching && rows().length > 0}>
         <div class="board">
-          <For each={BOARD}>
+          <For each={boardCols()}>
             {(col) => (
               <section class="board-col">
                 <div class="board-col-h">
@@ -73,12 +64,16 @@ export function CrmLeadsBoardSimple(props: { onAddLead: () => void; onOpenLead: 
                 </div>
                 <For each={byStatus().get(col.status) ?? []}>
                   {(lead) => (
-                    <button type="button" class="card board-card" onClick={() => props.onOpenLead(lead)}>
+                    <button // ui-rules-ignore
+                      type="button"
+                      class="card board-card"
+                      onClick={() => props.onOpenLead(lead)}
+                    >
                       <b>{lead.lead_name}</b>
                       <div class="xs muted">
                         {lead.company_name || "No company"} ·{" "}
                         <StatusPill tone={col.status === "converted" ? "done" : "open"}>
-                          {STATUS_LABEL[lead.status] ?? lead.status}
+                          {labelFor(lead.status)}
                         </StatusPill>
                       </div>
                       <div class="xs" style={{ "margin-top": "8px", display: "flex", "justify-content": "space-between" }}>

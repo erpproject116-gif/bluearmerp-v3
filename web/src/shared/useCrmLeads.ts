@@ -1,7 +1,9 @@
 import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { apiFetch } from "./api";
 
-export type LeadStatus = "new" | "contacted" | "qualified" | "lost" | "converted";
+/** Stage keys are tenant-defined; seeded defaults include the former fixed set. */
+export type LeadStatus = string;
+export type OpportunityStage = string;
 
 export type Lead = {
   id: number;
@@ -16,14 +18,6 @@ export type Lead = {
   pic_name: string;
   notes?: string | null;
 };
-
-export type OpportunityStage =
-  | "prospect"
-  | "qualification"
-  | "proposal"
-  | "negotiation"
-  | "won"
-  | "lost";
 
 export type Opportunity = {
   id: number;
@@ -40,6 +34,18 @@ export type Opportunity = {
   pic_user_id?: number | null;
   pic_name: string;
   notes?: string | null;
+};
+
+export type PipelineStage = {
+  id: number;
+  entity_kind: "lead" | "opportunity";
+  stage_key: string;
+  label: string;
+  sort_order: number;
+  is_system: boolean;
+  is_active: boolean;
+  is_won: boolean;
+  is_lost: boolean;
 };
 
 /** Interim fixed source codes stored in crm_leads.source (varchar). */
@@ -127,4 +133,38 @@ export function useInvalidateLeads() {
 export function useInvalidateOpportunities() {
   const client = useQueryClient();
   return () => void client.invalidateQueries({ queryKey: ["crm-opportunities"] });
+}
+
+export function usePipelineStages(params: () => { entity_kind?: "lead" | "opportunity"; include_inactive?: boolean }) {
+  return createQuery(() => {
+    const p = params();
+    const qs = new URLSearchParams();
+    if (p.entity_kind) qs.set("entity_kind", p.entity_kind);
+    if (p.include_inactive) qs.set("include_inactive", "1");
+    return {
+      queryKey: ["crm-pipeline-stages", p],
+      queryFn: async () => {
+        const res = await apiFetch<PipelineStage[]>(`/api/v1/crm/pipeline-stages?${qs}`);
+        if (!res.success) throw new Error(res.message ?? "Failed to load stages");
+        return res.data ?? [];
+      },
+      staleTime: 30_000,
+    };
+  });
+}
+
+export async function createPipelineStage(body: Partial<PipelineStage> & { entity_kind: string; stage_key: string; label: string }) {
+  return apiFetch<PipelineStage>("/api/v1/crm/pipeline-stages", { method: "POST", body: JSON.stringify(body) });
+}
+
+export async function patchPipelineStage(id: number, body: Partial<PipelineStage>) {
+  return apiFetch<PipelineStage>(`/api/v1/crm/pipeline-stages/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
+
+export function useInvalidatePipelineStages() {
+  const client = useQueryClient();
+  return () => void client.invalidateQueries({ queryKey: ["crm-pipeline-stages"] });
 }

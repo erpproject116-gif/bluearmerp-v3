@@ -8,6 +8,7 @@ import {
   patchLead,
   useInvalidateLeads,
   useLeads,
+  usePipelineStages,
   type Lead,
   type LeadStatus,
 } from "../../shared/useCrmLeads";
@@ -18,12 +19,6 @@ import { DRAFT_ENTITY } from "../../shared/entityTypes";
 import { CrmLayout } from "./CrmLayout";
 import { SimpleGate } from "../../ui";
 import { CrmLeadsBoardSimple } from "./simple/CrmLeadsBoardSimple";
-
-const STATUS_OPTIONS: LeadStatus[] = ["new", "contacted", "qualified", "lost", "converted"];
-
-function isLeadStatus(v: string | undefined): v is LeadStatus {
-  return !!v && (STATUS_OPTIONS as string[]).includes(v);
-}
 
 export default function LeadsPage() {
   const navigate = useNavigate();
@@ -43,13 +38,18 @@ export default function LeadsPage() {
   const [saving, setSaving] = createSignal(false);
   const toast = useToast();
   const invalidate = useInvalidateLeads();
+  const stages = usePipelineStages(() => ({ entity_kind: "lead" }));
+  const statusOptions = createMemo(() => stages.data ?? []);
 
   const knownSources = () => LEAD_SOURCE_OPTIONS.map((o) => o.value as string);
 
   const filterStatus = createMemo(() => {
     const raw = searchParams.status;
     const v = Array.isArray(raw) ? raw[0] : raw;
-    return isLeadStatus(v) ? v : undefined;
+    const s = (v ?? "").trim();
+    if (!s) return undefined;
+    if (statusOptions().some((o) => o.stage_key === s)) return s;
+    return s;
   });
 
   const filterSource = createMemo(() => {
@@ -92,7 +92,7 @@ export default function LeadsPage() {
     setCompanyName("");
     setEmail("");
     setPhone("");
-    setStatus("new");
+    setStatus(statusOptions().find((s) => s.stage_key === "new")?.stage_key ?? statusOptions()[0]?.stage_key ?? "new");
     setSourceChoice("manual");
     setSourceOther("");
     setNotes("");
@@ -197,7 +197,7 @@ export default function LeadsPage() {
             }}
           >
             <option value="">All</option>
-            <For each={STATUS_OPTIONS}>{(s) => <option value={s}>{s}</option>}</For>
+            <For each={statusOptions()}>{(s) => <option value={s.stage_key}>{s.label}</option>}</For>
           </select>
         </label>
         <label class="flex items-center gap-2 text-sm text-text-secondary">
@@ -217,6 +217,9 @@ export default function LeadsPage() {
         </label>
         <A href="/app/crm/leads/dashboard" class="text-sm font-medium text-brand-600 hover:underline">
           Leads dashboard
+        </A>
+        <A href="/app/crm/settings/alert-rules" class="text-sm font-medium text-brand-600 hover:underline">
+          Pipeline settings
         </A>
       </div>
       <SpreadsheetGrid
@@ -302,7 +305,7 @@ export default function LeadsPage() {
             value={status()}
             onChange={(e) => setStatus(e.currentTarget.value as LeadStatus)}
           >
-            <For each={STATUS_OPTIONS}>{(s) => <option value={s}>{s}</option>}</For>
+            <For each={statusOptions()}>{(s) => <option value={s.stage_key}>{s.label}</option>}</For>
           </select>
         </Field>
         <Field label="Source">
