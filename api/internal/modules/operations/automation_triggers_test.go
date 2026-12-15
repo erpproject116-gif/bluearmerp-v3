@@ -10,6 +10,9 @@ func TestAllowedTriggersIncludeCRMAndBooking(t *testing.T) {
 		"crm.follow_up.updated",
 		"crm.follow_up.stage_changed",
 		"crm.alert.created",
+		"crm.lead.created",
+		"quotation.created",
+		"finance.official_receipt.created",
 		"workspace.created",
 		"work_item.created",
 	}
@@ -42,6 +45,19 @@ func TestValidateAutomationRuleBodyAcceptsBookingCreated(t *testing.T) {
 	})
 	if errs != nil {
 		t.Fatalf("unexpected errs: %#v", errs)
+	}
+}
+
+func TestValidateAutomationRuleBodyAcceptsLiteDocumentTriggers(t *testing.T) {
+	for _, ev := range []string{"crm.lead.created", "quotation.created", "finance.official_receipt.created"} {
+		errs := validateAutomationRuleBody(automationRuleBody{
+			RuleName:     "Doc notify",
+			TriggerEvent: ev,
+			ActionType:   "notify",
+		})
+		if errs != nil {
+			t.Fatalf("%s: unexpected errs: %#v", ev, errs)
+		}
 	}
 }
 

@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/operations"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/httputil"
@@ -197,6 +198,12 @@ func createLead(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		_ = audit.Log(r.Context(), pool, tu.TenantID, tu.AppUserID, "crm.lead.create", "crm_lead", &id, nil, body)
+		operations.EmitERPEvent(r.Context(), pool, tu.TenantID, "crm.lead.created", map[string]any{
+			"lead_id":       id,
+			"source":        source,
+			"status":        status,
+			"actor_user_id": tu.AppUserID,
+		})
 		row, err := loadLead(r.Context(), pool, tu.TenantID, id)
 		if err != nil {
 			response.OK(w, Lead{ID: id, LeadName: name, Status: status, Source: source}, "Created.")

@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/inventory"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/operations"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/aggcache"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
@@ -555,6 +556,12 @@ func createQuotation(pool *pgxpool.Pool) http.HandlerFunc {
 		aggcache.InvalidateTenant(tu.TenantID)
 
 		_ = audit.Log(r.Context(), pool, tu.TenantID, tu.AppUserID, "quotation.create", "quo_quotation", &id, nil, body)
+		operations.EmitERPEvent(r.Context(), pool, tu.TenantID, "quotation.created", map[string]any{
+			"quotation_id":  id,
+			"reference_no":  referenceNo,
+			"partner_id":    body.PartnerID,
+			"actor_user_id": tu.AppUserID,
+		})
 		q, _ := loadQuotation(r.Context(), pool, tu.TenantID, id)
 		response.OK(w, q, "Created.")
 	}
