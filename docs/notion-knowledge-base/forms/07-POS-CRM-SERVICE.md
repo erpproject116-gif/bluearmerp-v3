@@ -96,7 +96,7 @@ Report/status boards under register-repair and repair-orders — no primary form
 |--------|-------|------------------|
 | NCRs | `qa_ncr` | open \| in_review \| closed · severity minor\|major\|critical · fields UNKNOWN |
 | QC Requests | — | e_approval \| unconfirmed \| in_progress \| completed · **held** blocks GR post |
-| CAPA | `qa_capa` | default open · no close API observed (doc) |
+| CAPA | `qa_capa` | open \| in_review \| closed · PATCH update/close · closed_at set/cleared |
 
 ---
 

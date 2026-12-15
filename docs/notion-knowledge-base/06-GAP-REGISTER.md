@@ -2,7 +2,7 @@
 
 > Integrity layer. Closed items have evidence in playbooks / addenda / code.
 
-**Last reviewed:** 2026-08-26 (Pass 4)
+**Last reviewed:** 2026-12-15 (CAPA edit/close)
 
 ---
 
@@ -11,7 +11,6 @@
 | ID | Topic | Notes |
 |----|-------|-------|
 | — | Ops pack board column keys | Varies by industry pack; not a single global enum |
-| — | CAPA update/close API | Still create-only (documented, product backlog) |
 | — | `field_map` consumption in docgen | Stored; generate uses pair helpers |
 
 ---
@@ -26,12 +25,13 @@
 | **G-12** | **4** | Shipping + trip status enums (migration `266` + API) |
 | **G-30** | **4** | Thin READMEs under `docs/modules/{pos,hr,quality,...}/` |
 | **G-32** | **4** | SOP + OKR help sections + group links |
+| CAPA update/close | 2026-12 | `PATCH /quality/capa/{id}`; statuses `open`/`in_review`/`closed`; migration `357` |
 
 ---
 
 ## P3 roadmap (do not sell as live)
 
-Full Groupware · Offline POS · Multi-book depreciation · Vendor portal write · Category item master on forms · In-process mfg QC · Multi-level BOM · WMS pick waves · Dashboard chart/alert depth · CAPA edit/close API
+Full Groupware · Offline POS · Multi-book depreciation · Vendor portal write · Category item master on forms · In-process mfg QC · Multi-level BOM · WMS pick waves · Dashboard chart/alert depth
 
 ---
 

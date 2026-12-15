@@ -78,7 +78,7 @@ Restock/credit → Sales Returns. Hold for repair → Repair Order / Intake.
 | GR inspection_status | `pending` \| `held` \| `released` (draft only); **held blocks GR post** |
 | NCR (G-15) | DB: `open` \| `in_review` \| `closed` (migration `081`). Patch to `closed` sets `closed_at`. Severity: `minor` \| `major` \| `critical`. |
 | QC progress | `e_approval` \| `unconfirmed` \| `in_progress` \| `completed` (API switch validates) |
-| CAPA (G-16) | Default `open` on create. **No** DB check constraint. API: **GET list + POST create only** — no update/close endpoint in `capa.go`. `closed_at` column unused by API today. |
+| CAPA (G-16) | Statuses `open` \| `in_review` \| `closed` (migration `357` check). API: GET list + POST create + **PATCH update/close**. Patch to `closed` sets `closed_at`; reopen clears it. |
 
 ### Evidence
 
