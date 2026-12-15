@@ -18,7 +18,9 @@ type PostingLine struct {
 	Debit       float64 `json:"debit"`
 	Credit      float64 `json:"credit"`
 	PartyID     *int64  `json:"party_id,omitempty"`
-	Remarks     string  `json:"remarks,omitempty"`
+	// DeptID is optional HR department (fin_journal_entry_lines.dept_id → hr_departments).
+	DeptID  *int64 `json:"dept_id,omitempty"`
+	Remarks string `json:"remarks,omitempty"`
 }
 
 // PostingEvent is emitted after sub-ledger documents post.
@@ -123,9 +125,9 @@ func (jp JournalPoster) Post(ctx context.Context, tx pgx.Tx, ev PostingEvent) er
 			return err
 		}
 		_, err = tx.Exec(ctx, `
-			insert into public.fin_journal_entry_lines (journal_entry_id, line_no, account_id, debit, credit, party_id, remarks)
-			values ($1, $2, $3, $4, $5, $6, $7)`,
-			entryID, i+1, accountID, ln.Debit, ln.Credit, ln.PartyID, ln.Remarks)
+			insert into public.fin_journal_entry_lines (journal_entry_id, line_no, account_id, debit, credit, party_id, dept_id, remarks)
+			values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+			entryID, i+1, accountID, ln.Debit, ln.Credit, ln.PartyID, ln.DeptID, ln.Remarks)
 		if err != nil {
 			return err
 		}
