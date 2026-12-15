@@ -40,6 +40,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/portal"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/pos"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/purchaseorder"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/purchases"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/purchaserequest"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/quality"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/quotation"
@@ -192,6 +193,7 @@ func main() {
 			buying.RegisterRoutes(protected, pool)
 			purchaserequest.RegisterRoutes(protected, pool)
 			purchaseorder.RegisterRoutes(protected, pool)
+			purchases.RegisterRoutes(protected, pool)
 			goodsreceipt.RegisterRoutes(protected, pool)
 			usermgmt.RegisterRoutes(protected, pool)
 			crm.RegisterRoutes(protected, pool)

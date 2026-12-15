@@ -33,6 +33,11 @@ export type DocSeed = {
   partner_id?: number | null;
   partner_name?: string;
   partner_code?: string;
+  /** Purchases / Smart Bill header fields (Phase 1). */
+  vendor_invoice_no?: string;
+  invoice_date?: string;
+  due_date?: string;
+  notes?: string;
   needs_qty_review?: boolean;
   lines?: DocSeedLine[];
 };

@@ -112,6 +112,8 @@ func TierForPath(method, path string) Tier {
 		strings.HasSuffix(p, "/export") ||
 		strings.Contains(p, "/rfq-import/ai-parse") ||
 		strings.Contains(p, "/rfq-import/run") ||
+		strings.Contains(p, "/bill-import/parse") ||
+		strings.Contains(p, "/bill-import/match-items") ||
 		strings.Contains(p, "/copilot/ask") ||
 		strings.Contains(p, "/copilot/actions/approve") ||
 		strings.Contains(p, "/copilot/tools/run") {

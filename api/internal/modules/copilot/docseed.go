@@ -81,7 +81,8 @@ func sanitizeSeedLines(rawLines any) []any {
 }
 
 // sanitizeDocSeedPayload allowlists the generalized document seed:
-// partner + bounded lines + review flag. ui/api and anything else is dropped.
+// partner + bounded lines + review flag + purchases header fields.
+// ui/api and anything else is dropped.
 func sanitizeDocSeedPayload(payload map[string]any) map[string]any {
 	out := map[string]any{}
 	if id, ok := toPositiveInt64(payload["partner_id"]); ok {
@@ -91,6 +92,19 @@ func sanitizeDocSeedPayload(payload map[string]any) map[string]any {
 		if value := boundedString(payload[key], 240); value != "" {
 			out[key] = value
 		}
+	}
+	// Purchases / Smart Bill header fields (Phase 1).
+	if value := boundedString(payload["vendor_invoice_no"], 80); value != "" {
+		out["vendor_invoice_no"] = value
+	}
+	if value := boundedString(payload["invoice_date"], 32); value != "" {
+		out["invoice_date"] = value
+	}
+	if value := boundedString(payload["due_date"], 32); value != "" {
+		out["due_date"] = value
+	}
+	if value := boundedString(payload["notes"], 2_000); value != "" {
+		out["notes"] = value
 	}
 	if lines := sanitizeSeedLines(payload["lines"]); len(lines) > 0 {
 		out["lines"] = lines
