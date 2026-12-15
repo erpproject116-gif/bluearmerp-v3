@@ -58,6 +58,10 @@ export function writePersonaPickerSkipped(skipped: boolean): void {
 
 export function resolveActiveDemoPersona(me: MeData | null | undefined): DemoPersonaId | null {
   if (!isDemoTourWorkspace(me)) return null;
+  // BLUEARM is flagged is_demo so sample tools work, but it is the operator
+  // company. A stored practice role must not hide More Apps or User Management.
+  const code = me?.tenant?.company_code?.toUpperCase() ?? "";
+  if (code === "BLUEARM" || me?.user?.is_platform_superadmin) return null;
   return readStoredDemoPersona();
 }
 

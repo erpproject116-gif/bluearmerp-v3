@@ -15,6 +15,7 @@ import {
   isDemoTourWorkspace,
   readPersonaPickerSkipped,
   requestPersonaPicker,
+  resolveActiveDemoPersona,
   shouldShowDemoPersonaPicker,
   writePersonaPickerSkipped,
   writeStoredDemoPersona,
@@ -147,6 +148,16 @@ describe("HomeOnboarding demo checklist gate", () => {
   it("detects demo tour workspace", () => {
     expect(isDemoTourWorkspace(demoMe())).toBe(true);
     expect(isDemoTourWorkspace(null)).toBe(false);
+  });
+
+  it("keeps the full menu on the operator company even when a practice role is stored", () => {
+    writeStoredDemoPersona("owner");
+    const operator = {
+      ...demoMe(),
+      tenant: { ...demoMe().tenant, company_code: "BLUEARM", is_demo: true },
+    };
+    expect(resolveActiveDemoPersona(operator)).toBeNull();
+    expect(resolveActiveDemoPersona(demoMe())).toBe("owner");
   });
 
   it("Switch role opens picker without clearing first-run skip so the modal does not stick", () => {
