@@ -259,7 +259,14 @@ func Catalog() []ReportDef {
 			APIPath:    "/api/v1/crm/reports/conversion-funnel",
 			ExportPath: "/api/v1/crm/reports/conversion-funnel/export",
 			WebPath:    "/app/crm/reports/conversion", Tier: "R7",
-			Description: "Quotation-to-sales pipeline stage counts.",
+			Description: "Lead-to-sales pipeline stage counts.",
+		},
+		{
+			Key: "leads_by_source", Label: "Leads by Source", Module: "crm",
+			APIPath:    "/api/v1/crm/reports/leads-by-source",
+			ExportPath: "/api/v1/crm/reports/leads-by-source/export",
+			WebPath:    "/app/crm/leads/dashboard", Tier: "R7",
+			Description: "Lead counts grouped by source and status.",
 		},
 		{
 			Key: "low_stock", Label: "Low Stock", Module: "crm",

@@ -113,6 +113,11 @@ func listLeads(pool *pgxpool.Pool) http.HandlerFunc {
 			args = append(args, v)
 			n++
 		}
+		if v := strings.TrimSpace(r.URL.Query().Get("source")); v != "" {
+			where += fmt.Sprintf(" and l.source = $%d", n)
+			args = append(args, v)
+			n++
+		}
 		base := fmt.Sprintf(`select l.id, l.lead_name, coalesce(l.company_name,''), coalesce(l.email,''),
 		  coalesce(l.phone,''), l.source, l.status, l.partner_id, l.pic_user_id, l.pic_name, l.notes,
 		  count(*) over()
@@ -324,12 +329,12 @@ func convertLeadToQuotation(pool *pgxpool.Pool) http.HandlerFunc {
 			insert into public.quo_quotations (
 			  tenant_id, order_date, date_seq, reference_no,
 			  tax_type_id, currency_id, partner_id, pic_user_id, pic_name,
-			  location_id, progress_status, subtotal, tax_total, grand_total, created_by_user_id, notes
-			) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'unconfirmed',0,0,0,$11,$12)
+			  location_id, progress_status, subtotal, tax_total, grand_total, created_by_user_id, notes, lead_id
+			) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'unconfirmed',0,0,0,$11,$12,$13)
 			returning id`,
 			tu.TenantID, orderDate, dateSeq, referenceNo,
 			taxTypeID, currencyID, *partnerID, lead.PicUserID, strings.TrimSpace(lead.PicName),
-			locationID, tu.AppUserID, noteFromLead(lead),
+			locationID, tu.AppUserID, noteFromLead(lead), lead.ID,
 		).Scan(&quotationID); err != nil {
 			response.Err(w, http.StatusInternalServerError, "Failed to create quotation.", "ERR_INTERNAL")
 			return
