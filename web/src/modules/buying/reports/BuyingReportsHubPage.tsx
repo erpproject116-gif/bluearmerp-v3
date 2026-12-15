@@ -1,6 +1,8 @@
 import { A } from "@solidjs/router";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import PurchaseStatusPage from "./PurchaseStatusPage";
 
 const reportLinks = [
@@ -20,12 +22,19 @@ export default function BuyingReportsHubPage() {
   return (
     <div class="space-y-6">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root">
-          <p class="rpt-note">{reportLinks.length} purchasing reports are on this page. The purchase status table is below.</p>
+          <ReportHeader
+            title="Purchasing reports"
+            period="Set dates on each report"
+            why="Open a link below or run Purchase Status on this page."
+          />
+          <p class="rpt-note">{reportLinks.length} report links are listed here.</p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Reports" value={String(reportLinks.length)} meaning="The report links already listed on this page." />
+            <KpiCard label="Reports" value={String(reportLinks.length)} meaning="Links already on this hub." />
           </div>
         </div>
+        </Show>
       
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Purchasing reports</h2>

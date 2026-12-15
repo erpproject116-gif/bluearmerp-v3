@@ -113,16 +113,24 @@ export default function InvBookReportPage() {
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
         simple
+        basis="Posted stock movements"
+        scope="Selected item and branch"
         kpis={
           <div>
             <p class="rpt-note">
-              This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.
+              {String(report.data?.total ?? 0)} lines match your filters. Closing qty on this page is{" "}
+              {String(pageTotals().closing)} — same as the page total row.
             </p>
             <div class="rpt-kpi-row">
               <KpiCard
-                label="Rows"
+                label="Lines"
                 value={String(report.data?.total ?? 0)}
-                meaning="The row count this report already returns."
+                meaning="Uses this report's total field."
+              />
+              <KpiCard
+                label="Closing (this page)"
+                value={String(pageTotals().closing)}
+                meaning="Sum of closing qty on this page only."
               />
             </div>
           </div>

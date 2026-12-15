@@ -1,4 +1,5 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createMemo, createSignal, For, onMount, Show } from "solid-js";
+import { AgingBar } from "../../../shared/reports/bi/AgingBar";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { ReportPageLayout } from "../../../shared/reports/ReportPageLayout";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
@@ -38,6 +39,20 @@ export default function StockAgeingReportPage() {
 
   const totalPages = () => Math.max(1, Math.ceil((report.data?.total ?? 0) / pageSize()));
 
+  const ageBuckets = createMemo(() => {
+    const counts = [0, 0, 0, 0, 0];
+    for (const row of report.data?.rows ?? []) {
+      const days = Number(row.age_days) || 0;
+      const qty = Math.abs(Number(row.qty_on_hand) || 0);
+      if (days <= 0) counts[0] += qty;
+      else if (days <= 30) counts[1] += qty;
+      else if (days <= 60) counts[2] += qty;
+      else if (days <= 90) counts[3] += qty;
+      else counts[4] += qty;
+    }
+    return counts;
+  });
+
   return (
     <ReportPageLayout
       title="Stock Ageing"
@@ -51,18 +66,37 @@ export default function StockAgeingReportPage() {
       onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
       simple
+      basis="On-hand balances"
+      scope="Selected locations"
       kpis={
         <div>
           <p class="rpt-note">
-            This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.
+            {String(report.data?.total ?? 0)} lines match your filters — same total as the table.
           </p>
           <div class="rpt-kpi-row">
             <KpiCard
-              label="Rows"
+              label="Lines"
               value={String(report.data?.total ?? 0)}
-              meaning="The row count this report already returns."
+              meaning="Uses this report's total field."
+            />
+            <KpiCard
+              label="Over 90 days (this page)"
+              value={String(ageBuckets()[4])}
+              meaning="Sum of the over-90 bucket on this page only."
+              tone={ageBuckets()[4] > 0 ? "bad" : "neutral"}
             />
           </div>
+          <Show when={(report.data?.rows.length ?? 0) > 0}>
+            <AgingBar
+              buckets={[
+                { id: "current", label: "Not yet due", amount: ageBuckets()[0], tone: 0 },
+                { id: "1-30", label: "1–30", amount: ageBuckets()[1], tone: 1 },
+                { id: "31-60", label: "31–60", amount: ageBuckets()[2], tone: 2 },
+                { id: "61-90", label: "61–90", amount: ageBuckets()[3], tone: 3 },
+                { id: "90+", label: "Over 90", amount: ageBuckets()[4], tone: 4 },
+              ]}
+            />
+          </Show>
         </div>
       }
       onSearch={search}

@@ -63,16 +63,18 @@ export default function POAnalysisReportPage() {
         onPageChange={setPage}
       pageSize={pageSize()} onPageSizeChange={setPageSize}
         simple
+        basis="Purchase orders in range"
+        scope="All branches"
         kpis={
           <div>
             <p class="rpt-note">
-              This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.
+              {String(report.data?.total ?? 0)} vendors match your filters — same total as the table.
             </p>
             <div class="rpt-kpi-row">
               <KpiCard
-                label="Rows"
+                label="Vendors"
                 value={String(report.data?.total ?? 0)}
-                meaning="The row count this report already returns."
+                meaning="Uses this report's total field."
               />
             </div>
           </div>

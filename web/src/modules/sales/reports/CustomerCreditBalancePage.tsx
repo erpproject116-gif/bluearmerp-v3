@@ -4,6 +4,7 @@ import { apiFetch } from "../../../shared/api";
 import { uiLabel } from "../../../shared/branding/uiLabel";
 import { formatMoney } from "../../../shared/money";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 type CreditBalanceRow = {
   partner_id: number;
@@ -32,6 +33,7 @@ export default function CustomerCreditBalancePage() {
   return (
     <div class="space-y-4">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root">
           <p class="rpt-note">
             Open customer balances on this list add up to {formatMoney(openAr())}. Same rows as the table.
@@ -45,6 +47,7 @@ export default function CustomerCreditBalancePage() {
             <KpiCard label="Customers" value={String(report.data?.length ?? 0)} meaning="Customers on this list." />
           </div>
         </div>
+        </Show>
       
       <div>
         <h1 class="text-xl font-semibold text-slate-900">Customer Credit Balance</h1>

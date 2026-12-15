@@ -89,11 +89,16 @@ export default function CashFlowStatementPage() {
               </DrillNumber>
               .
             </p>
-            <div class="rpt-kpi-row">
+            <div class="rpt-kpi-row rpt-kgrid3">
               <KpiCard
                 label="Operating"
                 value={report.data ? formatAmount(report.data.operating_total) : "—"}
                 meaning="The operating total already shown above the table."
+              />
+              <KpiCard
+                label="Investing"
+                value={report.data ? formatAmount(report.data.investing_total) : "—"}
+                meaning="The investing total already on this statement."
               />
               <KpiCard
                 label="Net change"

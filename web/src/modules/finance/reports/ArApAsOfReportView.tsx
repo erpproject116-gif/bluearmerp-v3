@@ -13,6 +13,7 @@ import {
 } from "../../../shared/reports/useModuleReports";
 import { Field, inputClass } from "../../../shared/SpreadsheetGrid";
 import { GridExportButtons } from "../../../shared/gridExport";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 type Mode = "receivable" | "payable";
 
@@ -74,6 +75,7 @@ export function ArApAsOfReportView(props: Props) {
   return (
     <div class="space-y-6">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root">
           <p class="rpt-note">
             Open {props.mode === "receivable" ? "customer" : "vendor"} balance as of {draft().as_of} is{" "}
@@ -98,6 +100,7 @@ export function ArApAsOfReportView(props: Props) {
             />
           </div>
         </div>
+        </Show>
       
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">{props.title}</h2>

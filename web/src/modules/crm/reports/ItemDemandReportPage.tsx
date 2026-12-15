@@ -1,12 +1,14 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
-import { createSignal, For, onMount } from "solid-js";
+import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { DateInput } from "../../../shared/DateInput";
 import { Field } from "../../../shared/SpreadsheetGrid";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
 import { useAuth } from "../../../shared/auth-context";
 import { getAccessToken } from "../../../shared/api";
 import { itemDemandExportUrl, useItemDemandReport, type ItemDemandFilters } from "../../../shared/useCrmReports";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import { CrmLayout } from "../CrmLayout";
 
 function defaultFilters(): ItemDemandFilters {
@@ -79,12 +81,22 @@ export default function ItemDemandReportPage() {
   return (
     <CrmLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
-          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <ReportHeader
+            title="Item demand"
+            period="Defaults to last 3 months"
+            basis="Quoted vs sold quantities"
+            scope="All branches"
+          />
+          <p class="rpt-note">
+            {String(report.data?.total ?? 0)} items match your filters — same total as the table.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+            <KpiCard label="Items" value={String(report.data?.total ?? 0)} meaning="Uses this report's total field." />
           </div>
         </div>
+        </Show>
       
       <CollapsibleFilterPanel
         title="Item demand"

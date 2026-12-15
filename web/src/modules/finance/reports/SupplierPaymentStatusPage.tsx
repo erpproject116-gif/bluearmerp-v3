@@ -5,6 +5,7 @@ import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../../shared/api";
 import { SpreadsheetGrid } from "../../../shared/SpreadsheetGrid";
 import { FINANCE_SETTINGS_HREF } from "../../../shared/entityTypes";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import { FinanceLayout } from "../FinanceLayout";
 
 type Row = {
@@ -19,8 +20,6 @@ type Row = {
 };
 
 type GridRow = Row & { id: number };
-
-
 
 export default function SupplierPaymentStatusPage() {
   const [searched, setSearched] = createSignal(false);
@@ -47,6 +46,7 @@ export default function SupplierPaymentStatusPage() {
   return (
     <FinanceLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Open supplier balances on this list add up to {formatPeso(openBalance())}. Same rows as the grid.
@@ -60,6 +60,7 @@ export default function SupplierPaymentStatusPage() {
             <KpiCard label="Bills" value={String(rows().length)} meaning="Bills on this list." />
           </div>
         </div>
+        </Show>
       
       <div class="mb-4">
         <button type="button" class="rounded bg-slate-900 px-4 py-2 text-sm text-white" onClick={() => setSearched(true)}>

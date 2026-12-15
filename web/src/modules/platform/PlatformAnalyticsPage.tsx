@@ -3,6 +3,7 @@ import { A } from "@solidjs/router";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import { usePlatformAnalytics } from "../../shared/usePlatform";
 import { LoadingText } from "../../shared/LoadingText";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 
 function fmtDuration(sec: number | undefined | null): string {
   const s = Math.max(0, Math.floor(Number(sec) || 0));
@@ -26,12 +27,14 @@ export default function PlatformAnalyticsPage() {
   return (
     <div class="space-y-6">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root">
           <p class="rpt-note">{String(totals()?.sessions ?? 0)} sessions in this range. Same totals as the cards below.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Sessions" value={String(totals()?.sessions ?? 0)} meaning="The session total this page already shows." />
           </div>
         </div>
+        </Show>
       
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>

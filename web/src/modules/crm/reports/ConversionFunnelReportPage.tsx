@@ -1,9 +1,11 @@
 import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { DateInput } from "../../../shared/DateInput";
 import { Field } from "../../../shared/SpreadsheetGrid";
 import { useAuth } from "../../../shared/auth-context";
 import { getAccessToken } from "../../../shared/api";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import {
   conversionFunnelExportUrl,
   useConversionFunnelReport,
@@ -70,12 +72,22 @@ export default function ConversionFunnelReportPage() {
   return (
     <CrmLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
-          <p class="rpt-note">This report returned {String(report.data?.rows.length ?? 0)} stages. Same rows as the table.</p>
+          <ReportHeader
+            title="Conversion funnel"
+            period="Date range you set"
+            basis="Quotes through sales"
+            scope="All branches"
+          />
+          <p class="rpt-note">
+            {String(report.data?.rows.length ?? 0)} funnel stages — same rows as the table.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Stages" value={String(report.data?.rows.length ?? 0)} meaning="The stages this report already returns." />
+            <KpiCard label="Stages" value={String(report.data?.rows.length ?? 0)} meaning="Stages this report already returns." />
           </div>
         </div>
+        </Show>
       
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Conversion funnel</h2>

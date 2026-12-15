@@ -2,8 +2,10 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../shared/api";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../shared/reports/bi/ReportHeader";
 import { Field, inputClass } from "../../shared/SpreadsheetGrid";
 import { useToast } from "../../shared/toast";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 import { HrLayout } from "./HrLayout";
 import { HrBadge, HrEmpty, HrNotice, HrPageHead, HrTcard, type HrBadgeTone } from "./HrUi";
 
@@ -147,14 +149,22 @@ export default function HrReportsPage() {
   return (
     <HrLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
+          <ReportHeader
+            title="HR reports"
+            period="Set period when you run"
+            scope="Discipline cases load live"
+            why={`${String(unavailable())} other report tiles are not yet available.`}
+          />
           <p class="rpt-note">
-            Discipline cases returned {String((report.data ?? []).length)} rows. {String(unavailable())} other reports are not yet available.
+            {String((report.data ?? []).length)} discipline cases match your period — same rows as the table.
           </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Cases" value={String((report.data ?? []).length)} meaning="Discipline rows this report already returns." />
+            <KpiCard label="Cases" value={String((report.data ?? []).length)} meaning="Rows already loaded for discipline." />
           </div>
         </div>
+        </Show>
       
       <HrPageHead
         title="HR reports"

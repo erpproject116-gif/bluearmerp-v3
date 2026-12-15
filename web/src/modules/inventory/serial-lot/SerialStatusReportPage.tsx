@@ -1,5 +1,6 @@
 import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { useNavigate } from "@solidjs/router";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
 import { DateInput } from "../../../shared/DateInput";
@@ -15,6 +16,7 @@ import {
 import { SerialLotLayout } from "./SerialLotLayout";
 import { SERIAL_STATUS_OPTIONS, serialStatusLabel } from "./serialRegistryFilters";
 import { SERIAL_SLIP_TYPE_OPTIONS } from "../../../shared/itemMasterConstants";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import { openSerialTrace } from "./openSerialTrace";
 
 const EVENT_TYPE_OPTIONS = [
@@ -98,12 +100,22 @@ export default function SerialStatusReportPage() {
   return (
     <SerialLotLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
-          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <ReportHeader
+            title="Serial status"
+            period="Status as of your search"
+            basis="Serial master records"
+            scope="Location and status filters"
+          />
+          <p class="rpt-note">
+            {String(report.data?.total ?? 0)} serials — same total as the table.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+            <KpiCard label="Serials" value={String(report.data?.total ?? 0)} meaning="Uses this report's total field." />
           </div>
         </div>
+        </Show>
       
       <CollapsibleFilterPanel
         title="Serial Status"

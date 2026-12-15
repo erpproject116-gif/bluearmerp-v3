@@ -12,6 +12,7 @@ import {
   useRepairOrderStatusReport,
 } from "../../../shared/useRepairOrderStatusReport";
 import { useToast } from "../../../shared/toast";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 export default function RepairOrderStatusPage() {
   const toast = useToast();
@@ -105,12 +106,14 @@ export default function RepairOrderStatusPage() {
   return (
     <AfterSalesLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} repair lines. Same rows as the table.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Lines" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
           </div>
         </div>
+        </Show>
       
       <RepairOrderStatusFilter
         value={draftFilters}

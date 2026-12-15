@@ -8,6 +8,7 @@ import { formatDisplayDate, type OfficialReceiptStatusFilters } from "./official
 import { LoadingText } from "../../../shared/LoadingText";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 type Props = {
   filters: OfficialReceiptStatusFilters;
@@ -21,8 +22,6 @@ type Props = {
   onPageChange: (page: number) => void;
   onOpenReceipt: (receiptId: number) => void;
 };
-
-
 
 export function OfficialReceiptStatusReport(props: Props) {
   const auth = useAuth();
@@ -49,6 +48,7 @@ export function OfficialReceiptStatusReport(props: Props) {
   return (
     <section class="mt-6 rounded-xl border border-stroke bg-white p-5 shadow-sm">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             Receipts on this page add up to{" "}
@@ -62,6 +62,7 @@ export function OfficialReceiptStatusReport(props: Props) {
             <KpiCard label="Rows" value={String(props.totalRows)} meaning="How many receipts this report returned." />
           </div>
         </div>
+        </Show>
       
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>

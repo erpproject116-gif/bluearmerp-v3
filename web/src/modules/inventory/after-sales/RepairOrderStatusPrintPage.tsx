@@ -6,6 +6,7 @@ import { apiFetch } from "../../../shared/api";
 import { fetchAllPaginatedPages } from "../../../shared/fetchAllPaginated";
 import { StatusReportPrintDocument, type StatusPrintColumn } from "../../../shared/statusReportPrint";
 import type { StatusReportRow } from "../../../shared/useRepairOrderStatusReport";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import {
   defaultStatusFilters,
   filtersToSearchParams,
@@ -121,12 +122,14 @@ function StatusPrintView() {
   return (
     <div class="repair-print">
       <Show when={data()}>
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root no-print mb-4">
           <p class="rpt-note">This print has {String(data()?.rows.length ?? 0)} rows. Same rows as the table.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Rows" value={String(data()?.rows.length ?? 0)} meaning="The row count this print already loads." />
           </div>
         </div>
+        </Show>
       </Show>
       <Show when={data.loading}>
         <p class="repair-print__loading">Loading all rows for print…</p>

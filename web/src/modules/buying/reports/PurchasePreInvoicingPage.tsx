@@ -1,12 +1,14 @@
 import { PageSizeSelect } from "../../../shared/pageSize";
-import { createSignal, For, onMount } from "solid-js";
+import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { formatPeso } from "../../../shared/money";
 import { DateInput } from "../../../shared/DateInput";
 import { Field } from "../../../shared/SpreadsheetGrid";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
 import { downloadApiFile } from "../../../shared/reports/downloadReportCsv";
 import { usePurchasePreInvoicingReport } from "../../../shared/usePurchasePreInvoicingReport";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -74,12 +76,22 @@ export default function PurchasePreInvoicingPage() {
   return (
     <div class="space-y-6 p-4">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root">
-          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <ReportHeader
+            title="Pre-invoicing status"
+            period="Defaults to this month"
+            basis="Posted purchase receive lines"
+            scope="GR minus billed qty"
+          />
+          <p class="rpt-note">
+            {String(report.data?.total ?? 0)} unbilled lines — same total as the table.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+            <KpiCard label="Lines" value={String(report.data?.total ?? 0)} meaning="Uses this report's total field." />
           </div>
         </div>
+        </Show>
       
       <CollapsibleFilterPanel
         title="Pre-Invoicing Status (Purchases)"

@@ -6,6 +6,7 @@ import { LookupCombo, type LookupOption } from "../../../shared/LookupCombo";
 import { DateInput } from "../../../shared/DateInput";
 import { Field, inputClass, SpreadsheetGrid } from "../../../shared/SpreadsheetGrid";
 import { ActivityHistoryLink } from "../../../shared/ActivityHistoryLink";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import { AfterSalesLayout } from "./AfterSalesLayout";
 
 function todayISO() {
@@ -88,12 +89,14 @@ export default function RegisterRepairStatusPage() {
   return (
     <AfterSalesLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} registrations. Same rows as the grid.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Registrations" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
           </div>
         </div>
+        </Show>
       
       <div class="mb-4 rounded-xl border border-stroke bg-white p-4 shadow-sm">
         <p class="mb-3 text-sm font-medium text-text-primary">Filter (F8 Search)</p>

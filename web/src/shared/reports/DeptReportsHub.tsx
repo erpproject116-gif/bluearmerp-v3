@@ -1,5 +1,6 @@
 import { A } from "@solidjs/router";
 import { For, Show } from "solid-js";
+import { simpleReportsEnabled } from "../uiMode";
 
 export type ReportHubLink = {
   label: string;
@@ -11,11 +12,14 @@ export function DeptReportsHub(props: {
   title: string;
   description: string;
   links: ReportHubLink[];
-  /** Opt-in. Omitted keeps today's hub. */
+  /** Opt-in. Takes effect only when "Enable New Report Pages" is ON. */
   simple?: boolean;
 }) {
   return (
-    <div class="space-y-6" classList={{ "rpt-root": props.simple === true }}>
+    <div
+      class="space-y-6"
+      classList={{ "rpt-root": props.simple === true && simpleReportsEnabled() }}
+    >
       <section class="rounded-xl border border-stroke bg-surface p-6 shadow-sm">
         <h2 class="text-xl font-semibold text-text-primary">{props.title}</h2>
         <p class="mt-1 max-w-2xl text-sm text-text-secondary">{props.description}</p>

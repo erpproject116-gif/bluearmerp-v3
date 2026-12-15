@@ -7,6 +7,7 @@ import {
   usePlatformCustomerSession,
 } from "../../shared/usePlatform";
 import { LoadingText } from "../../shared/LoadingText";
+import { simpleReportsEnabled } from "../../shared/uiMode";
 
 function fmtWhen(v?: string | null): string {
   if (!v) return "—";
@@ -47,12 +48,14 @@ export default function PlatformCustomerAnalyticsPage() {
   return (
     <div class="space-y-6">
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root">
           <p class="rpt-note">{String(eg()?.users.length ?? 0)} users are on this customer. Same list as below.</p>
           <div class="rpt-kpi-row">
             <KpiCard label="Users" value={String(eg()?.users.length ?? 0)} meaning="The user count this page already shows." />
           </div>
         </div>
+        </Show>
       
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>

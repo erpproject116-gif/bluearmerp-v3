@@ -1,11 +1,13 @@
 import { createSignal, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { A, useNavigate } from "@solidjs/router";
 import { CollapsibleFilterPanel } from "../../../shared/CollapsibleFilterPanel";
 import { DateInput } from "../../../shared/DateInput";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { Field, SpreadsheetGrid, inputClass } from "../../../shared/SpreadsheetGrid";
 import { inventoryRefLink } from "../../../shared/inventoryRefLink";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import {
   defaultLotBookDateRange,
   lotBookExportUrl,
@@ -102,12 +104,22 @@ export default function LotBookReportPage() {
   return (
     <SerialLotLayout>
       
+        <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
-          <p class="rpt-note">This report returned {String(report.data?.total ?? 0)} rows. Same rows as the table.</p>
+          <ReportHeader
+            title="Lot inv. book"
+            period="Date range you set"
+            basis="Posted lot movements"
+            scope="Lot and location filters"
+          />
+          <p class="rpt-note">
+            {String(report.data?.total ?? 0)} movements — same total as the table.
+          </p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Rows" value={String(report.data?.total ?? 0)} meaning="The row count this report already returns." />
+            <KpiCard label="Movements" value={String(report.data?.total ?? 0)} meaning="Uses this report's total field." />
           </div>
         </div>
+        </Show>
       
       <InvBookFamilyNav active="lot" />
       <CollapsibleFilterPanel

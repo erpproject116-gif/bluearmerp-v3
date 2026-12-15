@@ -6,7 +6,9 @@ import { useSearchParams } from "@solidjs/router";
 import { apiFetch } from "../../../shared/api";
 import { downloadReportCsv } from "../../../shared/reports/downloadReportCsv";
 import { GridExportButtons } from "../../../shared/gridExport";
+import { simpleReportsEnabled } from "../../../shared/uiMode";
 import { FinanceLayout } from "../FinanceLayout";
+import "../../../shared/reports/reports.css";
 
 type Budget = {
   id: number;
@@ -93,7 +95,7 @@ export default function BudgetVsActualReportPage() {
 
   return (
     <FinanceLayout>
-      
+      <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <p class="rpt-note">
             {report.data
@@ -115,7 +117,7 @@ export default function BudgetVsActualReportPage() {
             </div>
           </Show>
         </div>
-      
+      </Show>
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Budget vs Actual</h2>
         <p class="text-sm text-text-secondary">Compare budget lines to posted journal activity — Search (F8).</p>
