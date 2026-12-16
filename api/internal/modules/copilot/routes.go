@@ -17,6 +17,7 @@ func RegisterRoutes(r chi.Router, pool *pgxpool.Pool) {
 		cr.Get("/entities/search", getEntitySearch(pool))
 		cr.Post("/entities/search", postEntitySearch(pool))
 		cr.Post("/ask", postAsk(pool))
+		cr.Post("/voice/transcribe", postVoiceTranscribe(pool))
 		cr.Post("/tools/run", postRunTool(pool))
 		cr.Post("/actions/approve", postApproveAction(pool))
 		cr.Post("/actions/deny", postDenyAction(pool))
@@ -31,6 +32,7 @@ func getConfig(pool *pgxpool.Pool) http.HandlerFunc {
 		c := helpassistant.ConfigFromEnv()
 		enabled := c.CopilotAvailable()
 		openaiCompat := false
+		voiceEnabled := false
 		masking := "contacts"
 		if tu, ok := auth.FromContext(r.Context()); ok {
 			s := LoadSettings(r.Context(), pool, tu.TenantID)
@@ -38,6 +40,7 @@ func getConfig(pool *pgxpool.Pool) http.HandlerFunc {
 				enabled = false
 			}
 			openaiCompat = s.OpenAICompatEnabled
+			voiceEnabled = s.VoiceEnabled && enabled
 			masking = s.MaskingLevel
 		}
 		writeOK(w, map[string]any{
@@ -47,6 +50,7 @@ func getConfig(pool *pgxpool.Pool) http.HandlerFunc {
 			"medium_model":          c.MediumModel,
 			"daily_cap":             c.DailyCap,
 			"openai_compat_enabled": openaiCompat,
+			"voice_enabled":         voiceEnabled,
 			"masking_level":         masking,
 			"tools": []string{
 				"get_financial_health",

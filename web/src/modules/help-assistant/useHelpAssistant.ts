@@ -4,6 +4,7 @@ import {
   askCopilot,
   composeHelpWithAI,
   deleteCopilotSession,
+  fetchCopilotConfig,
   fetchHelpAIConfig,
   getCopilotSession,
   isBaikoEnabled,
@@ -28,6 +29,7 @@ export function useHelpAssistant(getPathname: () => string) {
   const [messages, setMessages] = createSignal<HelpChatMessage[]>([]);
   const [busy, setBusy] = createSignal(false);
   const [aiEnabled, setAiEnabled] = createSignal(false);
+  const [voiceEnabled, setVoiceEnabled] = createSignal(false);
   const [streamingText, setStreamingText] = createSignal("");
   const [sessionId, setSessionId] = createSignal<number | undefined>(undefined);
   const [sessions, setSessions] = createSignal<CopilotSessionSummary[]>([]);
@@ -36,6 +38,7 @@ export function useHelpAssistant(getPathname: () => string) {
 
   const refreshAIConfig = () => {
     void fetchHelpAIConfig().then((cfg) => setAiEnabled(!!(cfg?.enabled || isBaikoEnabled(cfg))));
+    void fetchCopilotConfig().then((cfg) => setVoiceEnabled(!!cfg?.voice_enabled));
   };
 
   const refreshSessions = async () => {
@@ -192,6 +195,7 @@ export function useHelpAssistant(getPathname: () => string) {
     messages,
     busy,
     aiEnabled,
+    voiceEnabled,
     streamingText,
     sessionId,
     sessions,

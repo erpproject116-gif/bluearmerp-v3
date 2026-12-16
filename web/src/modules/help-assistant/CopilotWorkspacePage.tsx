@@ -1,5 +1,6 @@
 import { A, useLocation, useSearchParams } from "@solidjs/router";
 import { createEffect, createSignal, For, onMount, Show } from "solid-js";
+import { createBaikoVoice } from "./baikoVoice";
 import { HelpChatThread } from "./HelpChatThread";
 import { useHelpAssistantUi } from "./helpAssistantContext";
 import { useHelpAssistant } from "./useHelpAssistant";
@@ -18,6 +19,16 @@ export default function CopilotWorkspacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [draft, setDraft] = createSignal("");
   let scrollEl: HTMLDivElement | undefined;
+
+  const voice = createBaikoVoice({
+    busy: () => assistant().busy(),
+    onTranscript: (text) => {
+      setDraft((prev) => {
+        const base = prev.trim();
+        return base ? `${base} ${text}` : text;
+      });
+    },
+  });
 
   onMount(() => {
     const a = assistant();
@@ -145,6 +156,12 @@ export default function CopilotWorkspacePage() {
         </div>
 
         <footer class="border-t border-stroke bg-white px-4 py-3 md:px-8">
+          <Show when={voice.voiceError()}>
+            <p class="mx-auto mb-2 max-w-3xl text-xs text-red-600">{voice.voiceError()}</p>
+          </Show>
+          <Show when={voice.recording()}>
+            <p class="mx-auto mb-2 max-w-3xl text-xs font-medium text-brand-600">Listening… tap mic to stop (max 30s)</p>
+          </Show>
           <form
             class="mx-auto flex max-w-3xl items-end gap-2"
             onSubmit={(e) => {
@@ -152,12 +169,33 @@ export default function CopilotWorkspacePage() {
               submit();
             }}
           >
+            <Show when={assistant().voiceEnabled()}>
+              <button
+                type="button"
+                class="shrink-0 rounded-xl border border-stroke px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+                classList={{
+                  "bg-brand-600 text-white border-brand-600 hover:bg-brand-700": voice.recording(),
+                  "text-text-secondary": !voice.recording(),
+                }}
+                disabled={assistant().busy() || voice.voiceBusy()}
+                title={voice.recording() ? "Stop recording" : "Voice message"}
+                aria-label={voice.recording() ? "Stop recording" : "Start voice message"}
+                aria-pressed={voice.recording()}
+                onClick={voice.toggleRecording}
+              >
+                {voice.voiceBusy() ? "…" : voice.recording() ? "⏹" : "🎙"}
+              </button>
+            </Show>
             <textarea
               rows={2}
               class="min-w-0 flex-1 resize-none rounded-xl border border-stroke px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
-              placeholder="Message Baiko… Enter to send"
+              placeholder={
+                assistant().voiceEnabled()
+                  ? "Message Baiko… mic · Enter to send"
+                  : "Message Baiko… Enter to send"
+              }
               value={draft()}
-              disabled={assistant().busy()}
+              disabled={assistant().busy() || voice.voiceBusy()}
               onInput={(e) => setDraft(e.currentTarget.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -169,7 +207,7 @@ export default function CopilotWorkspacePage() {
             <button
               type="submit"
               class="shrink-0 rounded-xl bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-              disabled={assistant().busy() || !draft().trim()}
+              disabled={assistant().busy() || voice.recording() || voice.voiceBusy() || !draft().trim()}
             >
               Send
             </button>

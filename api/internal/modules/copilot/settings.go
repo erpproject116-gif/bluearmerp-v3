@@ -11,15 +11,17 @@ import (
 
 // TenantSettings holds per-company Baiko controls (Phase 0).
 type TenantSettings struct {
-	Enabled                   bool
-	AllowedRoleCodes          []string
-	MaskingLevel              string // off | contacts | names
-	RetentionDays             int
-	DailyTokenBudget          *int64
-	OpenAICompatEnabled       bool
-	ProactiveBriefingEnabled  bool
-	VoiceEnabled              bool
-	LegacyBodyApproveEnabled  bool
+	Enabled                      bool
+	AllowedRoleCodes             []string
+	MaskingLevel                 string // off | contacts | names
+	RetentionDays                int
+	DailyTokenBudget             *int64
+	OpenAICompatEnabled          bool
+	ProactiveBriefingEnabled     bool
+	VoiceEnabled                 bool
+	DailyVoiceSecondsBudget      *int
+	UserDailyVoiceSecondsBudget  *int
+	LegacyBodyApproveEnabled     bool
 }
 
 var (
@@ -58,6 +60,8 @@ func LoadSettings(ctx context.Context, pool *pgxpool.Pool, tenantID int64) Tenan
 	s := defaultSettings()
 	var allowed []string
 	var dailyBudget *int64
+	var dailyVoice *int
+	var userDailyVoice *int
 	err := pool.QueryRow(ctx, `
 		select enabled,
 		  coalesce(allowed_role_codes, '{}'),
@@ -67,11 +71,14 @@ func LoadSettings(ctx context.Context, pool *pgxpool.Pool, tenantID int64) Tenan
 		  openai_compat_enabled,
 		  proactive_briefing_enabled,
 		  voice_enabled,
+		  daily_voice_seconds_budget,
+		  user_daily_voice_seconds_budget,
 		  legacy_body_approve_enabled
 		from public.copilot_settings
 		where tenant_id = $1`, tenantID).Scan(
 		&s.Enabled, &allowed, &s.MaskingLevel, &s.RetentionDays, &dailyBudget,
-		&s.OpenAICompatEnabled, &s.ProactiveBriefingEnabled, &s.VoiceEnabled, &s.LegacyBodyApproveEnabled,
+		&s.OpenAICompatEnabled, &s.ProactiveBriefingEnabled, &s.VoiceEnabled,
+		&dailyVoice, &userDailyVoice, &s.LegacyBodyApproveEnabled,
 	)
 	if err != nil {
 		if err != pgx.ErrNoRows {
@@ -81,6 +88,8 @@ func LoadSettings(ctx context.Context, pool *pgxpool.Pool, tenantID int64) Tenan
 	} else {
 		s.AllowedRoleCodes = allowed
 		s.DailyTokenBudget = dailyBudget
+		s.DailyVoiceSecondsBudget = dailyVoice
+		s.UserDailyVoiceSecondsBudget = userDailyVoice
 		if s.MaskingLevel == "" {
 			s.MaskingLevel = "contacts"
 		}
