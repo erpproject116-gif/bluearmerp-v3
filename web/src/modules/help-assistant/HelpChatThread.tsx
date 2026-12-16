@@ -67,10 +67,10 @@ function AssistantBubble(props: {
             <p class="font-medium">Action draft — Approve to continue (nothing posted yet)</p>
             <p class="mt-1">{reply().actionDraft!.summary}</p>
             <Show when={!actionNote()}>
-              <div class="mt-2 flex gap-2">
+              <div class="mt-2 flex flex-col gap-2 sm:flex-row">
                 <button
                   type="button"
-                  class="rounded bg-brand-600 px-2 py-1 text-white disabled:opacity-50"
+                  class="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand-600 px-3 text-sm font-medium text-white disabled:opacity-50 sm:w-auto"
                   disabled={acting()}
                   onClick={() => void onApprove()}
                 >
@@ -78,7 +78,7 @@ function AssistantBubble(props: {
                 </button>
                 <button
                   type="button"
-                  class="rounded border border-stroke bg-white px-2 py-1 disabled:opacity-50"
+                  class="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-stroke bg-white px-3 text-sm disabled:opacity-50 sm:w-auto"
                   disabled={acting()}
                   onClick={() => void onDeny()}
                 >

@@ -92,3 +92,21 @@ Step 0 facts recorded. Product code changes begin with Step 1 on this branch. St
 | S2.13 Shared FAB/modals | No screenshots this session — **no shared-file edits**. Keep D2/D3; phone visual check still needed |
 
 Migrations this step: **364**, **365**, **366** (+ rollbacks).
+
+## Step 3 notes (16 Dec 2026)
+
+| Task | Result |
+|---|---|
+| S3.1 | Full page uses `100dvh` + keyboard inset + safe-area composer |
+| S3.2 | Phone history = bottom sheet (page + panel) |
+| S3.3 | Full page no longer calls `setSessionsOpen(true)` |
+| S3.4 | Panel `role=dialog`, grab handle, **Open full page** on phone |
+| S3.5 | min 44px targets; Approve/Deny stacked full width on phone |
+| S3.6 | aria-labels, aria-live, plain placeholder; Mic/Stop words (no emoji) |
+| S3.7 | Silence auto-stop (~3s) + 30s countdown in `baikoVoice` |
+| S3.8 | Phone **Photo** input with `capture=environment` |
+| S3.9 | 6 phone starter chips; desktop keeps full grid |
+| S3.10 | Offline banner on full page |
+| S3.11 | Screenshots not taken this session (no device) — John to verify on Xiaomi 14T |
+
+NAV: content-only under `web/src/modules/help-assistant/**`.
