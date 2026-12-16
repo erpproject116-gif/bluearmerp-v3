@@ -11,14 +11,31 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/llm"
 )
 
-var ErrDailyTokenCap = errors.New("copilot daily token cap exceeded")
+var (
+	ErrDailyTokenCap = errors.New("copilot daily token cap exceeded")
+	ErrUsageCheck    = errors.New("copilot usage check failed")
+)
 
-// CheckDailyCap returns ErrDailyTokenCap when the tenant is over COPILOT_DAILY_TOKEN_CAP.
+var manilaLoc = func() *time.Location {
+	loc, err := time.LoadLocation("Asia/Manila")
+	if err != nil {
+		return time.FixedZone("Asia/Manila", 8*3600)
+	}
+	return loc
+}()
+
+// ManilaUsageDate returns the Asia/Manila calendar day for token/voice usage.
+func ManilaUsageDate(now time.Time) string {
+	return now.In(manilaLoc).Format("2006-01-02")
+}
+
+// CheckDailyCap returns ErrDailyTokenCap when the tenant is over capTokens.
+// DB errors fail closed (ErrUsageCheck). No row → 0 used (allowed).
 func CheckDailyCap(ctx context.Context, pool *pgxpool.Pool, tenantID int64, capTokens int64) error {
 	return checkDailyCap(ctx, pool, tenantID, capTokens)
 }
 
-// RecordUsage increments copilot_usage_daily.
+// RecordUsage increments copilot_usage_daily (Manila day).
 func RecordUsage(ctx context.Context, pool *pgxpool.Pool, tenantID int64, u llm.Usage) {
 	recordUsage(ctx, pool, tenantID, u)
 }
@@ -56,7 +73,7 @@ func checkDailyCap(ctx context.Context, pool *pgxpool.Pool, tenantID int64, capT
 	if pool == nil || capTokens <= 0 {
 		return nil
 	}
-	today := time.Now().UTC().Format("2006-01-02")
+	today := ManilaUsageDate(time.Now())
 	var total int64
 	err := pool.QueryRow(ctx, `
 		select coalesce(total_tokens, 0) from public.copilot_usage_daily
@@ -65,8 +82,8 @@ func checkDailyCap(ctx context.Context, pool *pgxpool.Pool, tenantID int64, capT
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}
-		// Table may not exist yet in older envs — do not block compose.
-		return nil
+		// Fail closed: do not call the model when the check cannot run (S1.5).
+		return ErrUsageCheck
 	}
 	if total >= capTokens {
 		return ErrDailyTokenCap
@@ -81,7 +98,7 @@ func recordUsage(ctx context.Context, pool *pgxpool.Pool, tenantID int64, u llm.
 	if u.TotalTokens == 0 && u.PromptTokens == 0 && u.CompletionTokens == 0 {
 		return
 	}
-	today := time.Now().UTC().Format("2006-01-02")
+	today := ManilaUsageDate(time.Now())
 	_, _ = pool.Exec(ctx, `
 		insert into public.copilot_usage_daily (tenant_id, usage_date, prompt_tokens, completion_tokens, total_tokens, call_count)
 		values ($1, $2::date, $3, $4, $5, 1)

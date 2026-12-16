@@ -96,12 +96,18 @@ export async function fetchCopilotConfig(): Promise<CopilotPublicConfig | null> 
 }
 
 /** Upload a short voice clip; server returns editable transcript text. Audio is not kept. */
-export async function transcribeVoiceClip(blob: Blob): Promise<{ text: string; seconds?: number } | null> {
+export async function transcribeVoiceClip(
+  blob: Blob,
+  durationMs?: number,
+): Promise<{ text: string; seconds?: number } | null> {
   const token = await getAccessToken();
   if (!token) return null;
   const form = new FormData();
   const ext = blob.type.includes("wav") ? "wav" : blob.type.includes("mp4") ? "mp4" : "webm";
   form.append("audio", blob, `baiko-voice.${ext}`);
+  if (typeof durationMs === "number" && durationMs > 0) {
+    form.append("duration_ms", String(Math.round(durationMs)));
+  }
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
   const tenantId = getActiveTenantId();
   const branchId = getActiveBranchIdCurrent() ?? 0;

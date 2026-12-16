@@ -15,6 +15,7 @@ export function createBaikoVoice(opts: {
   let mediaStream: MediaStream | undefined;
   let recordedChunks: BlobPart[] = [];
   let recordMaxTimer: number | undefined;
+  let recordStartedAt = 0;
 
   const stopMediaTracks = () => {
     mediaStream?.getTracks().forEach((t) => t.stop());
@@ -55,8 +56,10 @@ export function createBaikoVoice(opts: {
     }
     setVoiceBusy(true);
     setVoiceError("");
+    const durationMs = recordStartedAt > 0 ? Date.now() - recordStartedAt : undefined;
+    recordStartedAt = 0;
     try {
-      const result = await transcribeVoiceClip(blob);
+      const result = await transcribeVoiceClip(blob, durationMs);
       if (!result?.text) {
         setVoiceError("Could not turn that recording into text.");
         return;
@@ -89,6 +92,7 @@ export function createBaikoVoice(opts: {
         if (e.data.size > 0) recordedChunks.push(e.data);
       };
       mediaRecorder.start(250);
+      recordStartedAt = Date.now();
       setRecording(true);
       recordMaxTimer = window.setTimeout(() => void finishRecording(), 30_000);
     } catch {

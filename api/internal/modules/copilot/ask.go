@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -240,7 +239,7 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		if !requireCopilotEnabled(w, r, pool, tu) {
 			return
 		}
-		if !allowCopilotRate(tu.TenantID, tu.AppUserID, "ask") {
+		if !allowCopilotRate(r.Context(), pool, tu.TenantID, tu.AppUserID, "ask") {
 			response.Err(w, http.StatusTooManyRequests, "Too many Baiko asks. Please wait a moment.", "ERR_COPILOT_RATE")
 			return
 		}
@@ -274,11 +273,10 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		// dataset import seeds); the packed copy below is only for LLM prompts.
 		rawAttachments := body.Attachments
 		body.Attachments = PackAttachments(body.Attachments, defaultPackAttPerFile, defaultPackAttTotal)
-		if err := helpassistant.CheckDailyCap(r.Context(), pool, tu.TenantID, cfg.DailyCap); err != nil {
-			if errors.Is(err, helpassistant.ErrDailyTokenCap) {
-				response.Err(w, http.StatusTooManyRequests, "Daily AI token cap reached.", "ERR_COPILOT_CAP")
-				return
-			}
+		settings := LoadSettings(r.Context(), pool, tu.TenantID)
+		if err := CheckTokenBudgets(r.Context(), pool, tu.TenantID, tu.AppUserID, settings, cfg.DailyCap); err != nil {
+			response.Err(w, http.StatusTooManyRequests, "Baiko AI is paused for today. You can still use the record tables and type simple lookups.", "ERR_COPILOT_CAP")
+			return
 		}
 
 		mode := classifyIntent(query)
@@ -426,7 +424,7 @@ func askDocs(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg he
 		}
 		return askResult{Mode: "docs", Message: b.String(), ArticleIDs: articleIDs, Hits: hitMaps, UsedAI: false}
 	}
-	helpassistant.RecordUsage(ctx, pool, tu.TenantID, usage)
+	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, ids, model, usage, body.Attachments...)
 	return askResult{
 		Mode:       "docs",
@@ -456,8 +454,9 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 			}
 		}
 	}
-	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments)
-	helpassistant.RecordUsage(ctx, pool, tu.TenantID, usage)
+	maskLevel := LoadSettings(ctx, pool, tu.TenantID).MaskingLevel
+	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
+	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
 	return askResult{
 		Mode:        "ops",
@@ -574,7 +573,7 @@ func insightsPageTool(raw json.RawMessage) (toolResult, bool) {
 	return toolResult{Name: "financial_insights_page", OK: true, Data: append(json.RawMessage(nil), raw...)}, true
 }
 
-func summarizeTools(ctx context.Context, cfg helpassistant.Config, query string, tools []toolResult, atts []helpassistant.ComposeAttachment) (string, llm.Usage, string, bool) {
+func summarizeTools(ctx context.Context, cfg helpassistant.Config, query string, tools []toolResult, atts []helpassistant.ComposeAttachment, maskingLevel string) (string, llm.Usage, string, bool) {
 	packed, unpackedN, packedN := PackTools(tools, defaultPackToolsMaxBytes)
 	atts = PackAttachments(atts, defaultPackAttPerFile, defaultPackAttTotal)
 	useful := false
@@ -607,11 +606,14 @@ func summarizeTools(ctx context.Context, cfg helpassistant.Config, query string,
 	if len(atts) > 0 {
 		attNote.WriteString("\n\nUser file excerpts:\n")
 		for _, a := range atts {
-			fmt.Fprintf(&attNote, "\n--- %s ---\n%s\n", a.Name, a.Text)
+			fenced := FenceUntrusted("file", MaskText(maskingLevel, a.Text))
+			fmt.Fprintf(&attNote, "\n--- %s ---\n%s\n", a.Name, fenced)
 		}
 	}
+	maskedQuery := MaskText(maskingLevel, query)
+	maskedPacked := MaskText(maskingLevel, packed)
 	user := fmt.Sprintf("User question: %s\n\nTool results JSON (%s):\n%s%s\n\nWrite a short Markdown answer.",
-		query, FormatPackAudit(unpackedN, packedN), packed, attNote.String())
+		maskedQuery, FormatPackAudit(unpackedN, packedN), FenceUntrusted("tools", maskedPacked), attNote.String())
 	client := cfg.NewDashScopeClient()
 	model := cfg.MediumModel
 	out, err := client.ChatCompletionWithUsage(ctx, llm.ChatRequest{

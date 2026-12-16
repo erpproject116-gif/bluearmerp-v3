@@ -52,7 +52,7 @@ func RunAsk(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, query, 
 	if !cfg.CopilotAvailable() {
 		return AskResultExport{}, ErrCopilotDisabled
 	}
-	if !allowCopilotRate(tu.TenantID, tu.AppUserID, "ask") {
+	if !allowCopilotRate(ctx, pool, tu.TenantID, tu.AppUserID, "ask") {
 		return AskResultExport{}, ErrCopilotRate
 	}
 	query = strings.TrimSpace(query)
@@ -69,10 +69,9 @@ func RunAsk(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, query, 
 			UsedAI:  false,
 		})), nil
 	}
-	if err := helpassistant.CheckDailyCap(ctx, pool, tu.TenantID, cfg.DailyCap); err != nil {
-		if errors.Is(err, helpassistant.ErrDailyTokenCap) {
-			return AskResultExport{}, ErrCopilotCap
-		}
+	settings := LoadSettings(ctx, pool, tu.TenantID)
+	if err := CheckTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, settings, cfg.DailyCap); err != nil {
+		return AskResultExport{}, ErrCopilotCap
 	}
 
 	body := askBody{

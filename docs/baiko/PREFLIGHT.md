@@ -1,58 +1,74 @@
-# Baiko agent v2 — Preflight (P0)
+# Baiko — Preflight (baiko-gap-fixes)
 
-**Branch:** `feat/baiko-agent-v2-p0` from `origin/main` @ `81c09dc7`  
-**Handoff baseline:** `880b6731` (package). **Live main has moved** (e.g. migrations through **357**).  
-**Date:** 16 Dec 2026 (Asia/Manila)
+**Branch:** `fix/baiko-gap-fixes-step1` from `main` @ `4c550401`  
+**Date:** 16 Dec 2026 (Asia/Manila)  
+**OpenSpec:** `openspec/changes/baiko-gap-fixes/`
 
-## Decisions (treated as confirmed by John's "proceed with the implementation")
+## John's answers (recorded 16 Dec 2026, 10:31 PM Asia/Manila)
 
-| # | Decision | Confirmed default |
+Word for word: "turn the voice on, but let the end-user push the button to make it work. The modals on floating buttons should be mobile responsive and should not break the UI/UX. Confirm on 1 decisions. Confirm on the monthly and daily limits."
+
+| # | John said | How we apply it |
 |---|---|---|
-| 1 | Masking | Mask **contacts** (phones, emails, TINs, bank); names stay; optional mask-all-names |
-| 2 | Retention | **180 days** chats/runs; approve/deny **audits kept** (not deleted with chats) |
-| 3 | OpenAI-compat | **Off by default** |
-| 4 | Admin UI | Tabs inside Help feedback page content (NAV LOCK) |
-| 5 | Voice | Decided — VOICE-PLAN; after core agent |
-| 6 | PWA start | Keep `/app/production` |
-| 7 | Commercial lock | Ask/read OK; **cannot approve** drafts |
-| 8 | Backend + migrations | **In scope** |
+| D1 Voice | turn voice on; user pushes the button | Voice stays **on**. Recording only on mic press. No migration turns voice off. V8 rewritten. Limits (D5) still apply. |
+| D2 / D3 FAB + modals | mobile responsive; must not break UI/UX | Keep FloatingActionDock + SpreadsheetGrid changes. Phone-check; fix only with screenshots + John's OK. |
+| D4 Version 1 | "Confirm on 1 decisions" | Confirmed as recommended (mask contacts, 180-day chats, OpenAI-compat off, admin tabs in Help feedback, PWA start `/app/production`, locked companies ask/read only, backend+migrations in scope). |
+| D5 Limits | Confirm monthly and daily limits | Voice 1,800 s company / 300 s user per Manila day; tokens 500,000 company / 100,000 user per day; ₱500 company per month. Provisional until Step 4 measure + OK. USD→PHP rate **not yet checked**. |
 
-## Open checks
+## Plan defaults (not John's spoken word — override any time)
 
-| Check | Status |
+Until John answers, implementers use these defaults and label them "plan default" (not "John confirmed"):
+
+| # | Plan default |
 |---|---|
-| Production `DASHSCOPE_BASE_URL` Singapore workspace | **Unknown** — code/docs default includes intl; runbook prefers `https://{workspace-id}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`. Confirm in staging/prod env (do not print secrets). |
-| Alibaba data terms | Still unchecked (Blocker B2 for privacy-notice copy in P3) |
-| Tool calling spike | Still unchecked (Blocker B3 before P1 model choice) |
-| Phone screenshot of today's Baiko | Still unchecked (before P4) |
+| D6 | In-app notice to owners/admins once per limit period + usage-tab banner. No email/SMS. |
+| D7 | Hard-enforce `copilot.use`. Prefer fresh DB permission lookup on Baiko routes (auth cache TTL otherwise). |
+| D8 | Purge on `/platform/jobs/...` with `PLATFORM_JOB_SECRET`; daily in-process ticker + Postgres advisory lock. |
+| D9 | Turn legacy body approve off only after Step 2 safety tests green. Keep flag one release. |
+| X1 | After STOP 2 + John's "go for X1": hide FAB on `/app/baiko`; label "Baiko". |
+| X2 | After STOP 2 + John's "go for X2": PWA shortcut only (`share_target` later). |
+| X3 | Not in this change. |
+| O1 / O2 / D13 | Not in this change. |
 
-## Migration numbers
+## Still needed from John
 
-Next free: **358**, **359**, … (357 is latest on this branch tip).
+| # | Need | Blocks |
+|---|---|---|
+| D10 | 20 real staging questions + Taglish glossary review (≥60) | S4.6, P1.8 |
+| D11 | Someone reads Alibaba Singapore data terms | Final P3.2 privacy wording |
+| D12 | Staging demo sign-in via secure channel (never paste in chat) | Staging Playwright + staging screenshots |
 
-## Commercial gate (Observed)
+## Step 0 env checks (16 Dec 2026)
 
-`api/internal/platform/middleware/commercial.go` exempts `/copilot` from write blocking. P0 must refuse **approve** when `day1commercial.WriteBlocked` is true while leaving Ask/tools available.
+| Check | Result |
+|---|---|
+| Production / staging `DASHSCOPE_BASE_URL` region | **Unknown** this session — no local `.env`; Supabase/Vercel MCP auth did not stay usable. Code default remains legacy intl (`dashscope-intl.aliyuncs.com`). Runbook prefers Singapore `*.ap-southeast-1.maas.aliyuncs.com`. Voice ASR uses the same `NormalizeBaseURL(client.BaseURL)`. **Do not deploy Step 1 to prod until region is confirmed Singapore.** |
+| Migrations 358–361 applied (staging / prod) | **Unknown** this session (no DB access). Repo has forward files through `361_copilot_voice_enabled_default.sql`. Next free number: **362**. |
+| Cron outside repo for purge | None found in-repo. |
+| Tool-calling spike (B3) | **Not run** — no staging key in session. |
+| `e2e/copilot-seeds.spec.ts` | **Not run** — D12 not provided. |
+| Before screenshots 390/1440 | **Not run** — D12 / local UI not available this session. |
 
-## Audit retention (Blocker B1 note)
+## CRM / finance create-from-draft (S0.4)
 
-No numeric “finance audit retention days” found in handoff. P0 retention job **deletes** `copilot_messages`, `copilot_runs` (+steps), expired/decided drafts per `copilot_settings.retention_days`; **does not delete** `copilot_action_audits`.
+| Draft action | What it calls |
+|---|---|
+| Follow-up | Direct SQL insert into `public.crm_follow_up_tasks` in `createFollowUpFromDraft` (`copilot/actions.go`) — **not** a CRM module service function. |
+| Recurring expense | Direct SQL insert into `public.fin_recurring_expenses` in `createRecurringFromDraft` — **not** a finance module service function. |
 
-## FILE-MAP path check
+## Auth permissions load path (for D7 / S2.1)
 
-All listed backend/frontend paths from the handoff FILE-MAP exist on current main (spot-checked). Package copied to `docs/uiux/baiko/handoff/baiko-agent-v2/` and `openspec/changes/baiko-agent-v2/`.
+`TenantUser.permissions` is loaded from the DB in `loadTenantUser` and served from a **process-local cache** for `AUTH_CACHE_TTL_SECONDS` (`auth/middleware.go` `resolveTenantUser`). Stale sessions can miss `copilot.use` until TTL or invalidate. Plan default D7: re-read permission from DB on Baiko routes (or show "Please sign in again").
 
-## Baseline tests (Observed this session)
+## Migration numbering note
 
-```
-ok  github.com/bluearm/bluearm-erp-v3/api/internal/modules/copilot
-ok  github.com/bluearm/bluearm-erp-v3/api/internal/modules/helpassistant
-ok  github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth/datascope
-check-nav-unchanged: OK
-```
+Handoff tasks.md reserved 362 for a cancelled voice-off migration. This branch uses:
 
-Migrations **358** / **359** are written but **not applied** in this session (no migrate run without John's OK for DB).
+- **362** — settings seed + limit columns / defaults  
+- **363** — shared rate-limit windows  
 
-## STOP P0 status
+(Shifted vs tasks.md 363/364 by −1 so numbers stay contiguous.)
 
-Core safety foundations are on branch `feat/baiko-agent-v2-p0`. Remaining before claiming full STOP P0: 0.8 branch id re-check on approve, 0.12 wire fencing into compose prompts, 0.17/0.17a budgets, DB integration tests, apply migrations on staging.
+## STOP 0
+
+Step 0 facts recorded. Product code changes begin with Step 1 on this branch. Staging e2e/screens and prod deploy wait on D12 + Singapore URL + applied migrations confirmation.

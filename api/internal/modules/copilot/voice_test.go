@@ -3,6 +3,7 @@ package copilot
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 )
 
@@ -25,12 +26,10 @@ func TestAudioFormat(t *testing.T) {
 	}
 }
 
-func TestEstimateVoiceSeconds(t *testing.T) {
-	if got := estimateVoiceSeconds(0, "audio/webm", "x.webm"); got != 1 {
-		t.Fatalf("empty bytes should estimate 1; got %d", got)
-	}
-	sec := estimateVoiceSeconds(24_000, "audio/webm", "x.webm")
-	if sec < 1 {
-		t.Fatalf("sec=%d", sec)
+func TestClientDeclaredVoiceSeconds_RejectsOver30s(t *testing.T) {
+	req := httptest.NewRequest(http.MethodPost, "/", nil)
+	req.Form = url.Values{"duration_ms": {"45000"}}
+	if _, ok := clientDeclaredVoiceSeconds(req, 1000); ok {
+		t.Fatal("45s must be rejected")
 	}
 }

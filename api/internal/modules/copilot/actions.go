@@ -29,7 +29,7 @@ func postApproveAction(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusUnauthorized, "Unauthorized.", "ERR_UNAUTHORIZED")
 			return
 		}
-		if !allowCopilotRate(tu.TenantID, tu.AppUserID, "approve") {
+		if !allowCopilotRate(r.Context(), pool, tu.TenantID, tu.AppUserID, "approve") {
 			response.Err(w, http.StatusTooManyRequests, "Too many Approve requests. Please wait a moment.", "ERR_COPILOT_RATE")
 			return
 		}

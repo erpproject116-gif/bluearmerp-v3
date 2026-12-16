@@ -3,7 +3,6 @@ package helpassistant
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -12,6 +11,7 @@ import (
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/llm"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/promptmask"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 )
 
@@ -121,10 +121,8 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 				body.Personalization.BranchID = tu.ActiveBranchID
 			}
 			if err := checkDailyCap(r.Context(), pool, tenantID, cfg.DailyCap); err != nil {
-				if errors.Is(err, ErrDailyTokenCap) {
-					response.Err(w, http.StatusTooManyRequests, "Daily AI token cap reached for this business. Try again tomorrow or raise COPILOT_DAILY_TOKEN_CAP.", "ERR_COPILOT_CAP")
-					return
-				}
+				response.Err(w, http.StatusTooManyRequests, "Baiko AI is paused for today. You can still browse help articles.", "ERR_COPILOT_CAP")
+				return
 			}
 		}
 
@@ -293,8 +291,9 @@ func groundedCompose(ctx context.Context, cfg Config, query, pathname string, hi
 }
 
 func buildGroundedUserPrompt(query, pathname string, hits []composeHitIn, pers *composePersonalization, atts []composeAttachmentIn) (string, []string) {
+	const maskLevel = "contacts"
 	var b strings.Builder
-	fmt.Fprintf(&b, "User question: %s\n", query)
+	fmt.Fprintf(&b, "User question: %s\n", promptmask.MaskText(maskLevel, query))
 	if pathname != "" {
 		fmt.Fprintf(&b, "Current screen path: %s\n", pathname)
 	}
@@ -320,7 +319,8 @@ func buildGroundedUserPrompt(query, pathname string, hits []composeHitIn, pers *
 			if len(text) > 8000 {
 				text = text[:8000] + "…"
 			}
-			fmt.Fprintf(&b, "\n--- file %d: %s (%s) ---\n%s\n", i+1, name, strings.TrimSpace(a.Kind), text)
+			fenced := promptmask.FenceUntrusted("file", promptmask.MaskText(maskLevel, text))
+			fmt.Fprintf(&b, "\n--- file %d: %s (%s) ---\n%s\n", i+1, name, strings.TrimSpace(a.Kind), fenced)
 		}
 	}
 	b.WriteString("\nRetrieved help articles:\n")
