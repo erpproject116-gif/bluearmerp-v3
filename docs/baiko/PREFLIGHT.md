@@ -154,3 +154,18 @@ Provisional D5 limits stay until S4.6 + John OK.
 | `askOps` | Tries agent first; keyword `toolsForQuery` + `summarizeTools` fallback |
 | Flag | `COPILOT_AGENT_LOOP` default on (`0`/`false` disables) |
 | Tests | tool→answer, max steps, token budget, multi-step heuristic |
+
+## Phase 1.4 notes (16 Dec 2026)
+
+| Tool | Notes |
+|---|---|
+| customer_summary | Open AR via `finance.SaleAppliedLateralSQLAsOf` + recent sales; partner/customer datascope |
+| sales_summary | Period totals + top items; sales datascope |
+| top_debtors | Top open AR by partner; datascope |
+| low_stock | Same reorder logic as CRM low-stock report + location datascope |
+| po_status | Open POs; partner/location datascope |
+| pending_approvals | `approval.ListPending` |
+| item_price_history | sales_price + recent sale/PO unit prices |
+| document_lookup | sale / quotation / po / so header+lines with post-load scope check |
+
+Registry now ≥28 named tools. Integration DB tests not run this session.

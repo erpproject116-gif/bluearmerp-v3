@@ -70,6 +70,22 @@ func runTool(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, name s
 	case "compare_pricing":
 		q, _ := args["q"].(string)
 		tr = toolComparePricing(ctx, pool, tu, q)
+	case "customer_summary":
+		tr = toolCustomerSummary(ctx, pool, tu, args)
+	case "sales_summary":
+		tr = toolSalesSummary(ctx, pool, tu, args)
+	case "top_debtors":
+		tr = toolTopDebtors(ctx, pool, tu, args)
+	case "low_stock":
+		tr = toolLowStock(ctx, pool, tu, args)
+	case "po_status":
+		tr = toolPOStatus(ctx, pool, tu, args)
+	case "pending_approvals":
+		tr = toolPendingApprovals(ctx, pool, tu, args)
+	case "item_price_history":
+		tr = toolItemPriceHistory(ctx, pool, tu, args)
+	case "document_lookup":
+		tr = toolDocumentLookup(ctx, pool, tu, args)
 	case "draft_recurring_expense":
 		tr = toolDraftRecurring(args)
 	case "import_rfq_pdf":

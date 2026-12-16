@@ -75,6 +75,46 @@ var toolRegistry = map[string]ToolMeta{
 		Permission: "inventory.items", Risk: "read", BranchData: false,
 		Parameters: schemaObject(`{"q":{"type":"string","description":"Item to price-compare"}}`, "q"),
 	},
+	"customer_summary": {
+		Name: "customer_summary", Description: "Customer open AR and recent sales for one partner.",
+		Permission: "inventory.partners", Risk: "read", BranchData: true,
+		Parameters: schemaObject(`{"partner_id":{"type":"integer"},"q":{"type":"string","description":"Customer name or code"}}`),
+	},
+	"sales_summary": {
+		Name: "sales_summary", Description: "Sales totals and top items for a recent period (days).",
+		Permission: "dashboard.kpis", Risk: "read", BranchData: true,
+		Parameters: schemaObject(`{"days":{"type":"integer","description":"Look-back days, default 30"}}`),
+	},
+	"top_debtors": {
+		Name: "top_debtors", Description: "Top customers by outstanding receivable balance.",
+		Permission: "dashboard.kpis", Risk: "read", BranchData: true,
+		Parameters: schemaObject(`{"limit":{"type":"integer"}}`),
+	},
+	"low_stock": {
+		Name: "low_stock", Description: "Items below reorder level at allowed locations.",
+		Permission: "inventory.stock_movements", Risk: "read", BranchData: true,
+		Parameters: schemaObject(`{"limit":{"type":"integer"}}`),
+	},
+	"po_status": {
+		Name: "po_status", Description: "Open purchase orders with status and totals.",
+		Permission: "purchase_order.purchase_orders", Risk: "read", BranchData: true,
+		Parameters: schemaObject(`{"limit":{"type":"integer"}}`),
+	},
+	"pending_approvals": {
+		Name: "pending_approvals", Description: "Items waiting for approval in this company.",
+		Permission: "dashboard.kpis", Risk: "read", BranchData: false,
+		Parameters: schemaObject(`{"limit":{"type":"integer"}}`),
+	},
+	"item_price_history": {
+		Name: "item_price_history", Description: "List price plus recent sale and purchase unit prices for an item.",
+		Permission: "inventory.items", Risk: "read", BranchData: false,
+		Parameters: schemaObject(`{"item_id":{"type":"integer"},"q":{"type":"string"}}`),
+	},
+	"document_lookup": {
+		Name: "document_lookup", Description: "Look up one sale, quotation, PO, or sales order with lines.",
+		Permission: "", Risk: "read", BranchData: true,
+		Parameters: schemaObject(`{"doc_type":{"type":"string","description":"sale|quotation|po|so"},"id":{"type":"integer"},"number":{"type":"string"}}`, "doc_type"),
+	},
 	"draft_recurring_expense": {
 		Name: "draft_recurring_expense", Description: "Create a stored draft for a recurring expense (nothing posted until Approve).",
 		Permission: "finance.contract_write", Risk: "draft", BranchData: false,

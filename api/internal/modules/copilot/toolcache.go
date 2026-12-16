@@ -23,7 +23,8 @@ var (
 
 func cacheableTool(name string) bool {
 	switch name {
-	case "get_financial_health", "smart_notifications", "lookup_entities", "list_overdue_ar", "crm_follow_ups", "list_upcoming_bookings":
+	case "get_financial_health", "smart_notifications", "lookup_entities", "list_overdue_ar", "crm_follow_ups", "list_upcoming_bookings",
+		"sales_summary", "top_debtors", "low_stock", "po_status", "pending_approvals":
 		return true
 	default:
 		return false
