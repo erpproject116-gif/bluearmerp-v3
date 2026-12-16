@@ -25,6 +25,8 @@ type ActionDraftExport struct {
 	Payload map[string]any `json:"payload"`
 	API     string         `json:"api,omitempty"`
 	Method  string         `json:"method,omitempty"`
+	DraftID string         `json:"draft_id,omitempty"`
+	Reason  string         `json:"reason,omitempty"`
 }
 
 // DeepLinkExport mirrors sanitized deep links from ask.
@@ -61,7 +63,7 @@ func RunAsk(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, query, 
 		return AskResultExport{}, fmt.Errorf("query is too long")
 	}
 	if helpassistant.IsOffTopicERPQuery(query) {
-		return toAskExport(finalizeAskResult(askResult{
+		return toAskExport(finalizeAskResult(ctx, pool, tu, askResult{
 			Mode:    "docs",
 			Message: helpassistant.OffTopicRefuseMessage,
 			UsedAI:  false,
@@ -94,7 +96,7 @@ func RunAsk(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, query, 
 	default:
 		result = askOps(ctx, pool, tu, cfg, query, body.Pathname, body, merged)
 	}
-	return toAskExport(finalizeAskResult(result)), nil
+	return toAskExport(finalizeAskResult(ctx, pool, tu, result)), nil
 }
 
 func toAskExport(r askResult) AskResultExport {
@@ -111,6 +113,8 @@ func toAskExport(r askResult) AskResultExport {
 			Payload: r.ActionDraft.Payload,
 			API:     r.ActionDraft.API,
 			Method:  r.ActionDraft.Method,
+			DraftID: r.ActionDraft.DraftID,
+			Reason:  r.ActionDraft.Reason,
 		}
 		if out.ActionDraft.Payload == nil {
 			out.ActionDraft.Payload = map[string]any{}

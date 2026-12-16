@@ -13,14 +13,19 @@ import (
 )
 
 // registerOpenAICompatRoutes exposes a narrow OpenAI-compatible surface for Open WebUI
-// (and similar) to call Baiko Ask. Writes never auto-post; action drafts are returned as text.
+// (and similar) to call Baiko Ask. Default off per DECISIONS-V1 (in-app only).
 func registerOpenAICompatRoutes(cr chi.Router, pool *pgxpool.Pool) {
-	cr.Get("/openai/v1/models", openaiListModels())
+	cr.Get("/openai/v1/models", openaiListModels(pool))
 	cr.Post("/openai/v1/chat/completions", openaiChatCompletions(pool))
 }
 
-func openaiListModels() http.HandlerFunc {
+func openaiListModels(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		tu, ok := auth.FromContext(r.Context())
+		if !ok || !LoadSettings(r.Context(), pool, tu.TenantID).OpenAICompatEnabled {
+			writeOpenAIJSON(w, http.StatusNotFound, map[string]any{"error": map[string]any{"message": "not found"}})
+			return
+		}
 		writeOpenAIJSON(w, http.StatusOK, map[string]any{
 			"object": "list",
 			"data": []map[string]any{
@@ -44,6 +49,10 @@ func openaiChatCompletions(pool *pgxpool.Pool) http.HandlerFunc {
 		tu, ok := auth.FromContext(r.Context())
 		if !ok {
 			writeOpenAIJSON(w, http.StatusUnauthorized, map[string]any{"error": map[string]any{"message": "unauthorized"}})
+			return
+		}
+		if !LoadSettings(r.Context(), pool, tu.TenantID).OpenAICompatEnabled {
+			writeOpenAIJSON(w, http.StatusNotFound, map[string]any{"error": map[string]any{"message": "not found"}})
 			return
 		}
 		var body openaiChatReq
