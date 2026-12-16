@@ -450,29 +450,52 @@ func askDocs(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg he
 }
 
 func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef) askResult {
+	maskLevel := LoadSettings(ctx, pool, tu.TenantID).MaskingLevel
+	started := time.Now()
+
+	// Insights page: keep deterministic retell (no agent tool loop).
+	if page, ok := insightsPageTool(body.PageFacts); ok {
+		tools := []toolResult{page}
+		msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
+		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
+		_ = recordAskRun(ctx, pool, tu, sid, "ops", model, maskLevel, usage, tools, started)
+		return askResult{
+			Mode: "ops", Message: msg, UsedAI: used, Tools: tools,
+			Entities: entities, Model: model, SessionID: sid,
+		}
+	}
+
+	// P1.3: agent tool-calling loop first; keyword path is the fallback.
+	if agentRes, usage, ok := tryAgentOps(ctx, pool, tu, cfg, query, maskLevel); ok {
+		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, agentRes.Message, nil, agentRes.Model, usage, body.Attachments...)
+		agentRes.SessionID = sid
+		agentRes.Entities = entities
+		runID := recordAskRun(ctx, pool, tu, sid, "ops", agentRes.Model, maskLevel, usage, agentRes.Tools, started)
+		if agentRes.ActionDraft != nil && agentRes.ActionDraft.DraftID != "" && runID > 0 {
+			attachRunIDToDraft(ctx, pool, agentRes.ActionDraft.DraftID, runID)
+		}
+		return agentRes
+	}
+
 	var tools []toolResult
 	var links []deepLink
 	var draft *actionDraft
-	if page, ok := insightsPageTool(body.PageFacts); ok {
-		tools = []toolResult{page}
-	} else {
-		rawSpecs := toolsForQuery(query, entities)
-		specs := make([]toolSpec, 0, len(rawSpecs))
-		for _, s := range rawSpecs {
-			specs = append(specs, toolSpec{Name: s.Name, Args: s.Args})
-		}
-		specs = filterToolSpecsForUser(tu, specs)
-		for _, s := range specs {
-			tr := RunRegisteredTool(ctx, pool, tu, s.Name, s.Args)
-			tools = append(tools, tr)
-			links = append(links, tr.DeepLinks...)
-			if tr.ActionDraft != nil {
-				draft = tr.ActionDraft
-			}
+	rawSpecs := toolsForQuery(query, entities)
+	specs := make([]toolSpec, 0, len(rawSpecs))
+	for _, s := range rawSpecs {
+		specs = append(specs, toolSpec{Name: s.Name, Args: s.Args})
+	}
+	specs = filterToolSpecsForUser(tu, specs)
+	for _, s := range specs {
+		tr := RunRegisteredTool(ctx, pool, tu, s.Name, s.Args)
+		tools = append(tools, tr)
+		links = append(links, tr.DeepLinks...)
+		if tr.ActionDraft != nil {
+			draft = tr.ActionDraft
 		}
 	}
-	maskLevel := LoadSettings(ctx, pool, tu.TenantID).MaskingLevel
-	started := time.Now()
 	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
 	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)

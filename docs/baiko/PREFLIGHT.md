@@ -144,3 +144,13 @@ Provisional D5 limits stay until S4.6 + John OK.
 | `RunRegisteredTool` | Hard-denies when permission missing |
 | Schema tests | `TestEveryRegisteredToolHasSchema` + permission filter test |
 | New P1.4/P1.5 tools | Not added yet (separate tasks) |
+
+## Phase 1.3 notes (16 Dec 2026)
+
+| Item | Result |
+|---|---|
+| `copilot/agent/budget.go` | 4 steps (6 multi), 12k tokens, 25s/step, 60s total |
+| `copilot/agent/loop.go` | Tool-call loop + plain partial notice |
+| `askOps` | Tries agent first; keyword `toolsForQuery` + `summarizeTools` fallback |
+| Flag | `COPILOT_AGENT_LOOP` default on (`0`/`false` disables) |
+| Tests | tool→answer, max steps, token budget, multi-step heuristic |
