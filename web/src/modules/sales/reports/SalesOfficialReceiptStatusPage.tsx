@@ -1,4 +1,5 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import { useReportAutoRun } from "../../../shared/reports/bi/useReportAutoRun";
 import { useOfficialReceiptStatusReport } from "../../../shared/useOfficialReceiptStatusReport";
 import { ReceiptJournalModal } from "../../finance/official-receipts/ReceiptJournalModal";
 import { OfficialReceiptStatusFilter } from "../../finance/reports/OfficialReceiptStatusFilter";
@@ -23,7 +24,7 @@ export default function SalesOfficialReceiptStatusPage() {
     enabled: submittedFilters() !== null,
   }));
 
-  onMount(() => {
+  useReportAutoRun(() => {
     setSubmittedFilters({ ...draftFilters() });
     setPage(1);
     setGeneratedAt(new Date());

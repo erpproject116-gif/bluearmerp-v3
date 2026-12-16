@@ -11,6 +11,7 @@ import {
 } from "../../../shared/statusReportPrint";
 import type { PurchaseRequestStatusReportRow } from "../../../shared/usePurchaseRequestStatusReport";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
+import { useBindReportPagesUi } from "../../../shared/reports/bi/ReportPagesGate";
 import {
   defaultStatusFilters,
   filtersToSearchParams,
@@ -176,6 +177,7 @@ function StatusPrintView() {
 }
 
 export default function PurchaseRequestStatusPrintPage() {
+  useBindReportPagesUi();
   return (
     <ProtectedRoute>
       <StatusPrintView />

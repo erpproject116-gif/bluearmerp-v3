@@ -1,5 +1,6 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { useReceiptStatusReport } from "../../../shared/useReceiptStatusReport";
+import { useReportAutoRun } from "../../../shared/reports/bi/useReportAutoRun";
 import { FinanceLayout } from "../FinanceLayout";
 import { ReceiptStatusFilter } from "./ReceiptStatusFilter";
 import { ReceiptStatusReport } from "./ReceiptStatusReport";
@@ -33,9 +34,7 @@ export default function ReceiptStatusPage() {
     setPage(1);
   };
 
-  onMount(() => {
-    search();
-  });
+  useReportAutoRun(() => search());
 
   return (
     <FinanceLayout>

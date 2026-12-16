@@ -11,6 +11,8 @@ export { PrintLayout } from "./PrintLayout";
 export { QuestionHub } from "./QuestionHub";
 export { ReportFilterBar } from "./ReportFilterBar";
 export { ReportHeader } from "./ReportHeader";
+export { ReportPagesGate, useBindReportPagesUi } from "./ReportPagesGate";
+export { useReportAutoRun } from "./useReportAutoRun";
 export { NotYetAvailable, NoPermission, ReportEmpty, ReportError, ReportSkeleton, StaleBanner } from "./ReportStates";
 export { RotateHint } from "./RotateHint";
 export { SavedViewPicker } from "./SavedViewPicker";

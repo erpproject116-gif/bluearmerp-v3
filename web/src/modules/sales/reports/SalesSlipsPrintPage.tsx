@@ -10,6 +10,7 @@ import { PrintBrandingHeader } from "../../../shared/branding/PrintBrandingHeade
 import { PrintBrandingFooter } from "../../../shared/branding/PrintBrandingFooter";
 import { PrintPreviewTable, type PrintPreviewColumn } from "../../../shared/PrintPreviewTable";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
+import { useBindReportPagesUi } from "../../../shared/reports/bi/ReportPagesGate";
 import "../../quotation/quotation/quotationPrint.css";
 
 type SaleLine = {
@@ -135,6 +136,7 @@ function PrintView() {
 }
 
 export default function SalesSlipsPrintPage() {
+  useBindReportPagesUi();
   return (
     <ProtectedRoute>
       <PrintView />

@@ -1,5 +1,6 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { useReportAutoRun } from "../../../shared/reports/bi/useReportAutoRun";
 import { createQuery } from "@tanstack/solid-query";
 import { apiFetch } from "../../../shared/api";
 import { LookupCombo, type LookupOption } from "../../../shared/LookupCombo";
@@ -82,9 +83,7 @@ export default function RegisterRepairStatusPage() {
     setPage(1);
   };
 
-  onMount(() => {
-    search();
-  });
+  useReportAutoRun(() => search());
 
   return (
     <AfterSalesLayout>

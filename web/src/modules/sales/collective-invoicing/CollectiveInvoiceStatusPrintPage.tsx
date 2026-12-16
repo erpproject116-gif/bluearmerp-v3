@@ -20,6 +20,7 @@ import { parseTemplateFromSearch } from "./collectiveInvoiceStatusTemplate";
 import "../../quotation/quotation/quotationPrint.css";
 import { PrintLoading } from "../../../shared/LoadingText";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
+import { useBindReportPagesUi } from "../../../shared/reports/bi/ReportPagesGate";
 
 async function fetchAllRows(filters: CollectiveInvoiceStatusFilters, template: ReturnType<typeof parseTemplateFromSearch>) {
   const rows: CollectiveInvoiceStatusRow[] = [];
@@ -196,6 +197,7 @@ function PrintView() {
 }
 
 export default function CollectiveInvoiceStatusPrintPage() {
+  useBindReportPagesUi();
   return (
     <ProtectedRoute>
       <PrintView />

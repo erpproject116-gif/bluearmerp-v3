@@ -8,6 +8,7 @@ import { fetchAllPaginatedPages } from "../../../shared/fetchAllPaginated";
 import { StatusReportPrintDocument, type StatusPrintColumn } from "../../../shared/statusReportPrint";
 import type { QuotationStatusReportRow } from "../../../shared/useQuotationStatusReport";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
+import { useBindReportPagesUi } from "../../../shared/reports/bi/ReportPagesGate";
 import {
   defaultStatusFilters,
   filtersToSearchParams,
@@ -158,6 +159,7 @@ function StatusPrintView() {
 }
 
 export default function QuotationStatusPrintPage() {
+  useBindReportPagesUi();
   return (
     <ProtectedRoute>
       <StatusPrintView />

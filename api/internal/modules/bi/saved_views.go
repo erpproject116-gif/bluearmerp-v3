@@ -101,6 +101,12 @@ func getSavedView(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusInternalServerError, "Failed to load saved view.", "ERR_INTERNAL")
 			return
 		}
+		def, ok := reports.FindByKey(row.ReportKey)
+		if !ok {
+			response.Err(w, http.StatusForbidden, "You cannot open this report.", "ERR_FORBIDDEN")
+			return
+		}
+		row.ReportLabel = def.Label
 		response.OK(w, row, "OK")
 	}
 }

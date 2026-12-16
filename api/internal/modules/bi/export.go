@@ -68,6 +68,9 @@ func mergeFiltersIntoQuery(q url.Values, filters json.RawMessage) {
 		return
 	}
 	for k, v := range m {
+		if k == "builder" {
+			continue // namespaced light-builder settings; not a report query param
+		}
 		switch val := v.(type) {
 		case string:
 			if val != "" {

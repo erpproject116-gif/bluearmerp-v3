@@ -1,5 +1,6 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { useCustomerQuotationsReport } from "../../../shared/useCrmReports";
+import { useReportAutoRun } from "../../../shared/reports/bi/useReportAutoRun";
 import { CrmLayout } from "../CrmLayout";
 import { CustomerQuotationsFilter } from "./CustomerQuotationsFilter";
 import { CustomerQuotationsReport } from "./CustomerQuotationsReport";
@@ -34,7 +35,7 @@ export default function CustomerQuotationsReportPage() {
     setPage(1);
   };
 
-  onMount(() => {
+  useReportAutoRun(() => {
     setSubmittedFilters({ ...draftFilters() });
     setPage(1);
     setGeneratedAt(new Date());

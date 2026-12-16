@@ -1,6 +1,7 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { apiFetch } from "../../../shared/api";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { useReportAutoRun } from "../../../shared/reports/bi/useReportAutoRun";
 import { useToast } from "../../../shared/toast";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
 import {
@@ -58,9 +59,7 @@ export default function PurchaseRequestStatusPage() {
     setModalOpen(true);
   };
 
-  onMount(() => {
-    search();
-  });
+  useReportAutoRun(() => search());
 
   const onProgressChange = async (purchaseRequestId: number, status: string) => {
     const res = await patchPurchaseRequestProgressFromReport(purchaseRequestId, status);

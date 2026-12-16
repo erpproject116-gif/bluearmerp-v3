@@ -7,6 +7,7 @@ import { fetchAllPaginatedPages } from "../../../shared/fetchAllPaginated";
 import { StatusReportPrintDocument, type StatusPrintColumn } from "../../../shared/statusReportPrint";
 import type { StatusReportRow } from "../../../shared/useRepairOrderStatusReport";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
+import { useBindReportPagesUi } from "../../../shared/reports/bi/ReportPagesGate";
 import {
   defaultStatusFilters,
   filtersToSearchParams,
@@ -172,6 +173,7 @@ function StatusPrintView() {
 }
 
 export default function RepairOrderStatusPrintPage() {
+  useBindReportPagesUi();
   return (
     <ProtectedRoute>
       <StatusPrintView />

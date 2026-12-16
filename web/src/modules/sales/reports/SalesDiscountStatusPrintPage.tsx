@@ -27,6 +27,7 @@ import { parseTemplateFromSearch } from "./salesDiscountStatusTemplate";
 import "../../quotation/quotation/quotationPrint.css";
 import { PrintLoading } from "../../../shared/LoadingText";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
+import { useBindReportPagesUi } from "../../../shared/reports/bi/ReportPagesGate";
 
 async function fetchAllRows(filters: SalesDiscountStatusFilters, template: ReturnType<typeof parseTemplateFromSearch>) {
   const rows: SalesDiscountStatusRow[] = [];
@@ -179,6 +180,7 @@ function PrintView() {
 }
 
 export default function SalesDiscountStatusPrintPage() {
+  useBindReportPagesUi();
   return (
     <ProtectedRoute>
       <PrintView />

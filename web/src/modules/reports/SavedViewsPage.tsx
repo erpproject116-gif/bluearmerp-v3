@@ -10,7 +10,7 @@ type SavedView = {
   name: string;
   report_key: string;
   report_label?: string;
-  filters: Record<string, string>;
+  filters: Record<string, unknown>;
   created_at: string;
   updated_at: string;
 };
@@ -52,15 +52,30 @@ export default function SavedViewsPage() {
   const [reportKey, setReportKey] = createSignal("");
   const [dateFrom, setDateFrom] = createSignal("");
   const [dateTo, setDateTo] = createSignal("");
+  const [columns, setColumns] = createSignal("");
+  const [groupBy, setGroupBy] = createSignal("");
+  const [chart, setChart] = createSignal("none");
+  const [scheduleFreq, setScheduleFreq] = createSignal("daily");
+  const [scheduleTime, setScheduleTime] = createSignal("06:00");
   const [saving, setSaving] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
+  const [scheduleMsg, setScheduleMsg] = createSignal<string | null>(null);
 
   const saveView = async () => {
     setSaving(true);
     setError(null);
-    const filters: Record<string, string> = {};
+    const filters: Record<string, unknown> = {};
     if (dateFrom()) filters.date_from = dateFrom();
     if (dateTo()) filters.date_to = dateTo();
+    const colList = columns()
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    filters.builder = {
+      columns: colList,
+      groupBy: groupBy().trim() || undefined,
+      chart: chart() === "none" ? undefined : chart(),
+    };
     const res = await apiFetch<SavedView>("/api/v1/bi/saved-views", {
       method: "POST",
       body: JSON.stringify({
@@ -77,7 +92,28 @@ export default function SavedViewsPage() {
     setName("");
     setDateFrom("");
     setDateTo("");
+    setColumns("");
+    setGroupBy("");
+    setChart("none");
     void qc.invalidateQueries({ queryKey: ["bi-saved-views"] });
+  };
+
+  const scheduleView = async (view: SavedView) => {
+    setError(null);
+    const res = await apiFetch("/api/v1/reports/schedules", {
+      method: "POST",
+      body: JSON.stringify({
+        report_key: view.report_key,
+        frequency: scheduleFreq(),
+        schedule_time: `${scheduleTime()}:00`,
+        filters: view.filters ?? {},
+      }),
+    });
+    if (!res.success) {
+      setError(res.message ?? "Failed to create schedule.");
+      return;
+    }
+    setScheduleMsg("Schedule saved. You will get the email when the job runs.");
   };
 
   const deleteView = async (id: number) => {
@@ -168,6 +204,39 @@ export default function SavedViewsPage() {
             onInput={(e) => setDateTo(e.currentTarget.value)}
           />
         </div>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label class="block text-xs text-text-secondary">
+            Columns (comma-separated)
+            <input
+              class="mt-1 w-full rounded-lg border border-stroke px-3 py-2 text-sm text-text-primary"
+              placeholder="e.g. customer, amount"
+              value={columns()}
+              onInput={(e) => setColumns(e.currentTarget.value)}
+            />
+          </label>
+          <label class="block text-xs text-text-secondary">
+            Group by (optional)
+            <input
+              class="mt-1 w-full rounded-lg border border-stroke px-3 py-2 text-sm text-text-primary"
+              placeholder="e.g. branch"
+              value={groupBy()}
+              onInput={(e) => setGroupBy(e.currentTarget.value)}
+            />
+          </label>
+          <label class="block text-xs text-text-secondary">
+            Chart
+            <select
+              class="mt-1 w-full rounded-lg border border-stroke px-3 py-2 text-sm text-text-primary"
+              value={chart()}
+              onChange={(e) => setChart(e.currentTarget.value)}
+            >
+              <option value="none">No chart</option>
+              <option value="bar">Bar</option>
+              <option value="line">Line</option>
+              <option value="pie">Pie</option>
+            </select>
+          </label>
+        </div>
         <button
           type="button"
           class="mt-4 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
@@ -179,6 +248,33 @@ export default function SavedViewsPage() {
         <Show when={error()}>
           <p class="mt-2 text-sm text-red-600">{error()}</p>
         </Show>
+        <Show when={scheduleMsg()}>
+          <p class="mt-2 text-sm text-text-secondary">{scheduleMsg()}</p>
+        </Show>
+      </section>
+
+      <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
+        <h3 class="mb-2 text-sm font-semibold text-text-primary">Email schedule (you only)</h3>
+        <p class="mb-3 text-xs text-text-secondary">
+          Pick daily, weekly, or monthly. The file is emailed to your account when the server job runs.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <select
+            class="rounded-lg border border-stroke px-3 py-2 text-sm"
+            value={scheduleFreq()}
+            onChange={(e) => setScheduleFreq(e.currentTarget.value)}
+          >
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+          <input
+            type="time"
+            class="rounded-lg border border-stroke px-3 py-2 text-sm"
+            value={scheduleTime()}
+            onInput={(e) => setScheduleTime(e.currentTarget.value)}
+          />
+        </div>
       </section>
 
       <Show when={views.isLoading}>
@@ -203,6 +299,13 @@ export default function SavedViewsPage() {
                     onClick={() => void exportView(view)}
                   >
                     Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-lg border border-stroke px-3 py-1.5 text-xs font-medium hover:bg-surface"
+                    onClick={() => void scheduleView(view)}
+                  >
+                    Schedule email
                   </button>
                   <button
                     type="button"

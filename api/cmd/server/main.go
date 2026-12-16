@@ -168,7 +168,7 @@ func main() {
 			formfields.RegisterRoutes(protected, pool)
 			columnlabels.RegisterRoutes(protected, pool)
 			reporttemplates.RegisterRoutes(protected, pool)
-			platformreports.RegisterRoutes(protected)
+			platformreports.RegisterRoutes(protected, pool)
 			branding.RegisterRoutes(protected, pool)
 			uiprefs.RegisterRoutes(protected, pool)
 			comms.RegisterRoutes(protected, pool)

@@ -1,6 +1,7 @@
 import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
+import { useReportAutoRun } from "../../../shared/reports/bi/useReportAutoRun";
 import { DateInput } from "../../../shared/DateInput";
 import { Field } from "../../../shared/SpreadsheetGrid";
 import { useAuth } from "../../../shared/auth-context";
@@ -35,6 +36,11 @@ export default function ConversionFunnelReportPage() {
     enabled: submitted() !== null,
   }));
 
+  const search = () => {
+    setSubmitted({ ...draft() });
+    setGeneratedAt(new Date());
+  };
+
   onMount(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "F8") {
@@ -43,14 +49,10 @@ export default function ConversionFunnelReportPage() {
       }
     };
     window.addEventListener("keydown", onKey);
-    search();
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const search = () => {
-    setSubmitted({ ...draft() });
-    setGeneratedAt(new Date());
-  };
+  useReportAutoRun(() => search());
 
   const downloadCsv = async () => {
     const f = submitted();

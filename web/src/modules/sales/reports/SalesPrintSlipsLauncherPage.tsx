@@ -1,11 +1,13 @@
 import { createSignal, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
+import { useBindReportPagesUi } from "../../../shared/reports/bi/ReportPagesGate";
 import { SalesStatusFilter } from "../sales/SalesStatusFilter";
 import { defaultStatusFilters, filtersToSearchParams, type SalesStatusFilters } from "../sales/salesStatusFilters";
 import { SalesLayout } from "../SalesLayout";
 
 export default function SalesPrintSlipsLauncherPage() {
+  useBindReportPagesUi();
   const [filters, setFilters] = createSignal<SalesStatusFilters>(defaultStatusFilters());
 
   const openPrint = () => {

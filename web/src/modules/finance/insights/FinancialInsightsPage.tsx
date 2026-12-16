@@ -12,7 +12,7 @@ import {
 import { defaultReportDateRange } from "../../../shared/reports/ReportPageLayout";
 import { ReportDateRangePicker } from "../../../shared/reports/ReportDateRangePicker";
 import { FinanceLayout } from "../FinanceLayout";
-import { simpleReportsEnabled } from "../../../shared/uiMode";
+import { ReportPagesGate } from "../../../shared/reports/bi/ReportPagesGate";
 import { InsightsMonthChart } from "./InsightsMonthChart";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
@@ -550,8 +550,7 @@ export default function FinancialInsightsPage() {
 
   return (
     <FinanceLayout>
-      <Show
-        when={simpleReportsEnabled()}
+      <ReportPagesGate
         fallback={
           <>
       <div class="w-full space-y-6">
@@ -1248,7 +1247,7 @@ export default function FinancialInsightsPage() {
           )}
         </Show>
       </div>
-      </Show>
+      </ReportPagesGate>
     </FinanceLayout>
   );
 }

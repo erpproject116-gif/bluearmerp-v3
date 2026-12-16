@@ -1,6 +1,6 @@
 import { A, useSearchParams } from "@solidjs/router";
 import { For, Show, createMemo, createSignal } from "solid-js";
-import { simpleReportsEnabled } from "../../shared/uiMode";
+import { ReportPagesGate } from "../../shared/reports/bi/ReportPagesGate";
 import { KpiCard } from "../../shared/reports/bi/KpiCard";
 import { ReportHeader } from "../../shared/reports/bi/ReportHeader";
 import { ReportError, ReportSkeleton } from "../../shared/reports/bi/ReportStates";
@@ -250,8 +250,7 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
   };
 
   return (
-    <Show
-      when={simpleReportsEnabled()}
+    <ReportPagesGate
       fallback={
         <div class="space-y-6">
       <div class="flex flex-wrap items-end justify-between gap-3">
@@ -635,6 +634,12 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
                 href="/app/sales/sales"
               />
               <Kpi
+                label="Sales this year"
+                value={formatPeso(d().sales_ytd)}
+                meaning="Year-to-date sales."
+                href="/app/sales/sales"
+              />
+              <Kpi
                 label="Cash this year"
                 value={formatPeso(d().cash_net_ytd)}
                 meaning="Cash in minus cash out year to date."
@@ -869,6 +874,6 @@ export function ReportsBiDashboard(props: { opsVariant?: "full" | "period" }) {
 
       <OpsIntelligencePanel variant={opsVariant()} />
     </div>
-    </Show>
+    </ReportPagesGate>
   );
 }

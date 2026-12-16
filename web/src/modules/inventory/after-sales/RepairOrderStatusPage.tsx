@@ -1,5 +1,6 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { useReportAutoRun } from "../../../shared/reports/bi/useReportAutoRun";
 import { apiFetch } from "../../../shared/api";
 import { AfterSalesLayout } from "./AfterSalesLayout";
 import { RepairOrderModal, type RepairOrderDetail } from "./RepairOrderModal";
@@ -99,9 +100,7 @@ export default function RepairOrderStatusPage() {
     invalidate();
   };
 
-  onMount(() => {
-    search();
-  });
+  useReportAutoRun(() => search());
 
   return (
     <AfterSalesLayout>
