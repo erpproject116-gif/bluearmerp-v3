@@ -5,8 +5,50 @@ const DRAG_THRESHOLD_PX = 6;
 const EDGE_PAD = 16;
 const DEFAULT_RIGHT = 20;
 const DEFAULT_BOTTOM = 20;
+const PHONE_MQ = "(max-width: 767px)";
 
 type Pos = { left: number; top: number };
+
+function viewportSize() {
+  const vv = window.visualViewport;
+  return {
+    width: Math.round(vv?.width ?? window.innerWidth),
+    height: Math.round(vv?.height ?? window.innerHeight),
+    offsetTop: Math.round(vv?.offsetTop ?? 0),
+    offsetLeft: Math.round(vv?.offsetLeft ?? 0),
+  };
+}
+
+function safePads() {
+  // PWA / notched phones: keep FABs above the home indicator and clear the sides.
+  const cs = getComputedStyle(document.documentElement);
+  const read = (name: string) => {
+    const raw = cs.getPropertyValue(name).trim();
+    const n = Number.parseFloat(raw);
+    return Number.isFinite(n) ? n : 0;
+  };
+  // env() is not readable from getComputedStyle on :root in all browsers; fall back via probe.
+  let bottom = 0;
+  let right = 0;
+  let left = 0;
+  try {
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "position:fixed;visibility:hidden;pointer-events:none;" +
+      "bottom:env(safe-area-inset-bottom);right:env(safe-area-inset-right);left:env(safe-area-inset-left);";
+    document.body.appendChild(probe);
+    const s = getComputedStyle(probe);
+    bottom = Number.parseFloat(s.bottom) || 0;
+    right = Number.parseFloat(s.right) || 0;
+    left = Number.parseFloat(s.left) || 0;
+    probe.remove();
+  } catch {
+    bottom = read("--safe-bottom");
+    right = read("--safe-right");
+    left = read("--safe-left");
+  }
+  return { bottom, right, left };
+}
 
 function loadPos(): Pos | null {
   try {
@@ -29,23 +71,41 @@ function savePos(pos: Pos) {
 }
 
 function defaultPos(dockW: number, dockH: number): Pos {
+  const vp = viewportSize();
+  const safe = safePads();
   return {
-    left: Math.max(EDGE_PAD, window.innerWidth - dockW - DEFAULT_RIGHT),
-    top: Math.max(EDGE_PAD, window.innerHeight - dockH - DEFAULT_BOTTOM),
+    left: Math.max(
+      EDGE_PAD + safe.left,
+      vp.offsetLeft + vp.width - dockW - DEFAULT_RIGHT - safe.right,
+    ),
+    top: Math.max(
+      EDGE_PAD + vp.offsetTop,
+      vp.offsetTop + vp.height - dockH - DEFAULT_BOTTOM - safe.bottom,
+    ),
   };
 }
 
 function clampPos(pos: Pos, dockW: number, dockH: number): Pos {
-  const maxL = Math.max(EDGE_PAD, window.innerWidth - dockW - EDGE_PAD);
-  const maxT = Math.max(EDGE_PAD, window.innerHeight - dockH - EDGE_PAD);
+  const vp = viewportSize();
+  const safe = safePads();
+  const minL = EDGE_PAD + safe.left + vp.offsetLeft;
+  const minT = EDGE_PAD + vp.offsetTop;
+  const maxL = Math.max(minL, vp.offsetLeft + vp.width - dockW - EDGE_PAD - safe.right);
+  const maxT = Math.max(minT, vp.offsetTop + vp.height - dockH - EDGE_PAD - safe.bottom);
   return {
-    left: Math.min(maxL, Math.max(EDGE_PAD, pos.left)),
-    top: Math.min(maxT, Math.max(EDGE_PAD, pos.top)),
+    left: Math.min(maxL, Math.max(minL, pos.left)),
+    top: Math.min(maxT, Math.max(minT, pos.top)),
   };
+}
+
+function isPhone() {
+  return window.matchMedia(PHONE_MQ).matches;
 }
 
 type Props = {
   showSupport?: boolean;
+  /** Hide the dock while a full-screen overlay (support modal) is open. */
+  obscured?: boolean;
   helpOpen: boolean;
   onHelpClick: () => void;
   onSupportClick: () => void;
@@ -63,25 +123,39 @@ export function FloatingActionDock(props: Props) {
   };
 
   const ensurePos = () => {
+    const w = dockEl?.offsetWidth ?? 48;
+    const h = dockEl?.offsetHeight ?? 112;
+    // Phone / PWA: always re-seat to the bottom-right safe corner so a desktop-saved
+    // left/top (e.g. 1086px) cannot leave the FAB off-screen.
+    if (isPhone()) {
+      const next = defaultPos(w, h);
+      setPos(next);
+      return;
+    }
     const existing = pos();
     if (existing) {
       setPos(measureAndClamp(existing));
       return;
     }
     const stored = loadPos();
-    const w = dockEl?.offsetWidth ?? 48;
-    const h = dockEl?.offsetHeight ?? 112;
     setPos(measureAndClamp(stored ?? defaultPos(w, h)));
   };
 
   onMount(() => {
     ensurePos();
-    const onResize = () => {
-      const p = pos();
-      if (p) setPos(measureAndClamp(p));
-    };
+    const onResize = () => ensurePos();
     window.addEventListener("resize", onResize);
-    onCleanup(() => window.removeEventListener("resize", onResize));
+    window.visualViewport?.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("scroll", onResize);
+    const mq = window.matchMedia(PHONE_MQ);
+    const onMq = () => ensurePos();
+    mq.addEventListener?.("change", onMq);
+    onCleanup(() => {
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("scroll", onResize);
+      mq.removeEventListener?.("change", onMq);
+    });
   });
 
   const resetPosition = () => {
@@ -89,15 +163,13 @@ export function FloatingActionDock(props: Props) {
     const h = dockEl?.offsetHeight ?? 112;
     const next = defaultPos(w, h);
     setPos(next);
-    savePos(next);
+    if (!isPhone()) savePos(next);
   };
 
   const startDrag = (e: PointerEvent) => {
     if (e.button !== 0) return;
-    const target = e.target as HTMLElement | null;
-    if (target?.closest("button[data-fab-action]")) {
-      // Allow buttons to handle click; still track drag from dock chrome / buttons with threshold
-    }
+    // On phones, keep the dock pinned; dragging fights the browser chrome.
+    if (isPhone()) return;
     const startX = e.clientX;
     const startY = e.clientY;
     const start = pos() ?? defaultPos(dockEl?.offsetWidth ?? 48, dockEl?.offsetHeight ?? 112);
@@ -143,54 +215,60 @@ export function FloatingActionDock(props: Props) {
   const style = (): JSX.CSSProperties => {
     const p = pos();
     if (!p) {
-      return { bottom: `${DEFAULT_BOTTOM}px`, right: `${DEFAULT_RIGHT}px` };
+      const safe = safePads();
+      return {
+        bottom: `calc(${DEFAULT_BOTTOM}px + ${safe.bottom}px)`,
+        right: `calc(${DEFAULT_RIGHT}px + ${safe.right}px)`,
+      };
     }
     return { left: `${p.left}px`, top: `${p.top}px` };
   };
 
   return (
-    <div
-      ref={(el) => {
-        dockEl = el;
-      }}
-      class="fixed z-[58] flex flex-col items-center gap-2"
-      classList={{ "cursor-grabbing": dragging(), "cursor-grab": !dragging() }}
-      style={style()}
-      onPointerDown={startDrag}
-      onDblClick={resetPosition}
-      title="Drag to move · Double-click to reset position"
-      role="toolbar"
-      aria-label="Help and support shortcuts"
-    >
-      <Show when={props.showSupport}>
-        <button
-          type="button"
-          data-fab-action="support"
-          class="flex h-12 w-12 items-center justify-center rounded-full border border-stroke bg-white text-brand-600 shadow-lg transition hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2"
-          title="New support ticket"
-          aria-label="Open new support ticket"
-          onClick={maybeClick(props.onSupportClick)}
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M4 7h16v12H4z" stroke-linejoin="round" />
-            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round" />
-            <path d="M8 12h8M8 16h5" stroke-linecap="round" />
-          </svg>
-        </button>
-      </Show>
-      <button
-        type="button"
-        data-fab-action="help"
-        class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2"
-        aria-label={props.helpOpen ? "Close Baiko" : "Open Baiko"}
-        aria-expanded={props.helpOpen}
-        title="Baiko (Ctrl+Shift+H)"
-        onClick={maybeClick(props.onHelpClick)}
+    <Show when={!props.obscured}>
+      <div
+        ref={(el) => {
+          dockEl = el;
+        }}
+        class="fixed z-[58] flex flex-col items-center gap-2" // ui-rules-ignore — existing FAB chrome; z above content, below modals
+        classList={{ "cursor-grabbing": dragging(), "cursor-grab": !dragging() && !isPhone() }}
+        style={{ ...style(), "touch-action": isPhone() ? "manipulation" : dragging() ? "none" : "manipulation" }}
+        onPointerDown={startDrag}
+        onDblClick={resetPosition}
+        title={isPhone() ? "Baiko and support" : "Drag to move · Double-click to reset position"}
+        role="toolbar"
+        aria-label="Help and support shortcuts"
       >
-        <Show when={props.helpOpen} fallback={<span class="text-lg" aria-hidden="true">?</span>}>
-          <span class="text-lg" aria-hidden="true">✕</span>
+        <Show when={props.showSupport}>
+          <button // ui-rules-ignore — FAB uses native button for circular hit target
+            type="button"
+            data-fab-action="support"
+            class="flex h-12 w-12 items-center justify-center rounded-full border border-stroke bg-white text-brand-600 shadow-lg transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2"
+            title="New support ticket"
+            aria-label="Open new support ticket"
+            onClick={maybeClick(props.onSupportClick)}
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> {/* ui-rules-ignore — legacy FAB glyph */}
+              <path d="M4 7h16v12H4z" stroke-linejoin="round" />
+              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round" />
+              <path d="M8 12h8M8 16h5" stroke-linecap="round" />
+            </svg>
+          </button>
         </Show>
-      </button>
-    </div>
+        <button // ui-rules-ignore — FAB uses native button for circular hit target
+          type="button"
+          data-fab-action="help"
+          class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2"
+          aria-label={props.helpOpen ? "Close Baiko" : "Open Baiko"}
+          aria-expanded={props.helpOpen}
+          title="Baiko (Ctrl+Shift+H)"
+          onClick={maybeClick(props.onHelpClick)}
+        >
+          <Show when={props.helpOpen} fallback={<span class="text-lg" aria-hidden="true">?</span>}>
+            <span class="text-lg" aria-hidden="true">✕</span>
+          </Show>
+        </button>
+      </div>
+    </Show>
   );
 }

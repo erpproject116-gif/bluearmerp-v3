@@ -197,11 +197,40 @@ export function HelpAssistantPanel(props: {
     }
   };
 
+  const [phoneLayout, setPhoneLayout] = createSignal(
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+  );
+
+  createEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setPhoneLayout(mq.matches);
+    sync();
+    mq.addEventListener?.("change", sync);
+    onCleanup(() => mq.removeEventListener?.("change", sync));
+  });
+
   const panelStyle = () => {
+    // Phone / PWA: bottom sheet so the panel is not a tiny floating card under browser chrome.
+    if (phoneLayout()) {
+      return {
+        left: "0",
+        right: "0",
+        top: "auto",
+        bottom: "0",
+        width: "100%",
+        height: "min(92dvh, calc(100dvh - env(safe-area-inset-top, 0px)))",
+        "max-height": "calc(100dvh - env(safe-area-inset-top, 0px))",
+        transform: "none",
+        "border-bottom-left-radius": "0",
+        "border-bottom-right-radius": "0",
+        "padding-bottom": "env(safe-area-inset-bottom, 0px)",
+      };
+    }
     if (props.assistant.maximized()) {
       return {
         width: "min(72rem, calc(100vw - 2rem))",
-        height: "min(48rem, calc(100vh - 2rem))",
+        height: "min(48rem, calc(100dvh - 2rem))",
         left: "50%",
         top: "50%",
         transform: "translate(-50%, -50%)",
@@ -213,8 +242,8 @@ export function HelpAssistantPanel(props: {
     return {
       width: "min(26rem, calc(100vw - 2rem))",
       right: "1rem",
-      bottom: "5.25rem",
-      "max-height": "min(36rem, calc(100vh - 7rem))",
+      bottom: "calc(5.25rem + env(safe-area-inset-bottom, 0px))",
+      "max-height": "min(36rem, calc(100dvh - 7rem))",
       left: "auto",
       top: "auto",
       transform: "none",
@@ -234,19 +263,26 @@ export function HelpAssistantPanel(props: {
   return (
     <Show when={props.open}>
       <div
-        class="fixed inset-0 z-[60] bg-slate-900/40"
+        class="fixed inset-0 z-[60] bg-slate-900/40" // ui-rules-ignore — existing Baiko panel overlay; Modal/Drawer not used for this chrome
         role="presentation"
         onClick={props.onClose}
       />
       <section
-        class="erp-surface fixed z-[61] flex overflow-hidden border border-stroke shadow-2xl"
+        class="erp-surface fixed z-[61] flex overflow-hidden border border-stroke shadow-2xl" // ui-rules-ignore — panel chrome
+        classList={{ "rounded-t-2xl": phoneLayout(), "rounded-2xl": !phoneLayout() }}
         style={panelStyle()}
         aria-label="Baiko"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={onKey}
       >
         <Show when={props.assistant.sessionsOpen()}>
-          <aside class="flex w-56 shrink-0 flex-col border-r border-stroke bg-slate-50/80">
+          <aside
+            class="flex shrink-0 flex-col border-r border-stroke bg-slate-50/80"
+            classList={{
+              "w-56": !phoneLayout(),
+              "absolute inset-0 z-[1] w-full border-r-0": phoneLayout(),
+            }}
+          >
             <div class="flex items-center justify-between border-b border-stroke px-3 py-2">
               <span class="text-xs font-semibold uppercase tracking-wide text-text-secondary">History</span>
               <button
