@@ -12,6 +12,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/dashboard"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/quotation"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth/datascope"
 )
 
 type toolResult struct {
@@ -35,6 +36,8 @@ type actionDraft struct {
 	Payload map[string]any `json:"payload"`
 	API     string         `json:"api,omitempty"`
 	Method  string         `json:"method,omitempty"`
+	DraftID string         `json:"draft_id,omitempty"`
+	Reason  string         `json:"reason,omitempty"`
 }
 
 func runTool(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, name string, args map[string]any) toolResult {
@@ -179,7 +182,16 @@ func toolFindStock(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, 
 		return toolResult{Name: "find_stock", Denied: true, Error: "Missing inventory.stock_movements permission."}
 	}
 	q = strings.TrimSpace(q)
-	rows, err := pool.Query(ctx, `
+	dsArgs := []any{}
+	frag, _, err := datascope.ApplyUserScopesSQL(ctx, pool, tu, datascope.ListFilter{
+		LocationColumn: "l.id",
+	}, 3, &dsArgs)
+	if err != nil {
+		return toolResult{Name: "find_stock", OK: false, Error: "Stock location scope failed."}
+	}
+	args := []any{tu.TenantID, q}
+	args = append(args, dsArgs...)
+	sql := `
 		select i.item_code, i.item_name,
 		  coalesce(sum(b.qty_on_hand), 0)::float8 as qty_on_hand,
 		  coalesce(sum(b.qty_on_hand - coalesce(b.qty_reserved, 0)), 0)::float8 as available_qty,
@@ -188,10 +200,11 @@ func toolFindStock(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, 
 		left join public.inv_item_location_balances b on b.tenant_id = i.tenant_id and b.item_id = i.id
 		left join public.inv_locations l on l.id = b.location_id and l.tenant_id = i.tenant_id
 		where i.tenant_id = $1 and i.deleted_at is null
-		  and ($2 = '' or i.item_code ilike '%' || $2 || '%' or i.item_name ilike '%' || $2 || '%')
+		  and ($2 = '' or i.item_code ilike '%' || $2 || '%' or i.item_name ilike '%' || $2 || '%')` + frag + `
 		group by i.id, i.item_code, i.item_name
 		order by i.item_code
-		limit 12`, tu.TenantID, q)
+		limit 12`
+	rows, err := pool.Query(ctx, sql, args...)
 	if err != nil {
 		return toolResult{Name: "find_stock", OK: false, Error: "Stock query failed."}
 	}

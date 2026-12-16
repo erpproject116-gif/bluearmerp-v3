@@ -2,6 +2,7 @@ package copilot
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -10,12 +11,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/day1commercial"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 )
 
 type approveBody struct {
-	SessionID *int64      `json:"session_id"`
-	Draft     actionDraft `json:"draft"`
+	SessionID      *int64      `json:"session_id"`
+	DraftID        string      `json:"draft_id"`
+	IdempotencyKey string      `json:"idempotency_key"`
+	Draft          actionDraft `json:"draft"`
 }
 
 func postApproveAction(pool *pgxpool.Pool) http.HandlerFunc {
@@ -29,28 +33,90 @@ func postApproveAction(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusTooManyRequests, "Too many Approve requests. Please wait a moment.", "ERR_COPILOT_RATE")
 			return
 		}
+		if blocked, _, err := day1commercial.WriteBlocked(r.Context(), pool, tu.TenantID); err == nil && blocked {
+			response.Err(w, http.StatusPaymentRequired, "Your company can ask Baiko, but approving drafts is locked until commercial access is open.", "ERR_COMMERCIAL_LOCKED")
+			return
+		}
 		var body approveBody
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			response.Validation(w, map[string]string{"body": "Invalid JSON."})
 			return
 		}
-		if strings.TrimSpace(body.Draft.Type) == "" {
-			response.Validation(w, map[string]string{"draft": "Action draft is required."})
+
+		draftID := strings.TrimSpace(body.DraftID)
+		if draftID == "" {
+			draftID = strings.TrimSpace(body.Draft.DraftID)
+		}
+
+		var draft actionDraft
+		settings := LoadSettings(r.Context(), pool, tu.TenantID)
+
+		if draftID != "" {
+			stored, err := loadPendingDraft(r.Context(), pool, tu, draftID)
+			if errors.Is(err, errDraftNotFound) {
+				response.Err(w, http.StatusNotFound, "That draft was not found.", "ERR_DRAFT_NOT_FOUND")
+				return
+			}
+			if errors.Is(err, errDraftExpired) {
+				auditActionEx(r, pool, tu, body.SessionID, draftID, actionDraft{Type: "unknown"}, "denied", "expired", map[string]any{"error": "draft expired"})
+				response.Err(w, http.StatusGone, "This draft expired. Ask Baiko again.", "ERR_DRAFT_EXPIRED")
+				return
+			}
+			if errors.Is(err, errDraftDecided) {
+				response.Err(w, http.StatusConflict, "This draft was already approved or denied.", "ERR_DRAFT_DECIDED")
+				return
+			}
+			if err != nil {
+				response.Err(w, http.StatusInternalServerError, "Could not load draft.", "ERR_INTERNAL")
+				return
+			}
+			draft = draftToAction(stored)
+			body.SessionID = stored.SessionID
+		} else {
+			if !settings.LegacyBodyApproveEnabled {
+				response.Validation(w, map[string]string{"draft_id": "draft_id is required."})
+				return
+			}
+			if strings.TrimSpace(body.Draft.Type) == "" {
+				response.Validation(w, map[string]string{"draft": "Action draft is required."})
+				return
+			}
+			body.Draft.Payload = sanitizeDraftPayload(body.Draft.Type, body.Draft.Payload)
+			draft = body.Draft
+		}
+
+		if !allowCopilotApprove(tu) {
+			response.Err(w, http.StatusForbidden, "You do not have permission to approve Baiko drafts.", "ERR_FORBIDDEN")
 			return
 		}
-		body.Draft.Payload = sanitizeDraftPayload(body.Draft.Type, body.Draft.Payload)
 
-		result, errMsg, status := executeApprovedDraft(r, pool, tu, body.Draft)
+		result, errMsg, status := executeApprovedDraft(r, pool, tu, draft)
 		if errMsg != "" {
-			auditAction(r, pool, tu, body.SessionID, body.Draft, "denied", map[string]any{"error": errMsg})
+			auditActionEx(r, pool, tu, body.SessionID, draftID, draft, "denied", "failed", map[string]any{"error": errMsg})
 			response.Err(w, status, errMsg, "ERR_COPILOT_ACTION")
 			return
 		}
-		auditAction(r, pool, tu, body.SessionID, body.Draft, "approved", result)
+		if draftID != "" {
+			already, markErr := markDraftApproved(r.Context(), pool, tu, draftID, strings.TrimSpace(body.IdempotencyKey), result)
+			if markErr != nil && !errors.Is(markErr, errDraftDecided) {
+				response.Err(w, http.StatusInternalServerError, "Approved, but could not record the draft.", "ERR_INTERNAL")
+				return
+			}
+			if already {
+				response.OK(w, map[string]any{
+					"decision": "approved",
+					"result":   result,
+					"draft":    draft,
+					"replay":   true,
+				}, "Action already approved.")
+				return
+			}
+		}
+		auditActionEx(r, pool, tu, body.SessionID, draftID, draft, "approved", "approved", result)
 		response.OK(w, map[string]any{
 			"decision": "approved",
 			"result":   result,
-			"draft":    body.Draft,
+			"draft":    draft,
 		}, "Action approved.")
 	}
 }
@@ -67,7 +133,19 @@ func postDenyAction(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"body": "Invalid JSON."})
 			return
 		}
-		auditAction(r, pool, tu, body.SessionID, body.Draft, "denied", map[string]any{"reason": "user_denied"})
+		draftID := strings.TrimSpace(body.DraftID)
+		if draftID == "" {
+			draftID = strings.TrimSpace(body.Draft.DraftID)
+		}
+		draft := body.Draft
+		if draftID != "" {
+			stored, err := loadPendingDraft(r.Context(), pool, tu, draftID)
+			if err == nil {
+				draft = draftToAction(stored)
+				_ = markDraftDenied(r.Context(), pool, tu, draftID)
+			}
+		}
+		auditActionEx(r, pool, tu, body.SessionID, draftID, draft, "denied", "denied_by_user", map[string]any{"reason": "user_denied"})
 		response.OK(w, map[string]any{"decision": "denied"}, "Action denied.")
 	}
 }
@@ -378,14 +456,38 @@ func createRecurringFromDraft(r *http.Request, pool *pgxpool.Pool, tu auth.Tenan
 }
 
 func auditAction(r *http.Request, pool *pgxpool.Pool, tu auth.TenantUser, sessionID *int64, draft actionDraft, decision string, result any) {
+	auditActionEx(r, pool, tu, sessionID, draft.DraftID, draft, decision, decision, result)
+}
+
+func auditActionEx(r *http.Request, pool *pgxpool.Pool, tu auth.TenantUser, sessionID *int64, draftID string, draft actionDraft, decision, outcome string, result any) {
 	draftJSON, _ := json.Marshal(draft)
 	resultJSON, _ := json.Marshal(result)
 	var sid any
 	if sessionID != nil {
 		sid = *sessionID
 	}
-	_, _ = pool.Exec(r.Context(), `
-		insert into public.copilot_action_audits (tenant_id, user_id, session_id, action_type, draft, decision, result)
-		values ($1, $2, $3, $4, $5::jsonb, $6, $7::jsonb)`,
-		tu.TenantID, tu.AppUserID, sid, draft.Type, string(draftJSON), decision, string(resultJSON))
+	var did any
+	if strings.TrimSpace(draftID) != "" {
+		did = draftID
+	}
+	ip := strings.TrimSpace(r.RemoteAddr)
+	ua := strings.TrimSpace(r.UserAgent())
+	_, err := pool.Exec(r.Context(), `
+		insert into public.copilot_action_audits (
+		  tenant_id, user_id, session_id, action_type, draft, decision, result,
+		  draft_id, outcome, reason, client_ip, user_agent
+		) values ($1, $2, $3, $4, $5::jsonb, $6, $7::jsonb, $8::uuid, $9, $10, nullif($11, '')::inet, $12)`,
+		tu.TenantID, tu.AppUserID, sid, draft.Type, string(draftJSON), decision, string(resultJSON),
+		did, outcome, draft.Reason, ip, ua)
+	if err != nil {
+		// Pre-migration or inet parse: fall back to original columns only.
+		_, err2 := pool.Exec(r.Context(), `
+			insert into public.copilot_action_audits (tenant_id, user_id, session_id, action_type, draft, decision, result)
+			values ($1, $2, $3, $4, $5::jsonb, $6, $7::jsonb)`,
+			tu.TenantID, tu.AppUserID, sid, draft.Type, string(draftJSON), decision, string(resultJSON))
+		if err2 != nil {
+			// Best-effort audit; never fail the approve path on audit write.
+			_ = err2
+		}
+	}
 }

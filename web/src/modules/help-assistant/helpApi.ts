@@ -63,6 +63,8 @@ export type CopilotActionDraft = {
   payload: Record<string, unknown>;
   api?: string;
   method?: string;
+  draft_id?: string;
+  reason?: string;
 };
 
 let cachedConfig: HelpAIConfig | null = null;
@@ -366,18 +368,44 @@ export async function patchCopilotSession(id: number, title: string) {
   );
 }
 
-export async function approveCopilotAction(draft: CopilotActionDraft, sessionId?: number) {
-  return apiFetch<{ decision: string; result?: unknown }>("/api/v1/copilot/actions/approve", {
-    method: "POST",
-    body: JSON.stringify({ draft, session_id: sessionId }),
-  });
+export async function approveCopilotAction(
+  draft: CopilotActionDraft,
+  sessionId?: number,
+  opts?: { draftId?: string; idempotencyKey?: string },
+) {
+  const draftId = opts?.draftId || (draft as CopilotActionDraft & { draft_id?: string }).draft_id;
+  return apiFetch<{ decision: string; result?: unknown; replay?: boolean }>(
+    "/api/v1/copilot/actions/approve",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        draft,
+        session_id: sessionId,
+        draft_id: draftId || undefined,
+        idempotency_key: opts?.idempotencyKey || undefined,
+      }),
+    },
+  );
 }
 
-export async function denyCopilotAction(draft: CopilotActionDraft, sessionId?: number) {
-  return apiFetch<{ decision: string }>("/api/v1/copilot/actions/deny", {
-    method: "POST",
-    body: JSON.stringify({ draft, session_id: sessionId }),
-  }, { silent: true });
+export async function denyCopilotAction(
+  draft: CopilotActionDraft,
+  sessionId?: number,
+  opts?: { draftId?: string },
+) {
+  const draftId = opts?.draftId || (draft as CopilotActionDraft & { draft_id?: string }).draft_id;
+  return apiFetch<{ decision: string }>(
+    "/api/v1/copilot/actions/deny",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        draft,
+        session_id: sessionId,
+        draft_id: draftId || undefined,
+      }),
+    },
+    { silent: true },
+  );
 }
 
 const OPS_HINT =

@@ -368,8 +368,18 @@ func persistComposeSession(ctx context.Context, pool *pgxpool.Pool, tenantID int
 		title = title[:80]
 	}
 	if sessionID != nil && *sessionID > 0 {
-		sid = *sessionID
-	} else {
+		// Session ownership: only reuse a session that belongs to this tenant+user.
+		var ownedID int64
+		errOwn := pool.QueryRow(ctx, `
+			select id from public.copilot_sessions
+			where id = $1 and tenant_id = $2 and ($3::bigint is null or user_id = $3)`,
+			*sessionID, tenantID, userID).Scan(&ownedID)
+		if errOwn == nil && ownedID > 0 {
+			sid = ownedID
+		}
+		// Foreign or missing session_id → create a new session below (never write into another user's chat).
+	}
+	if sid == 0 {
 		err := pool.QueryRow(ctx, `
 			insert into public.copilot_sessions (tenant_id, user_id, pathname, title)
 			values ($1, $2, $3, $4) returning id`, tenantID, userID, pathname, title).Scan(&sid)
@@ -406,6 +416,10 @@ func persistComposeSession(ctx context.Context, pool *pgxpool.Pool, tenantID int
 			values ($1, $2, 'assistant', $3, $4::jsonb, $5, $6, $7)`,
 			sid, tenantID, answer, string(idsJSON), model, usage.PromptTokens, usage.CompletionTokens)
 	}
-	_, _ = pool.Exec(ctx, `update public.copilot_sessions set updated_at = now(), title = coalesce(nullif(title, ''), $2) where id = $1`, sid, title)
+	_, _ = pool.Exec(ctx, `
+		update public.copilot_sessions
+		set updated_at = now(), title = coalesce(nullif(title, ''), $2)
+		where id = $1 and tenant_id = $3 and ($4::bigint is null or user_id = $4)`,
+		sid, title, tenantID, userID)
 	return &sid
 }

@@ -237,6 +237,9 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusUnauthorized, "Unauthorized.", "ERR_UNAUTHORIZED")
 			return
 		}
+		if !requireCopilotEnabled(w, r, pool, tu) {
+			return
+		}
 		if !allowCopilotRate(tu.TenantID, tu.AppUserID, "ask") {
 			response.Err(w, http.StatusTooManyRequests, "Too many Baiko asks. Please wait a moment.", "ERR_COPILOT_RATE")
 			return
@@ -256,7 +259,7 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		if helpassistant.IsOffTopicERPQuery(query) {
-			response.OK(w, finalizeAskResult(askResult{
+			response.OK(w, finalizeAskResult(r.Context(), pool, tu, askResult{
 				Mode:    "docs",
 				Message: helpassistant.OffTopicRefuseMessage,
 				UsedAI:  false,
@@ -290,27 +293,33 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 			result := askDocs(r.Context(), pool, tu, cfg, query, pathname, body)
 			if docsInsufficient(result) {
 				ops := askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities)
-				response.OK(w, finalizeAskResult(mergeDocsEscalation(result, ops)), "OK")
+				response.OK(w, finalizeAskResult(r.Context(), pool, tu, mergeDocsEscalation(result, ops)), "OK")
 				return
 			}
-			response.OK(w, finalizeAskResult(result), "OK")
+			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
 		case "action":
 			result := askAction(r.Context(), pool, tu, cfg, query, pathname, body, entities, rawAttachments)
-			response.OK(w, finalizeAskResult(result), "OK")
+			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
 		default:
 			result := askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities)
-			response.OK(w, finalizeAskResult(result), "OK")
+			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
 		}
 	}
 }
 
-func finalizeAskResult(r askResult) askResult {
+func finalizeAskResult(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, r askResult) askResult {
 	r.DeepLinks = SanitizeDeepLinks(r.DeepLinks)
 	for i := range r.Tools {
 		r.Tools[i] = sanitizeToolResult(r.Tools[i])
 	}
 	if r.ActionDraft != nil {
 		r.ActionDraft.Payload = sanitizeDraftPayload(r.ActionDraft.Type, r.ActionDraft.Payload)
+		if strings.TrimSpace(r.ActionDraft.Reason) == "" {
+			r.ActionDraft.Reason = r.ActionDraft.Summary
+		}
+		if id, err := StoreActionDraft(ctx, pool, tu, r.SessionID, *r.ActionDraft, r.ActionDraft.Reason); err == nil && id != "" {
+			r.ActionDraft.DraftID = id
+		}
 	}
 	return r
 }

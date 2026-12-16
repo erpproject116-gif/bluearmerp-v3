@@ -1,12 +1,15 @@
 package copilot
 
 import (
+	"context"
 	"errors"
 	"testing"
+
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 )
 
 func TestToAskExportNilDraft(t *testing.T) {
-	out := toAskExport(finalizeAskResult(askResult{
+	out := toAskExport(finalizeAskResult(context.Background(), nil, auth.TenantUser{}, askResult{
 		Mode:    "docs",
 		Message: "hello",
 		UsedAI:  false,
@@ -17,7 +20,7 @@ func TestToAskExportNilDraft(t *testing.T) {
 }
 
 func TestToAskExportWithDraft(t *testing.T) {
-	out := toAskExport(finalizeAskResult(askResult{
+	out := toAskExport(finalizeAskResult(context.Background(), nil, auth.TenantUser{}, askResult{
 		Mode:    "action",
 		Message: "open form",
 		ActionDraft: &actionDraft{

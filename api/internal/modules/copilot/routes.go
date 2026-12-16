@@ -7,32 +7,47 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/helpassistant"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 )
 
 // RegisterRoutes mounts Baiko ask / tools / approve-to-act endpoints.
 func RegisterRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Route("/copilot", func(cr chi.Router) {
-		cr.Get("/config", getConfig())
+		cr.Get("/config", getConfig(pool))
 		cr.Get("/entities/search", getEntitySearch(pool))
 		cr.Post("/entities/search", postEntitySearch(pool))
 		cr.Post("/ask", postAsk(pool))
 		cr.Post("/tools/run", postRunTool(pool))
 		cr.Post("/actions/approve", postApproveAction(pool))
 		cr.Post("/actions/deny", postDenyAction(pool))
+		cr.Post("/jobs/purge-old", postPurgeOldData(pool))
 		registerSessionRoutes(cr, pool)
 		registerOpenAICompatRoutes(cr, pool)
 	})
 }
 
-func getConfig() http.HandlerFunc {
+func getConfig(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		c := helpassistant.ConfigFromEnv()
+		enabled := c.CopilotAvailable()
+		openaiCompat := false
+		masking := "contacts"
+		if tu, ok := auth.FromContext(r.Context()); ok {
+			s := LoadSettings(r.Context(), pool, tu.TenantID)
+			if !s.Enabled {
+				enabled = false
+			}
+			openaiCompat = s.OpenAICompatEnabled
+			masking = s.MaskingLevel
+		}
 		writeOK(w, map[string]any{
-			"enabled":      c.CopilotAvailable(),
-			"provider":     "dashscope",
-			"small_model":  c.SmallModel,
-			"medium_model": c.MediumModel,
-			"daily_cap":    c.DailyCap,
+			"enabled":               enabled,
+			"provider":              "dashscope",
+			"small_model":           c.SmallModel,
+			"medium_model":          c.MediumModel,
+			"daily_cap":             c.DailyCap,
+			"openai_compat_enabled": openaiCompat,
+			"masking_level":         masking,
 			"tools": []string{
 				"get_financial_health",
 				"list_overdue_ar",

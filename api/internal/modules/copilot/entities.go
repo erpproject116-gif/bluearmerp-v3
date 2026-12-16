@@ -217,6 +217,35 @@ func mergeEntities(a, b []EntityRef) []EntityRef {
 	return out
 }
 
+// entityTypeAllowed maps @-mention search types to module read permissions.
+func entityTypeAllowed(tu auth.TenantUser, typ string) bool {
+	if tu.IsTenantOwner || tu.IsPlatformSuperadmin {
+		return true
+	}
+	switch strings.ToLower(strings.TrimSpace(typ)) {
+	case "item":
+		return tu.HasPermission("inventory.items", auth.AccessRead)
+	case "customer", "vendor", "partner":
+		return tu.HasPermission("inventory.partners", auth.AccessRead)
+	case "serial":
+		return tu.HasPermission("inventory.serial_receive", auth.AccessRead) ||
+			tu.HasPermission("inventory.stock_movements", auth.AccessRead)
+	case "sales", "invoice":
+		return tu.HasPermission("sales.sales", auth.AccessRead)
+	case "quotation", "quote":
+		return tu.HasPermission("quotation.quotations", auth.AccessRead)
+	case "purchase_order", "po":
+		return tu.HasPermission("purchase_order.purchase_orders", auth.AccessRead)
+	case "sales_order", "so":
+		return tu.HasPermission("sales_order.sales_orders", auth.AccessRead)
+	case "load_slip", "slip":
+		return tu.HasPermission("shipping_order.read", auth.AccessRead) ||
+			tu.HasPermission("sales_order.delivery_receipts", auth.AccessRead)
+	default:
+		return false
+	}
+}
+
 func searchEntities(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q string, types []string, limit int) []EntityRef {
 	needle := stripTypePrefix(q)
 	if needle == "" {
@@ -242,42 +271,72 @@ func searchEntities(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser,
 		}
 		switch strings.ToLower(strings.TrimSpace(t)) {
 		case "item":
+			if !entityTypeAllowed(tu, "item") {
+				continue
+			}
 			for _, e := range searchItems(ctx, pool, tu.TenantID, needle, perType) {
 				add(e)
 			}
 		case "customer":
+			if !entityTypeAllowed(tu, "customer") {
+				continue
+			}
 			for _, e := range searchPartners(ctx, pool, tu.TenantID, needle, "customer", perType) {
 				add(e)
 			}
 		case "vendor":
+			if !entityTypeAllowed(tu, "vendor") {
+				continue
+			}
 			for _, e := range searchPartners(ctx, pool, tu.TenantID, needle, "vendor", perType) {
 				add(e)
 			}
 		case "partner":
+			if !entityTypeAllowed(tu, "partner") {
+				continue
+			}
 			for _, e := range searchPartners(ctx, pool, tu.TenantID, needle, "", perType) {
 				add(e)
 			}
 		case "serial":
+			if !entityTypeAllowed(tu, "serial") {
+				continue
+			}
 			for _, e := range searchSerials(ctx, pool, tu.TenantID, needle, perType) {
 				add(e)
 			}
 		case "sales", "invoice":
+			if !entityTypeAllowed(tu, "sales") {
+				continue
+			}
 			for _, e := range searchSales(ctx, pool, tu.TenantID, needle, perType) {
 				add(e)
 			}
 		case "quotation", "quote":
+			if !entityTypeAllowed(tu, "quotation") {
+				continue
+			}
 			for _, e := range searchQuotations(ctx, pool, tu.TenantID, needle, perType) {
 				add(e)
 			}
 		case "purchase_order", "po":
+			if !entityTypeAllowed(tu, "purchase_order") {
+				continue
+			}
 			for _, e := range searchPOs(ctx, pool, tu.TenantID, needle, perType) {
 				add(e)
 			}
 		case "sales_order", "so":
+			if !entityTypeAllowed(tu, "sales_order") {
+				continue
+			}
 			for _, e := range searchSOs(ctx, pool, tu.TenantID, needle, perType) {
 				add(e)
 			}
 		case "load_slip", "slip":
+			if !entityTypeAllowed(tu, "load_slip") {
+				continue
+			}
 			for _, e := range searchLoadSlips(ctx, pool, tu.TenantID, needle, perType) {
 				add(e)
 			}
