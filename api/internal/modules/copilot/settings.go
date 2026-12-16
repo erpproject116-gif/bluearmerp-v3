@@ -41,6 +41,7 @@ func defaultSettings() TenantSettings {
 		MaskingLevel:             "contacts",
 		RetentionDays:            180,
 		OpenAICompatEnabled:      false,
+		VoiceEnabled:             true,
 		LegacyBodyApproveEnabled: true,
 	}
 }
