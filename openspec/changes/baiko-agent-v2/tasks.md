@@ -13,21 +13,21 @@ Every task: no sidebar/header/shell/App.tsx/routes/global style changes; additiv
 
 ## P0 Safety foundations
 - [x] 0.6 Migration core + rollback (settings, runs, run_steps, action_drafts, audit columns, session summary) — `358_copilot_agent_core.sql`
-- [x] 0.7 Stored drafts: ask returns draft_id when store succeeds; approve/deny by id; idempotency; expiry; legacy body flag default on
-- [ ] 0.8 Approve re-check: permission, owner, tenant/branch of referenced ids; writes via module create functions (partial: commercial lock + existing module perms; branch id re-check still open)
+- [ ] 0.7 Stored drafts: ask returns draft_id when store succeeds; approve/deny by id; idempotency; expiry; legacy body flag default on — partial: per-draft idempotency + legacy off in baiko-gap-fixes Step 2
+- [ ] 0.8 Approve re-check: permission, owner, tenant/branch of referenced ids; writes via module create functions — partial: tenant id re-check + commercial lock in baiko-gap-fixes
 - [x] 0.7a Commercial lock: Ask OK; Approve blocked when `day1commercial.WriteBlocked` (missing from original tasks; DECISIONS-V1 #7)
 - [x] 0.9 Entity search per-type permissions
-- [x] 0.10 datascope in find_stock
+- [ ] 0.10 datascope in find_stock — partial: find_stock scoped; other tools registry + remaining branch scope still open
 - [x] 0.11 Session ownership in `persistComposeSession`; scoped title update
-- [x] 0.12 Untrusted-data fencing helper (`FenceUntrusted` in mask.go); wire into compose/ops prompts still open
+- [ ] 0.12 Untrusted-data fencing helper — partial: wired into compose/ops in baiko-gap-fixes Step 1; capture e2e still open
 - [x] 0.13 Masking v1 helpers + settings default `contacts`
-- [x] 0.14 `copilot.use` permission + seed (`359`); soft route compatibility until re-login
+- [ ] 0.14 `copilot.use` permission + seed (`359`) — partial: enforced with fresh DB lookup in baiko-gap-fixes Step 2
 - [x] 0.15 Settings service (cache 60 s); OpenAI-compatible endpoint gated, default off
-- [x] 0.16 Audit outcome/reason/draft_id/IP/UA columns + insert path (run_trace tables exist; ask→runs writer still open)
-- [ ] 0.17 Shared rate limit; daily cap fails closed; per-company daily and monthly budget in pesos; per-user daily limit (COST-PLAN C5)
-- [ ] 0.17a Record model, tokens and estimated cost per run and step; admin usage shows ₱ estimate; alert at 80% (COST-PLAN C7)
-- [x] 0.18 Retention job for copilot data (`POST /copilot/jobs/purge-old`; audits not deleted)
-- [x] 0.19 Unit tests: masking, fencing, entity owner, ask export (DB integration tests still open)
+- [ ] 0.16 Audit outcome/reason/draft_id/IP/UA columns + insert path — partial: ask→runs writer added in baiko-gap-fixes Step 2
+- [ ] 0.17 Shared rate limit; daily cap fails closed; per-company daily and monthly budget in pesos; per-user daily limit (COST-PLAN C5) — see baiko-gap-fixes Step 1
+- [ ] 0.17a Record model, tokens and estimated cost per run and step; admin usage shows ₱ estimate; alert at 80% (COST-PLAN C7) — partial in baiko-gap-fixes Step 2
+- [ ] 0.18 Retention job for copilot data — partial: moved to `/platform/jobs/copilot-purge` + daily ticker in baiko-gap-fixes Step 2
+- [ ] 0.19 Unit tests: masking, fencing, entity owner, ask export — partial: DB integration / Playwright safety still open
 - [ ] **STOP P0** — John reviews diff summary, test output, demo video/screens (IN PROGRESS — core safety landed; remaining items above)
 
 ## P1 Intelligence

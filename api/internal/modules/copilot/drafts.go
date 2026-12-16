@@ -111,11 +111,12 @@ func markDraftApproved(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUs
 	resultJSON, _ := json.Marshal(result)
 	if strings.TrimSpace(idempotencyKey) != "" {
 		var existing string
+		// Per-draft idempotency (S2.2): same key on another draft must not short-circuit this one.
 		err = pool.QueryRow(ctx, `
 			select id::text
 			from public.copilot_action_drafts
-			where tenant_id = $1 and idempotency_key = $2 and status = 'approved'`,
-			tu.TenantID, idempotencyKey,
+			where id = $1::uuid and tenant_id = $2 and idempotency_key = $3 and status = 'approved'`,
+			draftID, tu.TenantID, idempotencyKey,
 		).Scan(&existing)
 		if err == nil {
 			return true, nil

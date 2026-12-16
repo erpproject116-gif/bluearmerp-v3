@@ -72,3 +72,23 @@ Handoff tasks.md reserved 362 for a cancelled voice-off migration. This branch u
 ## STOP 0
 
 Step 0 facts recorded. Product code changes begin with Step 1 on this branch. Staging e2e/screens and prod deploy wait on D12 + Singapore URL + applied migrations confirmation.
+
+## Step 2 notes (16 Dec 2026)
+
+| Task | Result |
+|---|---|
+| S2.1 `copilot.use` | Enforced read for ask/tools/voice; write for approve; fresh DB lookup (D7) |
+| S2.2 Idempotency | Per-draft (migration 364) |
+| S2.3 Approve scope | Tenant row checks for partner/quotation/sales/item + branch_id |
+| S2.4 Branch tools | find_stock still scoped; registry marks branch flags; other tools recorded as not branch-column data or still open |
+| S2.5 Registry | `RunRegisteredTool` used from ask + `/tools/run` |
+| S2.6 Runs | ask ops path writes `copilot_runs` / steps when DB columns exist |
+| S2.7 80% alerts | `copilot_budget_alerts` once per kind/period (D6 in-app) |
+| S2.8 Purge | `POST /platform/jobs/copilot-purge` + daily ticker + advisory lock; voice + user usage purged; audits kept |
+| S2.9 Legacy approve | Migration 366 + Go default false (after unit safety) |
+| S2.10 Safety tests | Unit tests + Playwright case list; staging e2e waits on D12 |
+| S2.11 NAV check | `--base` / merge-base supported; verified vs `880b6731` |
+| S2.12 Docs | baiko-agent-v2 tasks unticked/partial; this PREFLIGHT |
+| S2.13 Shared FAB/modals | No screenshots this session — **no shared-file edits**. Keep D2/D3; phone visual check still needed |
+
+Migrations this step: **364**, **365**, **366** (+ rollbacks).

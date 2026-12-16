@@ -1,8 +1,26 @@
 #!/usr/bin/env node
 // Fails if the branch touches the existing navigation / shell (owner decision 10 Dec 2026: keep sidebar + header as-is).
-// Usage (from web/): node scripts/check-nav-unchanged.mjs [baseRef=origin/main]
+// Usage (from web/):
+//   node scripts/check-nav-unchanged.mjs
+//   node scripts/check-nav-unchanged.mjs --base 880b6731
+//   node scripts/check-nav-unchanged.mjs 880b6731
 import { execSync } from "node:child_process";
-const base = process.argv[2] || "origin/main";
+
+function resolveBase(argv) {
+  const args = argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--base" && args[i + 1]) return args[i + 1];
+    if (args[i].startsWith("--base=")) return args[i].slice("--base=".length);
+  }
+  if (args[0] && !args[0].startsWith("-")) return args[0];
+  try {
+    return execSync("git merge-base HEAD origin/main", { encoding: "utf8" }).trim() || "origin/main";
+  } catch {
+    return "origin/main";
+  }
+}
+
+const base = resolveBase(process.argv);
 const PROTECTED = [
   /^web\/src\/shell\//, /^web\/src\/App\.tsx$/, /^web\/src\/routes\//, /^web\/src\/branding-shell\.css$/,
   /^web\/src\/theme\.css$/, /^web\/src\/theme-dark-compat\.css$/, /^web\/src\/index\.css$/, /^web\/src\/App\.css$/,

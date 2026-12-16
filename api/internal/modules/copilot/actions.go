@@ -85,8 +85,13 @@ func postApproveAction(pool *pgxpool.Pool) http.HandlerFunc {
 			draft = body.Draft
 		}
 
-		if !allowCopilotApprove(tu) {
-			response.Err(w, http.StatusForbidden, "You do not have permission to approve Baiko drafts.", "ERR_FORBIDDEN")
+		if !requireCopilotUseWrite(w, r, pool, tu) {
+			return
+		}
+
+		if scopeMsg, scopeCode := recheckDraftPayloadScope(r.Context(), pool, tu, draft); scopeMsg != "" {
+			auditActionEx(r, pool, tu, body.SessionID, draftID, draft, "denied", "denied_scope", map[string]any{"error": scopeMsg})
+			response.Err(w, http.StatusForbidden, scopeMsg, scopeCode)
 			return
 		}
 

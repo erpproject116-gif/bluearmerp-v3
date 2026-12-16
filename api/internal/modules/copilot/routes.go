@@ -21,7 +21,7 @@ func RegisterRoutes(r chi.Router, pool *pgxpool.Pool) {
 		cr.Post("/tools/run", postRunTool(pool))
 		cr.Post("/actions/approve", postApproveAction(pool))
 		cr.Post("/actions/deny", postDenyAction(pool))
-		cr.Post("/jobs/purge-old", postPurgeOldData(pool))
+		// Purge moved to RegisterJobRoutes → POST /platform/jobs/copilot-purge (S2.8).
 		registerSessionRoutes(cr, pool)
 		registerOpenAICompatRoutes(cr, pool)
 	})

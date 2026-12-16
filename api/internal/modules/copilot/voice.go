@@ -37,6 +37,9 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 		if !requireCopilotEnabled(w, r, pool, tu) {
 			return
 		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
+			return
+		}
 		s := LoadSettings(r.Context(), pool, tu.TenantID)
 		if !s.VoiceEnabled {
 			response.Err(w, http.StatusForbidden, "Voice messages are turned off for this company.", "ERR_VOICE_OFF")

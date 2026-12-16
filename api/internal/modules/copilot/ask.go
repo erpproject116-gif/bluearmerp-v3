@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -239,6 +240,9 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		if !requireCopilotEnabled(w, r, pool, tu) {
 			return
 		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
+			return
+		}
 		if !allowCopilotRate(r.Context(), pool, tu.TenantID, tu.AppUserID, "ask") {
 			response.Err(w, http.StatusTooManyRequests, "Too many Baiko asks. Please wait a moment.", "ERR_COPILOT_RATE")
 			return
@@ -446,7 +450,7 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 	} else {
 		specs := toolsForQuery(query, entities)
 		for _, s := range specs {
-			tr := runTool(ctx, pool, tu, s.Name, s.Args)
+			tr := RunRegisteredTool(ctx, pool, tu, s.Name, s.Args)
 			tools = append(tools, tr)
 			links = append(links, tr.DeepLinks...)
 			if tr.ActionDraft != nil {
@@ -455,9 +459,14 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		}
 	}
 	maskLevel := LoadSettings(ctx, pool, tu.TenantID).MaskingLevel
+	started := time.Now()
 	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
 	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
+	runID := recordAskRun(ctx, pool, tu, sid, "ops", model, maskLevel, usage, tools, started)
+	if draft != nil && draft.DraftID != "" && runID > 0 {
+		attachRunIDToDraft(ctx, pool, draft.DraftID, runID)
+	}
 	return askResult{
 		Mode:        "ops",
 		Message:     msg,
@@ -523,7 +532,7 @@ func askAction(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg 
 			args["pages"] = pages
 		}
 	}
-	tr := runTool(ctx, pool, tu, toolName, args)
+	tr := RunRegisteredTool(ctx, pool, tu, toolName, args)
 	msg := "I prepared an action draft. Review the card below and Approve when ready."
 	if tr.ActionDraft != nil {
 		msg = tr.ActionDraft.Summary
@@ -661,7 +670,13 @@ func postRunTool(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"body": "Invalid JSON."})
 			return
 		}
-		tr := runTool(r.Context(), pool, tu, body.Name, body.Args)
+		if !requireCopilotEnabled(w, r, pool, tu) {
+			return
+		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
+			return
+		}
+		tr := RunRegisteredTool(r.Context(), pool, tu, body.Name, body.Args)
 		response.OK(w, tr, "OK")
 	}
 }

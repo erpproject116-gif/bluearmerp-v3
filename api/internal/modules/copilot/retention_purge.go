@@ -6,7 +6,10 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
+	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
@@ -17,10 +20,50 @@ type purgeResult struct {
 	MessagesDeleted  int `json:"messages_deleted"`
 	RunsDeleted      int `json:"runs_deleted"`
 	DraftsDeleted    int `json:"drafts_deleted"`
+	VoiceDeleted     int `json:"voice_deleted"`
+	UserUsageDeleted int `json:"user_usage_deleted"`
 }
 
-// postPurgeOldData deletes chats/runs/decided drafts older than each tenant's retention_days.
-// Does NOT delete copilot_action_audits (approve/deny trail stays under normal audit rules).
+// RegisterJobRoutes mounts the retention purge on the unauthenticated job router (D8).
+func RegisterJobRoutes(r chi.Router, pool *pgxpool.Pool) {
+	r.Post("/platform/jobs/copilot-purge", postPurgeOldData(pool))
+}
+
+// StartPurgeScheduler runs a daily ticker with a Postgres advisory lock so one instance wins (D8).
+func StartPurgeScheduler(ctx context.Context, pool *pgxpool.Pool) {
+	if pool == nil {
+		return
+	}
+	go func() {
+		// First run after a short delay so the server can finish boot.
+		timer := time.NewTimer(2 * time.Minute)
+		defer timer.Stop()
+		var once sync.Once
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-timer.C:
+				once.Do(func() {})
+				runScheduledPurge(ctx, pool)
+				timer.Reset(24 * time.Hour)
+			}
+		}
+	}()
+}
+
+func runScheduledPurge(ctx context.Context, pool *pgxpool.Pool) {
+	const lockKey int64 = 1800642016 // advisory lock id for Baiko retention
+	var got bool
+	if err := pool.QueryRow(ctx, `select pg_try_advisory_lock($1)`, lockKey).Scan(&got); err != nil || !got {
+		return
+	}
+	defer func() { _, _ = pool.Exec(context.Background(), `select pg_advisory_unlock($1)`, lockKey) }()
+	if _, err := purgeCopilotData(ctx, pool); err != nil {
+		log.Printf("copilot scheduled purge: %v", err)
+	}
+}
+
 func postPurgeOldData(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		secret := strings.TrimSpace(os.Getenv("PLATFORM_JOB_SECRET"))
@@ -94,6 +137,24 @@ func purgeCopilotData(ctx context.Context, pool *pgxpool.Pool) (purgeResult, err
 			return out, err
 		}
 		out.DraftsDeleted += int(ct.RowsAffected())
+
+		ct, err = pool.Exec(ctx, `
+			delete from public.copilot_voice_usage
+			where tenant_id = $1 and created_at < now() - make_interval(days => $2)`, tid, days)
+		if err != nil {
+			return out, err
+		}
+		out.VoiceDeleted += int(ct.RowsAffected())
+
+		ct, err = pool.Exec(ctx, `
+			delete from public.copilot_usage_user_daily
+			where tenant_id = $1 and usage_date < (current_date - $2::int)`, tid, days)
+		if err != nil {
+			// Table may not exist before migration 362.
+			log.Printf("copilot purge user usage: %v", err)
+		} else {
+			out.UserUsageDeleted += int(ct.RowsAffected())
+		}
 	}
 	return out, nil
 }
