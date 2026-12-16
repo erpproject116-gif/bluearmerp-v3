@@ -115,6 +115,46 @@ var toolRegistry = map[string]ToolMeta{
 		Permission: "", Risk: "read", BranchData: true,
 		Parameters: schemaObject(`{"doc_type":{"type":"string","description":"sale|quotation|po|so"},"id":{"type":"integer"},"number":{"type":"string"}}`, "doc_type"),
 	},
+	"cash_position": {
+		Name: "cash_position", Description: "Current cash pulse (in/out MTD and YTD).",
+		Permission: "dashboard.kpis", Risk: "read", BranchData: false, Parameters: emptyObjectSchema,
+	},
+	"cash_flow_summary": {
+		Name: "cash_flow_summary", Description: "Cash flow pulse for a recent period from Financial Health.",
+		Permission: "dashboard.kpis", Risk: "read", BranchData: false,
+		Parameters: schemaObject(`{"days":{"type":"integer"}}`),
+	},
+	"purchases_summary": {
+		Name: "purchases_summary", Description: "Purchase order totals for a recent period.",
+		Permission: "purchase_order.purchase_orders", Risk: "read", BranchData: true,
+		Parameters: schemaObject(`{"days":{"type":"integer"}}`),
+	},
+	"transactions_lookup": {
+		Name: "transactions_lookup", Description: "Recent sales documents matching a search.",
+		Permission: "sales.sales", Risk: "read", BranchData: true,
+		Parameters: schemaObject(`{"kind":{"type":"string"},"q":{"type":"string"},"limit":{"type":"integer"}}`),
+	},
+	"inventory_summary": {
+		Name: "inventory_summary", Description: "On-hand quantity totals across allowed locations.",
+		Permission: "inventory.stock_movements", Risk: "read", BranchData: true, Parameters: emptyObjectSchema,
+	},
+	"bookkeeping_health": {
+		Name: "bookkeeping_health", Description: "High-level books pulse from Financial Health.",
+		Permission: "dashboard.kpis", Risk: "read", BranchData: false, Parameters: emptyObjectSchema,
+	},
+	"bi_report_summary": {
+		Name: "bi_report_summary", Description: "Financial Health snapshot for BI-style reading.",
+		Permission: "dashboard.kpis", Risk: "read", BranchData: false, Parameters: emptyObjectSchema,
+	},
+	"alerts_for_me": {
+		Name: "alerts_for_me", Description: "Overdue and pipeline alerts the user can see.",
+		Permission: "dashboard.kpis", Risk: "read", BranchData: false, Parameters: emptyObjectSchema,
+	},
+	"ask_user": {
+		Name: "ask_user", Description: "Ask the user a clarifying question with up to 5 short choices. Use when the request is ambiguous.",
+		Permission: "", Risk: "read", BranchData: false,
+		Parameters: schemaObject(`{"question":{"type":"string"},"choices":{"type":"array","items":{"type":"string"},"maxItems":5}}`, "question"),
+	},
 	"draft_recurring_expense": {
 		Name: "draft_recurring_expense", Description: "Create a stored draft for a recurring expense (nothing posted until Approve).",
 		Permission: "finance.contract_write", Risk: "draft", BranchData: false,

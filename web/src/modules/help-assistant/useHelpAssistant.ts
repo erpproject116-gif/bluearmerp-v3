@@ -1,7 +1,7 @@
 import { createSignal } from "solid-js";
 import type { ExtractedAttachment } from "./extractAttachment";
 import {
-  askCopilot,
+  askCopilotStream,
   composeHelpWithAI,
   deleteCopilotSession,
   fetchCopilotConfig,
@@ -14,6 +14,7 @@ import {
   type HelpAttachmentPayload,
 } from "./helpApi";
 import type { HelpChatMessage, HelpReply } from "./helpTypes";
+import type { BaikoStep } from "./baiko/StepList";
 
 let msgSeq = 0;
 function nextId() {
@@ -31,6 +32,7 @@ export function useHelpAssistant(getPathname: () => string) {
   const [aiEnabled, setAiEnabled] = createSignal(false);
   const [voiceEnabled, setVoiceEnabled] = createSignal(false);
   const [streamingText, setStreamingText] = createSignal("");
+  const [liveSteps, setLiveSteps] = createSignal<BaikoStep[]>([]);
   const [sessionId, setSessionId] = createSignal<number | undefined>(undefined);
   const [sessions, setSessions] = createSignal<CopilotSessionSummary[]>([]);
   const [sessionsOpen, setSessionsOpen] = createSignal(false);
@@ -50,6 +52,7 @@ export function useHelpAssistant(getPathname: () => string) {
     setMessages([]);
     setSessionId(undefined);
     setStreamingText("");
+    setLiveSteps([]);
   };
 
   const loadSession = async (id: number) => {
@@ -99,6 +102,7 @@ export function useHelpAssistant(getPathname: () => string) {
     setMessages((prev) => [...prev, userMsg]);
     setBusy(true);
     setStreamingText("");
+    setLiveSteps([]);
 
     void (async () => {
       try {
@@ -110,14 +114,36 @@ export function useHelpAssistant(getPathname: () => string) {
         // docs vs live ops vs approve-to-act. A narrow keyword gate was dropping
         // real finance questions (expenses, revenue, projections) into KB-only mode.
         if (isBaikoEnabled(cfg)) {
-          const askRes = await askCopilot({
-            query: displayQ,
-            pathname,
-            sessionId: sid,
-            attachments: attPayload,
-            entities: parseEntityMentions(displayQ),
-          });
-          if (askRes?.message) {
+          const askRes = await askCopilotStream(
+            {
+              query: displayQ,
+              pathname,
+              sessionId: sid,
+              attachments: attPayload,
+              entities: parseEntityMentions(displayQ),
+            },
+            {
+              onStep: (step) => {
+                setLiveSteps((prev) => {
+                  const next = [...prev];
+                  const idx = next.findIndex((s) => s.seq === step.seq && step.seq != null);
+                  const row: BaikoStep = {
+                    seq: step.seq,
+                    kind: step.kind || "tool",
+                    label: step.label || "Working…",
+                    detail: step.detail,
+                    tool: step.tool,
+                    running: step.running,
+                  };
+                  if (idx >= 0) next[idx] = row;
+                  else next.push(row);
+                  return next;
+                });
+              },
+              onDelta: (text) => setStreamingText(text),
+            },
+          );
+          if (askRes?.message || askRes?.clarify) {
             if (askRes.session_id) setSessionId(askRes.session_id);
             const hits =
               askRes.hits?.map((h) => ({
@@ -130,12 +156,15 @@ export function useHelpAssistant(getPathname: () => string) {
               query: displayQ,
               hits,
               fallback: false,
-              message: askRes.message,
+              message: askRes.message || askRes.clarify?.question || "",
               usedAi: askRes.used_ai,
               deepLinks: askRes.deep_links,
               actionDraft: askRes.action_draft ?? null,
               sessionId: askRes.session_id,
               mode: askRes.mode,
+              clarify: askRes.clarify ?? null,
+              sources: askRes.sources,
+              steps: askRes.steps,
             };
             setAiEnabled(true);
             setMessages((prev) => [...prev, { id: nextId(), role: "assistant", reply }]);
@@ -185,6 +214,7 @@ export function useHelpAssistant(getPathname: () => string) {
       } finally {
         setBusy(false);
         setStreamingText("");
+        setLiveSteps([]);
       }
     })();
   };
@@ -197,6 +227,7 @@ export function useHelpAssistant(getPathname: () => string) {
     aiEnabled,
     voiceEnabled,
     streamingText,
+    liveSteps,
     sessionId,
     sessions,
     sessionsOpen,

@@ -227,6 +227,7 @@ export default function CopilotWorkspacePage() {
                 pathname="/app/baiko"
                 onAsk={(text) => assistant().ask(text)}
                 streamingText={assistant().streamingText()}
+                liveSteps={assistant().liveSteps()}
                 busy={assistant().busy()}
               />
             </div>

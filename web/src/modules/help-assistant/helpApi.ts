@@ -53,6 +53,9 @@ export type CopilotAskResult = {
   entities?: CopilotEntityRef[];
   model?: string;
   session_id?: number;
+  clarify?: { question: string; choices: string[] } | null;
+  sources?: Array<{ label: string; tool?: string; detail?: string; href?: string }>;
+  steps?: Array<{ kind: string; label: string; detail?: string; tool?: string }>;
 };
 
 export type CopilotEntityRef = {
@@ -72,6 +75,16 @@ export type CopilotActionDraft = {
   method?: string;
   draft_id?: string;
   reason?: string;
+  evidence?: Array<Record<string, unknown>>;
+};
+
+export type CopilotAskStreamHandlers = {
+  onStep?: (step: { seq?: number; kind?: string; tool?: string; label?: string; detail?: string; running?: boolean }) => void;
+  onDelta?: (text: string) => void;
+  onClarify?: (clarify: { question: string; choices: string[] }) => void;
+  onDraft?: (draft: CopilotActionDraft) => void;
+  onSources?: (sources: Array<{ label: string; tool?: string; detail?: string }>) => void;
+  onError?: (message: string) => void;
 };
 
 let cachedConfig: HelpAIConfig | null = null;
@@ -340,6 +353,130 @@ export async function askCopilot(input: {
   );
   if (!res.success || !res.data) return null;
   return res.data;
+}
+
+/** SSE ask (P1.11). Falls back to JSON askCopilot when stream fails. */
+export async function askCopilotStream(
+  input: {
+    query: string;
+    pathname: string;
+    sessionId?: number;
+    attachments?: HelpAttachmentPayload[];
+    entities?: CopilotEntityRef[];
+  },
+  handlers: CopilotAskStreamHandlers = {},
+): Promise<CopilotAskResult | null> {
+  const cfg = await fetchHelpAIConfig();
+  if (!isBaikoEnabled(cfg)) return null;
+
+  const token = await getAccessToken();
+  if (!token) return askCopilot(input);
+  const branchId = getActiveBranchIdCurrent() ?? 0;
+  const tenantId = getActiveTenantId();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "text/event-stream",
+    Authorization: `Bearer ${token}`,
+  };
+  if (tenantId) headers["X-Tenant-ID"] = String(tenantId);
+  if (branchId) headers["X-Branch-ID"] = String(branchId);
+
+  let res: Response;
+  try {
+    res = await fetch(apiAbsoluteUrl("/api/v1/copilot/ask"), {
+      method: "POST",
+      headers,
+      cache: "no-store",
+      body: JSON.stringify({
+        query: input.query,
+        pathname: input.pathname,
+        session_id: input.sessionId,
+        attachments: input.attachments ?? [],
+        entities: input.entities ?? [],
+        stream: true,
+      }),
+    });
+  } catch {
+    return askCopilot(input);
+  }
+  const ct = res.headers.get("content-type") || "";
+  if (!res.ok || !res.body || !ct.includes("text/event-stream")) {
+    return askCopilot(input);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalResult: CopilotAskResult | null = null;
+  let message = "";
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parts = buffer.split("\n\n");
+    buffer = parts.pop() ?? "";
+    for (const block of parts) {
+      const lines = block.split("\n");
+      let event = "message";
+      let data = "";
+      for (const line of lines) {
+        if (line.startsWith("event:")) event = line.slice(6).trim();
+        if (line.startsWith("data:")) data += line.slice(5).trim();
+      }
+      if (!data) continue;
+      try {
+        const parsed = JSON.parse(data) as Record<string, unknown>;
+        if (event === "step_started" || event === "step_done") {
+          handlers.onStep?.({
+            seq: typeof parsed.seq === "number" ? parsed.seq : undefined,
+            kind: typeof parsed.kind === "string" ? parsed.kind : "tool",
+            tool: typeof parsed.tool === "string" ? parsed.tool : undefined,
+            label: typeof parsed.label === "string" ? parsed.label : "Working…",
+            detail: typeof parsed.detail === "string" ? parsed.detail : undefined,
+            running: event === "step_started",
+          });
+        }
+        if (event === "text_delta" && typeof parsed.delta === "string") {
+          message += parsed.delta;
+          handlers.onDelta?.(message);
+        }
+        if (event === "clarify") {
+          const question = typeof parsed.question === "string" ? parsed.question : "Which one did you mean?";
+          const rawChoices = Array.isArray(parsed.choices) ? parsed.choices : [];
+          const choices = rawChoices
+            .map((c) => (typeof c === "string" ? c : typeof (c as { label?: string }).label === "string" ? (c as { label: string }).label : ""))
+            .filter(Boolean);
+          handlers.onClarify?.({ question, choices });
+        }
+        if (event === "draft") {
+          handlers.onDraft?.(parsed as unknown as CopilotActionDraft);
+        }
+        if (event === "sources" && Array.isArray(parsed)) {
+          handlers.onSources?.(parsed as Array<{ label: string; tool?: string; detail?: string }>);
+        }
+        if (event === "error") {
+          handlers.onError?.(typeof parsed.message === "string" ? parsed.message : "Baiko request failed.");
+        }
+        if (event === "run_finished") {
+          const nested = parsed.result as CopilotAskResult | undefined;
+          if (nested && typeof nested.message === "string") {
+            finalResult = nested;
+          } else {
+            finalResult = {
+              mode: "ops",
+              message: message || (typeof parsed.message === "string" ? parsed.message : ""),
+              used_ai: true,
+              model: typeof parsed.model === "string" ? parsed.model : undefined,
+            };
+          }
+        }
+      } catch {
+        // ignore malformed chunk
+      }
+    }
+  }
+  return finalResult;
 }
 
 export async function searchCopilotEntities(q: string, type?: string): Promise<CopilotEntityRef[]> {

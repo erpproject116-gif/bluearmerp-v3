@@ -27,6 +27,7 @@ type askBody struct {
 	// PageFacts is the Financial Insights payload already shown on screen.
 	// Baiko may rephrase it. It is not a license to add numbers.
 	PageFacts json.RawMessage `json:"page_facts,omitempty"`
+	Stream    bool            `json:"stream,omitempty"`
 }
 
 type askResult struct {
@@ -41,6 +42,22 @@ type askResult struct {
 	Entities    []EntityRef      `json:"entities,omitempty"`
 	Model       string           `json:"model,omitempty"`
 	SessionID   *int64           `json:"session_id,omitempty"`
+	Clarify     *ClarifyPayload  `json:"clarify,omitempty"`
+	Sources     []agentSource    `json:"sources,omitempty"`
+	Steps       []askStepEvent   `json:"steps,omitempty"`
+}
+
+type agentSource struct {
+	Tool   string `json:"tool"`
+	Label  string `json:"label"`
+	Detail string `json:"detail,omitempty"`
+}
+
+type askStepEvent struct {
+	Kind    string `json:"kind"` // thinking | tool | answer | notice
+	Label   string `json:"label"`
+	Detail  string `json:"detail,omitempty"`
+	Tool    string `json:"tool,omitempty"`
 }
 
 func classifyIntent(query string) string {
@@ -298,22 +315,37 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		pathname := strings.TrimSpace(body.Pathname)
 		entities := mergeEntities(body.Entities, parseMentionTokens(query))
 
+		var sink askEventSink = noopAskSink{}
+		streaming := wantsAskStream(r, body)
+		if streaming {
+			s, ok := writeAskSSEHeaders(w)
+			if !ok {
+				streaming = false
+			} else {
+				sink = s
+				sink.Emit("run_started", map[string]any{"session_id": body.SessionID})
+			}
+		}
+
+		var result askResult
 		switch mode {
 		case "docs":
-			result := askDocs(r.Context(), pool, tu, cfg, query, pathname, body)
+			result = askDocs(r.Context(), pool, tu, cfg, query, pathname, body)
 			if docsInsufficient(result) {
-				ops := askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities)
-				response.OK(w, finalizeAskResult(r.Context(), pool, tu, mergeDocsEscalation(result, ops)), "OK")
-				return
+				ops := askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities, sink)
+				result = mergeDocsEscalation(result, ops)
 			}
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
 		case "action":
-			result := askAction(r.Context(), pool, tu, cfg, query, pathname, body, entities, rawAttachments)
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
+			result = askAction(r.Context(), pool, tu, cfg, query, pathname, body, entities, rawAttachments)
 		default:
-			result := askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities)
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
+			result = askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities, sink)
 		}
+		result = finalizeAskResult(r.Context(), pool, tu, result)
+		if streaming {
+			emitAskResultEvents(sink, result, map[string]any{})
+			return
+		}
+		response.OK(w, result, "OK")
 	}
 }
 
@@ -327,11 +359,47 @@ func finalizeAskResult(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUs
 		if strings.TrimSpace(r.ActionDraft.Reason) == "" {
 			r.ActionDraft.Reason = r.ActionDraft.Summary
 		}
+		if len(r.ActionDraft.Evidence) == 0 {
+			r.ActionDraft.Evidence = evidenceFromTools(r.Tools, r.Sources)
+		}
 		if id, err := StoreActionDraft(ctx, pool, tu, r.SessionID, *r.ActionDraft, r.ActionDraft.Reason); err == nil && id != "" {
 			r.ActionDraft.DraftID = id
 		}
 	}
 	return r
+}
+
+func evidenceFromTools(tools []toolResult, sources []agentSource) []map[string]any {
+	out := make([]map[string]any, 0, len(tools)+len(sources))
+	seen := map[string]bool{}
+	for _, s := range sources {
+		key := "src:" + s.Tool
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, map[string]any{"tool": s.Tool, "label": s.Label, "detail": s.Detail})
+	}
+	for _, t := range tools {
+		if t.Name == "" || t.Name == "ask_user" {
+			continue
+		}
+		key := "tool:" + t.Name
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		row := map[string]any{"tool": t.Name, "ok": t.OK}
+		if t.Denied {
+			row["denied"] = true
+		}
+		if len(t.DeepLinks) > 0 {
+			row["href"] = t.DeepLinks[0].Href
+			row["label"] = t.DeepLinks[0].Label
+		}
+		out = append(out, row)
+	}
+	return out
 }
 
 // docsInsufficient is true when guides/KB cannot ground a useful answer — escalate to live tools.
@@ -449,7 +517,11 @@ func askDocs(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg he
 	}
 }
 
-func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef) askResult {
+func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef, sinks ...askEventSink) askResult {
+	var sink askEventSink = noopAskSink{}
+	if len(sinks) > 0 && sinks[0] != nil {
+		sink = sinks[0]
+	}
 	maskLevel := LoadSettings(ctx, pool, tu.TenantID).MaskingLevel
 	started := time.Now()
 
@@ -466,12 +538,16 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		}
 	}
 
-	// P1.3: agent tool-calling loop first; keyword path is the fallback.
-	if agentRes, usage, ok := tryAgentOps(ctx, pool, tu, cfg, query, maskLevel); ok {
+	// Agent tool-calling loop first; keyword path is the fallback.
+	if agentRes, usage, ok := tryAgentOps(ctx, pool, tu, cfg, query, pathname, body.SessionID, maskLevel, sink); ok {
 		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
 		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, agentRes.Message, nil, agentRes.Model, usage, body.Attachments...)
 		agentRes.SessionID = sid
 		agentRes.Entities = entities
+		if sid != nil {
+			mem := LoadSessionMemory(ctx, pool, tu, sid)
+			SaveSessionSummary(ctx, pool, tu, sid, RollSummary(mem.Summary, query, agentRes.Message))
+		}
 		runID := recordAskRun(ctx, pool, tu, sid, "ops", agentRes.Model, maskLevel, usage, agentRes.Tools, started)
 		if agentRes.ActionDraft != nil && agentRes.ActionDraft.DraftID != "" && runID > 0 {
 			attachRunIDToDraft(ctx, pool, agentRes.ActionDraft.DraftID, runID)
@@ -488,13 +564,19 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		specs = append(specs, toolSpec{Name: s.Name, Args: s.Args})
 	}
 	specs = filterToolSpecsForUser(tu, specs)
-	for _, s := range specs {
+	var steps []askStepEvent
+	for i, s := range specs {
+		seq := i + 1
+		label := "Running " + s.Name
+		sink.Emit("step_started", map[string]any{"seq": seq, "kind": "tool", "tool": s.Name, "label": label})
 		tr := RunRegisteredTool(ctx, pool, tu, s.Name, s.Args)
 		tools = append(tools, tr)
 		links = append(links, tr.DeepLinks...)
 		if tr.ActionDraft != nil {
 			draft = tr.ActionDraft
 		}
+		steps = append(steps, askStepEvent{Kind: "tool", Label: label, Tool: s.Name})
+		sink.Emit("step_done", map[string]any{"seq": seq, "ok": tr.OK, "denied": tr.Denied, "label": "Finished " + s.Name})
 	}
 	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
 	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
@@ -513,6 +595,7 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		Entities:    entities,
 		Model:       model,
 		SessionID:   sid,
+		Steps:       steps,
 	}
 }
 

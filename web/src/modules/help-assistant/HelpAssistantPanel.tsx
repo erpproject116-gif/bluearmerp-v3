@@ -497,6 +497,7 @@ export function HelpAssistantPanel(props: {
                 pathname={loc.pathname}
                 onAsk={(text) => props.assistant.ask(text)}
                 streamingText={props.assistant.streamingText()}
+                liveSteps={props.assistant.liveSteps()}
                 busy={props.assistant.busy()}
               />
             </Show>

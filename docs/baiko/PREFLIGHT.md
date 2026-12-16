@@ -169,3 +169,22 @@ Provisional D5 limits stay until S4.6 + John OK.
 | document_lookup | sale / quotation / po / so header+lines with post-load scope check |
 
 Registry now ≥28 named tools. Integration DB tests not run this session.
+
+## Phase 1.5–1.14 notes (16 Dec 2026)
+
+| Task | Result |
+|---|---|
+| P1.5 Company-data tools | `cash_position`, `cash_flow_summary`, `purchases_summary`, `transactions_lookup`, `inventory_summary`, `bookkeeping_health`, `bi_report_summary`, `alerts_for_me` in registry + `tools_company_v2.go` |
+| P1.6 Memory | `LoadSessionMemory` / `SaveSessionSummary` / last 8 turns + rolling summary on agent asks |
+| P1.7 ask_user + ClarifyChips | Tool + `clarify` on askResult; SolidJS `baiko/ClarifyChips.tsx` |
+| P1.8 Taglish glossary | `glossary/taglish_v1.json` ≥60 terms embedded; **John review (D10) still open** |
+| P1.9 Answer checker | `agent.CheckAnswer` + sources on agent path; sanitizes unsupported ₱ figures |
+| P1.10 Draft reason/evidence | `actionDraft.Evidence` persisted in `StoreActionDraft`; DraftCard shows reason + evidence |
+| P1.11 SSE ask + UI | `stream:true` / `Accept: text/event-stream`; StepList, SourcesList, DraftCard, ClarifyChips (content-only). Screenshots 1440/390 still need device/D12 |
+| P1.12 Page context | Pathname → SO/PO/sale/quotation/customer id hint; no route file edits |
+| P1.13 Eval suite v1 | `copilot/evals` ≥150 cases (≥40 Taglish, ≥20 injection), fake-checker + intent bar |
+| P1.14 Re-measure S4.6 | **Blocked on D10** (John's 20 staging questions) — limits unchanged |
+
+## STOP P1
+
+Remaining P1 code ready for John's OK to commit (do not commit until OK).

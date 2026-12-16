@@ -23,8 +23,8 @@ func TestLookupTool_FindStock(t *testing.T) {
 
 func TestEveryRegisteredToolHasSchema(t *testing.T) {
 	tools := ListRegisteredTools()
-	if len(tools) < 28 {
-		t.Fatalf("expected ≥28 tools (P1.2+P1.4), got %d", len(tools))
+	if len(tools) < 36 {
+		t.Fatalf("expected ≥36 tools (P1.2–P1.5), got %d", len(tools))
 	}
 	for _, m := range tools {
 		if m.Name == "" {
