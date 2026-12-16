@@ -13,6 +13,13 @@ export type HelpAIConfig = {
   medium_model?: string;
   daily_cap?: number;
   corpus_count?: number;
+  voice_enabled?: boolean;
+};
+
+export type CopilotPublicConfig = {
+  enabled: boolean;
+  voice_enabled?: boolean;
+  masking_level?: string;
 };
 
 export function isBaikoEnabled(cfg: HelpAIConfig | null | undefined): boolean {
@@ -80,6 +87,41 @@ export async function fetchHelpAIConfig(force = false): Promise<HelpAIConfig | n
   cachedConfig = res.data;
   configFetchedAt = now;
   return cachedConfig;
+}
+
+export async function fetchCopilotConfig(): Promise<CopilotPublicConfig | null> {
+  const res = await apiFetch<CopilotPublicConfig>("/api/v1/copilot/config", {}, { silent: true, background: true });
+  if (!res.success || !res.data) return null;
+  return res.data;
+}
+
+/** Upload a short voice clip; server returns editable transcript text. Audio is not kept. */
+export async function transcribeVoiceClip(blob: Blob): Promise<{ text: string; seconds?: number } | null> {
+  const token = await getAccessToken();
+  if (!token) return null;
+  const form = new FormData();
+  const ext = blob.type.includes("wav") ? "wav" : blob.type.includes("mp4") ? "mp4" : "webm";
+  form.append("audio", blob, `baiko-voice.${ext}`);
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  const tenantId = getActiveTenantId();
+  const branchId = getActiveBranchIdCurrent() ?? 0;
+  if (tenantId) headers["X-Tenant-ID"] = String(tenantId);
+  if (branchId) headers["X-Branch-ID"] = String(branchId);
+  const res = await fetch(apiAbsoluteUrl("/api/v1/copilot/voice/transcribe"), {
+    method: "POST",
+    headers,
+    body: form,
+    cache: "no-store",
+  });
+  const json = (await res.json().catch(() => null)) as {
+    success?: boolean;
+    data?: { text?: string; seconds?: number };
+    message?: string;
+  } | null;
+  if (!res.ok || !json?.success || !json.data?.text) {
+    throw new Error(json?.message || "Could not turn that recording into text.");
+  }
+  return { text: json.data.text, seconds: json.data.seconds };
 }
 
 export async function postHelpFeedback(body: {

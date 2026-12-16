@@ -1,11 +1,13 @@
 import { useLocation, A } from "@solidjs/router";
 import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import { Portal } from "solid-js/web";
 import { extractAttachment, type ExtractedAttachment } from "./extractAttachment";
 import {
   formatEntityMention,
   searchCopilotEntities,
   type CopilotEntityRef,
 } from "./helpApi";
+import { createBaikoVoice } from "./baikoVoice";
 import { HelpChatThread } from "./HelpChatThread";
 import { suggestedPrompts } from "./helpRouteContext";
 import {
@@ -14,6 +16,8 @@ import {
   type MentionPickerRow,
 } from "./mentionCatalog";
 import type { useHelpAssistant } from "./useHelpAssistant";
+
+const COMPACT_MQ = "(max-width: 1023px)";
 
 type Assistant = ReturnType<typeof useHelpAssistant>;
 
@@ -54,6 +58,17 @@ export function HelpAssistantPanel(props: {
   let inputEl: HTMLTextAreaElement | undefined;
   let fileInput: HTMLInputElement | undefined;
   let mentionTimer: number | undefined;
+
+  const voice = createBaikoVoice({
+    busy: () => props.assistant.busy(),
+    onTranscript: (text) => {
+      setDraft((prev) => {
+        const base = prev.trim();
+        return base ? `${base} ${text}` : text;
+      });
+      queueMicrotask(() => inputEl?.focus());
+    },
+  });
 
   createEffect(() => {
     if (props.open) {
@@ -197,29 +212,29 @@ export function HelpAssistantPanel(props: {
     }
   };
 
-  const [phoneLayout, setPhoneLayout] = createSignal(
-    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+  const [compactLayout, setCompactLayout] = createSignal(
+    typeof window !== "undefined" && window.matchMedia(COMPACT_MQ).matches,
   );
 
   createEffect(() => {
     if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(max-width: 767px)");
-    const sync = () => setPhoneLayout(mq.matches);
+    const mq = window.matchMedia(COMPACT_MQ);
+    const sync = () => setCompactLayout(mq.matches);
     sync();
     mq.addEventListener?.("change", sync);
     onCleanup(() => mq.removeEventListener?.("change", sync));
   });
 
   const panelStyle = () => {
-    // Phone / PWA: bottom sheet so the panel is not a tiny floating card under browser chrome.
-    if (phoneLayout()) {
+    // Phone / tablet / small laptop + PWA: full-width bottom sheet (not a tiny floating card).
+    if (compactLayout()) {
       return {
         left: "0",
         right: "0",
         top: "auto",
         bottom: "0",
         width: "100%",
-        height: "min(92dvh, calc(100dvh - env(safe-area-inset-top, 0px)))",
+        height: "min(96dvh, calc(100dvh - env(safe-area-inset-top, 0px)))",
         "max-height": "calc(100dvh - env(safe-area-inset-top, 0px))",
         transform: "none",
         "border-bottom-left-radius": "0",
@@ -262,14 +277,15 @@ export function HelpAssistantPanel(props: {
 
   return (
     <Show when={props.open}>
+      <Portal>
       <div
-        class="fixed inset-0 z-[60] bg-slate-900/40" // ui-rules-ignore — existing Baiko panel overlay; Modal/Drawer not used for this chrome
+        class="fixed inset-0 z-[70] bg-slate-900/40" // ui-rules-ignore — Baiko panel overlay; Modal/Drawer not used for this chrome
         role="presentation"
         onClick={props.onClose}
       />
       <section
-        class="erp-surface fixed z-[61] flex overflow-hidden border border-stroke shadow-2xl" // ui-rules-ignore — panel chrome
-        classList={{ "rounded-t-2xl": phoneLayout(), "rounded-2xl": !phoneLayout() }}
+        class="erp-surface fixed z-[71] flex overflow-hidden border border-stroke shadow-2xl" // ui-rules-ignore — panel chrome
+        classList={{ "rounded-t-2xl": compactLayout(), "rounded-2xl": !compactLayout() }}
         style={panelStyle()}
         aria-label="Baiko"
         onClick={(e) => e.stopPropagation()}
@@ -279,8 +295,8 @@ export function HelpAssistantPanel(props: {
           <aside
             class="flex shrink-0 flex-col border-r border-stroke bg-slate-50/80"
             classList={{
-              "w-56": !phoneLayout(),
-              "absolute inset-0 z-[1] w-full border-r-0": phoneLayout(),
+              "w-56": !compactLayout(),
+              "absolute inset-0 z-[1] w-full border-r-0": compactLayout(),
             }}
           >
             <div class="flex items-center justify-between border-b border-stroke px-3 py-2">
@@ -322,47 +338,55 @@ export function HelpAssistantPanel(props: {
           </aside>
         </Show>
 
-        <div class="flex min-w-0 flex-1 flex-col">
-          <header class="flex items-center justify-between gap-2 border-b border-stroke px-4 py-3">
-            <div>
-              <h2 class="text-sm font-semibold text-text-primary">Baiko</h2>
-              <p class="text-xs text-text-secondary">
-                {props.assistant.aiEnabled() ? "Ask, look up, or draft an action" : "In-app help"}
-              </p>
-            </div>
-            <div class="flex items-center gap-1">
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-3 py-2.5 sm:px-4 sm:py-3">
+            <div class="flex min-w-0 items-center gap-2">
               <button
                 type="button"
                 class="rounded px-2 py-1 text-xs text-text-secondary hover:bg-slate-100"
+                aria-label="History"
                 onClick={() => {
                   props.assistant.setSessionsOpen(true);
                   void props.assistant.refreshSessions();
                 }}
               >
-                History
+                {compactLayout() ? "☰" : "History"}
               </button>
+              <div class="min-w-0">
+                <h2 class="text-sm font-semibold text-text-primary">Baiko</h2>
+                <Show when={!compactLayout()}>
+                  <p class="text-xs text-text-secondary">
+                    {props.assistant.aiEnabled() ? "Ask, look up, or draft an action" : "In-app help"}
+                  </p>
+                </Show>
+              </div>
+            </div>
+            <div class="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 class="rounded px-2 py-1 text-xs text-text-secondary hover:bg-slate-100"
+                aria-label="New chat"
                 onClick={() => props.assistant.newChat()}
               >
-                New
+                {compactLayout() ? "＋" : "New"}
               </button>
-              <A
-                href="/app/baiko"
-                class="rounded px-2 py-1 text-xs text-text-secondary hover:bg-slate-100"
-                onClick={() => props.onClose()}
-              >
-                Full page
-              </A>
-              <button
-                type="button"
-                class="rounded px-2 py-1 text-xs text-text-secondary hover:bg-slate-100"
-                aria-label={props.assistant.maximized() ? "Restore" : "Maximize"}
-                onClick={() => props.assistant.setMaximized(!props.assistant.maximized())}
-              >
-                {props.assistant.maximized() ? "▭" : "▣"}
-              </button>
+              <Show when={!compactLayout()}>
+                <A
+                  href="/app/baiko"
+                  class="rounded px-2 py-1 text-xs text-text-secondary hover:bg-slate-100"
+                  onClick={() => props.onClose()}
+                >
+                  Full page
+                </A>
+                <button
+                  type="button"
+                  class="rounded px-2 py-1 text-xs text-text-secondary hover:bg-slate-100"
+                  aria-label={props.assistant.maximized() ? "Restore" : "Maximize"}
+                  onClick={() => props.assistant.setMaximized(!props.assistant.maximized())}
+                >
+                  {props.assistant.maximized() ? "▭" : "▣"}
+                </button>
+              </Show>
               <button
                 type="button"
                 class="rounded p-1 text-text-secondary hover:bg-slate-100 hover:text-text-primary"
@@ -457,7 +481,7 @@ export function HelpAssistantPanel(props: {
                 </For>
               </div>
             </Show>
-            <Show when={pendingFiles().length || extractError()}>
+            <Show when={pendingFiles().length || extractError() || voice.voiceError()}>
               <div class="mb-2 space-y-1">
                 <div class="flex flex-wrap gap-1.5">
                   <For each={pendingFiles()}>
@@ -479,7 +503,13 @@ export function HelpAssistantPanel(props: {
                 <Show when={extractError()}>
                   <p class="text-[11px] text-red-600">{extractError()}</p>
                 </Show>
+                <Show when={voice.voiceError()}>
+                  <p class="text-[11px] text-red-600">{voice.voiceError()}</p>
+                </Show>
               </div>
+            </Show>
+            <Show when={voice.recording()}>
+              <p class="mb-2 text-xs font-medium text-brand-600">Listening… tap mic to stop (max 30s)</p>
             </Show>
             <form
               class="flex items-end gap-2"
@@ -499,19 +529,40 @@ export function HelpAssistantPanel(props: {
               <button
                 type="button"
                 class="shrink-0 rounded-lg border border-stroke px-2.5 py-2 text-sm text-text-secondary hover:bg-slate-50 disabled:opacity-50"
-                disabled={props.assistant.busy() || extracting()}
+                disabled={props.assistant.busy() || extracting() || voice.recording() || voice.voiceBusy()}
                 title="Attach PDF, Word, spreadsheet, or image"
                 onClick={() => fileInput?.click()}
               >
                 {extracting() ? "…" : "+"}
               </button>
+              <Show when={props.assistant.voiceEnabled()}>
+                <button
+                  type="button"
+                  class="shrink-0 rounded-lg border border-stroke px-2.5 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+                  classList={{
+                    "bg-brand-600 text-white border-brand-600 hover:bg-brand-700": voice.recording(),
+                    "text-text-secondary": !voice.recording(),
+                  }}
+                  disabled={props.assistant.busy() || extracting() || voice.voiceBusy()}
+                  title={voice.recording() ? "Stop recording" : "Voice message"}
+                  aria-label={voice.recording() ? "Stop recording" : "Start voice message"}
+                  aria-pressed={voice.recording()}
+                  onClick={voice.toggleRecording}
+                >
+                  {voice.voiceBusy() ? "…" : voice.recording() ? "⏹" : "🎙"}
+                </button>
+              </Show>
               <textarea
                 ref={inputEl}
-                rows={props.assistant.maximized() ? 3 : 2}
+                rows={props.assistant.maximized() && !compactLayout() ? 3 : 2}
                 class="min-w-0 flex-1 resize-none rounded-lg border border-stroke px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
-                placeholder="Message Baiko… type @ for menu · Enter to send"
+                placeholder={
+                  props.assistant.voiceEnabled()
+                    ? "Message Baiko… @ menu · mic · Enter to send"
+                    : "Message Baiko… type @ for menu · Enter to send"
+                }
                 value={draft()}
-                disabled={props.assistant.busy()}
+                disabled={props.assistant.busy() || voice.voiceBusy()}
                 onInput={(e) => {
                   const v = e.currentTarget.value;
                   setDraft(v);
@@ -547,7 +598,13 @@ export function HelpAssistantPanel(props: {
               <button
                 type="submit"
                 class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-                disabled={props.assistant.busy() || extracting() || (!draft().trim() && !pendingFiles().length)}
+                disabled={
+                  props.assistant.busy() ||
+                  extracting() ||
+                  voice.recording() ||
+                  voice.voiceBusy() ||
+                  (!draft().trim() && !pendingFiles().length)
+                }
               >
                 <Show when={props.assistant.busy()}>
                   <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />
@@ -558,6 +615,7 @@ export function HelpAssistantPanel(props: {
           </footer>
         </div>
       </section>
+      </Portal>
     </Show>
   );
 }

@@ -862,13 +862,16 @@ export function EntityModal(props: {
     <Show when={props.open}>
       <Portal>
         <div
-          class={`fixed inset-0 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-3 sm:p-6 ${props.stacked ? "z-[70]" : "z-[60]"}`}
-          style={{ "padding-bottom": "max(1rem, env(safe-area-inset-bottom))" }}
+          class={`fixed inset-0 flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-start sm:overflow-y-auto sm:p-3 md:p-6 ${props.stacked ? "z-[80]" : "z-[70]"}`} // ui-rules-ignore — EntityModal overlay; Modal/Drawer package not used
+          style={{ "padding-bottom": "env(safe-area-inset-bottom, 0px)" }}
           role="presentation"
         >
           <div
-            class="erp-surface my-2 flex max-h-[min(100dvh,100svh)] w-full flex-col overflow-hidden rounded-2xl border border-stroke shadow-xl sm:my-4"
-            classList={{ "max-w-6xl": props.wide, "max-w-4xl": !props.wide }}
+            class="erp-surface flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-none flex-col overflow-hidden rounded-t-2xl rounded-b-none border border-stroke shadow-xl sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl"
+            classList={{
+              "sm:max-w-6xl": props.wide,
+              "sm:max-w-4xl": !props.wide,
+            }}
             role="dialog"
             aria-modal="true"
             aria-labelledby="entity-modal-title"
@@ -892,7 +895,7 @@ export function EntityModal(props: {
             </div>
             <div
               class="flex shrink-0 justify-end gap-3 border-t border-stroke px-4 py-4 sm:px-6"
-              style={{ "padding-bottom": "max(1rem, env(safe-area-inset-bottom))" }}
+              style={{ "padding-bottom": "max(1rem, env(safe-area-inset-bottom, 0px))" }}
             >
               <button
                 type="button"

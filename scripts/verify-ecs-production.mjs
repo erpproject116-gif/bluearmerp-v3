@@ -59,21 +59,42 @@ async function main() {
       allowOrigin || "missing header",
     ) && allPass;
 
-  const appHtml = await fetch(APP, { signal: AbortSignal.timeout(30_000) }).then((r) => r.text());
-  const jsMatch = appHtml.match(/\/assets\/index-[^"]+\.js/);
+  // Vite code-splits apiBase into /assets/api-*.js (not only index-*.js).
+  const appRes = await fetch(APP, { signal: AbortSignal.timeout(30_000) });
+  const appHtml = await appRes.text();
+  const assetPaths = [
+    ...new Set(
+      [...appHtml.matchAll(/\/assets\/[^"'?\s]+\.js/g)].map((m) => m[0]),
+    ),
+  ];
   let apiHost = "";
-  if (jsMatch) {
-    const js = await fetch(`${APP}${jsMatch[0]}`, { signal: AbortSignal.timeout(60_000) }).then(
-      (r) => r.text(),
+  let scanned = 0;
+  for (const path of assetPaths) {
+    const js = await fetch(`${APP}${path}`, { signal: AbortSignal.timeout(60_000) }).then((r) =>
+      r.text(),
     );
-    if (js.includes("api.bluearmerp.com")) apiHost = "api.bluearmerp.com";
-    else if (js.includes("onrender.com")) apiHost = "onrender.com";
+    scanned += 1;
+    if (js.includes("api.bluearmerp.com")) {
+      apiHost = "api.bluearmerp.com";
+      break;
+    }
+    if (js.includes("onrender.com")) {
+      apiHost = "onrender.com";
+      break;
+    }
   }
+  const bundleDetail =
+    apiHost ||
+    (appRes.status !== 200
+      ? `HTML HTTP ${appRes.status}`
+      : assetPaths.length === 0
+        ? "no /assets/*.js in HTML"
+        : `not found in ${scanned}/${assetPaths.length} JS assets`);
   allPass =
     ok(
       "Vercel production bundle uses ECS API",
       apiHost === "api.bluearmerp.com",
-      apiHost || "could not detect",
+      bundleDetail,
     ) && allPass;
 
   const articles = await fetch(`${APP}/articles`, { signal: AbortSignal.timeout(30_000) });
