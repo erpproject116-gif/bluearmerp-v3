@@ -269,6 +269,14 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 			}), "OK")
 			return
 		}
+		if IsGreetingOrThanks(query) {
+			response.OK(w, finalizeAskResult(r.Context(), pool, tu, askResult{
+				Mode:    "docs",
+				Message: GreetingFixedReply,
+				UsedAI:  false,
+			}), "OK")
+			return
+		}
 		if len(body.Attachments) > 4 {
 			response.Validation(w, map[string]string{"attachments": "Too many attachments (max 4)."})
 			return
@@ -448,7 +456,12 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 	if page, ok := insightsPageTool(body.PageFacts); ok {
 		tools = []toolResult{page}
 	} else {
-		specs := toolsForQuery(query, entities)
+		rawSpecs := toolsForQuery(query, entities)
+		specs := make([]toolSpec, 0, len(rawSpecs))
+		for _, s := range rawSpecs {
+			specs = append(specs, toolSpec{Name: s.Name, Args: s.Args})
+		}
+		specs = filterToolSpecsForUser(tu, specs)
 		for _, s := range specs {
 			tr := RunRegisteredTool(ctx, pool, tu, s.Name, s.Args)
 			tools = append(tools, tr)
@@ -550,6 +563,7 @@ func askAction(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg 
 	}
 }
 
+// opsSystemPrompt is versioned by OpsSystemPromptVersion — keep the leading bytes stable (S4.4).
 const opsSystemPrompt = `You are Baiko summarizing live ERP tool JSON for an executive in this tenant only.
 Rules:
 - Scope: only Bluearm ERP and this company’s tool-scoped data. Refuse coding, general knowledge, and unrelated tech.
@@ -624,15 +638,16 @@ func summarizeTools(ctx context.Context, cfg helpassistant.Config, query string,
 	user := fmt.Sprintf("User question: %s\n\nTool results JSON (%s):\n%s%s\n\nWrite a short Markdown answer.",
 		maskedQuery, FormatPackAudit(unpackedN, packedN), FenceUntrusted("tools", maskedPacked), attNote.String())
 	client := cfg.NewDashScopeClient()
-	model := cfg.MediumModel
+	model := summaryModel(cfg)
 	out, err := client.ChatCompletionWithUsage(ctx, llm.ChatRequest{
 		Model: model,
 		Messages: []llm.Message{
 			{Role: "system", Content: opsSystemPrompt},
 			{Role: "user", Content: user},
 		},
-		Temperature: 0.2,
-		MaxTokens:   600,
+		Temperature:    0.2,
+		MaxTokens:      600,
+		EnableThinking: llm.ThinkingOff(),
 	})
 	if err != nil {
 		var b strings.Builder

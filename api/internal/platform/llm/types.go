@@ -25,6 +25,15 @@ type ChatRequest struct {
 	MaxTokens      int               `json:"max_tokens,omitempty"`
 	ResponseFormat map[string]string `json:"response_format,omitempty"`
 	Stream         bool              `json:"stream,omitempty"`
+	// EnableThinking is DashScope/Qwen-specific (OpenAI-compatible extension).
+	// Use ThinkingOff() so false is marshaled (omitempty would drop a plain bool false).
+	EnableThinking *bool `json:"enable_thinking,omitempty"`
+}
+
+// ThinkingOff returns a pointer to false for ChatRequest.EnableThinking.
+func ThinkingOff() *bool {
+	v := false
+	return &v
 }
 
 // Usage is token accounting from the provider when available.

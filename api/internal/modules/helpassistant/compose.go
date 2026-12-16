@@ -235,9 +235,10 @@ func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, c
 			{Role: "system", Content: system},
 			{Role: "user", Content: userPrompt},
 		},
-		Temperature: 0.2,
-		MaxTokens:   700,
-		Stream:      true,
+		Temperature:    0.2,
+		MaxTokens:      700,
+		Stream:         true,
+		EnableThinking: llm.ThinkingOff(),
 	}, func(chunk llm.StreamChunk) error {
 		if chunk.Delta != "" {
 			writeSSE("delta", map[string]string{"text": chunk.Delta})
@@ -280,8 +281,9 @@ func groundedCompose(ctx context.Context, cfg Config, query, pathname string, hi
 			{Role: "system", Content: helpSystemPrompt},
 			{Role: "user", Content: userPrompt},
 		},
-		Temperature: 0.2,
-		MaxTokens:   700,
+		Temperature:    0.2,
+		MaxTokens:      700,
+		EnableThinking: llm.ThinkingOff(),
 	})
 	if err != nil {
 		return "", articleIDs, llm.Usage{}, model, err

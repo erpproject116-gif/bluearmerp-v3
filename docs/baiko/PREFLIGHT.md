@@ -110,3 +110,16 @@ Migrations this step: **364**, **365**, **366** (+ rollbacks).
 | S3.11 | Screenshots not taken this session (no device) — John to verify on Xiaomi 14T |
 
 NAV: content-only under `web/src/modules/help-assistant/**`.
+
+## Step 4 notes (16 Dec 2026)
+
+| Task | Result |
+|---|---|
+| S4.1 | `summarizeTools` uses `cfg.SmallModel` (qwen-flash) via `summaryModel` |
+| S4.2 | `enable_thinking: false` on DashScope chat requests (`llm.ThinkingOff`) |
+| S4.3 | Permission-filtered tool specs; pack caps rows (5) + tighter attachment caps; `PackSessionTail` ready for multi-turn |
+| S4.4 | `OpsSystemPromptVersion=baiko-ops-v1`; tool cache keys include `permissionVersion` |
+| S4.5 | `hi` / `salamat` / thanks → fixed reply, `UsedAI=false`, no model |
+| S4.6 | **Blocked on D10** — needs John's 20 staging questions before measured limits |
+
+Provisional D5 limits stay until S4.6 + John OK.

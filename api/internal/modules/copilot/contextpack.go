@@ -10,9 +10,10 @@ import (
 
 const (
 	defaultPackToolsMaxBytes = 12_000
-	defaultPackAttPerFile    = 3_000
-	defaultPackAttTotal      = 6_000
+	defaultPackAttPerFile    = 2_000
+	defaultPackAttTotal      = 4_000
 	defaultPackSessionTail   = 4_000
+	defaultPackToolMaxRows   = 5
 )
 
 // PackTools compresses tool results for the LLM: keep name/ok/denied/error/deep_links,
@@ -53,7 +54,7 @@ func PackTools(tools []toolResult, maxBytes int) (packed string, unpackedBytes, 
 			share = 200
 		}
 		if len(t.Data) > 0 {
-			pt.Data = truncateRawJSON(compactJSON(t.Data), share)
+			pt.Data = truncateRawJSON(compactJSON(capToolRows(t.Data, defaultPackToolMaxRows)), share)
 		}
 		probe := append(append([]packedTool{}, out...), pt)
 		b, err := json.Marshal(probe)
@@ -117,6 +118,52 @@ func compactJSON(raw json.RawMessage) json.RawMessage {
 		return raw
 	}
 	return b
+}
+
+// capToolRows keeps totals and only the first maxRows of any "rows"/"items" arrays (S4.3).
+func capToolRows(raw json.RawMessage, maxRows int) json.RawMessage {
+	if maxRows <= 0 || len(raw) == 0 {
+		return raw
+	}
+	var v any
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return raw
+	}
+	v = capRowsValue(v, maxRows)
+	b, err := json.Marshal(v)
+	if err != nil {
+		return raw
+	}
+	return b
+}
+
+func capRowsValue(v any, maxRows int) any {
+	switch t := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(t))
+		for k, val := range t {
+			lk := strings.ToLower(k)
+			if arr, ok := val.([]any); ok && (lk == "rows" || lk == "items" || lk == "results") {
+				total := len(arr)
+				if total > maxRows {
+					out[k] = arr[:maxRows]
+					out["total_rows"] = total
+					out["_rows_capped"] = true
+					continue
+				}
+			}
+			out[k] = capRowsValue(val, maxRows)
+		}
+		return out
+	case []any:
+		out := make([]any, len(t))
+		for i, item := range t {
+			out[i] = capRowsValue(item, maxRows)
+		}
+		return out
+	default:
+		return v
+	}
 }
 
 func dropEmpty(v any) any {

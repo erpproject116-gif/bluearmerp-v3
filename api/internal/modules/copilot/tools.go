@@ -42,7 +42,8 @@ type actionDraft struct {
 
 func runTool(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, name string, args map[string]any) toolResult {
 	name = strings.TrimSpace(strings.ToLower(name))
-	if cached, ok := getCachedTool(tu.TenantID, tu.AppUserID, name, args); ok {
+	permVer := permissionVersion(tu)
+	if cached, ok := getCachedTool(tu.TenantID, tu.AppUserID, permVer, name, args); ok {
 		return sanitizeToolResult(cached)
 	}
 	var tr toolResult
@@ -100,7 +101,7 @@ func runTool(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, name s
 			tr = toolResult{Name: name, OK: false, Error: "Unknown tool."}
 		}
 	}
-	putCachedTool(tu.TenantID, tu.AppUserID, name, args, tr)
+	putCachedTool(tu.TenantID, tu.AppUserID, permVer, name, args, tr)
 	return sanitizeToolResult(tr)
 }
 
