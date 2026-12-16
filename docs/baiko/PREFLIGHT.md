@@ -45,7 +45,7 @@ Until John answers, implementers use these defaults and label them "plan default
 | Production / staging `DASHSCOPE_BASE_URL` region | **Unknown** this session — no local `.env`; Supabase/Vercel MCP auth did not stay usable. Code default remains legacy intl (`dashscope-intl.aliyuncs.com`). Runbook prefers Singapore `*.ap-southeast-1.maas.aliyuncs.com`. Voice ASR uses the same `NormalizeBaseURL(client.BaseURL)`. **Do not deploy Step 1 to prod until region is confirmed Singapore.** |
 | Migrations 358–361 applied (staging / prod) | **Unknown** this session (no DB access). Repo has forward files through `361_copilot_voice_enabled_default.sql`. Next free number: **362**. |
 | Cron outside repo for purge | None found in-repo. |
-| Tool-calling spike (B3) | **Not run** — no staging key in session. |
+| Tool-calling spike (B3) | **Not run** on live Singapore key — no staging key in session. P1.1 implements OpenAI-compatible `tools`/`tool_calls` + fake-server tests; live model support still to confirm on staging before relying on the agent loop. |
 | `e2e/copilot-seeds.spec.ts` | **Not run** — D12 not provided. |
 | Before screenshots 390/1440 | **Not run** — D12 / local UI not available this session. |
 
@@ -123,3 +123,14 @@ NAV: content-only under `web/src/modules/help-assistant/**`.
 | S4.6 | **Blocked on D10** — needs John's 20 staging questions before measured limits |
 
 Provisional D5 limits stay until S4.6 + John OK.
+
+## Phase 1.1 notes (16 Dec 2026)
+
+| Item | Result |
+|---|---|
+| `llm.Tool` / `ToolCall` / request `tools` / `tool_choice` | Added in `platform/llm/types.go` |
+| Non-stream parse of `tool_calls` | `ChatCompletionWithUsage` |
+| Stream accumulate `tool_calls` by index | `ChatCompletionStream` |
+| Retry | 1 retry on 429/5xx (`maxHTTPAttempts=2`) |
+| Fake-server tests | parse, stream accumulate, retry 429, no retry on 400 |
+| Live spike | Still pending staging key (keyword path remains fallback until P1.3) |
