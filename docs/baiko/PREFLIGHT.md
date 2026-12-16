@@ -134,3 +134,13 @@ Provisional D5 limits stay until S4.6 + John OK.
 | Retry | 1 retry on 429/5xx (`maxHTTPAttempts=2`) |
 | Fake-server tests | parse, stream accumulate, retry 429, no retry on 400 |
 | Live spike | Still pending staging key (keyword path remains fallback until P1.3) |
+
+## Phase 1.2 notes (16 Dec 2026)
+
+| Item | Result |
+|---|---|
+| Registry | All 20 named tools have description, JSON Schema, permission, risk, branch flag |
+| `AsLLMTool` / `ToolsForUser` | Ready for agent loop (P1.3) |
+| `RunRegisteredTool` | Hard-denies when permission missing |
+| Schema tests | `TestEveryRegisteredToolHasSchema` + permission filter test |
+| New P1.4/P1.5 tools | Not added yet (separate tasks) |
