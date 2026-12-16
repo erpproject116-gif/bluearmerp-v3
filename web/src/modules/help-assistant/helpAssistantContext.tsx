@@ -101,6 +101,7 @@ export function HelpAssistantProvider(props: ParentProps) {
       {props.children}
       <FloatingActionDock
         showSupport={showSupportFab()}
+        obscured={ticketOpen()}
         helpOpen={open()}
         onHelpClick={toggle}
         onSupportClick={() => setTicketOpen(true)}

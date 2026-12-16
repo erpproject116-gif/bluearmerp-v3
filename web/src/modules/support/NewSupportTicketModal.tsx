@@ -145,6 +145,7 @@ export function NewSupportTicketModal(props: Props) {
         saving={saving()}
         onClose={close}
         onSave={() => void save()}
+        singleColumn
       >
         <Show when={props.open}>
           <draft.DraftBanner />
