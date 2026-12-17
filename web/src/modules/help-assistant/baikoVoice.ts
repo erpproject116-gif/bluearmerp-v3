@@ -214,6 +214,22 @@ export function createBaikoVoice(opts: {
     else void startRecording();
   };
 
+  const cancelRecording = () => {
+    clearRecordTimers();
+    try {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+    } catch {
+      /* ignore */
+    }
+    mediaRecorder = undefined;
+    recordedChunks = [];
+    recordStartedAt = 0;
+    setRecording(false);
+    setSecondsLeft(30);
+    setStatusLine("");
+    stopMediaTracks();
+  };
+
   onCleanup(() => {
     clearRecordTimers();
     try {
@@ -230,6 +246,9 @@ export function createBaikoVoice(opts: {
     voiceError,
     setVoiceError,
     toggleRecording,
+    startRecording,
+    stopRecording: () => void finishRecording(),
+    cancelRecording,
     secondsLeft,
     statusLine,
   };

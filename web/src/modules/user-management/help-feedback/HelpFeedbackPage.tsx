@@ -15,6 +15,7 @@ import {
   BaikoSettingsPanel,
   BaikoUsagePanel,
 } from "../../help-assistant/baiko/BaikoAdminPanels";
+import "../../help-assistant/baiko/baiko.css";
 
 type Tab = "summary" | "recent" | "baiko-review" | "baiko-settings" | "baiko-usage";
 
@@ -75,7 +76,7 @@ export default function HelpFeedbackPage() {
   const tabClass = (id: Tab): ButtonVariant => (tab() === id ? "primary" : "secondary");
 
   return (
-    <div class="max-w-5xl space-y-6">
+    <div class="baiko-root max-w-5xl space-y-6">
       <div>
         <h2 class="text-xl font-semibold text-text-primary">Help & Baiko feedback</h2>
         <p class="mt-1 text-sm text-text-secondary">

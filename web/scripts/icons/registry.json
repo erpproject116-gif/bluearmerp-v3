@@ -239,6 +239,30 @@
   "label": "Pick a date",
   "taglish": "Petsa"
  },
+ "act-attach": {
+  "lucide": "paperclip",
+  "group": "action",
+  "label": "Attach file",
+  "taglish": "I-attach"
+ },
+ "act-mic": {
+  "lucide": "mic",
+  "group": "action",
+  "label": "Voice message",
+  "taglish": "Boses"
+ },
+ "act-camera": {
+  "lucide": "camera",
+  "group": "action",
+  "label": "Take photo",
+  "taglish": "Kunan"
+ },
+ "act-stop": {
+  "lucide": "square",
+  "group": "action",
+  "label": "Stop",
+  "taglish": "Stop"
+ },
  "st-draft": {
   "lucide": "pencil-line",
   "group": "status",
