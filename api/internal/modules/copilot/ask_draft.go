@@ -1,0 +1,259 @@
+package copilot
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/copilot/draftengine"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/helpassistant"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/llm"
+)
+
+// openDraftType maps engine type keys to existing doc-seed approve types.
+func openDraftType(typeKey string) string {
+	switch typeKey {
+	case "quotation":
+		return "open_quotation"
+	case "sales_order":
+		return "open_sales_order"
+	case "sales_invoice":
+		return "open_sales"
+	case "purchase_request":
+		return "open_purchase_request"
+	case "purchase_order":
+		return "open_purchase_order"
+	default:
+		return "open_" + typeKey
+	}
+}
+
+func partnerKindForType(typeKey string) string {
+	switch typeKey {
+	case "purchase_order", "supplier_bill", "supplier_payment", "rfq":
+		return "vendor"
+	case "purchase_request":
+		return "" // location-first; partner optional
+	default:
+		return "customer"
+	}
+}
+
+// askDraftGate runs Phase A extract → resolve → ask or draft card (COPILOT_DRAFT_ENGINE=1).
+func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, query, pathname string, body askBody, gate draftengine.IntentResult) askResult {
+	if r, ok := draftengine.RefusePayrollEmployeePOS(query); ok {
+		return draftRefuseResult(ctx, pool, tu, body, pathname, query, r)
+	}
+	if r, ok := draftengine.RefuseDeletePostApprove(query); ok {
+		return draftRefuseResult(ctx, pool, tu, body, pathname, query, r)
+	}
+	if draftengine.IsChangeRequest(query) {
+		return draftRefuseResult(ctx, pool, tu, body, pathname, query, draftengine.RefusePostedChange("document"))
+	}
+	if !gate.Supported {
+		msg := draftengine.NotSupportedYetMessage(gate.TypeKey)
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
+	}
+
+	spec, ok := draftengine.LookupType(gate.TypeKey)
+	if !ok {
+		msg := "I don't know how to prepare that yet."
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
+	}
+	if spec.WritePermission != "" && !tu.HasPermission(spec.WritePermission, auth.AccessWrite) {
+		msg := draftengine.NoPermissionMessage(spec.Label)
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
+	}
+
+	now := time.Now().In(draftengine.ManilaLocation())
+	extracted, err := draftengine.ExtractDraftFields(draftengine.HeuristicFiller{}, gate.TypeKey, query, now)
+	if err != nil {
+		msg := "I couldn't read that request. Try again in plain words."
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
+	}
+	if extracted.Ask != "" {
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, extracted.Ask, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{
+			Mode: "draft", Message: extracted.Ask, UsedAI: false, SessionID: sid,
+			Clarify: &ClarifyPayload{Question: extracted.Ask, Choices: []string{}},
+		}
+	}
+
+	kind := partnerKindForType(gate.TypeKey)
+	partnerText := extracted.Fields.CustomerText
+	if partnerText == "" {
+		partnerText = extracted.Fields.SupplierText
+	}
+	needsPartner := kind != "" || extracted.Fields.CustomerText != "" || extracted.Fields.SupplierText != ""
+	if gate.TypeKey == "purchase_request" {
+		needsPartner = false
+	}
+
+	var partnerHits []draftengine.PartnerHit
+	if needsPartner {
+		if strings.TrimSpace(partnerText) == "" {
+			q := "Which customer?"
+			if kind == "vendor" {
+				q = "Which supplier?"
+			}
+			sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, q, nil, "", llm.Usage{}, body.Attachments...)
+			return askResult{
+				Mode: "draft", Message: q, UsedAI: false, SessionID: sid,
+				Clarify: &ClarifyPayload{Question: q, Choices: []string{}},
+			}
+		}
+		searchKind := kind
+		if searchKind == "" {
+			searchKind = "customer"
+		}
+		for _, e := range searchPartners(ctx, pool, tu.TenantID, partnerText, searchKind, 5) {
+			partnerHits = append(partnerHits, draftengine.PartnerHit{
+				ID: e.ID, Name: e.Label, Kind: searchKind, TenantID: tu.TenantID,
+			})
+		}
+		if len(partnerHits) == 0 {
+			msg := "I couldn't find a " + searchKind + " named \"" + partnerText + "\" in this company."
+			sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+			return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
+		}
+		if len(partnerHits) > 1 {
+			qb := draftengine.QuestionBuilder{}
+			question, choices := qb.BuildPartnerQuestion(partnerHits)
+			labels := make([]string, 0, len(choices))
+			for _, c := range choices {
+				label := c.Label
+				if c.Detail != "" {
+					label = c.Label + " — " + c.Detail
+				}
+				labels = append(labels, label)
+			}
+			sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, question, nil, "", llm.Usage{}, body.Attachments...)
+			return askResult{
+				Mode: "draft", Message: question, UsedAI: false, SessionID: sid,
+				Clarify: &ClarifyPayload{Question: question, Choices: labels},
+			}
+		}
+	}
+
+	itemText := ""
+	var qty float64
+	if len(extracted.Fields.Lines) > 0 {
+		itemText = extracted.Fields.Lines[0].ItemText
+		if extracted.Fields.Lines[0].Qty != nil {
+			qty = *extracted.Fields.Lines[0].Qty
+		}
+	}
+	var itemHits []EntityRef
+	if strings.TrimSpace(itemText) != "" {
+		itemHits = searchItems(ctx, pool, tu.TenantID, strings.TrimSuffix(itemText, "s"), 5)
+		if len(itemHits) == 0 {
+			itemHits = searchItems(ctx, pool, tu.TenantID, itemText, 5)
+		}
+		if len(itemHits) == 0 {
+			msg := "I couldn't find an item called \"" + itemText + "\". Did you mean something else?"
+			sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+			return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
+		}
+		if len(itemHits) > 1 {
+			labels := make([]string, 0, len(itemHits))
+			for _, it := range itemHits {
+				labels = append(labels, it.Label)
+				if len(labels) >= 5 {
+					break
+				}
+			}
+			question := "Which item?"
+			sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, question, nil, "", llm.Usage{}, body.Attachments...)
+			return askResult{
+				Mode: "draft", Message: question, UsedAI: false, SessionID: sid,
+				Clarify: &ClarifyPayload{Question: question, Choices: labels},
+			}
+		}
+	}
+
+	if qty <= 0 && itemText != "" {
+		q := "How many?"
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, q, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{
+			Mode: "draft", Message: q, UsedAI: false, SessionID: sid,
+			Clarify: &ClarifyPayload{Question: q, Choices: []string{}},
+		}
+	}
+
+	payload := map[string]any{
+		"stage":    string(draftengine.StageReady),
+		"type_key": gate.TypeKey,
+		"note":     query,
+	}
+	summaryParts := []string{spec.Label + " draft"}
+	if len(partnerHits) == 1 {
+		payload["partner_id"] = partnerHits[0].ID
+		payload["partner_name"] = partnerHits[0].Name
+		summaryParts = append(summaryParts, "for "+partnerHits[0].Name)
+	}
+	if len(itemHits) == 1 {
+		line := map[string]any{
+			"item_id":   itemHits[0].ID,
+			"item_code": itemHits[0].Code,
+			"item_name": itemHits[0].Label,
+			"qty":       qty,
+		}
+		if qty <= 0 {
+			line["qty"] = 1.0
+		}
+		payload["lines"] = []any{line}
+		summaryParts = append(summaryParts, fmt.Sprintf("%.0f × %s", line["qty"], itemHits[0].Label))
+	}
+	if extracted.ParsedDateOK {
+		payload["delivery_date"] = extracted.ParsedDate.Format("2006-01-02")
+	}
+
+	summary := strings.Join(summaryParts, " — ")
+	reason := "Prepared from your message. Approve opens the form; nothing is saved until you save."
+	if spec.Risk == draftengine.RiskHigh {
+		reason += " Check every amount — nothing is posted until you save."
+	}
+	draft := &actionDraft{
+		Type:    openDraftType(gate.TypeKey),
+		Summary: summary,
+		Payload: payload,
+		Reason:  reason,
+		Evidence: []map[string]any{
+			{"label": "source", "detail": "user message"},
+			{"label": "type", "detail": gate.TypeKey},
+		},
+	}
+	msg := summary + "\n\n" + reason
+	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+	return askResult{
+		Mode:        "draft",
+		Message:     msg,
+		UsedAI:      false,
+		SessionID:   sid,
+		ActionDraft: draft,
+		Steps: []askStepEvent{
+			{Kind: "notice", Label: "Draft engine"},
+			{Kind: "answer", Label: "Draft ready"},
+		},
+	}
+}
+
+func draftRefuseResult(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, body askBody, pathname, query string, r draftengine.Refusal) askResult {
+	links := []deepLink{}
+	if r.Href != "" {
+		links = append(links, deepLink{Label: "Open screen", Href: r.Href})
+	}
+	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, r.Message, nil, "", llm.Usage{}, body.Attachments...)
+	return askResult{
+		Mode: "draft", Message: r.Message, UsedAI: false, SessionID: sid, DeepLinks: links,
+		Steps: []askStepEvent{{Kind: "notice", Label: r.Code}},
+	}
+}

@@ -339,6 +339,17 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 
 		var result askResult
 		if draftengine.DraftEngineEnabled() {
+			if r0, ok := draftengine.RefusePayrollEmployeePOS(query); ok {
+				result = draftRefuseResult(r.Context(), pool, tu, body, pathname, query, r0)
+				result = finalizeAskResult(r.Context(), pool, tu, result)
+				result = attachAskRunRecord(r.Context(), pool, tu, result.Mode, result, started, maskLevel)
+				if streaming {
+					emitAskResultEvents(sink, result, usageMapFromResult(result))
+					return
+				}
+				response.OK(w, result, "OK")
+				return
+			}
 			gate := draftengine.GateIntent(query, nil)
 			switch gate.Kind {
 			case draftengine.IntentDraft:
@@ -631,19 +642,6 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		Steps:       steps,
 		Remember:    SuggestRememberPatterns(query, msg),
 	}, usage)
-}
-
-// askDraftGate handles draftengine IntentDraft before the full pipeline (A.2+).
-func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, query, pathname string, body askBody, gate draftengine.IntentResult) askResult {
-	if !gate.Supported {
-		msg := draftengine.NotSupportedYetMessage(gate.TypeKey)
-		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
-		return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
-	}
-	// A.1 stub: route confirmed; extraction/resolve land in later Phase A tasks.
-	msg := "I'll prepare a " + strings.ReplaceAll(gate.TypeKey, "_", " ") + " draft next. (Draft engine Phase A — more steps coming.)"
-	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
-	return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
 }
 
 func askAction(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef, rawAtts []helpassistant.ComposeAttachment) askResult {

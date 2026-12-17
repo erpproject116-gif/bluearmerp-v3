@@ -24,6 +24,7 @@ Date: 17 Dec 2026 (Asia/Manila). Branch: `feat/baiko-draft-actions` (local only)
 ## Behaviour behind flag
 - `COPILOT_DRAFT_ENGINE` off (default): classic Baiko paths
 - On: intent gate routes Phase A drafts; Phase B/C → not-supported-yet; no silent finance fallback
+- **Ask pipeline (post A.11):** `ask_draft.go` extracts (heuristic), resolves partners/items via tenant search, asks clarify chips when ambiguous, or returns `open_*` ActionDraft when ready. Payroll/employee/POS refused before the gate.
 
 ## STOP A1–A3 notes
 - STOP A1 (backend): routing + unit tests green
