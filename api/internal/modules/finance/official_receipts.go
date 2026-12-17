@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/operations"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/aggcache"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
@@ -532,6 +533,13 @@ func createOfficialReceiptFromBody(ctx context.Context, pool *pgxpool.Pool, tu a
 	}
 
 	_ = audit.Log(ctx, pool, tu.TenantID, tu.AppUserID, "finance.receipt.create", "fin_official_receipt", &id, nil, body)
+	operations.EmitERPEvent(ctx, pool, tu.TenantID, "finance.official_receipt.created", map[string]any{
+		"official_receipt_id": id,
+		"receipt_no":          receiptNo,
+		"partner_id":          body.PartnerID,
+		"amount_total":        amountTotal,
+		"actor_user_id":       tu.AppUserID,
+	})
 	rec, _ := loadOfficialReceipt(ctx, pool, tu.TenantID, id)
 	return rec, "Created.", http.StatusOK, ""
 }

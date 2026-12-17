@@ -1,4 +1,4 @@
-import { Show, createSignal, For } from "solid-js";
+import { Show, createSignal, For, createMemo } from "solid-js";
 import { DateInput } from "../../shared/DateInput";
 import { EntityModal, Field, SpreadsheetGrid, inputClass } from "../../shared/SpreadsheetGrid";
 import {
@@ -6,6 +6,7 @@ import {
   patchOpportunity,
   useInvalidateOpportunities,
   useOpportunities,
+  usePipelineStages,
   type Opportunity,
   type OpportunityStage,
 } from "../../shared/useCrmLeads";
@@ -16,15 +17,6 @@ import { DRAFT_ENTITY } from "../../shared/entityTypes";
 import { CrmLayout } from "./CrmLayout";
 import { SimpleGate } from "../../ui";
 import { CrmOpportunityGuidedSimple, CrmOpportunityListSimple } from "./simple/CrmOpportunitySimple";
-
-const STAGE_OPTIONS: OpportunityStage[] = [
-  "prospect",
-  "qualification",
-  "proposal",
-  "negotiation",
-  "won",
-  "lost",
-];
 
 export default function OpportunitiesPage() {
   const { page, setPage, q, setQ, sort, order, toggleSort, pageSize, setPageSize } = useListState("expected_close_date");
@@ -40,13 +32,15 @@ export default function OpportunitiesPage() {
   const [saving, setSaving] = createSignal(false);
   const toast = useToast();
   const invalidate = useInvalidateOpportunities();
+  const stages = usePipelineStages(() => ({ entity_kind: "opportunity" }));
+  const stageOptions = createMemo(() => stages.data ?? []);
 
   const list = useOpportunities(() => ({ page: page(), pageSize: pageSize(), q: q() || undefined }));
 
   const openNew = () => {
     setSelected(null);
     setTitle("");
-    setStage("prospect");
+    setStage(stageOptions().find((s) => s.stage_key === "prospect")?.stage_key ?? stageOptions()[0]?.stage_key ?? "prospect");
     setExpectedValue("");
     setExpectedClose("");
     setProbability("");
@@ -178,8 +172,12 @@ export default function OpportunitiesPage() {
           <input class={inputClass} value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
         </Field>
         <Field label="Stage">
-          <select class={inputClass} value={stage()} onChange={(e) => setStage(e.currentTarget.value as OpportunityStage)}>
-            <For each={STAGE_OPTIONS}>{(s) => <option value={s}>{s}</option>}</For>
+          <select // ui-rules-ignore
+            class={inputClass}
+            value={stage()}
+            onChange={(e) => setStage(e.currentTarget.value as OpportunityStage)}
+          >
+            <For each={stageOptions()}>{(s) => <option value={s.stage_key}>{s.label}</option>}</For>
           </select>
         </Field>
         <Field label="Expected value">

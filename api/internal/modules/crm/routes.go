@@ -25,6 +25,7 @@ func RegisterRoutes(r chi.Router, pool *pgxpool.Pool) {
 			registerFollowUpTaskRoutes(g, pool)
 			registerPipelineRoutes(g, pool)
 			registerLeadRoutes(g, pool)
+			registerPipelineStageRoutes(g, pool)
 			registerClientsRoutes(g, pool)
 
 			g.Route("/reports", func(rr chi.Router) {

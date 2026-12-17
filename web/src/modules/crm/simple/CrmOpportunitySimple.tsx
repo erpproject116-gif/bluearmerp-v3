@@ -14,21 +14,20 @@ import {
   RelatedDocs,
   StatusPill,
 } from "../../../ui";
+import { createMemo } from "solid-js";
 import { formatMoney } from "../../../shared/money";
-import { useOpportunities, type Opportunity } from "../../../shared/useCrmLeads";
+import { useOpportunities, usePipelineStages, type Opportunity } from "../../../shared/useCrmLeads";
 import { useListState } from "../../../shared/useListState";
 
-const STAGES = [
-  { id: "prospect", label: "Prospect" },
-  { id: "qualification", label: "Qualification" },
-  { id: "proposal", label: "Proposal" },
-  { id: "negotiation", label: "Negotiation" },
-  { id: "won", label: "Won" },
-  { id: "lost", label: "Lost" },
-];
+function useOppStages() {
+  const stages = usePipelineStages(() => ({ entity_kind: "opportunity" }));
+  return createMemo(() =>
+    (stages.data ?? []).map((s) => ({ id: s.stage_key, label: s.label })),
+  );
+}
 
-function stageIndex(stage: string) {
-  return STAGES.findIndex((s) => s.id === stage);
+function stageIndex(stage: string, stages: { id: string; label: string }[]) {
+  return stages.findIndex((s) => s.id === stage);
 }
 
 export function CrmOpportunityListSimple(props: { onNew: () => void; onOpen: (row: Opportunity) => void }) {
@@ -93,7 +92,9 @@ export function CrmOpportunityListSimple(props: { onNew: () => void; onOpen: (ro
 export function CrmOpportunityGuidedSimple(props: { row: Opportunity; onEdit: () => void }) {
   const row = () => props.row;
   const currentStage = () => row().stage;
-  const idx = () => stageIndex(currentStage());
+  const stageList = useOppStages();
+  const idx = () => stageIndex(currentStage(), stageList());
+  const stageLabel = () => stageList().find((s) => s.id === currentStage())?.label ?? currentStage();
 
   return (
     <GuidedTransaction
@@ -101,11 +102,11 @@ export function CrmOpportunityGuidedSimple(props: { row: Opportunity; onEdit: ()
         <>
           <PageHeader
             why="Lead to deal to price quote — know the next step."
-            status={<StatusPill tone={currentStage() === "won" ? "done" : "open"}>{currentStage()}</StatusPill>}
+            status={<StatusPill tone={currentStage() === "won" ? "done" : "open"}>{stageLabel()}</StatusPill>}
             title={row().title}
           />
           <LifecycleStatus
-            steps={STAGES.map((s, i) => ({
+            steps={stageList().map((s, i) => ({
               id: s.id,
               label: s.label,
               state: i < idx() ? "done" : i === idx() ? "now" : "todo",

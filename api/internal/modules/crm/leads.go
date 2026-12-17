@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/operations"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/httputil"
@@ -113,6 +114,11 @@ func listLeads(pool *pgxpool.Pool) http.HandlerFunc {
 			args = append(args, v)
 			n++
 		}
+		if v := strings.TrimSpace(r.URL.Query().Get("source")); v != "" {
+			where += fmt.Sprintf(" and l.source = $%d", n)
+			args = append(args, v)
+			n++
+		}
 		base := fmt.Sprintf(`select l.id, l.lead_name, coalesce(l.company_name,''), coalesce(l.email,''),
 		  coalesce(l.phone,''), l.source, l.status, l.partner_id, l.pic_user_id, l.pic_name, l.notes,
 		  count(*) over()
@@ -164,7 +170,15 @@ func createLead(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		status := strings.TrimSpace(body.Status)
 		if status == "" {
-			status = "new"
+			var err error
+			status, err = defaultStageKey(r.Context(), pool, tu.TenantID, "lead", "new")
+			if err != nil {
+				response.Validation(w, map[string]string{"status": "No active lead stages configured."})
+				return
+			}
+		} else if err := assertActiveStage(r.Context(), pool, tu.TenantID, "lead", status); err != nil {
+			response.Validation(w, map[string]string{"status": "Choose an active lead stage."})
+			return
 		}
 		source := strings.TrimSpace(body.Source)
 		if source == "" {
@@ -184,6 +198,12 @@ func createLead(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		_ = audit.Log(r.Context(), pool, tu.TenantID, tu.AppUserID, "crm.lead.create", "crm_lead", &id, nil, body)
+		operations.EmitERPEvent(r.Context(), pool, tu.TenantID, "crm.lead.created", map[string]any{
+			"lead_id":       id,
+			"source":        source,
+			"status":        status,
+			"actor_user_id": tu.AppUserID,
+		})
 		row, err := loadLead(r.Context(), pool, tu.TenantID, id)
 		if err != nil {
 			response.OK(w, Lead{ID: id, LeadName: name, Status: status, Source: source}, "Created.")
@@ -228,13 +248,22 @@ func patchLead(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"lead_name": "Lead name is required."})
 			return
 		}
+		status := strings.TrimSpace(body.Status)
+		if status == "" {
+			response.Validation(w, map[string]string{"status": "Status is required."})
+			return
+		}
+		if err := assertActiveStage(r.Context(), pool, tu.TenantID, "lead", status); err != nil {
+			response.Validation(w, map[string]string{"status": "Choose an active lead stage."})
+			return
+		}
 		tag, err := pool.Exec(r.Context(), `
 			update public.crm_leads set
 			  lead_name=$3, company_name=$4, email=$5, phone=$6, source=$7, status=$8,
 			  partner_id=$9, pic_user_id=$10, pic_name=$11, notes=$12, updated_at=now()
 			where id=$1 and tenant_id=$2`,
 			id, tu.TenantID, name, body.CompanyName, body.Email, body.Phone,
-			strings.TrimSpace(body.Source), strings.TrimSpace(body.Status),
+			strings.TrimSpace(body.Source), status,
 			body.PartnerID, body.PicUserID, strings.TrimSpace(body.PicName), body.Notes,
 		)
 		if err != nil || tag.RowsAffected() == 0 {
@@ -324,12 +353,12 @@ func convertLeadToQuotation(pool *pgxpool.Pool) http.HandlerFunc {
 			insert into public.quo_quotations (
 			  tenant_id, order_date, date_seq, reference_no,
 			  tax_type_id, currency_id, partner_id, pic_user_id, pic_name,
-			  location_id, progress_status, subtotal, tax_total, grand_total, created_by_user_id, notes
-			) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'unconfirmed',0,0,0,$11,$12)
+			  location_id, progress_status, subtotal, tax_total, grand_total, created_by_user_id, notes, lead_id
+			) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'unconfirmed',0,0,0,$11,$12,$13)
 			returning id`,
 			tu.TenantID, orderDate, dateSeq, referenceNo,
 			taxTypeID, currencyID, *partnerID, lead.PicUserID, strings.TrimSpace(lead.PicName),
-			locationID, tu.AppUserID, noteFromLead(lead),
+			locationID, tu.AppUserID, noteFromLead(lead), lead.ID,
 		).Scan(&quotationID); err != nil {
 			response.Err(w, http.StatusInternalServerError, "Failed to create quotation.", "ERR_INTERNAL")
 			return
@@ -527,7 +556,15 @@ func createOpportunity(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		stage := strings.TrimSpace(body.Stage)
 		if stage == "" {
-			stage = "prospect"
+			var err error
+			stage, err = defaultStageKey(r.Context(), pool, tu.TenantID, "opportunity", "prospect")
+			if err != nil {
+				response.Validation(w, map[string]string{"stage": "No active opportunity stages configured."})
+				return
+			}
+		} else if err := assertActiveStage(r.Context(), pool, tu.TenantID, "opportunity", stage); err != nil {
+			response.Validation(w, map[string]string{"stage": "Choose an active opportunity stage."})
+			return
 		}
 		var closeDate *time.Time
 		if body.ExpectedCloseDate != nil && strings.TrimSpace(*body.ExpectedCloseDate) != "" {
@@ -592,6 +629,15 @@ func patchOpportunity(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"title": "Title is required."})
 			return
 		}
+		stage := strings.TrimSpace(body.Stage)
+		if stage == "" {
+			response.Validation(w, map[string]string{"stage": "Stage is required."})
+			return
+		}
+		if err := assertActiveStage(r.Context(), pool, tu.TenantID, "opportunity", stage); err != nil {
+			response.Validation(w, map[string]string{"stage": "Choose an active opportunity stage."})
+			return
+		}
 		var closeDate *time.Time
 		if body.ExpectedCloseDate != nil && strings.TrimSpace(*body.ExpectedCloseDate) != "" {
 			t, err := parseDate(*body.ExpectedCloseDate)
@@ -606,7 +652,7 @@ func patchOpportunity(pool *pgxpool.Pool) http.HandlerFunc {
 			  lead_id=$3, partner_id=$4, title=$5, stage=$6, expected_value=$7,
 			  expected_close_date=$8, probability=$9, pic_user_id=$10, pic_name=$11, notes=$12, updated_at=now()
 			where id=$1 and tenant_id=$2`,
-			id, tu.TenantID, body.LeadID, body.PartnerID, title, strings.TrimSpace(body.Stage),
+			id, tu.TenantID, body.LeadID, body.PartnerID, title, stage,
 			body.ExpectedValue, closeDate, body.Probability, body.PicUserID,
 			strings.TrimSpace(body.PicName), body.Notes,
 		)

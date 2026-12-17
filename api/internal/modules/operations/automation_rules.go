@@ -324,6 +324,10 @@ var allowedTriggers = map[string]bool{
 	"crm.follow_up.updated":       true,
 	"crm.follow_up.stage_changed": true,
 	"crm.alert.created":           true,
+	// Document creates (lite L+H — not overdue invoice scheduler)
+	"crm.lead.created":                   true,
+	"quotation.created":                  true,
+	"finance.official_receipt.created":   true,
 }
 
 var allowedActions = map[string]bool{

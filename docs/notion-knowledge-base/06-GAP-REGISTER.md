@@ -2,7 +2,7 @@
 
 > Integrity layer. Closed items have evidence in playbooks / addenda / code.
 
-**Last reviewed:** 2026-08-26 (Pass 4)
+**Last reviewed:** 2026-12-15 (platform L+H lite triggers)
 
 ---
 
@@ -11,8 +11,14 @@
 | ID | Topic | Notes |
 |----|-------|-------|
 | — | Ops pack board column keys | Varies by industry pack; not a single global enum |
-| — | CAPA update/close API | Still create-only (documented, product backlog) |
+| — | CAPA update/close API | Still create-only on this branch (documented, product backlog) |
 | — | `field_map` consumption in docgen | Stored; generate uses pair helpers |
+| — | Overdue-invoice lite trigger | Needs scheduler/job; not in L+H |
+| — | Activepieces production cutover | Smoke Step 2 still Blocked |
+| — | Public API keys | Not shipped; outbound webhooks + JWT inbound actions only |
+| — | Native mobile app | PWA install + push is the product; native deferred |
+| — | Low-code app builder | Custom fields exist; builder is not a goal |
+| — | E-signature | Attachment vault + SOP live; e-sign glue deferred |
 
 ---
 
@@ -26,12 +32,13 @@
 | **G-12** | **4** | Shipping + trip status enums (migration `266` + API) |
 | **G-30** | **4** | Thin READMEs under `docs/modules/{pos,hr,quality,...}/` |
 | **G-32** | **4** | SOP + OKR help sections + group links |
+| Lite doc triggers | 2026-12 | `crm.lead.created`, `quotation.created`, `finance.official_receipt.created` |
 
 ---
 
 ## P3 roadmap (do not sell as live)
 
-Full Groupware · Offline POS · Multi-book depreciation · Vendor portal write · Category item master on forms · In-process mfg QC · Multi-level BOM · WMS pick waves · Dashboard chart/alert depth · CAPA edit/close API
+Full Groupware · Offline POS · Multi-book depreciation · Vendor portal write · Category item master on forms · In-process mfg QC · Multi-level BOM · WMS pick waves · Dashboard chart/alert depth · CAPA edit/close API · Native app · App builder · E-sign · Public API keys · Activepieces production (until smoke Pass)
 
 ---
 
