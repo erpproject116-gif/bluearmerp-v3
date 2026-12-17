@@ -111,9 +111,9 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: "Bluearm ERP",
           short_name: "Bluearm",
-          description: "Floor-first manufacturing ERP — online only",
+          description: "Bluearm ERP — online only",
           display: "standalone",
-          start_url: "/app/production",
+          start_url: "/app/dashboard",
           scope: "/",
           theme_color: "#3c50e0",
           background_color: "#ffffff",

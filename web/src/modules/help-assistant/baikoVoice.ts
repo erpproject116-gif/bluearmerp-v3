@@ -65,13 +65,20 @@ export function createBaikoVoice(opts: {
     setStatusLine("Turning voice into text…");
     const blob = await new Promise<Blob | null>((resolve) => {
       rec.onstop = () => {
-        const type = rec.mimeType || "audio/webm";
+        const type = rec.mimeType || (recordedChunks[0] instanceof Blob ? recordedChunks[0].type : "") || "audio/webm";
         resolve(recordedChunks.length ? new Blob(recordedChunks, { type }) : null);
         recordedChunks = [];
       };
       try {
-        if (rec.state !== "inactive") rec.stop();
-        else resolve(null);
+        if (rec.state !== "inactive") {
+          // Safari often needs a final data flush before stop.
+          try {
+            rec.requestData();
+          } catch {
+            /* ignore */
+          }
+          rec.stop();
+        } else resolve(null);
       } catch {
         resolve(null);
       }
@@ -137,19 +144,37 @@ export function createBaikoVoice(opts: {
       return;
     }
     try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          channelCount: 1,
+        },
+      });
       recordedChunks = [];
-      const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : MediaRecorder.isTypeSupported("audio/webm")
-          ? "audio/webm"
-          : "";
+      // iOS/Safari: webm is unsupported — prefer mp4/aac first.
+      const mimeCandidates = [
+        "audio/mp4",
+        "audio/aac",
+        "audio/webm;codecs=opus",
+        "audio/webm",
+      ];
+      let mime = "";
+      for (const c of mimeCandidates) {
+        if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(c)) {
+          mime = c;
+          break;
+        }
+      }
       mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) recordedChunks.push(e.data);
       };
       try {
         audioCtx = new AudioContext();
+        if (audioCtx.state === "suspended") {
+          void audioCtx.resume();
+        }
         const src = audioCtx.createMediaStreamSource(mediaStream);
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 2048;
