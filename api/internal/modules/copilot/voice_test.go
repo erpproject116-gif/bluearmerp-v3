@@ -25,12 +25,18 @@ func TestAudioFormat(t *testing.T) {
 	}
 }
 
-func TestEstimateVoiceSeconds(t *testing.T) {
-	if got := estimateVoiceSeconds(0, "audio/webm", "x.webm"); got != 1 {
-		t.Fatalf("empty bytes should estimate 1; got %d", got)
+func TestEstimateVoiceCostPHP_positive(t *testing.T) {
+	t.Setenv("BAIKO_USD_PHP_RATE", "64.05")
+	cost := EstimateVoiceCostPHP(10, "qwen3-asr-flash")
+	if cost <= 0 {
+		t.Fatalf("expected positive cost, got %v", cost)
 	}
-	sec := estimateVoiceSeconds(24_000, "audio/webm", "x.webm")
-	if sec < 1 {
-		t.Fatalf("sec=%d", sec)
+}
+
+func TestMeasureVoiceClip_IgnoresFormDuration(t *testing.T) {
+	// Server must not trust duration_ms; unreadable bytes stay unreadable.
+	_, err := measureVoiceClip([]byte("not-audio"), "audio/webm", "x.webm")
+	if err != errVoiceDurationUnreadable {
+		t.Fatalf("got %v want unreadable", err)
 	}
 }

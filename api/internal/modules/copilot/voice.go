@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -15,13 +16,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/helpassistant"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/aibudget"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/dashscope"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 )
 
 const (
-	maxVoiceBytes       = 3 << 20 // 3 MiB
+	maxVoiceBytes       = 512 << 10 // ~512 KiB ≈ 30s of typical browser opus
 	maxVoiceSecondsHard = 30
 	defaultASRModel     = "qwen3-asr-flash"
 )
@@ -34,6 +36,9 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		if !requireCopilotEnabled(w, r, pool, tu) {
+			return
+		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
 			return
 		}
 		s := LoadSettings(r.Context(), pool, tu.TenantID)
@@ -79,34 +84,62 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 
-		seconds := estimateVoiceSeconds(len(raw), header.Header.Get("Content-Type"), header.Filename)
-		if seconds <= 0 {
-			seconds = 1
-		}
-		if seconds > maxVoiceSecondsHard {
-			seconds = maxVoiceSecondsHard
+		if !allowCopilotRate(r.Context(), pool, tu.TenantID, tu.AppUserID, "voice") {
+			response.Err(w, http.StatusTooManyRequests, "Too many voice requests. Wait a minute and try again, or type.", "ERR_RATE_LIMIT")
+			return
 		}
 
-		if s.DailyVoiceSecondsBudget != nil || s.UserDailyVoiceSecondsBudget != nil {
-			tenantUsed, userUsed, uerr := voiceSecondsToday(r.Context(), pool, tu.TenantID, tu.AppUserID)
-			if uerr != nil {
-				response.Err(w, http.StatusInternalServerError, "Could not check voice limits.", "ERR_INTERNAL")
-				return
+		seconds, derr := measureVoiceClip(raw, header.Header.Get("Content-Type"), header.Filename)
+		if derr != nil {
+			msg := "Couldn't read that recording. Please type instead."
+			code := "ERR_VOICE_DURATION"
+			switch derr {
+			case errVoiceTooLong:
+				msg = "Keep voice messages under 30 seconds."
+				code = "ERR_VOICE_TOO_LONG"
+			case errVoiceSilent:
+				msg = "No speech heard. Try again closer to the mic."
+				code = "ERR_VOICE_EMPTY"
 			}
-			if s.DailyVoiceSecondsBudget != nil && tenantUsed+seconds > *s.DailyVoiceSecondsBudget {
-				response.Err(w, http.StatusTooManyRequests, "Company voice limit reached for today. Typing still works.", "ERR_VOICE_CAP")
-				return
-			}
-			if s.UserDailyVoiceSecondsBudget != nil && userUsed+seconds > *s.UserDailyVoiceSecondsBudget {
-				response.Err(w, http.StatusTooManyRequests, "Your voice limit for today is reached. Typing still works.", "ERR_VOICE_CAP")
-				return
-			}
+			response.Err(w, http.StatusBadRequest, msg, code)
+			return
+		}
+
+		tenantUsed, userUsed, uerr := voiceSecondsToday(r.Context(), pool, tu.TenantID, tu.AppUserID)
+		if uerr != nil {
+			response.Err(w, http.StatusInternalServerError, "Could not check voice limits. Typing still works.", "ERR_INTERNAL")
+			return
+		}
+		if tenantUsed+seconds > s.EffectiveDailyVoiceSeconds() {
+			response.Err(w, http.StatusTooManyRequests, "Company voice limit reached for today. Typing still works.", "ERR_VOICE_CAP")
+			return
+		}
+		if userUsed+seconds > s.EffectiveUserDailyVoiceSeconds() {
+			response.Err(w, http.StatusTooManyRequests, "Your voice limit for today is reached. Typing still works.", "ERR_VOICE_CAP")
+			return
 		}
 
 		format := audioFormat(header.Header.Get("Content-Type"), header.Filename)
 		model := strings.TrimSpace(os.Getenv("DASHSCOPE_ASR_MODEL"))
 		if model == "" {
 			model = defaultASRModel
+		}
+
+		lim := aibudget.LimitsFromValues(
+			s.EffectiveDailyTokenBudget(),
+			s.EffectiveUserDailyTokenBudget(),
+			s.EffectiveMonthlyPesoBudget(),
+			s.EffectiveDailyVoiceSeconds(),
+			s.EffectiveUserDailyVoiceSeconds(),
+		)
+		clipPHP := EstimateVoiceCostPHP(seconds, model)
+		if err := aibudget.CheckMonthPesoBeforeSpend(r.Context(), pool, tu.TenantID, lim, clipPHP); err != nil {
+			if errors.Is(err, aibudget.ErrMonthPeso) {
+				response.Err(w, http.StatusTooManyRequests, "Baiko AI is paused for today. You can still browse help articles.", "ERR_COPILOT_CAP")
+				return
+			}
+			response.Err(w, http.StatusInternalServerError, "Could not check voice limits. Typing still works.", "ERR_INTERNAL")
+			return
 		}
 
 		text, err := transcribeWithDashScope(r.Context(), cfg, model, raw, format)
@@ -121,8 +154,9 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		_, _ = pool.Exec(r.Context(), `
-			insert into public.copilot_voice_usage (tenant_id, user_id, seconds, model)
-			values ($1, $2, $3, $4)`, tu.TenantID, tu.AppUserID, seconds, model)
+			insert into public.copilot_voice_usage (tenant_id, user_id, seconds, model, est_cost_php)
+			values ($1, $2, $3, $4, $5)`, tu.TenantID, tu.AppUserID, seconds, model, clipPHP)
+		maybeEmitBudgetAlerts(r.Context(), pool, tu.TenantID)
 
 		writeOK(w, map[string]any{
 			"text":    text,
@@ -130,23 +164,6 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 			"model":   model,
 		}, "OK")
 	}
-}
-
-func estimateVoiceSeconds(byteLen int, contentType, filename string) int {
-	// Rough bitrate guess for browser MediaRecorder (webm/opus ~16–32 kbps).
-	bps := 24_000 / 8
-	ct := strings.ToLower(contentType + " " + filename)
-	if strings.Contains(ct, "wav") {
-		bps = 16000 // 16-bit mono 8k ≈ crude; still caps at 30s hard limit
-	}
-	if bps <= 0 {
-		return 1
-	}
-	sec := byteLen / bps
-	if sec < 1 {
-		return 1
-	}
-	return sec
 }
 
 func audioFormat(contentType, filename string) string {

@@ -14,7 +14,7 @@ export function BuyingHubSimpleView() {
         title="Buying"
         why="From “we're running low” to paying the supplier."
         acts={
-          <A href="/app/purchase-order/purchase-orders/new" class="btn primary">
+          <A href="/app/purchase-order/purchase-orders" class="btn primary">
             <IconLabel icon="act-new" size={20}>
               New order to supplier
             </IconLabel>

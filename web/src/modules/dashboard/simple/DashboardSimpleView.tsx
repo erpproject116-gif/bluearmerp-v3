@@ -166,10 +166,10 @@ export function DashboardOwnerSimpleView(props: { onCustomize: () => void }) {
       out.push({ href: "/app/finance/receivables", label: "Record a payment", icon: "st-paid" });
     }
     if (isTenantModuleEnabled(m, "purchase_order") && hasModuleAccess(m, "purchase_order")) {
-      out.push({ href: "/app/purchase-order/purchase-orders/new", label: "Order from a supplier", icon: "mod-buy" });
+      out.push({ href: "/app/purchase-order/purchase-orders", label: "Order from a supplier", icon: "mod-buy" });
     }
     if (isTenantModuleEnabled(m, "inventory") && hasModuleAccess(m, "inventory")) {
-      out.push({ href: "/app/inventory/stock-movements/new", label: "Move stock", icon: "act-transfer" });
+      out.push({ href: "/app/inventory/stock-movements", label: "Move stock", icon: "act-transfer" });
     }
     return out.slice(0, 5);
   });

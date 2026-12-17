@@ -174,6 +174,13 @@ func (tu TenantUser) legacyModuleRead(moduleCode string) bool {
 	return tu.legacyPermissionLevel(moduleCode) != AccessDeny
 }
 
+// WithPermissions returns a shallow copy with the given effective permission map.
+// Used by unit tests (and rare internal overrides); production loads via loadEffectivePermissions.
+func (tu TenantUser) WithPermissions(m map[string]string) TenantUser {
+	tu.permissions = m
+	return tu
+}
+
 // PermissionsMap returns a copy of effective permissions for /auth/me.
 func (tu TenantUser) PermissionsMap() map[string]string {
 	if tu.hasOwnerCapability() {

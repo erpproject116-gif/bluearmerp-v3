@@ -1,9 +1,16 @@
 import { createSignal, For, Show } from "solid-js";
+import { Button } from "../../ui/Button";
 import { denyCopilotAction } from "./helpApi";
 import { HelpDeepLinkChips, HelpMarkdown } from "./HelpMarkdown";
 import { HelpResultCard } from "./HelpResultCard";
 import type { HelpChatMessage } from "./helpTypes";
 import { approveAndOpenCopilotDraft } from "../../shared/copilotApproveHandoff";
+import { ClarifyChips } from "./baiko/ClarifyChips";
+import { DraftCard } from "./baiko/DraftCard";
+import { FeedbackBar } from "./baiko/FeedbackBar";
+import { SourcesList } from "./baiko/SourcesList";
+import { StepList, type BaikoStep } from "./baiko/StepList";
+import { confirmBaikoMemory } from "./helpApi";
 
 function AssistantBubble(props: {
   message: Extract<HelpChatMessage, { role: "assistant" }>;
@@ -21,7 +28,8 @@ function AssistantBubble(props: {
   const hasDetails = () =>
     !!reply().usedAi ||
     extraLinks().length > 0 ||
-    (reply().hits?.length ?? 0) > 0;
+    (reply().hits?.length ?? 0) > 0 ||
+    (reply().sources?.length ?? 0) > 0;
 
   const onApprove = async () => {
     const draft = reply().actionDraft;
@@ -57,59 +65,66 @@ function AssistantBubble(props: {
 
   return (
     <div class="flex justify-start">
-      <div class="max-w-[min(42rem,95%)] space-y-2.5 rounded-2xl rounded-bl-md border border-stroke bg-white px-4 py-3 shadow-sm">
-        <HelpMarkdown content={reply().message} hideExternalNote />
+      <div class="w-full max-w-2xl space-y-2.5 rounded-2xl rounded-bl-md border border-stroke bg-surface px-4 py-3 shadow-sm">
+        <Show when={reply().steps?.length}>
+          <StepList steps={(reply().steps ?? []) as BaikoStep[]} />
+        </Show>
+        <Show when={reply().clarify}>
+          {(c) => (
+            <ClarifyChips
+              clarify={c()}
+              onPick={(choice) => props.onAsk?.(choice)}
+            />
+          )}
+        </Show>
+        <Show when={!reply().clarify}>
+          <HelpMarkdown content={reply().message} hideExternalNote />
+        </Show>
+        <Show when={reply().sources?.length}>
+          <SourcesList sources={reply().sources ?? []} />
+        </Show>
         <Show when={primaryLink()}>
           {(link) => <HelpDeepLinkChips links={[link()]} />}
         </Show>
         <Show when={reply().actionDraft}>
-          <div class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-950">
-            <p class="font-medium">Action draft — Approve to continue (nothing posted yet)</p>
-            <p class="mt-1">{reply().actionDraft!.summary}</p>
-            <Show when={!actionNote()}>
-              <div class="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  class="rounded bg-brand-600 px-2 py-1 text-white disabled:opacity-50"
-                  disabled={acting()}
-                  onClick={() => void onApprove()}
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  class="rounded border border-stroke bg-white px-2 py-1 disabled:opacity-50"
-                  disabled={acting()}
-                  onClick={() => void onDeny()}
-                >
-                  Deny
-                </button>
-              </div>
-            </Show>
-            <Show when={actionNote()}>
-              <p class="mt-2 text-text-secondary">{actionNote()}</p>
-            </Show>
-          </div>
+          {(draft) => (
+            <DraftCard
+              draft={draft()!}
+              acting={acting()}
+              note={actionNote()}
+              onApprove={() => void onApprove()}
+              onDeny={() => void onDeny()}
+            />
+          )}
         </Show>
+        <FeedbackBar
+          runId={reply().runId}
+          draftId={reply().actionDraft?.draft_id}
+          rememberHints={reply().rememberHints}
+          onRemember={(text) => void confirmBaikoMemory(text, "user")}
+        />
         <Show when={reply().fallback && reply().suggestions?.length}>
           <div class="flex flex-wrap gap-2">
             <For each={reply().suggestions}>
               {(title) => (
-                <button
+                <Button
                   type="button"
-                  class="rounded-full border border-stroke bg-slate-50 px-2.5 py-1 text-xs text-text-primary hover:bg-brand-50"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => props.onAsk?.(title)}
                 >
                   {title}
-                </button>
+                </Button>
               )}
             </For>
           </div>
         </Show>
         <Show when={hasDetails()}>
-          <button
+          <Button
             type="button"
-            class="text-[11px] font-medium text-brand-700 hover:underline"
+            variant="ghost"
+            size="sm"
+            class="px-0"
             onClick={() => setDetailsOpen(!detailsOpen())}
           >
             {detailsOpen() ? "Hide details" : "Details"}
@@ -118,15 +133,12 @@ function AssistantBubble(props: {
                 · {reply().hits!.length} guide{reply().hits!.length === 1 ? "" : "s"}
               </span>
             </Show>
-            <Show when={!detailsOpen() && extraLinks().length > 0}>
-              <span class="ml-1 text-text-secondary">· {extraLinks().length} links</span>
-            </Show>
-          </button>
+          </Button>
         </Show>
         <Show when={detailsOpen()}>
           <div class="space-y-2 border-t border-stroke/60 pt-2">
             <Show when={reply().usedAi}>
-              <p class="text-[11px] text-text-secondary">
+              <p class="text-xs text-text-secondary">
                 {reply().mode === "ops"
                   ? "Live data summary (permission-scoped)."
                   : "AI summary grounded in Bluearm guides and any files you attached."}
@@ -138,7 +150,7 @@ function AssistantBubble(props: {
             <For each={reply().hits}>
               {(hit) => <HelpResultCard hit={hit} query={reply().query} pathname={props.pathname} />}
             </For>
-            <p class="text-[10px] text-text-secondary">Links marked “opens outside Bluearm” leave this app.</p>
+            <p class="text-xs text-text-secondary">Links marked “opens outside Bluearm” leave this app.</p>
           </div>
         </Show>
       </div>
@@ -152,6 +164,7 @@ export function HelpChatThread(props: {
   onAsk?: (text: string) => void;
   streamingText?: string;
   busy?: boolean;
+  liveSteps?: BaikoStep[];
 }) {
   return (
     <div class="flex flex-col gap-4">
@@ -159,13 +172,13 @@ export function HelpChatThread(props: {
         {(msg) =>
           msg.role === "user" ? (
             <div class="flex justify-end">
-              <div class="max-w-[min(36rem,85%)] space-y-2 rounded-2xl rounded-br-md bg-brand-600 px-3 py-2 text-sm text-white">
+              <div class="w-full max-w-xl space-y-2 rounded-2xl rounded-br-md bg-brand-600 px-3 py-2 text-sm text-white">
                 <p class="whitespace-pre-wrap m-0">{msg.text}</p>
                 <Show when={msg.attachments?.length}>
                   <div class="flex flex-wrap gap-1.5">
                     <For each={msg.attachments}>
                       {(a) => (
-                        <span class="rounded bg-white/15 px-2 py-0.5 text-[11px]">{a.name}</span>
+                        <span class="rounded bg-brand-700 px-2 py-0.5 text-xs">{a.name}</span>
                       )}
                     </For>
                   </div>
@@ -177,16 +190,28 @@ export function HelpChatThread(props: {
           )
         }
       </For>
-      <Show when={props.streamingText}>
+      <Show when={props.busy && (props.liveSteps?.length ?? 0) > 0}>
         <div class="flex justify-start">
-          <div class="max-w-[min(42rem,95%)] rounded-2xl rounded-bl-md border border-dashed border-stroke bg-slate-50 px-4 py-3">
+          <div class="w-full max-w-2xl space-y-2">
+            <StepList steps={props.liveSteps ?? []} />
+            <Show when={props.streamingText}>
+              <div class="rounded-2xl rounded-bl-md border border-dashed border-stroke bg-panel px-4 py-3">
+                <HelpMarkdown content={props.streamingText || ""} class="text-text-secondary" hideExternalNote />
+              </div>
+            </Show>
+          </div>
+        </div>
+      </Show>
+      <Show when={props.streamingText && !(props.busy && (props.liveSteps?.length ?? 0) > 0)}>
+        <div class="flex justify-start">
+          <div class="w-full max-w-2xl rounded-2xl rounded-bl-md border border-dashed border-stroke bg-panel px-4 py-3">
             <HelpMarkdown content={props.streamingText || ""} class="text-text-secondary" hideExternalNote />
           </div>
         </div>
       </Show>
-      <Show when={props.busy && !props.streamingText}>
+      <Show when={props.busy && !props.streamingText && !(props.liveSteps?.length)}>
         <div class="flex justify-start" aria-live="polite" aria-busy="true">
-          <div class="inline-flex max-w-[min(42rem,95%)] items-center gap-2.5 rounded-2xl rounded-bl-md border border-stroke bg-white px-4 py-3 text-sm text-text-secondary shadow-sm">
+          <div class="inline-flex w-full max-w-2xl items-center gap-2.5 rounded-2xl rounded-bl-md border border-stroke bg-surface px-4 py-3 text-sm text-text-secondary shadow-sm">
             <span
               class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand-600 border-t-transparent"
               aria-hidden="true"

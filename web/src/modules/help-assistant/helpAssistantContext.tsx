@@ -101,10 +101,11 @@ export function HelpAssistantProvider(props: ParentProps) {
       {props.children}
       <FloatingActionDock
         showSupport={showSupportFab()}
-        obscured={ticketOpen() || open()}
+        obscured={ticketOpen() || open() || onBaikoPage()}
         helpOpen={open()}
         onHelpClick={toggle}
         onSupportClick={() => setTicketOpen(true)}
+        baikoLabel
       />
       <Show when={open() && !onBaikoPage()}>
         <HelpAssistantPanel open={true} onClose={() => setOpen(false)} assistant={assistant} />

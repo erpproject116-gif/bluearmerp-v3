@@ -31,18 +31,20 @@ type deepLink struct {
 }
 
 type actionDraft struct {
-	Type    string         `json:"type"`
-	Summary string         `json:"summary"`
-	Payload map[string]any `json:"payload"`
-	API     string         `json:"api,omitempty"`
-	Method  string         `json:"method,omitempty"`
-	DraftID string         `json:"draft_id,omitempty"`
-	Reason  string         `json:"reason,omitempty"`
+	Type     string           `json:"type"`
+	Summary  string           `json:"summary"`
+	Payload  map[string]any   `json:"payload"`
+	API      string           `json:"api,omitempty"`
+	Method   string           `json:"method,omitempty"`
+	DraftID  string           `json:"draft_id,omitempty"`
+	Reason   string           `json:"reason,omitempty"`
+	Evidence []map[string]any `json:"evidence,omitempty"`
 }
 
 func runTool(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, name string, args map[string]any) toolResult {
 	name = strings.TrimSpace(strings.ToLower(name))
-	if cached, ok := getCachedTool(tu.TenantID, tu.AppUserID, name, args); ok {
+	permVer := permissionVersion(tu)
+	if cached, ok := getCachedTool(tu.TenantID, tu.AppUserID, permVer, name, args); ok {
 		return sanitizeToolResult(cached)
 	}
 	var tr toolResult
@@ -69,6 +71,40 @@ func runTool(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, name s
 	case "compare_pricing":
 		q, _ := args["q"].(string)
 		tr = toolComparePricing(ctx, pool, tu, q)
+	case "customer_summary":
+		tr = toolCustomerSummary(ctx, pool, tu, args)
+	case "sales_summary":
+		tr = toolSalesSummary(ctx, pool, tu, args)
+	case "top_debtors":
+		tr = toolTopDebtors(ctx, pool, tu, args)
+	case "low_stock":
+		tr = toolLowStock(ctx, pool, tu, args)
+	case "po_status":
+		tr = toolPOStatus(ctx, pool, tu, args)
+	case "pending_approvals":
+		tr = toolPendingApprovals(ctx, pool, tu, args)
+	case "item_price_history":
+		tr = toolItemPriceHistory(ctx, pool, tu, args)
+	case "document_lookup":
+		tr = toolDocumentLookup(ctx, pool, tu, args)
+	case "cash_position":
+		tr = toolCashPosition(ctx, pool, tu, args)
+	case "cash_flow_summary":
+		tr = toolCashFlowSummary(ctx, pool, tu, args)
+	case "purchases_summary":
+		tr = toolPurchasesSummary(ctx, pool, tu, args)
+	case "transactions_lookup":
+		tr = toolTransactionsLookup(ctx, pool, tu, args)
+	case "inventory_summary":
+		tr = toolInventorySummary(ctx, pool, tu, args)
+	case "bookkeeping_health":
+		tr = toolBookkeepingHealth(ctx, pool, tu, args)
+	case "bi_report_summary":
+		tr = toolBIReportSummary(ctx, pool, tu, args)
+	case "alerts_for_me":
+		tr = toolAlertsForMe(ctx, pool, tu, args)
+	case "ask_user":
+		tr = toolAskUser(args)
 	case "draft_recurring_expense":
 		tr = toolDraftRecurring(args)
 	case "import_rfq_pdf":
@@ -100,7 +136,7 @@ func runTool(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, name s
 			tr = toolResult{Name: name, OK: false, Error: "Unknown tool."}
 		}
 	}
-	putCachedTool(tu.TenantID, tu.AppUserID, name, args, tr)
+	putCachedTool(tu.TenantID, tu.AppUserID, permVer, name, args, tr)
 	return sanitizeToolResult(tr)
 }
 

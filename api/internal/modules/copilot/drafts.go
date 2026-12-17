@@ -51,13 +51,18 @@ func StoreActionDraft(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUse
 	if strings.TrimSpace(reason) == "" {
 		reason = summary
 	}
+	evidence := draft.Evidence
+	if evidence == nil {
+		evidence = []map[string]any{}
+	}
+	evidenceJSON, _ := json.Marshal(evidence)
 	var id string
 	err := pool.QueryRow(ctx, `
 		insert into public.copilot_action_drafts (
 		  tenant_id, user_id, session_id, draft_type, payload, summary, reason, evidence, status, expires_at
-		) values ($1, $2, $3, $4, $5::jsonb, $6, $7, '[]'::jsonb, 'pending', now() + interval '30 minutes')
+		) values ($1, $2, $3, $4, $5::jsonb, $6, $7, $8::jsonb, 'pending', now() + interval '30 minutes')
 		returning id::text`,
-		tu.TenantID, tu.AppUserID, sessionID, draft.Type, string(payloadJSON), summary, reason,
+		tu.TenantID, tu.AppUserID, sessionID, draft.Type, string(payloadJSON), summary, reason, string(evidenceJSON),
 	).Scan(&id)
 	return id, err
 }
@@ -111,11 +116,12 @@ func markDraftApproved(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUs
 	resultJSON, _ := json.Marshal(result)
 	if strings.TrimSpace(idempotencyKey) != "" {
 		var existing string
+		// Per-draft idempotency (S2.2): same key on another draft must not short-circuit this one.
 		err = pool.QueryRow(ctx, `
 			select id::text
 			from public.copilot_action_drafts
-			where tenant_id = $1 and idempotency_key = $2 and status = 'approved'`,
-			tu.TenantID, idempotencyKey,
+			where id = $1::uuid and tenant_id = $2 and idempotency_key = $3 and status = 'approved'`,
+			draftID, tu.TenantID, idempotencyKey,
 		).Scan(&existing)
 		if err == nil {
 			return true, nil
@@ -157,10 +163,18 @@ func markDraftDenied(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser
 }
 
 func draftToAction(d *storedDraft) actionDraft {
-	return actionDraft{
+	out := actionDraft{
 		Type:    d.DraftType,
 		Summary: d.Summary,
 		Payload: d.Payload,
 		DraftID: d.ID,
+		Reason:  d.Reason,
 	}
+	if len(d.Evidence) > 0 {
+		var ev []map[string]any
+		if json.Unmarshal(d.Evidence, &ev) == nil {
+			out.Evidence = ev
+		}
+	}
+	return out
 }

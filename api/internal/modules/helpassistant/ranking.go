@@ -66,10 +66,24 @@ func applyRankingBoost(score float64, articleID string, terms []string, override
 }
 
 func upsertRankingFromVote(ctx context.Context, pool *pgxpool.Pool, tenantID int64, articleID, query, vote string) {
+	upsertRankingFromVoteForUser(ctx, pool, tenantID, 0, articleID, query, vote)
+}
+
+// upsertRankingFromVoteForUser applies at most one vote per (user, article, token) and caps boost/demote at ±1.5 (P2.5).
+func upsertRankingFromVoteForUser(ctx context.Context, pool *pgxpool.Pool, tenantID, userID int64, articleID, query, vote string) {
 	if pool == nil || articleID == "" {
 		return
 	}
 	token := primaryQueryToken(query)
+	if userID > 0 {
+		tag, err := pool.Exec(ctx, `
+			insert into public.help_feedback_votes_dedupe (tenant_id, user_id, article_id, query_token)
+			values ($1, $2, $3, $4)
+			on conflict do nothing`, tenantID, userID, articleID, token)
+		if err == nil && tag.RowsAffected() == 0 {
+			return // already voted this article+token
+		}
+	}
 	boostDelta := 0.0
 	demoteDelta := 0.0
 	up := 0
@@ -85,8 +99,8 @@ func upsertRankingFromVote(ctx context.Context, pool *pgxpool.Pool, tenantID int
 		insert into public.help_ranking_overrides (tenant_id, article_id, query_token, boost, demote, vote_up, vote_down, updated_at)
 		values ($1, $2, $3, $4, $5, $6, $7, now())
 		on conflict (tenant_id, article_id, query_token) do update set
-		  boost = public.help_ranking_overrides.boost + excluded.boost,
-		  demote = public.help_ranking_overrides.demote + excluded.demote,
+		  boost = least(1.5, greatest(-1.5, public.help_ranking_overrides.boost + excluded.boost)),
+		  demote = least(1.5, greatest(0, public.help_ranking_overrides.demote + excluded.demote)),
 		  vote_up = public.help_ranking_overrides.vote_up + excluded.vote_up,
 		  vote_down = public.help_ranking_overrides.vote_down + excluded.vote_down,
 		  updated_at = now()`,

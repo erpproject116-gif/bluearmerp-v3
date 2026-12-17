@@ -132,6 +132,7 @@ func main() {
 		platformreports.RegisterJobRoutes(api, pool)
 		retention.RegisterJobRoutes(api, pool, cfg)
 		billing.RegisterJobRoutes(api, pool, cfg)
+		copilot.RegisterJobRoutes(api, pool)
 		billing.RegisterWebhookRoutes(api, pool)
 		comms.RegisterPublicRoutes(api, pool, cfg)
 		comms.RegisterJobRoutes(api, pool, cfg)
@@ -218,6 +219,10 @@ func main() {
 		})
 	})
 
+	schedCtx, schedCancel := context.WithCancel(context.Background())
+	defer schedCancel()
+	copilot.StartPurgeScheduler(schedCtx, pool)
+
 	srv := &http.Server{Addr: ":" + cfg.Port, Handler: r}
 	go func() {
 		log.Printf("api listening on :%s", cfg.Port)
@@ -229,6 +234,7 @@ func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 	<-stop
+	schedCancel()
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	auditCtx, auditCancel := context.WithTimeout(context.Background(), 5*time.Second)

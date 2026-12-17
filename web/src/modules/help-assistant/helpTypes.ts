@@ -47,9 +47,17 @@ export type HelpReply = {
     payload: Record<string, unknown>;
     api?: string;
     method?: string;
+    draft_id?: string;
+    reason?: string;
+    evidence?: Array<Record<string, unknown>>;
   } | null;
   sessionId?: number;
   mode?: string;
+  clarify?: { question: string; choices: string[] } | null;
+  sources?: Array<{ label: string; tool?: string; detail?: string; href?: string }>;
+  steps?: Array<{ kind: string; label: string; detail?: string; tool?: string }>;
+  runId?: number;
+  rememberHints?: string[];
 };
 
 export type HelpChatMessage =

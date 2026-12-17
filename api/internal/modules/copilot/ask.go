@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -27,6 +27,7 @@ type askBody struct {
 	// PageFacts is the Financial Insights payload already shown on screen.
 	// Baiko may rephrase it. It is not a license to add numbers.
 	PageFacts json.RawMessage `json:"page_facts,omitempty"`
+	Stream    bool            `json:"stream,omitempty"`
 }
 
 type askResult struct {
@@ -41,6 +42,27 @@ type askResult struct {
 	Entities    []EntityRef      `json:"entities,omitempty"`
 	Model       string           `json:"model,omitempty"`
 	SessionID   *int64           `json:"session_id,omitempty"`
+	Clarify     *ClarifyPayload  `json:"clarify,omitempty"`
+	Sources     []agentSource    `json:"sources,omitempty"`
+	Steps       []askStepEvent   `json:"steps,omitempty"`
+	RunID       *int64           `json:"run_id,omitempty"`
+	Usage       *askRunUsage     `json:"usage,omitempty"`
+	Remember    []string         `json:"remember_hints,omitempty"`
+
+	tokenUsage llm.Usage `json:"-"`
+}
+
+type agentSource struct {
+	Tool   string `json:"tool"`
+	Label  string `json:"label"`
+	Detail string `json:"detail,omitempty"`
+}
+
+type askStepEvent struct {
+	Kind    string `json:"kind"` // thinking | tool | answer | notice
+	Label   string `json:"label"`
+	Detail  string `json:"detail,omitempty"`
+	Tool    string `json:"tool,omitempty"`
 }
 
 func classifyIntent(query string) string {
@@ -240,7 +262,10 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		if !requireCopilotEnabled(w, r, pool, tu) {
 			return
 		}
-		if !allowCopilotRate(tu.TenantID, tu.AppUserID, "ask") {
+		if !requireCopilotUseRead(w, r, pool, tu) {
+			return
+		}
+		if !allowCopilotRate(r.Context(), pool, tu.TenantID, tu.AppUserID, "ask") {
 			response.Err(w, http.StatusTooManyRequests, "Too many Baiko asks. Please wait a moment.", "ERR_COPILOT_RATE")
 			return
 		}
@@ -258,12 +283,25 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"query": "Query is too long (max 4000 characters)."})
 			return
 		}
+		started := time.Now()
+		maskLevel := LoadSettings(r.Context(), pool, tu.TenantID).MaskingLevel
+
 		if helpassistant.IsOffTopicERPQuery(query) {
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, askResult{
+			res := attachAskRunRecord(r.Context(), pool, tu, "docs", finalizeAskResult(r.Context(), pool, tu, askResult{
 				Mode:    "docs",
 				Message: helpassistant.OffTopicRefuseMessage,
 				UsedAI:  false,
-			}), "OK")
+			}), started, maskLevel)
+			response.OK(w, res, "OK")
+			return
+		}
+		if IsGreetingOrThanks(query) {
+			res := attachAskRunRecord(r.Context(), pool, tu, "greeting", finalizeAskResult(r.Context(), pool, tu, askResult{
+				Mode:    "docs",
+				Message: GreetingFixedReply,
+				UsedAI:  false,
+			}), started, maskLevel)
+			response.OK(w, res, "OK")
 			return
 		}
 		if len(body.Attachments) > 4 {
@@ -274,11 +312,10 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		// dataset import seeds); the packed copy below is only for LLM prompts.
 		rawAttachments := body.Attachments
 		body.Attachments = PackAttachments(body.Attachments, defaultPackAttPerFile, defaultPackAttTotal)
-		if err := helpassistant.CheckDailyCap(r.Context(), pool, tu.TenantID, cfg.DailyCap); err != nil {
-			if errors.Is(err, helpassistant.ErrDailyTokenCap) {
-				response.Err(w, http.StatusTooManyRequests, "Daily AI token cap reached.", "ERR_COPILOT_CAP")
-				return
-			}
+		settings := LoadSettings(r.Context(), pool, tu.TenantID)
+		if err := CheckTokenBudgets(r.Context(), pool, tu.TenantID, tu.AppUserID, settings, cfg.DailyCap); err != nil {
+			response.Err(w, http.StatusTooManyRequests, "Baiko AI is paused for today. You can still use the record tables and type simple lookups.", "ERR_COPILOT_CAP")
+			return
 		}
 
 		mode := classifyIntent(query)
@@ -288,22 +325,38 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		pathname := strings.TrimSpace(body.Pathname)
 		entities := mergeEntities(body.Entities, parseMentionTokens(query))
 
+		var sink askEventSink = noopAskSink{}
+		streaming := wantsAskStream(r, body)
+		if streaming {
+			s, ok := writeAskSSEHeaders(w)
+			if !ok {
+				streaming = false
+			} else {
+				sink = s
+				sink.Emit("run_started", map[string]any{"session_id": body.SessionID})
+			}
+		}
+
+		var result askResult
 		switch mode {
 		case "docs":
-			result := askDocs(r.Context(), pool, tu, cfg, query, pathname, body)
+			result = askDocs(r.Context(), pool, tu, cfg, query, pathname, body)
 			if docsInsufficient(result) {
-				ops := askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities)
-				response.OK(w, finalizeAskResult(r.Context(), pool, tu, mergeDocsEscalation(result, ops)), "OK")
-				return
+				ops := askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities, sink)
+				result = mergeDocsEscalation(result, ops)
 			}
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
 		case "action":
-			result := askAction(r.Context(), pool, tu, cfg, query, pathname, body, entities, rawAttachments)
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
+			result = askAction(r.Context(), pool, tu, cfg, query, pathname, body, entities, rawAttachments)
 		default:
-			result := askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities)
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, result), "OK")
+			result = askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities, sink)
 		}
+		result = finalizeAskResult(r.Context(), pool, tu, result)
+		result = attachAskRunRecord(r.Context(), pool, tu, result.Mode, result, started, maskLevel)
+		if streaming {
+			emitAskResultEvents(sink, result, usageMapFromResult(result))
+			return
+		}
+		response.OK(w, result, "OK")
 	}
 }
 
@@ -317,11 +370,47 @@ func finalizeAskResult(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUs
 		if strings.TrimSpace(r.ActionDraft.Reason) == "" {
 			r.ActionDraft.Reason = r.ActionDraft.Summary
 		}
+		if len(r.ActionDraft.Evidence) == 0 {
+			r.ActionDraft.Evidence = evidenceFromTools(r.Tools, r.Sources)
+		}
 		if id, err := StoreActionDraft(ctx, pool, tu, r.SessionID, *r.ActionDraft, r.ActionDraft.Reason); err == nil && id != "" {
 			r.ActionDraft.DraftID = id
 		}
 	}
 	return r
+}
+
+func evidenceFromTools(tools []toolResult, sources []agentSource) []map[string]any {
+	out := make([]map[string]any, 0, len(tools)+len(sources))
+	seen := map[string]bool{}
+	for _, s := range sources {
+		key := "src:" + s.Tool
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, map[string]any{"tool": s.Tool, "label": s.Label, "detail": s.Detail})
+	}
+	for _, t := range tools {
+		if t.Name == "" || t.Name == "ask_user" {
+			continue
+		}
+		key := "tool:" + t.Name
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		row := map[string]any{"tool": t.Name, "ok": t.OK}
+		if t.Denied {
+			row["denied"] = true
+		}
+		if len(t.DeepLinks) > 0 {
+			row["href"] = t.DeepLinks[0].Href
+			row["label"] = t.DeepLinks[0].Label
+		}
+		out = append(out, row)
+	}
+	return out
 }
 
 // docsInsufficient is true when guides/KB cannot ground a useful answer — escalate to live tools.
@@ -426,9 +515,9 @@ func askDocs(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg he
 		}
 		return askResult{Mode: "docs", Message: b.String(), ArticleIDs: articleIDs, Hits: hitMaps, UsedAI: false}
 	}
-	helpassistant.RecordUsage(ctx, pool, tu.TenantID, usage)
+	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, ids, model, usage, body.Attachments...)
-	return askResult{
+	return withTokenUsage(askResult{
 		Mode:       "docs",
 		Message:    strings.TrimSpace(msg),
 		UsedAI:     true,
@@ -436,30 +525,69 @@ func askDocs(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg he
 		Hits:       hitMaps,
 		Model:      model,
 		SessionID:  sid,
-	}
+	}, usage)
 }
 
-func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef) askResult {
+func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef, sinks ...askEventSink) askResult {
+	var sink askEventSink = noopAskSink{}
+	if len(sinks) > 0 && sinks[0] != nil {
+		sink = sinks[0]
+	}
+	maskLevel := LoadSettings(ctx, pool, tu.TenantID).MaskingLevel
+
+	// Insights page: keep deterministic retell (no agent tool loop).
+	if page, ok := insightsPageTool(body.PageFacts); ok {
+		tools := []toolResult{page}
+		msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
+		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
+		return withTokenUsage(askResult{
+			Mode: "ops", Message: msg, UsedAI: used, Tools: tools,
+			Entities: entities, Model: model, SessionID: sid,
+		}, usage)
+	}
+
+	// Agent tool-calling loop first; keyword path is the fallback.
+	if agentRes, usage, ok := tryAgentOps(ctx, pool, tu, cfg, query, pathname, body.SessionID, maskLevel, sink); ok {
+		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, agentRes.Model, usage)
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, agentRes.Message, nil, agentRes.Model, usage, body.Attachments...)
+		agentRes.SessionID = sid
+		agentRes.Entities = entities
+		if sid != nil {
+			mem := LoadSessionMemory(ctx, pool, tu, sid)
+			SaveSessionSummary(ctx, pool, tu, sid, RollSummary(mem.Summary, query, agentRes.Message))
+		}
+		agentRes.Remember = SuggestRememberPatterns(query, agentRes.Message)
+		return withTokenUsage(agentRes, usage)
+	}
+
 	var tools []toolResult
 	var links []deepLink
 	var draft *actionDraft
-	if page, ok := insightsPageTool(body.PageFacts); ok {
-		tools = []toolResult{page}
-	} else {
-		specs := toolsForQuery(query, entities)
-		for _, s := range specs {
-			tr := runTool(ctx, pool, tu, s.Name, s.Args)
-			tools = append(tools, tr)
-			links = append(links, tr.DeepLinks...)
-			if tr.ActionDraft != nil {
-				draft = tr.ActionDraft
-			}
-		}
+	rawSpecs := toolsForQuery(query, entities)
+	specs := make([]toolSpec, 0, len(rawSpecs))
+	for _, s := range rawSpecs {
+		specs = append(specs, toolSpec{Name: s.Name, Args: s.Args})
 	}
-	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments)
-	helpassistant.RecordUsage(ctx, pool, tu.TenantID, usage)
+	specs = filterToolSpecsForUser(tu, specs)
+	var steps []askStepEvent
+	for i, s := range specs {
+		seq := i + 1
+		label := "Running " + s.Name
+		sink.Emit("step_started", map[string]any{"seq": seq, "kind": "tool", "tool": s.Name, "label": label})
+		tr := RunRegisteredTool(ctx, pool, tu, s.Name, s.Args)
+		tools = append(tools, tr)
+		links = append(links, tr.DeepLinks...)
+		if tr.ActionDraft != nil {
+			draft = tr.ActionDraft
+		}
+		steps = append(steps, askStepEvent{Kind: "tool", Label: label, Tool: s.Name})
+		sink.Emit("step_done", map[string]any{"seq": seq, "ok": tr.OK, "denied": tr.Denied, "label": "Finished " + s.Name})
+	}
+	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
+	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
-	return askResult{
+	return withTokenUsage(askResult{
 		Mode:        "ops",
 		Message:     msg,
 		UsedAI:      used,
@@ -469,7 +597,9 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		Entities:    entities,
 		Model:       model,
 		SessionID:   sid,
-	}
+		Steps:       steps,
+		Remember:    SuggestRememberPatterns(query, msg),
+	}, usage)
 }
 
 func askAction(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef, rawAtts []helpassistant.ComposeAttachment) askResult {
@@ -524,7 +654,7 @@ func askAction(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg 
 			args["pages"] = pages
 		}
 	}
-	tr := runTool(ctx, pool, tu, toolName, args)
+	tr := RunRegisteredTool(ctx, pool, tu, toolName, args)
 	msg := "I prepared an action draft. Review the card below and Approve when ready."
 	if tr.ActionDraft != nil {
 		msg = tr.ActionDraft.Summary
@@ -542,6 +672,7 @@ func askAction(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg 
 	}
 }
 
+// opsSystemPrompt is versioned by OpsSystemPromptVersion — keep the leading bytes stable (S4.4).
 const opsSystemPrompt = `You are Baiko summarizing live ERP tool JSON for an executive in this tenant only.
 Rules:
 - Scope: only Bluearm ERP and this company’s tool-scoped data. Refuse coding, general knowledge, and unrelated tech.
@@ -574,7 +705,7 @@ func insightsPageTool(raw json.RawMessage) (toolResult, bool) {
 	return toolResult{Name: "financial_insights_page", OK: true, Data: append(json.RawMessage(nil), raw...)}, true
 }
 
-func summarizeTools(ctx context.Context, cfg helpassistant.Config, query string, tools []toolResult, atts []helpassistant.ComposeAttachment) (string, llm.Usage, string, bool) {
+func summarizeTools(ctx context.Context, cfg helpassistant.Config, query string, tools []toolResult, atts []helpassistant.ComposeAttachment, maskingLevel string) (string, llm.Usage, string, bool) {
 	packed, unpackedN, packedN := PackTools(tools, defaultPackToolsMaxBytes)
 	atts = PackAttachments(atts, defaultPackAttPerFile, defaultPackAttTotal)
 	useful := false
@@ -607,21 +738,25 @@ func summarizeTools(ctx context.Context, cfg helpassistant.Config, query string,
 	if len(atts) > 0 {
 		attNote.WriteString("\n\nUser file excerpts:\n")
 		for _, a := range atts {
-			fmt.Fprintf(&attNote, "\n--- %s ---\n%s\n", a.Name, a.Text)
+			fenced := FenceUntrusted("file", MaskText(maskingLevel, a.Text))
+			fmt.Fprintf(&attNote, "\n--- %s ---\n%s\n", a.Name, fenced)
 		}
 	}
+	maskedQuery := MaskText(maskingLevel, query)
+	maskedPacked := MaskText(maskingLevel, packed)
 	user := fmt.Sprintf("User question: %s\n\nTool results JSON (%s):\n%s%s\n\nWrite a short Markdown answer.",
-		query, FormatPackAudit(unpackedN, packedN), packed, attNote.String())
+		maskedQuery, FormatPackAudit(unpackedN, packedN), FenceUntrusted("tools", maskedPacked), attNote.String())
 	client := cfg.NewDashScopeClient()
-	model := cfg.MediumModel
+	model := summaryModel(cfg)
 	out, err := client.ChatCompletionWithUsage(ctx, llm.ChatRequest{
 		Model: model,
 		Messages: []llm.Message{
 			{Role: "system", Content: opsSystemPrompt},
 			{Role: "user", Content: user},
 		},
-		Temperature: 0.2,
-		MaxTokens:   600,
+		Temperature:    0.2,
+		MaxTokens:      600,
+		EnableThinking: llm.ThinkingOff(),
 	})
 	if err != nil {
 		var b strings.Builder
@@ -659,7 +794,13 @@ func postRunTool(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"body": "Invalid JSON."})
 			return
 		}
-		tr := runTool(r.Context(), pool, tu, body.Name, body.Args)
+		if !requireCopilotEnabled(w, r, pool, tu) {
+			return
+		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
+			return
+		}
+		tr := RunRegisteredTool(r.Context(), pool, tu, body.Name, body.Args)
 		response.OK(w, tr, "OK")
 	}
 }

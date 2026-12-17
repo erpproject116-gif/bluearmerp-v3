@@ -3,15 +3,17 @@ package helpassistant
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/aibudget"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/llm"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/promptmask"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 )
 
@@ -46,7 +48,9 @@ type composeResult struct {
 	ArticleIDs []string `json:"article_ids"`
 	Provider   string   `json:"provider,omitempty"`
 	Model      string   `json:"model,omitempty"`
-	SessionID  *int64   `json:"session_id,omitempty"`
+	SessionID  *int64           `json:"session_id,omitempty"`
+	RunID      *int64           `json:"run_id,omitempty"`
+	Usage      *composeRunUsage `json:"usage,omitempty"`
 }
 
 const helpSystemPrompt = `You are Bluearm ERP Help Assistant for the signed-in tenant only.
@@ -90,10 +94,19 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"query": "Query is required."})
 			return
 		}
+		var tenantID, userID int64
+		if tu, ok := auth.FromContext(r.Context()); ok {
+			tenantID = tu.TenantID
+			userID = tu.AppUserID
+		}
+		started := time.Now()
 		if IsOffTopicERPQuery(query) {
+			runID, usage := recordComposeRun(r.Context(), pool, tenantID, userID, body.SessionID, "", false, llm.Usage{}, started)
 			response.OK(w, composeResult{
 				UsedAI:  false,
 				Message: OffTopicRefuseMessage,
+				RunID:   runID,
+				Usage:   usage,
 			}, "OK")
 			return
 		}
@@ -105,9 +118,9 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 			body.Hits = body.Hits[:5]
 		}
 
-		var tenantID int64
 		if tu, ok := auth.FromContext(r.Context()); ok {
 			tenantID = tu.TenantID
+			userID = tu.AppUserID
 			if body.Personalization == nil {
 				body.Personalization = &composePersonalization{}
 			}
@@ -120,11 +133,14 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 			if body.Personalization.BranchID == 0 {
 				body.Personalization.BranchID = tu.ActiveBranchID
 			}
-			if err := checkDailyCap(r.Context(), pool, tenantID, cfg.DailyCap); err != nil {
-				if errors.Is(err, ErrDailyTokenCap) {
-					response.Err(w, http.StatusTooManyRequests, "Daily AI token cap reached for this business. Try again tomorrow or raise COPILOT_DAILY_TOKEN_CAP.", "ERR_COPILOT_CAP")
-					return
-				}
+			lim, lerr := aibudget.LoadLimits(r.Context(), pool, tenantID)
+			if lerr != nil {
+				response.Err(w, http.StatusInternalServerError, "Could not check Baiko limits.", "ERR_INTERNAL")
+				return
+			}
+			if err := aibudget.Check(r.Context(), pool, tenantID, userID, lim, cfg.DailyCap); err != nil {
+				response.Err(w, http.StatusTooManyRequests, "Baiko AI is paused for today. You can still browse help articles.", "ERR_COPILOT_CAP")
+				return
 			}
 		}
 
@@ -134,7 +150,7 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		if body.Stream {
-			streamCompose(w, r, pool, cfg, tenantID, query, pathname, body)
+			streamCompose(w, r, pool, cfg, tenantID, userID, query, pathname, body, started)
 			return
 		}
 
@@ -144,8 +160,10 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusBadGateway, helpAIFailMessage(err), "ERR_HELP_AI_FAILED")
 			return
 		}
-		recordUsage(r.Context(), pool, tenantID, usage)
+		aibudget.RecordTokens(r.Context(), pool, tenantID, userID, model, usage)
 		sessionID := persistComposeSession(r.Context(), pool, tenantID, body.SessionID, pathname, query, msg, articleIDs, model, usage, body.Attachments)
+		used := msg != "" && !strings.EqualFold(strings.TrimSpace(msg), "INSUFFICIENT_CONTEXT")
+		runID, runUsage := recordComposeRun(r.Context(), pool, tenantID, userID, sessionID, model, used, usage, started)
 
 		if msg == "" || strings.EqualFold(strings.TrimSpace(msg), "INSUFFICIENT_CONTEXT") {
 			response.OK(w, composeResult{
@@ -155,6 +173,8 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 				Provider:   "dashscope",
 				Model:      model,
 				SessionID:  sessionID,
+				RunID:      runID,
+				Usage:      runUsage,
 			}, "Insufficient grounded context.")
 			return
 		}
@@ -165,6 +185,8 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 			Provider:   "dashscope",
 			Model:      model,
 			SessionID:  sessionID,
+			RunID:      runID,
+			Usage:      runUsage,
 		}, "OK")
 	}
 }
@@ -185,7 +207,7 @@ func helpAIFailMessage(err error) string {
 	return "Help AI request failed: " + detail
 }
 
-func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, cfg Config, tenantID int64, query, pathname string, body composeBody) {
+func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, cfg Config, tenantID, userID int64, query, pathname string, body composeBody, started time.Time) {
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		// Middleware (e.g. response buffering) may hide Flusher — serve JSON instead of 500.
@@ -196,18 +218,22 @@ func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, c
 			response.Err(w, http.StatusBadGateway, helpAIFailMessage(err), "ERR_HELP_AI_FAILED")
 			return
 		}
-		recordUsage(r.Context(), pool, tenantID, usage)
+		aibudget.RecordTokens(r.Context(), pool, tenantID, userID, model, usage)
 		sessionID := persistComposeSession(r.Context(), pool, tenantID, body.SessionID, pathname, query, msg, articleIDs, model, usage, body.Attachments)
+		used := msg != "" && !strings.EqualFold(strings.TrimSpace(msg), "INSUFFICIENT_CONTEXT")
+		runID, runUsage := recordComposeRun(r.Context(), pool, tenantID, userID, sessionID, model, used, usage, started)
 		if msg == "" || strings.EqualFold(strings.TrimSpace(msg), "INSUFFICIENT_CONTEXT") {
 			response.OK(w, composeResult{
 				UsedAI: false, Message: "", ArticleIDs: articleIDs,
 				Provider: "dashscope", Model: model, SessionID: sessionID,
+				RunID: runID, Usage: runUsage,
 			}, "Insufficient grounded context.")
 			return
 		}
 		response.OK(w, composeResult{
 			UsedAI: true, Message: strings.TrimSpace(msg), ArticleIDs: articleIDs,
 			Provider: "dashscope", Model: model, SessionID: sessionID,
+			RunID: runID, Usage: runUsage,
 		}, "OK")
 		return
 	}
@@ -237,9 +263,10 @@ func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, c
 			{Role: "system", Content: system},
 			{Role: "user", Content: userPrompt},
 		},
-		Temperature: 0.2,
-		MaxTokens:   700,
-		Stream:      true,
+		Temperature:    0.2,
+		MaxTokens:      700,
+		Stream:         true,
+		EnableThinking: llm.ThinkingOff(),
 	}, func(chunk llm.StreamChunk) error {
 		if chunk.Delta != "" {
 			writeSSE("delta", map[string]string{"text": chunk.Delta})
@@ -252,10 +279,11 @@ func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, c
 		return
 	}
 	usage := usageOrEstimate(res.Usage, system+"\n"+userPrompt, res.Content)
-	recordUsage(r.Context(), pool, tenantID, usage)
+	aibudget.RecordTokens(r.Context(), pool, tenantID, userID, model, usage)
 	msg := strings.TrimSpace(res.Content)
 	used := msg != "" && !strings.EqualFold(msg, "INSUFFICIENT_CONTEXT")
 	sessionID := persistComposeSession(r.Context(), pool, tenantID, body.SessionID, pathname, query, msg, articleIDs, model, usage, body.Attachments)
+	runID, runUsage := recordComposeRun(r.Context(), pool, tenantID, userID, sessionID, model, used, usage, started)
 	writeSSE("done", composeResult{
 		UsedAI:     used,
 		Message:    msg,
@@ -263,6 +291,8 @@ func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, c
 		Provider:   "dashscope",
 		Model:      model,
 		SessionID:  sessionID,
+		RunID:      runID,
+		Usage:      runUsage,
 	})
 }
 
@@ -282,8 +312,9 @@ func groundedCompose(ctx context.Context, cfg Config, query, pathname string, hi
 			{Role: "system", Content: helpSystemPrompt},
 			{Role: "user", Content: userPrompt},
 		},
-		Temperature: 0.2,
-		MaxTokens:   700,
+		Temperature:    0.2,
+		MaxTokens:      700,
+		EnableThinking: llm.ThinkingOff(),
 	})
 	if err != nil {
 		return "", articleIDs, llm.Usage{}, model, err
@@ -293,8 +324,9 @@ func groundedCompose(ctx context.Context, cfg Config, query, pathname string, hi
 }
 
 func buildGroundedUserPrompt(query, pathname string, hits []composeHitIn, pers *composePersonalization, atts []composeAttachmentIn) (string, []string) {
+	const maskLevel = "contacts"
 	var b strings.Builder
-	fmt.Fprintf(&b, "User question: %s\n", query)
+	fmt.Fprintf(&b, "User question: %s\n", promptmask.MaskText(maskLevel, query))
 	if pathname != "" {
 		fmt.Fprintf(&b, "Current screen path: %s\n", pathname)
 	}
@@ -320,7 +352,8 @@ func buildGroundedUserPrompt(query, pathname string, hits []composeHitIn, pers *
 			if len(text) > 8000 {
 				text = text[:8000] + "…"
 			}
-			fmt.Fprintf(&b, "\n--- file %d: %s (%s) ---\n%s\n", i+1, name, strings.TrimSpace(a.Kind), text)
+			fenced := promptmask.FenceUntrusted("file", promptmask.MaskText(maskLevel, text))
+			fmt.Fprintf(&b, "\n--- file %d: %s (%s) ---\n%s\n", i+1, name, strings.TrimSpace(a.Kind), fenced)
 		}
 	}
 	b.WriteString("\nRetrieved help articles:\n")
