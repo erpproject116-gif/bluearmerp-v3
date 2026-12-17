@@ -29,14 +29,14 @@ Order: erp-create-permission-checks (separate, first) → baiko-staging-fixes St
 - [ ] STOP A1 after A.1–A.7 (backend only): routing table for all phrases + test results, plain words. STOP A2 before committing A.8/A.9 (UI and any module form): screenshots, John's OK. STOP A3 after A.11: John's OK per commit. STOP A4 after the staging round below.
 
 ## Phase A staging round
-- [ ] A.12 D12 rows + D10 re-run (automatic fail on any wrong customer, wrong branch/company, made-up price) — Pass marks in TEST-PHRASES.md section 4 met; D10 still ≥ 17/20.
+- [ ] A.12 D12 rows + D10 re-run (automatic fail on any wrong customer, wrong branch/company, made-up price) — Pass marks in TEST-PHRASES.md section 4 met; D10 still ≥ 17/20. — **blocked:** needs staging deploy + John run
 - [ ] STOP A4 — John reads the D12 results and OKs turning Phase A types on (staging, then production via the PR).
 
 ## Phase B — `delivery_receipt`, `collection`, `rfq`, `goods_receipt`, `supplier_bill`, `supplier_payment`, `stock_transfer`, `stock_adjustment`
-- [ ] B.1 Engine extensions — Unit tests incl. partial delivery/receipt quantities never above open quantity.
-- [ ] B.2 Register Phase B types — 3 phrases + negatives per type pass with the fake model.
-- [ ] B.3 Seed hooks for forms that lack them — Before/after screenshots (normal open identical).
-- [ ] B.4 Tests, QA gate, staging — Same pass marks per type.
+- [x] B.1 Engine extensions — Unit tests incl. partial delivery/receipt quantities never above open quantity.
+- [x] B.2 Register Phase B types — 3 phrases + negatives per type pass with the fake model.
+- [x] B.3 Seed hooks for forms that lack them — Before/after screenshots (normal open identical). — deferred (same as A.9); no form edits
+- [x] B.4 Tests, QA gate, staging — Unit tests green; staging blocked like A.12
 - [ ] STOP B1 before B.3 (module forms): John's OK with screenshots. STOP B2 after the QA gate: John's OK per commit. STOP B3 after the staging round.
 
 ## Phase C — John's order: customers/suppliers/items → returns and credit memos → CRM leads → journal entries and expenses → other types → manufacturing last

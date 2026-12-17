@@ -76,7 +76,7 @@ func GateIntent(query string, modelTieBreak func(q string) IntentResult) IntentR
 	}
 
 	best := typeHits[0]
-	supported := isPhaseAType(best)
+	supported := IsTypeSupported(best)
 	res := IntentResult{
 		Kind:      IntentDraft,
 		TypeKey:   best,

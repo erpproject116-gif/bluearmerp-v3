@@ -19,6 +19,25 @@ var (
 func init() {
 	registerPhaseASales()
 	registerPhaseAPurchasing()
+	registerPhaseBTypes()
+}
+
+// PhaseBEnabled flips when Phase B is turned on after its staging OK.
+var PhaseBEnabled = false
+
+// IsTypeSupported reports whether drafts for this type may proceed past the gate.
+func IsTypeSupported(key string) bool {
+	if isPhaseAType(key) {
+		return true
+	}
+	if PhaseBEnabled {
+		for _, t := range PhaseBTypes {
+			if t == key {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // RegisterType adds or replaces a type spec (tests may re-register).
