@@ -62,9 +62,9 @@ func registerProductBundleRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/product-bundles", listProductBundles(pool))
 	r.Get("/product-bundles/{id}/explode", explodeProductBundle(pool))
 	r.Get("/product-bundles/{id}", getProductBundle(pool))
-	r.Post("/product-bundles", createProductBundle(pool))
-	r.Patch("/product-bundles/{id}", updateProductBundle(pool))
-	r.Delete("/product-bundles/{id}", deleteProductBundle(pool))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Post("/product-bundles", createProductBundle(pool))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Patch("/product-bundles/{id}", updateProductBundle(pool))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Delete("/product-bundles/{id}", deleteProductBundle(pool))
 }
 
 func listProductBundles(pool *pgxpool.Pool) http.HandlerFunc {

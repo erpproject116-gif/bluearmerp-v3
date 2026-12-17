@@ -92,12 +92,12 @@ func registerPartnerRoutes(r chi.Router, pool *pgxpool.Pool) {
 		r.With(auth.RequirePermission("inventory.partners", auth.AccessWrite)).Post("/partners/import", partnerCSVImport(pool))
 	}
 	r.Get("/partners", listPartners(pool))
-	r.Post("/partners", createPartner(pool))
-	r.Post("/partners/actions/bulk-delete", bulkSoftDeleteHandler(pool, "inv_partners", "inventory.partner.delete", "inv_partner"))
-	r.Post("/partners/actions/bulk-restore", bulkSoftRestoreHandler(pool, "inv_partners", "inventory.partner.restore", "inv_partner"))
-	r.Patch("/partners/{id}", updatePartner(pool))
-	r.Post("/partners/{id}/restore", softRestoreHandler(pool, "inv_partners", "inventory.partner.restore", "inv_partner"))
-	r.Delete("/partners/{id}", deletePartner(pool))
+	r.With(auth.RequirePermission("inventory.partners", auth.AccessWrite)).Post("/partners", createPartner(pool))
+	r.With(auth.RequirePermission("inventory.partners", auth.AccessWrite)).Post("/partners/actions/bulk-delete", bulkSoftDeleteHandler(pool, "inv_partners", "inventory.partner.delete", "inv_partner"))
+	r.With(auth.RequirePermission("inventory.partners", auth.AccessWrite)).Post("/partners/actions/bulk-restore", bulkSoftRestoreHandler(pool, "inv_partners", "inventory.partner.restore", "inv_partner"))
+	r.With(auth.RequirePermission("inventory.partners", auth.AccessWrite)).Patch("/partners/{id}", updatePartner(pool))
+	r.With(auth.RequirePermission("inventory.partners", auth.AccessWrite)).Post("/partners/{id}/restore", softRestoreHandler(pool, "inv_partners", "inventory.partner.restore", "inv_partner"))
+	r.With(auth.RequirePermission("inventory.partners", auth.AccessWrite)).Delete("/partners/{id}", deletePartner(pool))
 }
 
 var (

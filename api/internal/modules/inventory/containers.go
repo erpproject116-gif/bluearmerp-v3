@@ -125,9 +125,9 @@ type grContainerLineState struct {
 func registerContainerRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/containers", listContainers(pool))
 	r.Get("/containers/{id}", getContainer(pool))
-	r.Post("/containers", createContainer(pool))
-	r.Patch("/containers/{id}", updateContainer(pool))
-	r.Post("/containers/{id}/open", openContainer(pool))
+	r.With(auth.RequirePermission("inventory.containers", auth.AccessWrite)).Post("/containers", createContainer(pool))
+	r.With(auth.RequirePermission("inventory.containers", auth.AccessWrite)).Patch("/containers/{id}", updateContainer(pool))
+	r.With(auth.RequirePermission("inventory.containers", auth.AccessWrite)).Post("/containers/{id}/open", openContainer(pool))
 }
 
 func listContainers(pool *pgxpool.Pool) http.HandlerFunc {

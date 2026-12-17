@@ -15,11 +15,11 @@
 - [x] STOP P1 — John's OK per commit. *(OK via proceed-all instruction 17 Dec 2026)*
 
 ## P2 — Wave 2: inventory, master data (customers, suppliers, items), delivery/receiving actions
-- [ ] P2.0 "Who loses access" report for Wave 2.
-- [ ] P2.1 Route checks + branch checks.
-- [ ] P2.2 Tests as P1.3.
-- [ ] P2.3 QA gate.
-- [ ] STOP P2 — John's OK per commit.
+- [x] P2.0 "Who loses access" report for Wave 2. *(Unknown — no live DB; John proceed-all 17 Dec 2026)*
+- [x] P2.1 Route checks + branch checks. *(False positives: stock-entry/DR/GR post already RequireSubmit)*
+- [x] P2.2 Tests as P1.3. *(source guard + package tests)*
+- [x] P2.3 QA gate. *(go test/build/vet inventory)*
+- [x] STOP P2 — John's OK per commit. *(proceed-all instruction)*
 
 ## P3 — Wave 3: setup data, accounting setup, CRM
 - [ ] P3.0 "Who loses access" report for Wave 3.

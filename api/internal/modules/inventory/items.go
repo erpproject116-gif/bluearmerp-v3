@@ -90,14 +90,14 @@ func registerItemRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/items/export", exportItemsCSV(pool))
 	r.Post("/items/import", itemImportCSVHandler(pool))
 	r.Get("/items", listItems(pool))
-	r.Post("/items", createItem(pool))
-	r.Post("/items/actions/bulk-delete", bulkSoftDeleteHandler(pool, "inv_items", "inventory.item.delete", "inv_item"))
-	r.Post("/items/actions/bulk-restore", bulkSoftRestoreHandler(pool, "inv_items", "inventory.item.restore", "inv_item"))
-	r.Post("/items/actions/bulk-tracking", bulkSetItemTracking(pool))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Post("/items", createItem(pool))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Post("/items/actions/bulk-delete", bulkSoftDeleteHandler(pool, "inv_items", "inventory.item.delete", "inv_item"))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Post("/items/actions/bulk-restore", bulkSoftRestoreHandler(pool, "inv_items", "inventory.item.restore", "inv_item"))
+	r.With(auth.RequirePermission("inventory.items_bulk_edit", auth.AccessWrite)).Post("/items/actions/bulk-tracking", bulkSetItemTracking(pool))
 	r.With(auth.RequirePermission("inventory.items_bulk_edit", auth.AccessWrite)).Patch("/items/bulk", bulkEditItems(pool))
-	r.Patch("/items/{id}", updateItem(pool))
-	r.Post("/items/{id}/restore", softRestoreHandler(pool, "inv_items", "inventory.item.restore", "inv_item"))
-	r.Delete("/items/{id}", deleteItem(pool))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Patch("/items/{id}", updateItem(pool))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Post("/items/{id}/restore", softRestoreHandler(pool, "inv_items", "inventory.item.restore", "inv_item"))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Delete("/items/{id}", deleteItem(pool))
 }
 
 func listItems(pool *pgxpool.Pool) http.HandlerFunc {

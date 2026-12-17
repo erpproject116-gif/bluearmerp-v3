@@ -97,9 +97,9 @@ type packScanBatchBody struct {
 func registerPackSessionRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/pack-sessions", listPackSessions(pool))
 	r.Get("/pack-sessions/{id}", getPackSession(pool))
-	r.Post("/pack-sessions", createPackSession(pool))
-	r.Post("/pack-sessions/{id}/scans/batch", batchPackSessionScans(pool))
-	r.Post("/pack-sessions/{id}/complete", completePackSession(pool))
+	r.With(auth.RequirePermission("inventory.pack_station", auth.AccessWrite)).Post("/pack-sessions", createPackSession(pool))
+	r.With(auth.RequirePermission("inventory.pack_station", auth.AccessWrite)).Post("/pack-sessions/{id}/scans/batch", batchPackSessionScans(pool))
+	r.With(auth.RequirePermission("inventory.pack_station", auth.AccessWrite)).Post("/pack-sessions/{id}/complete", completePackSession(pool))
 }
 
 func listPackSessions(pool *pgxpool.Pool) http.HandlerFunc {
