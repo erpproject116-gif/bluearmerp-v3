@@ -1,4 +1,5 @@
 import { createSignal, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { Icon } from "../ui/Icon";
 
 const STORAGE_KEY = "erp.fabDock.position";
 const DRAG_THRESHOLD_PX = 6;
@@ -272,7 +273,7 @@ export function FloatingActionDock(props: Props) {
             when={props.helpOpen}
             fallback={
               <Show when={props.baikoLabel} fallback={<span class="text-lg" aria-hidden="true">?</span>}>
-                <span aria-hidden="true">Bk</span>
+                <Icon name="act-help" size={20} class="shrink-0" aria-hidden="true" />
                 <span>Baiko</span>
               </Show>
             }
