@@ -61,3 +61,12 @@ func TestRecheckEngineDraftApprove_ReadyOwner(t *testing.T) {
 		t.Fatalf("expected approved_prefill, got msg=%q code=%q audit=%q", msg, code, audit)
 	}
 }
+
+func TestTenantModuleOn_NilPoolDefaultsOn(t *testing.T) {
+	if !tenantModuleOn(context.Background(), nil, 1, "quotation") {
+		t.Fatal("nil pool should fail open")
+	}
+	if !tenantModuleOn(context.Background(), nil, 1, "") {
+		t.Fatal("empty module should be on")
+	}
+}

@@ -305,11 +305,5 @@ func storeCollectingDraft(ctx context.Context, pool *pgxpool.Pool, tu auth.Tenan
 		Payload: payload,
 		Reason:  "Collecting details for " + typeKey,
 	}
-	id, err := StoreActionDraft(ctx, pool, tu, sessionID, draft, draft.Reason)
-	if err != nil {
-		return "", err
-	}
-	// Extend TTL to collecting window (2h).
-	_ = updateEngineDraftPayload(ctx, pool, tu, id, payload, draftengine.StageCollecting, question)
-	return id, nil
+	return storeActionDraftTTL(ctx, pool, tu, sessionID, draft, draft.Reason, draftengine.ExpiryForStage(draftengine.StageCollecting))
 }

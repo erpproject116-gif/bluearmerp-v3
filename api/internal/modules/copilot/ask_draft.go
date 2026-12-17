@@ -249,9 +249,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 			{"label": "type", "detail": gate.TypeKey},
 		},
 	}
-	if id, err := StoreActionDraft(ctx, pool, tu, sid, draft, draft.Reason); err == nil && id != "" {
-		_ = updateEngineDraftPayload(ctx, pool, tu, id, payload, draftengine.StageConfirming, confirmMsg)
-	}
+	_, _ = storeActionDraftTTL(ctx, pool, tu, sid, draft, draft.Reason, draftengine.ExpiryForStage(draftengine.StageConfirming))
 	return askResult{
 		Mode: "draft", Message: confirmMsg, UsedAI: false, SessionID: sid,
 		PendingDraft: pendingHint(gate.TypeKey, string(draftengine.StageConfirming)),

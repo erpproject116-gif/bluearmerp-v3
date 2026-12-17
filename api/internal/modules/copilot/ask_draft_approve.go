@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/copilot/draftengine"
@@ -38,6 +39,11 @@ func recheckEngineDraftApprove(ctx context.Context, pool *pgxpool.Pool, tu auth.
 		hasPerm = tu.HasPermission(spec.WritePermission, auth.AccessWrite)
 	}
 
+	moduleOn := true
+	if ok && strings.TrimSpace(spec.ModuleCode) != "" {
+		moduleOn = tenantModuleOn(ctx, pool, tu.TenantID, spec.ModuleCode)
+	}
+
 	partnerOK := true
 	if id, ok := toPositiveInt64(draft.Payload["partner_id"]); ok && pool != nil {
 		if err := assertTenantRow(ctx, pool, tu.TenantID, "public.inv_partners", "id", id); err != nil {
@@ -62,7 +68,7 @@ func recheckEngineDraftApprove(ctx context.Context, pool *pgxpool.Pool, tu auth.
 		ExpiresAt:       expiresAt,
 		Now:             time.Now().In(draftengine.ManilaLocation()),
 		HasWritePerm:    hasPerm,
-		ModuleOn:        true, // module gate is elsewhere; flip when tenant module map is wired
+		ModuleOn:        moduleOn,
 		PartnerStillOK:  partnerOK,
 		LocationStillOK: locationOK,
 	})
@@ -70,6 +76,25 @@ func recheckEngineDraftApprove(ctx context.Context, pool *pgxpool.Pool, tu auth.
 		return "", "", out.Audit
 	}
 	return out.Reason, engineApproveHTTPCode(out.Audit), out.Audit
+}
+
+// tenantModuleOn reports whether the module is enabled. Missing tenant_modules row
+// is treated as on (legacy-safe, same idea as processpolicy.ModuleEnabled).
+func tenantModuleOn(ctx context.Context, pool *pgxpool.Pool, tenantID int64, moduleCode string) bool {
+	if pool == nil || tenantID <= 0 || strings.TrimSpace(moduleCode) == "" {
+		return true
+	}
+	var enabled bool
+	err := pool.QueryRow(ctx, `
+		select is_enabled from public.tenant_modules
+		where tenant_id = $1 and module_code = $2`, tenantID, moduleCode).Scan(&enabled)
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			return true
+		}
+		return true // fail open on read errors; permission checks still apply
+	}
+	return enabled
 }
 
 func engineApproveHTTPCode(audit string) string {
