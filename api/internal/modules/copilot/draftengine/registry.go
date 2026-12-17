@@ -1,7 +1,8 @@
 package draftengine
 
-// PhaseATypes are the draft types enabled in Phase A (Step 0 registry stub).
-// Full TypeSpec registration lands in Phase A.2.
+import "sync"
+
+// PhaseATypes are the draft types enabled in Phase A.
 var PhaseATypes = []string{
 	"quotation",
 	"sales_order",
@@ -10,8 +11,59 @@ var PhaseATypes = []string{
 	"purchase_order",
 }
 
+var (
+	registryMu sync.RWMutex
+	typeReg    = map[string]TypeSpec{}
+)
+
+func init() {
+	registerPhaseASales()
+	registerPhaseAPurchasing()
+}
+
+// RegisterType adds or replaces a type spec (tests may re-register).
+func RegisterType(spec TypeSpec) {
+	registryMu.Lock()
+	defer registryMu.Unlock()
+	typeReg[spec.Key] = spec
+}
+
+// LookupType returns a registered type spec.
+func LookupType(key string) (TypeSpec, bool) {
+	registryMu.RLock()
+	defer registryMu.RUnlock()
+	s, ok := typeReg[key]
+	return s, ok
+}
+
+// AllRegisteredTypes returns every registered type key.
+func AllRegisteredTypes() []string {
+	registryMu.RLock()
+	defer registryMu.RUnlock()
+	out := make([]string, 0, len(typeReg))
+	for k := range typeReg {
+		out = append(out, k)
+	}
+	return out
+}
+
 // RegistryTypeIDs returns every type id currently known to the draft engine lexicon registry.
-// Until A.2 lands, this is the Phase A set plus other lexicon keys used for routing prep.
+// Until later phases expand registration, this is the Phase A set.
 func RegistryTypeIDs() []string {
 	return append([]string{}, PhaseATypes...)
 }
+
+func mustPhaseAComplete() error {
+	for _, id := range PhaseATypes {
+		if _, ok := LookupType(id); !ok {
+			return errMissingType(id)
+		}
+	}
+	return nil
+}
+
+type missingTypeError string
+
+func (e missingTypeError) Error() string { return "draftengine: missing type " + string(e) }
+
+func errMissingType(id string) error { return missingTypeError(id) }
