@@ -302,6 +302,78 @@
   font-size: 0.75rem;
   color: var(--color-text-secondary);
 }
+
+/*
+ * Button variants must be scoped here: Baiko is not under `.ba-simple`,
+ * so shared ui/Button primary/ghost classes otherwise have no styles and
+ * Approve / Deny / Show evidence all look the same on phone/PWA.
+ */
+.baiko-root .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-stroke-strong, var(--color-stroke));
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.baiko-root .btn.primary {
+  background: var(--color-brand-600);
+  border-color: var(--color-brand-600);
+  color: #fff;
+}
+.baiko-root .btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-brand-700);
+}
+.baiko-root .btn.danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #fff;
+}
+.baiko-root .btn.sm {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+}
+.baiko-root .btn:disabled {
+  background: var(--color-panel);
+  border-color: var(--color-stroke);
+  color: var(--color-text-disabled, var(--color-text-secondary));
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.baiko-root .btn:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+.baiko-root .btn.baiko-evidence-toggle,
+.baiko-root .baiko-evidence-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 2.75rem;
+  width: auto;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  color: var(--color-brand-700);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  box-shadow: none;
+}
+
 .baiko-root .baiko-acts {
   display: flex;
   gap: 0.5rem;
@@ -311,11 +383,15 @@
   flex-wrap: wrap;
 }
 .baiko-root .baiko-acts.baiko-phone {
-  flex-direction: column;
+  flex-direction: row;
+  gap: 0.625rem;
+  padding: 0.75rem;
 }
-.baiko-root .baiko-acts.baiko-phone > * {
-  width: 100%;
+.baiko-root .baiko-acts.baiko-phone > .btn {
+  flex: 1;
   min-height: 48px;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 .baiko-root .baiko-receipt {
   display: flex;
