@@ -60,6 +60,18 @@ func TestToolsForQueryIncludesUpcomingBookings(t *testing.T) {
 	}
 }
 
+func TestToolsForQueryNoSilentFinanceFallback(t *testing.T) {
+	got := toolsForQuery("random unrelated waffle", nil)
+	for _, t0 := range got {
+		if t0.Name == "get_financial_health" {
+			t.Fatalf("expected no get_financial_health fallback, got %#v", got)
+		}
+	}
+	if len(got) != 0 {
+		t.Fatalf("expected empty tools, got %#v", got)
+	}
+}
+
 func TestParseMentionTokens(t *testing.T) {
 	got := parseMentionTokens(`Email @[customer:9|Acme Co] about @[quotation:3|QT-1]`)
 	if len(got) != 2 {

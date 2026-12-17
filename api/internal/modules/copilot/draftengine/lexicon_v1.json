@@ -25,11 +25,11 @@
       "typos": ["purchse request", "pruchase request"]
     },
     "purchase_order": {
-      "nouns": ["purchase order", "PO", "purchse order", "order to supplier"],
+      "nouns": ["purchase order", "PO", "purchse order", "order to supplier", "order kay", "order tayo"],
       "typos": ["purchse order", "pruchase order"]
     },
     "delivery_receipt": {
-      "nouns": ["delivery receipt", "DR", "delivery", "deliver"],
+      "nouns": ["delivery receipt", "DR", "delivery receipt for"],
       "typos": ["delivary receipt"]
     },
     "goods_receipt": {
@@ -53,8 +53,8 @@
       "typos": ["request for qoute"]
     },
     "stock_transfer": {
-      "nouns": ["stock transfer", "transfer stock", "move stock", "location transfer"],
-      "typos": ["stok transfer"]
+      "nouns": ["stock transfer", "transfer stock", "move stock", "location transfer", "transfer", "ilipat"],
+      "typos": ["stok transfer", "tranfer"]
     },
     "stock_adjustment": {
       "nouns": ["stock adjustment", "adjust stock", "inventory adjustment", "qty fix"],

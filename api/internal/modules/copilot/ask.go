@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/copilot/draftengine"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/helpassistant"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/llm"
@@ -188,9 +189,8 @@ func toolsForQuery(query string, entities []EntityRef) []struct {
 	if len(out) == 0 {
 		if len(entities) > 0 {
 			add("lookup_entities", map[string]any{"q": query, "entities": entities})
-		} else {
-			add("get_financial_health", nil)
 		}
+		// No silent get_financial_health fallback — askOps uses UnsureSuggestionsMessage when empty.
 	}
 	return out
 }
@@ -338,6 +338,25 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		var result askResult
+		if draftengine.DraftEngineEnabled() {
+			gate := draftengine.GateIntent(query, nil)
+			switch gate.Kind {
+			case draftengine.IntentDraft:
+				result = askDraftGate(r.Context(), pool, tu, query, pathname, body, gate)
+				result = finalizeAskResult(r.Context(), pool, tu, result)
+				result = attachAskRunRecord(r.Context(), pool, tu, result.Mode, result, started, maskLevel)
+				if streaming {
+					emitAskResultEvents(sink, result, usageMapFromResult(result))
+					return
+				}
+				response.OK(w, result, "OK")
+				return
+			case draftengine.IntentHelp:
+				mode = "docs"
+			case draftengine.IntentQuestion:
+				mode = "ops"
+			}
+		}
 		switch mode {
 		case "docs":
 			result = askDocs(r.Context(), pool, tu, cfg, query, pathname, body)
@@ -570,6 +589,18 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		specs = append(specs, toolSpec{Name: s.Name, Args: s.Args})
 	}
 	specs = filterToolSpecsForUser(tu, specs)
+	if len(specs) == 0 {
+		msg := draftengine.UnsureSuggestionsMessage()
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{
+			Mode:     "ops",
+			Message:  msg,
+			UsedAI:   false,
+			Entities: entities,
+			SessionID: sid,
+			Steps:    []askStepEvent{{Kind: "notice", Label: "No matching tool"}},
+		}
+	}
 	var steps []askStepEvent
 	for i, s := range specs {
 		seq := i + 1
@@ -600,6 +631,19 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		Steps:       steps,
 		Remember:    SuggestRememberPatterns(query, msg),
 	}, usage)
+}
+
+// askDraftGate handles draftengine IntentDraft before the full pipeline (A.2+).
+func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, query, pathname string, body askBody, gate draftengine.IntentResult) askResult {
+	if !gate.Supported {
+		msg := draftengine.NotSupportedYetMessage(gate.TypeKey)
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
+	}
+	// A.1 stub: route confirmed; extraction/resolve land in later Phase A tasks.
+	msg := "I'll prepare a " + strings.ReplaceAll(gate.TypeKey, "_", " ") + " draft next. (Draft engine Phase A — more steps coming.)"
+	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+	return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
 }
 
 func askAction(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef, rawAtts []helpassistant.ComposeAttachment) askResult {
