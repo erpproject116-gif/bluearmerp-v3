@@ -42,6 +42,16 @@ Quoted from handoff PLAN (John approved: update worksheet and structured plan):
 - Also: OpenSpec `openspec/changes/baiko-staging-fixes/` copied into repo (docs)
 - **partial: 2.6 pending** — branch scoping for older Baiko tools not done in this batch; cross-branch safety relies on staging checks until 2.6 lands.
 
+### STOP log (baiko-staging-fixes, 17 Dec 2026)
+
+| STOP | Status |
+|---|---|
+| STOP 1 | Code done (`31db9779`). X1 FloatingActionDock icon+Baiko still **uncommitted** — needs screenshots + John's OK. |
+| STOP 2 | Code done (`15d54137`, `1c5bd7d7`, `73d3b658`) except **2.6 partial**. Awaiting John's review/OK per commit. Not pushed. |
+| STOP 3 | Automated: go test/build OK; check:nav OK vs `880b6731`; check:ui clean; tsc OK. Screenshots / independent review / push OK — **awaiting John**. |
+| STOP 4 | **Blocked** — no named staging deploy/key; P4.1/D10 cells empty. |
+| STOP 5 | **Blocked** — needs STOP 4 + John's D5/D11/D6–D9 OKs. |
+
 ## Still needed from John
 
 | # | Need | Blocks |
