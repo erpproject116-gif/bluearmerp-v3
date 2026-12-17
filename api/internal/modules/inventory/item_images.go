@@ -23,7 +23,7 @@ import (
 const maxItemImageBytes = 5 * 1024 * 1024
 
 func registerItemImageRoutes(r chi.Router, pool *pgxpool.Pool) {
-	r.Post("/items/{id}/image", uploadItemImage(pool))
+	r.With(auth.RequirePermission("inventory.items", auth.AccessWrite)).Post("/items/{id}/image", uploadItemImage(pool))
 	r.Get("/items/{id}/image", serveItemImage(pool))
 }
 

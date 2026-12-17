@@ -40,7 +40,7 @@ type stockAdjustmentBody struct {
 
 func registerStockMovementRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/stock-movements", listStockMovements(pool))
-	r.Post("/stock-adjustments", createStockAdjustment(pool))
+	r.With(auth.RequirePermission("inventory.stock_movements", auth.AccessWrite)).Post("/stock-adjustments", createStockAdjustment(pool))
 	registerStockAdjustmentApprovalRoutes(r, pool)
 }
 

@@ -68,8 +68,8 @@ func normalizeBankAccountType(raw string) string {
 func registerBankAccountRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/gl-accounts", listGLAccounts(pool))
 	r.Get("/bank-accounts", listBankAccounts(pool))
-	r.Post("/bank-accounts", createBankAccount(pool))
-	r.Patch("/bank-accounts/{id}", updateBankAccount(pool))
+	r.With(auth.RequirePermission("finance.bank_reconciliation", auth.AccessWrite)).Post("/bank-accounts", createBankAccount(pool))
+	r.With(auth.RequirePermission("finance.bank_reconciliation", auth.AccessWrite)).Patch("/bank-accounts/{id}", updateBankAccount(pool))
 	registerBankRegisterRoutes(r, pool)
 }
 

@@ -16,6 +16,7 @@ import (
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/branchiso"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/httputil"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 )
@@ -105,11 +106,11 @@ func registerRepairOrderRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/repair-orders/status-report", listRepairOrderStatusReport(pool))
 	r.Get("/repair-orders", listRepairOrders(pool))
 	r.Get("/repair-orders/{id}/print", getRepairOrderPrint(pool))
-	r.Patch("/repair-orders/{id}/progress-status", patchRepairOrderProgressStatus(pool))
+	r.With(auth.RequirePermission("after_sales.repair_orders_status", auth.AccessWrite)).Patch("/repair-orders/{id}/progress-status", patchRepairOrderProgressStatus(pool))
 	r.Get("/repair-orders/{id}", getRepairOrder(pool))
-	r.Post("/repair-orders", createRepairOrder(pool))
-	r.Patch("/repair-orders/{id}", updateRepairOrder(pool))
-	r.Delete("/repair-orders/{id}", deleteRepairOrder(pool))
+	r.With(auth.RequirePermission("after_sales.repair_orders_new", auth.AccessWrite)).Post("/repair-orders", createRepairOrder(pool))
+	r.With(auth.RequirePermission("after_sales.repair_orders", auth.AccessWrite)).Patch("/repair-orders/{id}", updateRepairOrder(pool))
+	r.With(auth.RequirePermission("after_sales.repair_orders", auth.AccessWrite)).Delete("/repair-orders/{id}", deleteRepairOrder(pool))
 	r.Get("/after-sales/users", lookupAfterSalesUsers(pool))
 }
 
@@ -400,6 +401,11 @@ func createRepairOrder(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, errs)
 			return
 		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
+			return
+		}
 
 		orderDate, err := parseDate(body.OrderDate)
 		if err != nil {
@@ -524,6 +530,11 @@ func updateRepairOrder(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		if errs := validateRepairOrderBody(body, false); errs != nil {
 			response.Validation(w, errs)
+			return
+		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
 			return
 		}
 

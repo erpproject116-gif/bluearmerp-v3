@@ -52,17 +52,17 @@ var allowedAccountTypes = map[string]struct{}{
 
 func registerAccountRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/accounts", listAccounts(pool))
-	r.Post("/accounts", createAccount(pool))
-	r.Post("/accounts/import-template", importAccountTemplate(pool))
-	r.Post("/accounts/ensure-purchase-cogs", ensurePurchaseCogsAccount(pool))
-	r.Post("/accounts/ensure-grni", ensureGrniAccount(pool))
+	r.With(auth.RequirePermission("finance.journal_entries", auth.AccessWrite)).Post("/accounts", createAccount(pool))
+	r.With(auth.RequirePermission("finance.journal_entries", auth.AccessWrite)).Post("/accounts/import-template", importAccountTemplate(pool))
+	r.With(auth.RequirePermission("finance.journal_entries", auth.AccessWrite)).Post("/accounts/ensure-purchase-cogs", ensurePurchaseCogsAccount(pool))
+	r.With(auth.RequirePermission("finance.journal_entries", auth.AccessWrite)).Post("/accounts/ensure-grni", ensureGrniAccount(pool))
 	r.Get("/accounts/defaults", getFinanceDefaults(pool))
-	r.Patch("/accounts/defaults", saveFinanceDefaults(pool))
+	r.With(auth.RequirePermission("finance.journal_entries", auth.AccessWrite)).Patch("/accounts/defaults", saveFinanceDefaults(pool))
 	registerCoaReplaceRoutes(r, pool)
 	r.Get("/accounts/{id}", getAccount(pool))
-	r.Patch("/accounts/{id}", updateAccount(pool))
-	r.Delete("/accounts/{id}", deleteAccount(pool))
-	r.Post("/accounts/{id}/restore", restoreAccount(pool))
+	r.With(auth.RequirePermission("finance.journal_entries", auth.AccessWrite)).Patch("/accounts/{id}", updateAccount(pool))
+	r.With(auth.RequirePermission("finance.journal_entries", auth.AccessWrite)).Delete("/accounts/{id}", deleteAccount(pool))
+	r.With(auth.RequirePermission("finance.journal_entries", auth.AccessWrite)).Post("/accounts/{id}/restore", restoreAccount(pool))
 }
 
 func listAccounts(pool *pgxpool.Pool) http.HandlerFunc {

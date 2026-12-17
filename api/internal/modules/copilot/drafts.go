@@ -37,10 +37,18 @@ type storedDraft struct {
 	ExpiresAt          time.Time
 }
 
-// StoreActionDraft persists a server-built draft and returns its id.
+// StoreActionDraft persists a server-built draft and returns its id (30 min TTL).
 func StoreActionDraft(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, sessionID *int64, draft actionDraft, reason string) (string, error) {
+	return storeActionDraftTTL(ctx, pool, tu, sessionID, draft, reason, 30*time.Minute)
+}
+
+// storeActionDraftTTL persists a draft with an explicit expires_at duration from now.
+func storeActionDraftTTL(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, sessionID *int64, draft actionDraft, reason string, ttl time.Duration) (string, error) {
 	if pool == nil || tu.TenantID <= 0 || tu.AppUserID <= 0 {
 		return "", errors.New("invalid store context")
+	}
+	if ttl <= 0 {
+		ttl = 30 * time.Minute
 	}
 	payload := sanitizeDraftPayload(draft.Type, draft.Payload)
 	payloadJSON, _ := json.Marshal(payload)
@@ -56,13 +64,14 @@ func StoreActionDraft(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUse
 		evidence = []map[string]any{}
 	}
 	evidenceJSON, _ := json.Marshal(evidence)
+	ttlSecs := int64(ttl.Seconds())
 	var id string
 	err := pool.QueryRow(ctx, `
 		insert into public.copilot_action_drafts (
 		  tenant_id, user_id, session_id, draft_type, payload, summary, reason, evidence, status, expires_at
-		) values ($1, $2, $3, $4, $5::jsonb, $6, $7, $8::jsonb, 'pending', now() + interval '30 minutes')
+		) values ($1, $2, $3, $4, $5::jsonb, $6, $7, $8::jsonb, 'pending', now() + ($9::bigint * interval '1 second'))
 		returning id::text`,
-		tu.TenantID, tu.AppUserID, sessionID, draft.Type, string(payloadJSON), summary, reason, string(evidenceJSON),
+		tu.TenantID, tu.AppUserID, sessionID, draft.Type, string(payloadJSON), summary, reason, string(evidenceJSON), ttlSecs,
 	).Scan(&id)
 	return id, err
 }

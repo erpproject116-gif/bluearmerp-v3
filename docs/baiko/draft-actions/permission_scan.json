@@ -1,0 +1,8342 @@
+[
+ {
+  "mod": "salesorder",
+  "method": "Post",
+  "path": "/sales-orders/releases",
+  "route": "salesorder/sales_orders.go:184",
+  "handler": "postReleases",
+  "at": "salesorder/releases.go:153",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "salesorder",
+  "method": "Post",
+  "path": "/sales-orders/releases/{releaseLineId}/undo",
+  "route": "salesorder/sales_orders.go:185",
+  "handler": "undoRelease",
+  "at": "salesorder/releases.go:394",
+  "routeperm": [
+   "sales_order.release_undo"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "salesorder",
+  "method": "Post",
+  "path": "/sales-orders",
+  "route": "salesorder/sales_orders.go:191",
+  "handler": "createSalesOrder",
+  "at": "salesorder/sales_orders.go:511",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeQuotationSlipsForSalesOrder"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "salesorder",
+  "method": "Patch",
+  "path": "/sales-orders/{id}/progress-status",
+  "route": "salesorder/sales_orders.go:196",
+  "handler": "patchSalesOrderProgressStatus",
+  "at": "salesorder/sales_order_print.go:83",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "salesorder",
+  "method": "Patch",
+  "path": "/sales-orders/{id}",
+  "route": "salesorder/sales_orders.go:200",
+  "handler": "updateSalesOrder",
+  "at": "salesorder/sales_orders.go:680",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "salesorder",
+  "method": "Delete",
+  "path": "/sales-orders/{id}",
+  "route": "salesorder/sales_orders.go:201",
+  "handler": "deleteSalesOrder",
+  "at": "salesorder/sales_orders.go:864",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Post",
+  "path": "/purchase-requests",
+  "route": "purchaserequest/purchase_requests.go:191",
+  "handler": "createPurchaseRequest",
+  "at": "purchaserequest/purchase_requests.go:555",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Post",
+  "path": "/purchase-requests/from-sales-order/{soId}",
+  "route": "purchaserequest/purchase_requests.go:192",
+  "handler": "createPurchaseRequestFromSalesOrder",
+  "at": "purchaserequest/purchase_requests.go:984",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Patch",
+  "path": "/purchase-requests/{id}/progress-status",
+  "route": "purchaserequest/purchase_requests.go:195",
+  "handler": "patchPurchaseRequestProgressStatus",
+  "at": "purchaserequest/purchase_request_print.go:78",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Patch",
+  "path": "/purchase-requests/{id}/send-status",
+  "route": "purchaserequest/purchase_requests.go:196",
+  "handler": "patchPurchaseRequestSendStatus",
+  "at": "purchaserequest/purchase_request_print.go:128",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Patch",
+  "path": "/purchase-requests/{id}",
+  "route": "purchaserequest/purchase_requests.go:199",
+  "handler": "updatePurchaseRequest",
+  "at": "purchaserequest/purchase_requests.go:647",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Delete",
+  "path": "/purchase-requests/{id}",
+  "route": "purchaserequest/purchase_requests.go:200",
+  "handler": "deletePurchaseRequest",
+  "at": "purchaserequest/purchase_requests.go:794",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Post",
+  "path": "/purchase-requests/{id}/submit-for-approval",
+  "route": "purchaserequest/purchase_request_approval.go:35",
+  "handler": "submitPurchaseRequestForApproval",
+  "at": "purchaserequest/purchase_request_approval.go:41",
+  "routeperm": [
+   "purchase_request"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Post",
+  "path": "/purchase-requests/{id}/approve",
+  "route": "purchaserequest/purchase_request_approval.go:36",
+  "handler": "approvePurchaseRequest",
+  "at": "purchaserequest/purchase_request_approval.go:102",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaserequest",
+  "method": "Post",
+  "path": "/purchase-requests/{id}/reject",
+  "route": "purchaserequest/purchase_request_approval.go:37",
+  "handler": "rejectPurchaseRequest",
+  "at": "purchaserequest/purchase_request_approval.go:141",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "wms",
+  "method": "Post",
+  "path": "/scheduled-receipts",
+  "route": "wms/routes.go:13",
+  "handler": "createScheduledReceipt",
+  "at": "wms/scheduled_receipts.go:85",
+  "routeperm": [
+   "wms.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "wms",
+  "method": "Post",
+  "path": "/scheduled-receipts/{id}/process",
+  "route": "wms/routes.go:14",
+  "handler": "processScheduledReceipt",
+  "at": "wms/scheduled_receipts.go:121",
+  "routeperm": [
+   "wms.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/commission-rules",
+  "route": "sales/commission.go:74",
+  "handler": "createCommissionRule",
+  "at": "sales/commission.go:112",
+  "routeperm": [
+   "sales.commission_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/commission-accruals/{id}/mark-paid",
+  "route": "sales/commission.go:76",
+  "handler": "markCommissionPaid",
+  "at": "sales/commission.go:222",
+  "routeperm": [
+   "sales.commission_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/commission-accruals/post-gl",
+  "route": "sales/commission.go:77",
+  "handler": "postCommissionGL",
+  "at": "sales/commission.go:248",
+  "routeperm": [
+   "sales.commission_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Put",
+  "path": "/commission-accounting",
+  "route": "sales/commission.go:79",
+  "handler": "putCommissionAccounting",
+  "at": "sales/commission.go:337",
+  "routeperm": [
+   "sales.commission_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/collective-invoices/{id}/link-sales",
+  "route": "sales/collective_invoice_links.go:22",
+  "handler": "linkCollectiveInvoiceSales",
+  "at": "sales/collective_invoice_links.go:26",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/collective-invoices/{id}/unlink-sales",
+  "route": "sales/collective_invoice_links.go:23",
+  "handler": "unlinkCollectiveInvoiceSales",
+  "at": "sales/collective_invoice_links.go:30",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/{id}/submit-for-approval",
+  "route": "sales/sales_approval.go:24",
+  "handler": "submitSaleForApproval",
+  "at": "sales/sales_approval.go:29",
+  "routeperm": [
+   "sales"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/{id}/approve",
+  "route": "sales/sales_approval.go:25",
+  "handler": "approveSale",
+  "at": "sales/sales_approval.go:82",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/{id}/reject",
+  "route": "sales/sales_approval.go:26",
+  "handler": "rejectSale",
+  "at": "sales/sales_approval.go:125",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Put",
+  "path": "/holds/{slot}",
+  "route": "sales/sales_holds.go:43",
+  "handler": "upsertSalesHold",
+  "at": "sales/sales_holds.go:80",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "sales",
+  "method": "Delete",
+  "path": "/holds/{slot}",
+  "route": "sales/sales_holds.go:44",
+  "handler": "deleteSalesHold",
+  "at": "sales/sales_holds.go:147",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/categories",
+  "route": "sales/sales_categories.go:35",
+  "handler": "createSalesCategory",
+  "at": "sales/sales_categories.go:74",
+  "routeperm": [
+   "sales.sales_categories"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Patch",
+  "path": "/categories/{id}",
+  "route": "sales/sales_categories.go:36",
+  "handler": "updateSalesCategory",
+  "at": "sales/sales_categories.go:117",
+  "routeperm": [
+   "sales.sales_categories"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/collective-invoices",
+  "route": "sales/collective_invoices.go:68",
+  "handler": "createCollectiveInvoice",
+  "at": "sales/collective_invoices.go:335",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/collective-invoices/auto-batch",
+  "route": "sales/collective_invoices.go:69",
+  "handler": "autoBatchCollectiveInvoices",
+  "at": "sales/collective_invoices.go:386",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Patch",
+  "path": "/collective-invoices/{id}/receivable-no",
+  "route": "sales/collective_invoices.go:76",
+  "handler": "patchCollectiveInvoiceReceivableNo",
+  "at": "sales/collective_invoices.go:538",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Patch",
+  "path": "/collective-invoices/{id}/status",
+  "route": "sales/collective_invoices.go:77",
+  "handler": "patchCollectiveInvoiceStatus",
+  "at": "sales/collective_invoices.go:473",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/sales-returns",
+  "route": "sales/sales_return_docs.go:44",
+  "handler": "createSalesReturn",
+  "at": "sales/sales_return_docs.go:83",
+  "routeperm": [
+   "sales.sales_returns_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/sales-returns/{id}/submit",
+  "route": "sales/sales_return_docs.go:45",
+  "handler": "submitSalesReturn",
+  "at": "sales/sales_return_docs.go:187",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "sales",
+  "method": "Patch",
+  "path": "/price-batch/lines",
+  "route": "sales/sales.go:196",
+  "handler": "patchPriceBatchLines",
+  "at": "sales/sales_price_batch.go:206",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/",
+  "route": "sales/sales.go:198",
+  "handler": "createSale",
+  "at": "sales/sales.go:531",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeSalesOrderSlipsForSales"
+  ],
+  "flags": [],
+  "branch": [
+   "branchiso.AssertCommercialLocationAccess",
+   "branchiso.HTTPStatus"
+  ],
+  "loc": true
+ },
+ {
+  "mod": "sales",
+  "method": "Patch",
+  "path": "/{id}/progress-status",
+  "route": "sales/sales.go:203",
+  "handler": "patchSalesProgressStatus",
+  "at": "sales/sales_print.go:138",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "sales",
+  "method": "Patch",
+  "path": "/{id}/invoicing-status",
+  "route": "sales/sales.go:204",
+  "handler": "patchSalesInvoicingStatus",
+  "at": "sales/sales_print.go:253",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Put",
+  "path": "/{id}/invoice",
+  "route": "sales/sales.go:206",
+  "handler": "putSalesInvoice",
+  "at": "sales/invoice.go:103",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/{id}/void",
+  "route": "sales/sales.go:207",
+  "handler": "voidSalesInvoice",
+  "at": "sales/invoice.go:232",
+  "routeperm": [
+   "sales.sales"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Patch",
+  "path": "/{id}",
+  "route": "sales/sales.go:209",
+  "handler": "updateSale",
+  "at": "sales/sales.go:760",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [
+   "branchiso.AssertCommercialLocationAccess",
+   "branchiso.HTTPStatus"
+  ],
+  "loc": true
+ },
+ {
+  "mod": "sales",
+  "method": "Delete",
+  "path": "/{id}",
+  "route": "sales/sales.go:210",
+  "handler": "deleteSale",
+  "at": "sales/sales.go:996",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "sales",
+  "method": "Post",
+  "path": "/{id}/return-lines",
+  "route": "sales/sales.go:211",
+  "handler": "postReturnSaleLines",
+  "at": "sales/sales_returns.go:22",
+  "routeperm": [
+   "sales.sales_return"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts",
+  "route": "goodsreceipt/routes.go:14",
+  "handler": "createGoodsReceipt",
+  "at": "goodsreceipt/goods_receipts.go:469",
+  "routeperm": [
+   "purchase_order.goods_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts/{id}/serials",
+  "route": "goodsreceipt/routes.go:15",
+  "handler": "addGoodsReceiptSerial",
+  "at": "goodsreceipt/goods_receipts.go:624",
+  "routeperm": [
+   "purchase_order.goods_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts/{id}/serials/batch",
+  "route": "goodsreceipt/routes.go:16",
+  "handler": "addGoodsReceiptSerialBatch",
+  "at": "goodsreceipt/goods_receipts.go:691",
+  "routeperm": [
+   "purchase_order.goods_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts/{id}/scan",
+  "route": "goodsreceipt/routes.go:18",
+  "handler": "postGoodsReceiptUnifiedScan",
+  "at": "goodsreceipt/unified_scan.go:90",
+  "routeperm": [
+   "purchase_order.goods_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Delete",
+  "path": "/goods-receipts/{id}/serials/{serialId}",
+  "route": "goodsreceipt/routes.go:19",
+  "handler": "removeGoodsReceiptSerial",
+  "at": "goodsreceipt/goods_receipts.go:757",
+  "routeperm": [
+   "purchase_order.goods_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts/{id}/lots",
+  "route": "goodsreceipt/routes.go:20",
+  "handler": "addGoodsReceiptLot",
+  "at": "goodsreceipt/goods_receipts.go:832",
+  "routeperm": [
+   "purchase_order.goods_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts/{id}/lots/batch",
+  "route": "goodsreceipt/routes.go:21",
+  "handler": "addGoodsReceiptLotBatch",
+  "at": "goodsreceipt/goods_receipts.go:953",
+  "routeperm": [
+   "purchase_order.goods_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts/{id}/containers/batch",
+  "route": "goodsreceipt/routes.go:22",
+  "handler": "addGoodsReceiptContainerBatch",
+  "at": "goodsreceipt/goods_receipts.go:1034",
+  "routeperm": [
+   "purchase_order.goods_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts/{id}/post",
+  "route": "goodsreceipt/routes.go:23",
+  "handler": "postGoodsReceipt",
+  "at": "goodsreceipt/goods_receipts.go:1119",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "goodsreceipt",
+  "method": "Post",
+  "path": "/goods-receipts/{id}/reverse",
+  "route": "goodsreceipt/routes.go:24",
+  "handler": "reverseGoodsReceipt",
+  "at": "goodsreceipt/goods_receipts.go:1595",
+  "routeperm": [
+   "purchase_order.goods_receipts_reverse"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/pay-periods/{id}/lock",
+  "route": "hr/payroll_depth.go:20",
+  "handler": "lockPayPeriod",
+  "at": "hr/payroll_depth.go:29",
+  "routeperm": [
+   "hr.payroll_runs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/pay-periods/{id}/unlock",
+  "route": "hr/payroll_depth.go:21",
+  "handler": "unlockPayPeriod",
+  "at": "hr/payroll_depth.go:50",
+  "routeperm": [
+   "hr.payroll_runs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Put",
+  "path": "/hr/apply/{code}/draft",
+  "route": "hr/applications.go:36",
+  "handler": "savePublicDraft",
+  "at": "hr/applications.go:169",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/hr/apply/{code}",
+  "route": "hr/applications.go:38",
+  "handler": "submitPublicApplication",
+  "at": "hr/applications.go:238",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/applications/{id}",
+  "route": "hr/applications.go:47",
+  "handler": "patchApplication",
+  "at": "hr/applications.go:674",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/applications/{id}/comments",
+  "route": "hr/applications.go:48",
+  "handler": "addApplicationComment",
+  "at": "hr/applications.go:718",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/applicant-segments",
+  "route": "hr/applications.go:51",
+  "handler": "createApplicantSegment",
+  "at": "hr/applications.go:777",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/applicant-segments/{id}/actions/delete",
+  "route": "hr/applications.go:52",
+  "handler": "deleteApplicantSegment",
+  "at": "hr/applications.go:806",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/remittances/build",
+  "route": "hr/remittance.go:66",
+  "handler": "buildRemittance",
+  "at": "hr/remittance.go:165",
+  "routeperm": [
+   "hr.remittances"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/remittances/{id}",
+  "route": "hr/remittance.go:67",
+  "handler": "patchRemittance",
+  "at": "hr/remittance.go:353",
+  "routeperm": [
+   "hr.remittances"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/absence-alerts/{id}/acknowledge",
+  "route": "hr/absenteeism.go:51",
+  "handler": "ackAbsenceAlert",
+  "at": "hr/absenteeism.go:97",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/absence-alerts/{id}",
+  "route": "hr/absenteeism.go:52",
+  "handler": "patchAbsenceAlert",
+  "at": "hr/absenteeism.go:116",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/absence-alerts/{id}/files",
+  "route": "hr/absenteeism.go:53",
+  "handler": "addAbsenceAlertFile",
+  "at": "hr/absenteeism.go:145",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/absence-alerts/evaluate",
+  "route": "hr/absenteeism.go:54",
+  "handler": "evaluateAbsenceAlerts",
+  "at": "hr/absenteeism.go:196",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/leave-types",
+  "route": "hr/leave.go:77",
+  "handler": "createLeaveType",
+  "at": "hr/leave.go:117",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/leave-types/{id}",
+  "route": "hr/leave.go:78",
+  "handler": "patchLeaveType",
+  "at": "hr/leave.go:146",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/leave-balances/accrue",
+  "route": "hr/leave.go:81",
+  "handler": "accrueLeaveBalances",
+  "at": "hr/leave.go:260",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/leave-balances/adjust",
+  "route": "hr/leave.go:82",
+  "handler": "adjustLeaveBalance",
+  "at": "hr/leave.go:348",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/leave-requests",
+  "route": "hr/leave.go:86",
+  "handler": "createLeaveRequest",
+  "at": "hr/leave.go:512",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/leave-requests/{id}/files",
+  "route": "hr/leave.go:87",
+  "handler": "addLeaveRequestFile",
+  "at": "hr/leave.go:612",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/leave-requests/{id}/approve",
+  "route": "hr/leave.go:88",
+  "handler": "approveLeaveRequest",
+  "at": "hr/leave.go:691",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/leave-requests/{id}/reject",
+  "route": "hr/leave.go:89",
+  "handler": "rejectLeaveRequest",
+  "at": "hr/leave.go:746",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/leave-requests/{id}/cancel",
+  "route": "hr/leave.go:90",
+  "handler": "cancelLeaveRequest",
+  "at": "hr/leave.go:792",
+  "routeperm": [
+   "hr.leave"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/payslips/{id}/share-link",
+  "route": "hr/payslip_share.go:37",
+  "handler": "createPayslipShareLink",
+  "at": "hr/payslip_share.go:63",
+  "routeperm": [
+   "hr.payroll_runs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/sample-data",
+  "route": "hr/sample_data.go:81",
+  "handler": "postSampleData",
+  "at": "hr/sample_data.go:115",
+  "routeperm": [
+   "hr.sample_data"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeSampleErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/sample-data/retract",
+  "route": "hr/sample_data.go:82",
+  "handler": "postRetractSampleData",
+  "at": "hr/sample_data.go:142",
+  "routeperm": [
+   "hr.sample_data"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeSampleErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/holidays",
+  "route": "hr/attendance.go:63",
+  "handler": "createHoliday",
+  "at": "hr/attendance.go:112",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Delete",
+  "path": "/holidays/{id}",
+  "route": "hr/attendance.go:64",
+  "handler": "deleteHoliday",
+  "at": "hr/attendance.go:166",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/cutoffs",
+  "route": "hr/attendance.go:67",
+  "handler": "createCutoff",
+  "at": "hr/attendance.go:214",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/cutoffs/quincenas",
+  "route": "hr/attendance.go:68",
+  "handler": "createQuincenaCutoffs",
+  "at": "hr/attendance.go:273",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/dtr",
+  "route": "hr/attendance.go:73",
+  "handler": "upsertDTR",
+  "at": "hr/attendance.go:391",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Delete",
+  "path": "/dtr/{id}",
+  "route": "hr/attendance.go:74",
+  "handler": "deleteDTR",
+  "at": "hr/attendance.go:480",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/workplace-problems",
+  "route": "hr/relations.go:31",
+  "handler": "createWorkplaceProblem",
+  "at": "hr/relations.go:83",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/workplace-problems/{id}",
+  "route": "hr/relations.go:32",
+  "handler": "patchWorkplaceProblem",
+  "at": "hr/relations.go:165",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/workplace-problems/{id}/files",
+  "route": "hr/relations.go:33",
+  "handler": "addWorkplaceProblemFile",
+  "at": "hr/relations.go:132",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/worker-requests/{id}",
+  "route": "hr/relations.go:35",
+  "handler": "closeWorkerRequest",
+  "at": "hr/relations.go:229",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/client-violations",
+  "route": "hr/relations.go:37",
+  "handler": "createClientViolation",
+  "at": "hr/relations.go:324",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/ess/requests",
+  "route": "hr/relations.go:42",
+  "handler": "essCreateRequest",
+  "at": "hr/relations.go:265",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/performance/reviews/client",
+  "route": "hr/relations.go:369",
+  "handler": "createClientReview",
+  "at": "hr/relations.go:372",
+  "routeperm": [
+   "hr.performance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/employees",
+  "route": "hr/employees.go:151",
+  "handler": "createEmployee",
+  "at": "hr/employees.go:255",
+  "routeperm": [
+   "hr.employees_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/employees/actions/bulk-delete",
+  "route": "hr/employees.go:152",
+  "handler": "bulkDeleteEmployees",
+  "at": "hr/employees.go:628",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/employees/actions/bulk-restore",
+  "route": "hr/employees.go:153",
+  "handler": "bulkRestoreEmployees",
+  "at": "hr/employees.go:632",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/employees/{id}",
+  "route": "hr/employees.go:156",
+  "handler": "patchEmployee",
+  "at": "hr/employees.go:333",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/employees/{id}/actions/delete",
+  "route": "hr/employees.go:157",
+  "handler": "deleteEmployee",
+  "at": "hr/employees.go:576",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/employees/{id}/actions/restore",
+  "route": "hr/employees.go:158",
+  "handler": "restoreEmployee",
+  "at": "hr/employees.go:604",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/company-records",
+  "route": "hr/company_records.go:28",
+  "handler": "createCompanyRecord",
+  "at": "hr/company_records.go:65",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Put",
+  "path": "/public-links",
+  "route": "hr/public_links.go:29",
+  "handler": "putPublicLinks",
+  "at": "hr/public_links.go:62",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/hire-onboarding/cases",
+  "route": "hr/hire_onboarding.go:48",
+  "handler": "spawnOnboardingCaseAPI",
+  "at": "hr/hire_onboarding.go:147",
+  "routeperm": [
+   "hr.onboarding"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/hire-onboarding/tasks/{id}/complete",
+  "route": "hr/hire_onboarding.go:49",
+  "handler": "completeOnboardingTask",
+  "at": "hr/hire_onboarding.go:224",
+  "routeperm": [
+   "hr.onboarding"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/ess/leave-requests",
+  "route": "hr/ess.go:29",
+  "handler": "essCreateLeaveRequest",
+  "at": "hr/ess.go:202",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/ess/discipline/{id}/acknowledge",
+  "route": "hr/ess.go:31",
+  "handler": "essAckDiscipline",
+  "at": "hr/ess.go:258",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/ess/learning/{id}/attempt",
+  "route": "hr/ess.go:34",
+  "handler": "submitQuizAttempt",
+  "at": "hr/learning.go:273",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/ess/reviews/{id}",
+  "route": "hr/ess.go:36",
+  "handler": "essPatchReview",
+  "at": "hr/ess.go:391",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/ess/punches",
+  "route": "hr/ess.go:39",
+  "handler": "essCreatePunch",
+  "at": "hr/ess.go:524",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Put",
+  "path": "/ess/punch-pin",
+  "route": "hr/ess.go:40",
+  "handler": "essSetPunchPin",
+  "at": "hr/ess.go:594",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/performance/cycles",
+  "route": "hr/performance.go:51",
+  "handler": "createReviewCycle",
+  "at": "hr/performance.go:80",
+  "routeperm": [
+   "hr.performance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/performance/cycles/{id}/assign",
+  "route": "hr/performance.go:52",
+  "handler": "assignReviews",
+  "at": "hr/performance.go:116",
+  "routeperm": [
+   "hr.performance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/performance/reviews/{id}",
+  "route": "hr/performance.go:54",
+  "handler": "patchReview",
+  "at": "hr/performance.go:198",
+  "routeperm": [
+   "hr.performance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/performance/reviews/{id}/acknowledge",
+  "route": "hr/performance.go:55",
+  "handler": "ackReview",
+  "at": "hr/performance.go:267",
+  "routeperm": [
+   "hr.performance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/performance/reviews/{id}/store-201",
+  "route": "hr/performance.go:56",
+  "handler": "storeReviewPDF",
+  "at": "hr/performance.go:313",
+  "routeperm": [
+   "hr.performance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/discipline/cases",
+  "route": "hr/discipline.go:101",
+  "handler": "createDisciplineCase",
+  "at": "hr/discipline.go:197",
+  "routeperm": [
+   "hr.discipline"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/discipline/cases/{id}/files",
+  "route": "hr/discipline.go:102",
+  "handler": "addDisciplineCaseFile",
+  "at": "hr/discipline.go:619",
+  "routeperm": [
+   "hr.discipline"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/discipline/cases/{id}/include-pay-item",
+  "route": "hr/discipline.go:103",
+  "handler": "includeDisciplinePenalty",
+  "at": "hr/discipline.go:264",
+  "routeperm": [
+   "hr.discipline"
+  ],
+  "groupperm": [],
+  "handlerperm": [
+   [
+    "hr.pay_items",
+    "Write"
+   ]
+  ],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/discipline/cases/{id}/advance",
+  "route": "hr/discipline.go:104",
+  "handler": "advanceDisciplineCase",
+  "at": "hr/discipline.go:328",
+  "routeperm": [
+   "hr.discipline"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/discipline/cases/{id}/render-letter",
+  "route": "hr/discipline.go:105",
+  "handler": "renderDisciplineLetter",
+  "at": "hr/discipline.go:392",
+  "routeperm": [
+   "hr.discipline"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/clients",
+  "route": "hr/clients.go:22",
+  "handler": "createHRClient",
+  "at": "hr/clients.go:156",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeClientErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/clients/{id}/sites",
+  "route": "hr/clients.go:23",
+  "handler": "createClientSite",
+  "at": "hr/clients.go:238",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeClientErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/payroll-runs",
+  "route": "hr/payroll.go:79",
+  "handler": "runPayroll",
+  "at": "hr/payroll.go:258",
+  "routeperm": [
+   "hr.payroll_runs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writePayslipComputeErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/learning/courses",
+  "route": "hr/learning.go:58",
+  "handler": "createCourse",
+  "at": "hr/learning.go:90",
+  "routeperm": [
+   "hr.learning"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/learning/courses/{id}/questions",
+  "route": "hr/learning.go:60",
+  "handler": "addQuestion",
+  "at": "hr/learning.go:151",
+  "routeperm": [
+   "hr.learning"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/learning/assignments",
+  "route": "hr/learning.go:61",
+  "handler": "assignCourse",
+  "at": "hr/learning.go:177",
+  "routeperm": [
+   "hr.learning"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/learning/assignments/{id}/attempt",
+  "route": "hr/learning.go:64",
+  "handler": "submitQuizAttempt",
+  "at": "hr/learning.go:273",
+  "routeperm": [
+   "hr.learning"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/departments",
+  "route": "hr/departments.go:30",
+  "handler": "createDepartment",
+  "at": "hr/departments.go:59",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/assignments",
+  "route": "hr/assignments.go:22",
+  "handler": "placeAssignmentHandler",
+  "at": "hr/assignments.go:188",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeAssignmentErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/assignments/{id}",
+  "route": "hr/assignments.go:23",
+  "handler": "endAssignmentHandler",
+  "at": "hr/assignments.go:150",
+  "routeperm": [
+   "hr.employees"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeAssignmentErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/job-orders",
+  "route": "hr/agency.go:36",
+  "handler": "createJobOrder",
+  "at": "hr/agency.go:101",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [
+   "writeAgencyErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/job-postings",
+  "route": "hr/agency.go:38",
+  "handler": "createJobPosting",
+  "at": "hr/agency.go:1089",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [
+   "writeAgencyErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/manpower-requests",
+  "route": "hr/agency.go:40",
+  "handler": "createManpowerRequest",
+  "at": "hr/agency.go:172",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [
+   "writeAgencyErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/manpower-requests/{id}",
+  "route": "hr/agency.go:41",
+  "handler": "patchManpowerRequest",
+  "at": "hr/agency.go:208",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/manpower-requests/{id}/publish-opening",
+  "route": "hr/agency.go:42",
+  "handler": "publishOpeningFromRequest",
+  "at": "hr/agency.go:1134",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/client-time",
+  "route": "hr/agency.go:44",
+  "handler": "createClientTime",
+  "at": "hr/agency.go:275",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [
+   "writeAgencyErr"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/client-time/{id}/accept",
+  "route": "hr/agency.go:45",
+  "handler": "acceptClientTime",
+  "at": "hr/agency.go:320",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/client-bills",
+  "route": "hr/agency.go:47",
+  "handler": "createClientBill",
+  "at": "hr/agency.go:380",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/clients/{id}/portal-users",
+  "route": "hr/agency.go:51",
+  "handler": "createClientPortalUser",
+  "at": "hr/agency.go:544",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/portal-users/{id}/resend-invite",
+  "route": "hr/agency.go:53",
+  "handler": "resendClientPortalInvite",
+  "at": "hr/agency.go:612",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/portal-users/{id}/revoke",
+  "route": "hr/agency.go:54",
+  "handler": "revokeClientPortalUser",
+  "at": "hr/agency.go:658",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/clearances",
+  "route": "hr/agency.go:56",
+  "handler": "createClearance",
+  "at": "hr/agency.go:884",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/clearances/{id}/release",
+  "route": "hr/agency.go:57",
+  "handler": "releaseClearance",
+  "at": "hr/agency.go:911",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/employee-documents/{id}/expiry",
+  "route": "hr/agency.go:59",
+  "handler": "setDocumentExpiry",
+  "at": "hr/agency.go:998",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/employee-documents/{id}/visibility",
+  "route": "hr/agency.go:60",
+  "handler": "setDocumentVisibility",
+  "at": "hr/agency.go:1025",
+  "routeperm": [],
+  "groupperm": [
+   "hr.employees"
+  ],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/employees/{id}/documents",
+  "route": "hr/employee_docs.go:38",
+  "handler": "createEmployeeDocument",
+  "at": "hr/employee_docs.go:78",
+  "routeperm": [
+   "hr.employee_docs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Delete",
+  "path": "/employee-documents/{id}",
+  "route": "hr/employee_docs.go:40",
+  "handler": "deleteEmployeeDocument",
+  "at": "hr/employee_docs.go:246",
+  "routeperm": [
+   "hr.employee_docs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/manpower-mode",
+  "route": "hr/manpower_mode.go:19",
+  "handler": "patchManpowerMode",
+  "at": "hr/manpower_mode.go:49",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/hr-manpower-mode",
+  "route": "hr/manpower_mode.go:25",
+  "handler": "patchManpowerMode",
+  "at": "hr/manpower_mode.go:49",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/pay-item-types",
+  "route": "hr/pay_items.go:50",
+  "handler": "createPayItemType",
+  "at": "hr/pay_items.go:109",
+  "routeperm": [
+   "hr.pay_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/pay-item-types/{id}",
+  "route": "hr/pay_items.go:51",
+  "handler": "patchPayItemType",
+  "at": "hr/pay_items.go:172",
+  "routeperm": [
+   "hr.pay_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/employees/{id}/pay-items",
+  "route": "hr/pay_items.go:54",
+  "handler": "createEmployeePayItem",
+  "at": "hr/pay_items.go:257",
+  "routeperm": [
+   "hr.pay_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Patch",
+  "path": "/employee-pay-items/{id}",
+  "route": "hr/pay_items.go:55",
+  "handler": "patchEmployeePayItem",
+  "at": "hr/pay_items.go:305",
+  "routeperm": [
+   "hr.pay_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Delete",
+  "path": "/employee-pay-items/{id}",
+  "route": "hr/pay_items.go:56",
+  "handler": "deleteEmployeePayItem",
+  "at": "hr/pay_items.go:345",
+  "routeperm": [
+   "hr.pay_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/special-runs/thirteenth",
+  "route": "hr/special_runs.go:51",
+  "handler": "runThirteenth",
+  "at": "hr/special_runs.go:138",
+  "routeperm": [
+   "hr.special_runs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/special-runs/final-pay",
+  "route": "hr/special_runs.go:53",
+  "handler": "runFinalPay",
+  "at": "hr/special_runs.go:289",
+  "routeperm": [
+   "hr.special_runs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "hr",
+  "method": "Post",
+  "path": "/biometrics/punches",
+  "route": "hr/biometrics.go:35",
+  "handler": "ingestBiometricPunch",
+  "at": "hr/biometrics.go:38",
+  "routeperm": [
+   "hr.attendance"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Patch",
+  "path": "/notifications/{id}/read",
+  "route": "crm/notifications.go:34",
+  "handler": "markNotificationRead",
+  "at": "crm/notifications.go:140",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Post",
+  "path": "/notifications/read-all",
+  "route": "crm/notifications.go:35",
+  "handler": "markAllNotificationsRead",
+  "at": "crm/notifications.go:161",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Post",
+  "path": "/leads",
+  "route": "crm/leads.go:81",
+  "handler": "createLead",
+  "at": "crm/leads.go:152",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Patch",
+  "path": "/leads/{id}",
+  "route": "crm/leads.go:83",
+  "handler": "patchLead",
+  "at": "crm/leads.go:213",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Post",
+  "path": "/leads/{id}/convert-to-quotation",
+  "route": "crm/leads.go:84",
+  "handler": "convertLeadToQuotation",
+  "at": "crm/leads.go:250",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "crm",
+  "method": "Post",
+  "path": "/opportunities",
+  "route": "crm/leads.go:87",
+  "handler": "createOpportunity",
+  "at": "crm/leads.go:515",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Patch",
+  "path": "/opportunities/{id}",
+  "route": "crm/leads.go:89",
+  "handler": "patchOpportunity",
+  "at": "crm/leads.go:577",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Post",
+  "path": "/crm/jobs/evaluate-alerts",
+  "route": "crm/routes.go:11",
+  "handler": "evaluateAlertsJob",
+  "at": "crm/job_evaluator.go:30",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Patch",
+  "path": "/{id}",
+  "route": "crm/routes.go:37",
+  "handler": "patchAlertRule",
+  "at": "crm/alert_rules.go:81",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Post",
+  "path": "/follow-up-tasks/summaries",
+  "route": "crm/follow_up_tasks.go:83",
+  "handler": "batchFollowUpTaskSummaries",
+  "at": "crm/follow_up_task_summary.go:39",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Post",
+  "path": "/follow-up-tasks",
+  "route": "crm/follow_up_tasks.go:86",
+  "handler": "createFollowUpTask",
+  "at": "crm/follow_up_tasks.go:299",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Patch",
+  "path": "/follow-up-tasks/{id}",
+  "route": "crm/follow_up_tasks.go:87",
+  "handler": "patchFollowUpTask",
+  "at": "crm/follow_up_tasks.go:359",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [
+   "tu.CanAccessPicRecord",
+   "tu.CanViewAllCRM"
+  ],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Patch",
+  "path": "/follow-up-tasks/{id}/stage",
+  "route": "crm/follow_up_tasks.go:88",
+  "handler": "patchFollowUpTaskStage",
+  "at": "crm/follow_up_tasks.go:428",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [
+   "tu.CanAccessPicRecord",
+   "tu.CanViewAllCRM"
+  ],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Patch",
+  "path": "/warranty-assets/bulk",
+  "route": "crm/warranty_assets.go:55",
+  "handler": "bulkPatchWarrantyAssets",
+  "at": "crm/warranty_assets.go:260",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "crm",
+  "method": "Patch",
+  "path": "/warranty-assets/{id}",
+  "route": "crm/warranty_assets.go:57",
+  "handler": "patchWarrantyAsset",
+  "at": "crm/warranty_assets.go:322",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/partners",
+  "route": "inventory/partners.go:95",
+  "handler": "createPartner",
+  "at": "inventory/partners.go:209",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/partners/actions/bulk-delete",
+  "route": "inventory/partners.go:96",
+  "handler": "bulkSoftDeleteHandler",
+  "at": "inventory/master_lifecycle.go:89",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/partners/actions/bulk-restore",
+  "route": "inventory/partners.go:97",
+  "handler": "bulkSoftRestoreHandler",
+  "at": "inventory/master_lifecycle.go:93",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/partners/{id}",
+  "route": "inventory/partners.go:98",
+  "handler": "updatePartner",
+  "at": "inventory/partners.go:262",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/partners/{id}/restore",
+  "route": "inventory/partners.go:99",
+  "handler": "softRestoreHandler",
+  "at": "inventory/master_lifecycle.go:69",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/partners/{id}",
+  "route": "inventory/partners.go:100",
+  "handler": "deletePartner",
+  "at": "inventory/partners.go:314",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-adjustments/draft",
+  "route": "inventory/stock_adjustment_approval.go:68",
+  "handler": "saveStockAdjustmentDraft",
+  "at": "inventory/stock_adjustment_approval.go:336",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-adjustment-requests/{id}/submit",
+  "route": "inventory/stock_adjustment_approval.go:71",
+  "handler": "submitStockAdjustmentRequest",
+  "at": "inventory/stock_adjustment_approval.go:697",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-adjustment-requests/{id}/approve",
+  "route": "inventory/stock_adjustment_approval.go:72",
+  "handler": "approveStockAdjustmentRequest",
+  "at": "inventory/stock_adjustment_approval.go:771",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-adjustment-requests/{id}/reject",
+  "route": "inventory/stock_adjustment_approval.go:73",
+  "handler": "rejectStockAdjustmentRequest",
+  "at": "inventory/stock_adjustment_approval.go:867",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-adjustment-requests/{id}/comments",
+  "route": "inventory/stock_adjustment_approval.go:74",
+  "handler": "commentStockAdjustmentRequest",
+  "at": "inventory/stock_adjustment_approval.go:931",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/item-categories",
+  "route": "inventory/item_categories.go:38",
+  "handler": "createItemCategory",
+  "at": "inventory/item_categories.go:77",
+  "routeperm": [
+   "inventory.item_categories"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/item-categories/{id}",
+  "route": "inventory/item_categories.go:39",
+  "handler": "updateItemCategory",
+  "at": "inventory/item_categories.go:128",
+  "routeperm": [
+   "inventory.item_categories"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/pack-sessions",
+  "route": "inventory/pack_sessions.go:100",
+  "handler": "createPackSession",
+  "at": "inventory/pack_sessions.go:201",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/pack-sessions/{id}/scans/batch",
+  "route": "inventory/pack_sessions.go:101",
+  "handler": "batchPackSessionScans",
+  "at": "inventory/pack_sessions.go:246",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/pack-sessions/{id}/complete",
+  "route": "inventory/pack_sessions.go:102",
+  "handler": "completePackSession",
+  "at": "inventory/pack_sessions.go:308",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/product-bundles",
+  "route": "inventory/product_bundles.go:65",
+  "handler": "createProductBundle",
+  "at": "inventory/product_bundles.go:200",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/product-bundles/{id}",
+  "route": "inventory/product_bundles.go:66",
+  "handler": "updateProductBundle",
+  "at": "inventory/product_bundles.go:248",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/product-bundles/{id}",
+  "route": "inventory/product_bundles.go:67",
+  "handler": "deleteProductBundle",
+  "at": "inventory/product_bundles.go:298",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-entries/{id}/receive-transfer",
+  "route": "inventory/stock_transfer_handoff.go:30",
+  "handler": "receiveTransfer",
+  "at": "inventory/stock_transfer_handoff.go:232",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [
+   "branchiso.CanOperateTransfer",
+   "branchiso.CanReceiveTransfer",
+   "branchiso.CommercialLocationIDs",
+   "branchiso.EnsureInTransitLocation"
+  ],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-entries",
+  "route": "inventory/stock_entries.go:138",
+  "handler": "createStockEntry",
+  "at": "inventory/stock_entries.go:524",
+  "routeperm": [
+   "inventory.stock_entries"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [
+   "branchiso.CanOperateTransfer"
+  ],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/stock-entries/{id}",
+  "route": "inventory/stock_entries.go:139",
+  "handler": "updateStockEntry",
+  "at": "inventory/stock_entries.go:618",
+  "routeperm": [
+   "inventory.stock_entries"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/stock-entries/{id}",
+  "route": "inventory/stock_entries.go:140",
+  "handler": "deleteStockEntry",
+  "at": "inventory/stock_entries.go:711",
+  "routeperm": [
+   "inventory.stock_entries"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-entries/{id}/post",
+  "route": "inventory/stock_entries.go:141",
+  "handler": "postStockEntry",
+  "at": "inventory/stock_entries.go:726",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/units",
+  "route": "inventory/units.go:53",
+  "handler": "createUnit",
+  "at": "inventory/units.go:118",
+  "routeperm": [
+   "inventory.items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/units/{id}",
+  "route": "inventory/units.go:54",
+  "handler": "updateUnit",
+  "at": "inventory/units.go:159",
+  "routeperm": [
+   "inventory.items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/unit-conversions",
+  "route": "inventory/units.go:56",
+  "handler": "upsertUnitConversion",
+  "at": "inventory/units.go:237",
+  "routeperm": [
+   "inventory.units"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/unit-conversions/{id}",
+  "route": "inventory/units.go:57",
+  "handler": "deleteUnitConversion",
+  "at": "inventory/units.go:286",
+  "routeperm": [
+   "inventory.units"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/items",
+  "route": "inventory/items.go:93",
+  "handler": "createItem",
+  "at": "inventory/items.go:183",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/items/actions/bulk-delete",
+  "route": "inventory/items.go:94",
+  "handler": "bulkSoftDeleteHandler",
+  "at": "inventory/master_lifecycle.go:89",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/items/actions/bulk-restore",
+  "route": "inventory/items.go:95",
+  "handler": "bulkSoftRestoreHandler",
+  "at": "inventory/master_lifecycle.go:93",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/items/actions/bulk-tracking",
+  "route": "inventory/items.go:96",
+  "handler": "bulkSetItemTracking",
+  "at": "inventory/bulk_tracking.go:32",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/items/bulk",
+  "route": "inventory/items.go:97",
+  "handler": "bulkEditItems",
+  "at": "inventory/items_bulk_edit.go:31",
+  "routeperm": [
+   "inventory.items_bulk_edit"
+  ],
+  "groupperm": [],
+  "handlerperm": [
+   [
+    "inventory.items_bulk_edit",
+    "Write"
+   ]
+  ],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/items/{id}",
+  "route": "inventory/items.go:98",
+  "handler": "updateItem",
+  "at": "inventory/items.go:305",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/items/{id}/restore",
+  "route": "inventory/items.go:99",
+  "handler": "softRestoreHandler",
+  "at": "inventory/master_lifecycle.go:69",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/items/{id}",
+  "route": "inventory/items.go:100",
+  "handler": "deleteItem",
+  "at": "inventory/items.go:445",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/locations",
+  "route": "inventory/locations.go:45",
+  "handler": "createLocation",
+  "at": "inventory/locations.go:101",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/locations/actions/bulk-delete",
+  "route": "inventory/locations.go:46",
+  "handler": "bulkSoftDeleteHandler",
+  "at": "inventory/master_lifecycle.go:89",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/locations/actions/bulk-restore",
+  "route": "inventory/locations.go:47",
+  "handler": "bulkSoftRestoreHandler",
+  "at": "inventory/master_lifecycle.go:93",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/locations/{id}",
+  "route": "inventory/locations.go:48",
+  "handler": "updateLocation",
+  "at": "inventory/locations.go:138",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/locations/{id}/restore",
+  "route": "inventory/locations.go:49",
+  "handler": "softRestoreHandler",
+  "at": "inventory/master_lifecycle.go:69",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/locations/{id}",
+  "route": "inventory/locations.go:50",
+  "handler": "deleteLocation",
+  "at": "inventory/locations.go:175",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/price-lists",
+  "route": "inventory/price_lists.go:28",
+  "handler": "createPriceList",
+  "at": "inventory/price_lists.go:60",
+  "routeperm": [
+   "inventory.price_lists"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Put",
+  "path": "/price-lists/{id}/items",
+  "route": "inventory/price_lists.go:29",
+  "handler": "upsertPriceListItems",
+  "at": "inventory/price_lists.go:140",
+  "routeperm": [
+   "inventory.price_list_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/departments",
+  "route": "inventory/departments.go:37",
+  "handler": "createDepartment",
+  "at": "inventory/departments.go:81",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/departments/{id}",
+  "route": "inventory/departments.go:38",
+  "handler": "updateDepartment",
+  "at": "inventory/departments.go:114",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/departments/{id}",
+  "route": "inventory/departments.go:39",
+  "handler": "deleteDepartment",
+  "at": "inventory/departments.go:145",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/projects",
+  "route": "inventory/projects.go:37",
+  "handler": "createProject",
+  "at": "inventory/projects.go:81",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/projects/{id}",
+  "route": "inventory/projects.go:38",
+  "handler": "updateProject",
+  "at": "inventory/projects.go:118",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/projects/{id}",
+  "route": "inventory/projects.go:39",
+  "handler": "deleteProject",
+  "at": "inventory/projects.go:149",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/repair-registrations",
+  "route": "inventory/repair_registrations.go:84",
+  "handler": "createRepairRegistration",
+  "at": "inventory/repair_registrations.go:242",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/repair-registrations/{id}",
+  "route": "inventory/repair_registrations.go:86",
+  "handler": "updateRepairRegistration",
+  "at": "inventory/repair_registrations.go:303",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/repair-registrations/{id}",
+  "route": "inventory/repair_registrations.go:87",
+  "handler": "deleteRepairRegistration",
+  "at": "inventory/repair_registrations.go:361",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/repair-registrations/{id}/convert-to-repair-order",
+  "route": "inventory/repair_registrations.go:88",
+  "handler": "convertRepairRegistrationToOrder",
+  "at": "inventory/repair_registrations.go:365",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/serial-units/resolve-scan",
+  "route": "inventory/serial.go:83",
+  "handler": "resolveSerialScan",
+  "at": "inventory/resolve_scan.go:22",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/serial-units/resolve-scan/batch",
+  "route": "inventory/serial.go:84",
+  "handler": "resolveSerialScanBatch",
+  "at": "inventory/resolve_scan_batch.go:25",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/serial-units/transfer",
+  "route": "inventory/serial.go:85",
+  "handler": "transferSerialUnits",
+  "at": "inventory/serial.go:687",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/serial-units/register",
+  "route": "inventory/serial.go:86",
+  "handler": "registerSerialUnits",
+  "at": "inventory/serial_register.go:27",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/serial-units/adjustments",
+  "route": "inventory/serial.go:90",
+  "handler": "applySerialAdjustments",
+  "at": "inventory/serial_adjustment.go:290",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/serial-units/adjustment-requests/{id}/approve",
+  "route": "inventory/serial.go:91",
+  "handler": "approveSerialAdjustmentRequest",
+  "at": "inventory/serial_adjustment.go:401",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [
+   [
+    "inventory.serial_adjustment",
+    "Write"
+   ]
+  ],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/serial-units/adjustment-requests/{id}/reject",
+  "route": "inventory/serial.go:92",
+  "handler": "rejectSerialAdjustmentRequest",
+  "at": "inventory/serial_adjustment.go:493",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [
+   [
+    "inventory.serial_adjustment",
+    "Write"
+   ]
+  ],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/serial-units/{id}/warranty",
+  "route": "inventory/serial.go:93",
+  "handler": "patchSerialUnitWarranty",
+  "at": "inventory/serial_warranty.go:56",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/serial-units/{id}",
+  "route": "inventory/serial.go:94",
+  "handler": "patchSerialUnit",
+  "at": "inventory/serial_manage.go:22",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/serial-units/{id}/archive",
+  "route": "inventory/serial.go:95",
+  "handler": "archiveSerialUnit",
+  "at": "inventory/serial_manage.go:80",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/lot-batches/adjustments",
+  "route": "inventory/serial.go:100",
+  "handler": "applyLotAdjustments",
+  "at": "inventory/lot_adjustment.go:193",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/lot-batches/register",
+  "route": "inventory/serial.go:101",
+  "handler": "registerLotBatch",
+  "at": "inventory/lot_adjustment.go:348",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/containers",
+  "route": "inventory/containers.go:128",
+  "handler": "createContainer",
+  "at": "inventory/containers.go:262",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/containers/{id}",
+  "route": "inventory/containers.go:129",
+  "handler": "updateContainer",
+  "at": "inventory/containers.go:307",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/containers/{id}/open",
+  "route": "inventory/containers.go:130",
+  "handler": "openContainer",
+  "at": "inventory/containers.go:341",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/stock-adjustments",
+  "route": "inventory/stock_movements.go:43",
+  "handler": "createStockAdjustment",
+  "at": "inventory/stock_adjustment_approval.go:259",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/items/{id}/image",
+  "route": "inventory/item_images.go:26",
+  "handler": "uploadItemImage",
+  "at": "inventory/item_images.go:37",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/items/search",
+  "route": "inventory/item_search.go:119",
+  "handler": "searchItems",
+  "at": "inventory/item_search.go:122",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/repair-orders/{id}/progress-status",
+  "route": "inventory/repair_orders.go:108",
+  "handler": "patchRepairOrderProgressStatus",
+  "at": "inventory/repair_order_status.go:355",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writePartStockError"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Post",
+  "path": "/repair-orders",
+  "route": "inventory/repair_orders.go:110",
+  "handler": "createRepairOrder",
+  "at": "inventory/repair_orders.go:391",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writePartStockError"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Patch",
+  "path": "/repair-orders/{id}",
+  "route": "inventory/repair_orders.go:111",
+  "handler": "updateRepairOrder",
+  "at": "inventory/repair_orders.go:512",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writePartStockError"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "inventory",
+  "method": "Delete",
+  "path": "/repair-orders/{id}",
+  "route": "inventory/repair_orders.go:112",
+  "handler": "deleteRepairOrder",
+  "at": "inventory/repair_orders.go:668",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/boms",
+  "route": "manufacturing/routes.go:16",
+  "handler": "createBom",
+  "at": "manufacturing/boms.go:232",
+  "routeperm": [
+   "manufacturing.boms"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Patch",
+  "path": "/boms/{id}",
+  "route": "manufacturing/routes.go:17",
+  "handler": "updateBom",
+  "at": "manufacturing/boms.go:336",
+  "routeperm": [
+   "manufacturing.boms"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Delete",
+  "path": "/boms/{id}",
+  "route": "manufacturing/routes.go:18",
+  "handler": "deleteBom",
+  "at": "manufacturing/boms.go:423",
+  "routeperm": [
+   "manufacturing.boms"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/boms/actions/bulk-deactivate",
+  "route": "manufacturing/routes.go:19",
+  "handler": "bulkDeactivateBoms",
+  "at": "manufacturing/bulk.go:23",
+  "routeperm": [
+   "manufacturing.boms_bulk"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/waste-reasons",
+  "route": "manufacturing/routes.go:22",
+  "handler": "createWasteReason",
+  "at": "manufacturing/waste_reasons.go:64",
+  "routeperm": [
+   "manufacturing.boms"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Patch",
+  "path": "/waste-reasons/{id}",
+  "route": "manufacturing/routes.go:23",
+  "handler": "updateWasteReason",
+  "at": "manufacturing/waste_reasons.go:105",
+  "routeperm": [
+   "manufacturing.boms"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Delete",
+  "path": "/waste-reasons/{id}",
+  "route": "manufacturing/routes.go:24",
+  "handler": "deleteWasteReason",
+  "at": "manufacturing/waste_reasons.go:145",
+  "routeperm": [
+   "manufacturing.boms"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/from-sales-order/{soId}",
+  "route": "manufacturing/routes.go:28",
+  "handler": "createWorkOrderFromSalesOrder",
+  "at": "manufacturing/wo_so_link.go:221",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Put",
+  "path": "/work-orders/{id}/cost-input",
+  "route": "manufacturing/routes.go:34",
+  "handler": "saveWorkOrderCostInput",
+  "at": "manufacturing/accounting.go:45",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Put",
+  "path": "/work-orders/{id}/cost-posting",
+  "route": "manufacturing/routes.go:36",
+  "handler": "putCostPosting",
+  "at": "manufacturing/production_costs.go:370",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders",
+  "route": "manufacturing/routes.go:38",
+  "handler": "createWorkOrder",
+  "at": "manufacturing/work_orders.go:309",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Patch",
+  "path": "/work-orders/{id}",
+  "route": "manufacturing/routes.go:39",
+  "handler": "updateWorkOrder",
+  "at": "manufacturing/work_orders.go:387",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/{id}/issue-serials",
+  "route": "manufacturing/routes.go:40",
+  "handler": "issueWorkOrderSerials",
+  "at": "manufacturing/wo_trace.go:106",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/{id}/issue-lots",
+  "route": "manufacturing/routes.go:41",
+  "handler": "issueWorkOrderLots",
+  "at": "manufacturing/wo_trace.go:209",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Delete",
+  "path": "/work-orders/{id}/issue-serials/{lineId}",
+  "route": "manufacturing/routes.go:42",
+  "handler": "unstageWorkOrderSerial",
+  "at": "manufacturing/wo_trace.go:596",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Delete",
+  "path": "/work-orders/{id}/issue-lots/{lineId}",
+  "route": "manufacturing/routes.go:43",
+  "handler": "unstageWorkOrderLot",
+  "at": "manufacturing/wo_trace.go:539",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/{id}/output-serials/batch",
+  "route": "manufacturing/routes.go:44",
+  "handler": "batchWorkOrderOutputSerials",
+  "at": "manufacturing/wo_trace.go:651",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/{id}/output-lots/batch",
+  "route": "manufacturing/routes.go:45",
+  "handler": "batchWorkOrderOutputLots",
+  "at": "manufacturing/wo_trace.go:705",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Delete",
+  "path": "/work-orders/{id}/output-lots/{lotId}",
+  "route": "manufacturing/routes.go:48",
+  "handler": "removeWorkOrderOutputLot",
+  "at": "manufacturing/wo_trace.go:1285",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Delete",
+  "path": "/work-orders/{id}/output-serials/{serialId}",
+  "route": "manufacturing/routes.go:49",
+  "handler": "removeWorkOrderOutputSerial",
+  "at": "manufacturing/wo_trace.go:1359",
+  "routeperm": [
+   "manufacturing.work_orders"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/{id}/release",
+  "route": "manufacturing/routes.go:50",
+  "handler": "releaseWorkOrder",
+  "at": "manufacturing/work_orders.go:466",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/{id}/revert-draft",
+  "route": "manufacturing/routes.go:51",
+  "handler": "revertWorkOrderToDraft",
+  "at": "manufacturing/work_orders.go:490",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/{id}/complete",
+  "route": "manufacturing/routes.go:52",
+  "handler": "completeWorkOrder",
+  "at": "manufacturing/work_orders.go:550",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/{id}/reverse",
+  "route": "manufacturing/routes.go:53",
+  "handler": "reverseWorkOrder",
+  "at": "manufacturing/reversal.go:37",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/actions/bulk-cancel",
+  "route": "manufacturing/routes.go:54",
+  "handler": "bulkCancelWorkOrders",
+  "at": "manufacturing/bulk.go:60",
+  "routeperm": [
+   "manufacturing.work_orders_bulk"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "manufacturing",
+  "method": "Post",
+  "path": "/work-orders/actions/bulk-release",
+  "route": "manufacturing/routes.go:55",
+  "handler": "bulkReleaseWorkOrders",
+  "at": "manufacturing/bulk.go:98",
+  "routeperm": [
+   "manufacturing.work_orders_bulk"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quality",
+  "method": "Post",
+  "path": "/ncrs",
+  "route": "quality/routes.go:14",
+  "handler": "createNcr",
+  "at": "quality/ncrs.go:144",
+  "routeperm": [
+   "quality.ncrs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quality",
+  "method": "Patch",
+  "path": "/ncrs/{id}",
+  "route": "quality/routes.go:15",
+  "handler": "patchNcr",
+  "at": "quality/ncrs.go:184",
+  "routeperm": [
+   "quality.ncrs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quality",
+  "method": "Delete",
+  "path": "/ncrs/{id}",
+  "route": "quality/routes.go:16",
+  "handler": "deleteNcr",
+  "at": "quality/ncrs.go:237",
+  "routeperm": [
+   "quality.ncrs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quality",
+  "method": "Patch",
+  "path": "/goods-receipts/{id}/inspection",
+  "route": "quality/routes.go:18",
+  "handler": "patchGrInspection",
+  "at": "quality/gr_inspection.go:22",
+  "routeperm": [
+   "quality.gr_inspection"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quality",
+  "method": "Patch",
+  "path": "/work-orders/{id}/inspection",
+  "route": "quality/routes.go:19",
+  "handler": "patchWoInspection",
+  "at": "quality/wo_inspection.go:24",
+  "routeperm": [
+   "quality.wo_inspection"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quality",
+  "method": "Post",
+  "path": "/capa",
+  "route": "quality/routes.go:22",
+  "handler": "createCapaRecord",
+  "at": "quality/capa.go:63",
+  "routeperm": [
+   "quality.capa_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quality",
+  "method": "Post",
+  "path": "/qc-requests",
+  "route": "quality/routes.go:25",
+  "handler": "createQcRequest",
+  "at": "quality/qc_requests.go:119",
+  "routeperm": [
+   "quality.qc_requests"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quality",
+  "method": "Patch",
+  "path": "/qc-requests/{id}",
+  "route": "quality/routes.go:26",
+  "handler": "patchQcRequest",
+  "at": "quality/qc_requests.go:183",
+  "routeperm": [
+   "quality.qc_requests"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "companybudget",
+  "method": "Post",
+  "path": "/budgets",
+  "route": "companybudget/routes.go:18",
+  "handler": "createBudget",
+  "at": "companybudget/budgets.go:60",
+  "routeperm": [
+   "finance.budget_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "companybudget",
+  "method": "Patch",
+  "path": "/budgets/{id}",
+  "route": "companybudget/routes.go:19",
+  "handler": "patchBudget",
+  "at": "companybudget/budget_export.go:17",
+  "routeperm": [
+   "finance.budget_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "companybudget",
+  "method": "Post",
+  "path": "/budgets/{id}/lines",
+  "route": "companybudget/routes.go:21",
+  "handler": "createBudgetLine",
+  "at": "companybudget/budget_lines.go:70",
+  "routeperm": [
+   "finance.budget_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/retainer-invoices",
+  "route": "finance/retainers.go:58",
+  "handler": "createRetainer",
+  "at": "finance/retainers.go:110",
+  "routeperm": [
+   "finance.retainers_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/retainer-invoices/{id}",
+  "route": "finance/retainers.go:59",
+  "handler": "updateRetainer",
+  "at": "finance/retainers.go:167",
+  "routeperm": [
+   "finance.retainers_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/retainer-invoices/{id}/post",
+  "route": "finance/retainers.go:60",
+  "handler": "postRetainer",
+  "at": "finance/retainers.go:210",
+  "routeperm": [
+   "finance.retainers_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/retainer-invoices/{id}/record-payment",
+  "route": "finance/retainers.go:61",
+  "handler": "recordRetainerPayment",
+  "at": "finance/retainers.go:246",
+  "routeperm": [
+   "finance.retainers_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/retainer-invoices/{id}/apply",
+  "route": "finance/retainers.go:62",
+  "handler": "applyRetainer",
+  "at": "finance/retainers.go:335",
+  "routeperm": [
+   "finance.retainers_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/retainer-invoices/{id}/cancel",
+  "route": "finance/retainers.go:63",
+  "handler": "cancelRetainer",
+  "at": "finance/retainers.go:449",
+  "routeperm": [
+   "finance.retainers_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/retainer-invoices/{id}",
+  "route": "finance/retainers.go:65",
+  "handler": "softDeleteRetainer",
+  "at": "finance/retainers.go:443",
+  "routeperm": [
+   "finance.retainers_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/contracts/{id}/milestones",
+  "route": "finance/contract_milestones.go:47",
+  "handler": "createContractMilestone",
+  "at": "finance/contract_milestones.go:141",
+  "routeperm": [
+   "finance.contract_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/landed-costs",
+  "route": "finance/landed_cost.go:36",
+  "handler": "createLandedCost",
+  "at": "finance/landed_cost.go:69",
+  "routeperm": [
+   "finance.landed_cost_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/landed-costs/{id}/post",
+  "route": "finance/landed_cost.go:37",
+  "handler": "postLandedCost",
+  "at": "finance/landed_cost.go:102",
+  "routeperm": [
+   "finance.landed_cost_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/fiscal-periods/{id}/close",
+  "route": "finance/fiscal_periods.go:37",
+  "handler": "closeFiscalPeriod",
+  "at": "finance/fiscal_periods.go:123",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/fiscal-periods/{id}/reopen",
+  "route": "finance/fiscal_periods.go:38",
+  "handler": "reopenFiscalPeriod",
+  "at": "finance/fiscal_periods.go:160",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/checks",
+  "route": "finance/checks.go:41",
+  "handler": "createCheck",
+  "at": "finance/checks.go:75",
+  "routeperm": [
+   "finance.check_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/checks/{id}/status",
+  "route": "finance/checks.go:42",
+  "handler": "patchCheckStatus",
+  "at": "finance/checks.go:125",
+  "routeperm": [
+   "finance.check_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/bank-reconciliation/match",
+  "route": "finance/bank_reconciliation.go:81",
+  "handler": "matchBankStatementLine",
+  "at": "finance/bank_reconciliation.go:567",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/finance/jobs/run-recurring-expenses",
+  "route": "finance/recurring_expenses_job.go:24",
+  "handler": "runRecurringExpensesJob",
+  "at": "finance/recurring_expenses_job.go:27",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Put",
+  "path": "/statutory/2550/adjustments",
+  "route": "finance/bir_statutory_s2.go:110",
+  "handler": "put2550Adjustments",
+  "at": "finance/bir_statutory_s2.go:539",
+  "routeperm": [
+   "finance.statutory_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/supplier-invoices",
+  "route": "finance/supplier_invoices.go:527",
+  "handler": "createSupplierInvoice",
+  "at": "finance/supplier_invoices.go:1211",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "finance",
+  "method": "Put",
+  "path": "/supplier-invoices/{id}/invoice",
+  "route": "finance/supplier_invoices.go:529",
+  "handler": "putPurchaseInvoice",
+  "at": "finance/purchase_invoice.go:108",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/supplier-invoices/{id}",
+  "route": "finance/supplier_invoices.go:536",
+  "handler": "updateSupplierInvoice",
+  "at": "finance/supplier_invoices.go:1563",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/supplier-invoices/{id}/progress-status",
+  "route": "finance/supplier_invoices.go:537",
+  "handler": "patchSupplierInvoiceProgressStatus",
+  "at": "finance/supplier_invoices.go:1788",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/supplier-invoices/{id}",
+  "route": "finance/supplier_invoices.go:538",
+  "handler": "deleteSupplierInvoice",
+  "at": "finance/supplier_invoices.go:1336",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/payment-vouchers",
+  "route": "finance/payment_vouchers.go:76",
+  "handler": "createPaymentVoucher",
+  "at": "finance/payment_vouchers.go:440",
+  "routeperm": [
+   "finance.payment_vouchers_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/payment-vouchers/{id}",
+  "route": "finance/payment_vouchers.go:78",
+  "handler": "deletePaymentVoucher",
+  "at": "finance/payment_vouchers.go:600",
+  "routeperm": [
+   "finance.payment_vouchers"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/bank-accounts",
+  "route": "finance/bank_accounts.go:71",
+  "handler": "createBankAccount",
+  "at": "finance/bank_accounts.go:190",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/bank-accounts/{id}",
+  "route": "finance/bank_accounts.go:72",
+  "handler": "updateBankAccount",
+  "at": "finance/bank_accounts.go:265",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/expenses",
+  "route": "finance/expenses.go:60",
+  "handler": "createExpense",
+  "at": "finance/expenses.go:120",
+  "routeperm": [
+   "finance.expenses_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/expenses/{id}",
+  "route": "finance/expenses.go:61",
+  "handler": "updateExpense",
+  "at": "finance/expenses.go:225",
+  "routeperm": [
+   "finance.expenses_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/expenses/{id}/mark-paid",
+  "route": "finance/expenses.go:62",
+  "handler": "markExpensePaid",
+  "at": "finance/expenses.go:287",
+  "routeperm": [
+   "finance.expenses_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/expenses/{id}",
+  "route": "finance/expenses.go:63",
+  "handler": "softDeleteExpense",
+  "at": "finance/expenses.go:364",
+  "routeperm": [
+   "finance.expenses_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/statutory/2307-certificates",
+  "route": "finance/bir_statutory.go:90",
+  "handler": "create2307Certificate",
+  "at": "finance/bir_statutory.go:171",
+  "routeperm": [
+   "finance.statutory_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/statutory/2307-certificates/{id}/issue",
+  "route": "finance/bir_statutory.go:93",
+  "handler": "issue2307Certificate",
+  "at": "finance/bir_statutory.go:282",
+  "routeperm": [
+   "finance.statutory_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/statutory/2307-certificates/{id}/void",
+  "route": "finance/bir_statutory.go:94",
+  "handler": "void2307Certificate",
+  "at": "finance/bir_statutory.go:304",
+  "routeperm": [
+   "finance.statutory_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/year-end-close",
+  "route": "finance/year_end_close.go:26",
+  "handler": "runYearEndClose",
+  "at": "finance/year_end_close.go:66",
+  "routeperm": [
+   "finance.fiscal_years"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/official-receipts",
+  "route": "finance/official_receipts.go:80",
+  "handler": "createOfficialReceipt",
+  "at": "finance/official_receipts.go:411",
+  "routeperm": [
+   "finance.official_receipts_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/official-receipts/{id}",
+  "route": "finance/official_receipts.go:82",
+  "handler": "updateOfficialReceipt",
+  "at": "finance/official_receipts.go:539",
+  "routeperm": [
+   "finance.official_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/official-receipts/{id}",
+  "route": "finance/official_receipts.go:83",
+  "handler": "deleteOfficialReceipt",
+  "at": "finance/official_receipts.go:616",
+  "routeperm": [
+   "finance.official_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/contracts",
+  "route": "finance/contracts.go:45",
+  "handler": "createContract",
+  "at": "finance/contracts.go:79",
+  "routeperm": [
+   "finance.contract_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/withholding-codes",
+  "route": "finance/withholding.go:46",
+  "handler": "createWithholdingCode",
+  "at": "finance/withholding.go:130",
+  "routeperm": [
+   "finance.withholding_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/withholding-codes/{id}",
+  "route": "finance/withholding.go:47",
+  "handler": "patchWithholdingCode",
+  "at": "finance/withholding.go:170",
+  "routeperm": [
+   "finance.withholding_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/withholding-codes/{id}",
+  "route": "finance/withholding.go:48",
+  "handler": "deactivateWithholdingCode",
+  "at": "finance/withholding.go:214",
+  "routeperm": [
+   "finance.withholding_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/fiscal-years",
+  "route": "finance/fiscal_years.go:42",
+  "handler": "createFiscalYear",
+  "at": "finance/fiscal_years.go:82",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/fiscal-years/{id}/close",
+  "route": "finance/fiscal_years.go:43",
+  "handler": "closeFiscalYear",
+  "at": "finance/fiscal_years.go:144",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/fiscal-years/{id}/reopen",
+  "route": "finance/fiscal_years.go:44",
+  "handler": "reopenFiscalYear",
+  "at": "finance/fiscal_years.go:179",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/notes",
+  "route": "finance/notes.go:40",
+  "handler": "createNote",
+  "at": "finance/notes.go:72",
+  "routeperm": [
+   "finance.note_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/finance/jobs/bill-contract-milestones",
+  "route": "finance/contract_billing_job.go:33",
+  "handler": "billContractMilestonesJob",
+  "at": "finance/contract_billing_job.go:38",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/finance/jobs/run-recurring-invoices",
+  "route": "finance/contract_billing_job.go:34",
+  "handler": "runRecurringInvoicesJob",
+  "at": "finance/contract_billing_job.go:204",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/accounts/coa-replace-requests",
+  "route": "finance/coa_replace.go:23",
+  "handler": "requestCoaReplace",
+  "at": "finance/coa_replace.go:42",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [
+   "tu.IsPlatformSuperadmin",
+   "tu.IsTenantOwner"
+  ],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/accounts/coa-replace-requests/{id}/approve",
+  "route": "finance/coa_replace.go:24",
+  "handler": "approveCoaReplace",
+  "at": "finance/coa_replace.go:185",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/accounts/coa-replace-requests/{id}/reject",
+  "route": "finance/coa_replace.go:25",
+  "handler": "rejectCoaReplace",
+  "at": "finance/coa_replace.go:189",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/vendor-credits",
+  "route": "finance/vendor_credits.go:83",
+  "handler": "createVendorCredit",
+  "at": "finance/vendor_credits.go:266",
+  "routeperm": [
+   "finance.vendor_credits_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/vendor-credits/backfill-journals",
+  "route": "finance/vendor_credits.go:84",
+  "handler": "backfillVendorCreditJournals",
+  "at": "finance/vendor_credits.go:684",
+  "routeperm": [
+   "finance.vendor_credits_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/vendor-credits/{id}",
+  "route": "finance/vendor_credits.go:87",
+  "handler": "updateVendorCredit",
+  "at": "finance/vendor_credits.go:350",
+  "routeperm": [
+   "finance.vendor_credits_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/vendor-credits/{id}/post",
+  "route": "finance/vendor_credits.go:88",
+  "handler": "postVendorCredit",
+  "at": "finance/vendor_credits.go:412",
+  "routeperm": [
+   "finance.vendor_credits_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/vendor-credits/{id}/apply",
+  "route": "finance/vendor_credits.go:89",
+  "handler": "applyVendorCredit",
+  "at": "finance/vendor_credits.go:446",
+  "routeperm": [
+   "finance.vendor_credits_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/vendor-credits/{id}/convert-to-cash",
+  "route": "finance/vendor_credits.go:90",
+  "handler": "convertVendorCreditToCash",
+  "at": "finance/vendor_credits.go:538",
+  "routeperm": [
+   "finance.vendor_credits_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/vendor-credits/{id}/cancel",
+  "route": "finance/vendor_credits.go:91",
+  "handler": "cancelVendorCredit",
+  "at": "finance/vendor_credits.go:633",
+  "routeperm": [
+   "finance.vendor_credits_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/vendor-credits/{id}",
+  "route": "finance/vendor_credits.go:93",
+  "handler": "softDeleteVendorCredit",
+  "at": "finance/vendor_credits.go:627",
+  "routeperm": [
+   "finance.vendor_credits_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/supplier-invoices/{id}/submit-for-approval",
+  "route": "finance/supplier_invoice_approval.go:24",
+  "handler": "submitSupplierInvoiceForApproval",
+  "at": "finance/supplier_invoice_approval.go:29",
+  "routeperm": [
+   "finance.supplier_invoices"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/supplier-invoices/{id}/approve",
+  "route": "finance/supplier_invoice_approval.go:25",
+  "handler": "approveSupplierInvoice",
+  "at": "finance/supplier_invoice_approval.go:82",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/supplier-invoices/{id}/reject",
+  "route": "finance/supplier_invoice_approval.go:26",
+  "handler": "rejectSupplierInvoice",
+  "at": "finance/supplier_invoice_approval.go:124",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "HasPermission"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/accounts",
+  "route": "finance/accounts.go:55",
+  "handler": "createAccount",
+  "at": "finance/accounts.go:160",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/accounts/ensure-purchase-cogs",
+  "route": "finance/accounts.go:57",
+  "handler": "ensurePurchaseCogsAccount",
+  "at": "finance/accounts.go:431",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/accounts/ensure-grni",
+  "route": "finance/accounts.go:58",
+  "handler": "ensureGrniAccount",
+  "at": "finance/accounts.go:540",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/accounts/defaults",
+  "route": "finance/accounts.go:60",
+  "handler": "saveFinanceDefaults",
+  "at": "finance/accounts.go:656",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/accounts/{id}",
+  "route": "finance/accounts.go:63",
+  "handler": "updateAccount",
+  "at": "finance/accounts.go:219",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/accounts/{id}",
+  "route": "finance/accounts.go:64",
+  "handler": "deleteAccount",
+  "at": "finance/accounts.go:280",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/accounts/{id}/restore",
+  "route": "finance/accounts.go:65",
+  "handler": "restoreAccount",
+  "at": "finance/accounts.go:340",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/receivables/apply",
+  "route": "finance/open_payments.go:100",
+  "handler": "applyOpenReceivables",
+  "at": "finance/open_payments.go:453",
+  "routeperm": [
+   "finance.official_receipts_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/payables/apply",
+  "route": "finance/open_payments.go:101",
+  "handler": "applyOpenPayables",
+  "at": "finance/open_payments.go:539",
+  "routeperm": [
+   "finance.payment_vouchers_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/journal-entries",
+  "route": "finance/journal_entries.go:87",
+  "handler": "createJournalEntry",
+  "at": "finance/journal_entries.go:225",
+  "routeperm": [
+   "finance.journal_entries_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Put",
+  "path": "/journal-entries/{id}",
+  "route": "finance/journal_entries.go:88",
+  "handler": "updateJournalEntry",
+  "at": "finance/journal_entries.go:298",
+  "routeperm": [
+   "finance.journal_entries_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/journal-entries/{id}/post",
+  "route": "finance/journal_entries.go:89",
+  "handler": "postJournalEntry",
+  "at": "finance/journal_entries.go:386",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/journal-entries/{id}/reverse",
+  "route": "finance/journal_entries.go:90",
+  "handler": "reverseJournalEntry",
+  "at": "finance/journal_entries.go:439",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/journal-entries/{id}/archive",
+  "route": "finance/journal_entries.go:91",
+  "handler": "archiveJournalEntry",
+  "at": "finance/journal_entries.go:538",
+  "routeperm": [
+   "finance.journal_entries_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/journal-entries/{id}/unarchive",
+  "route": "finance/journal_entries.go:92",
+  "handler": "unarchiveJournalEntry",
+  "at": "finance/journal_entries.go:573",
+  "routeperm": [
+   "finance.journal_entries_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/recurring-invoices",
+  "route": "finance/recurring_invoices.go:73",
+  "handler": "createRecurringInvoice",
+  "at": "finance/recurring_invoices.go:220",
+  "routeperm": [
+   "finance.recurring_invoices_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/recurring-invoices/{id}",
+  "route": "finance/recurring_invoices.go:74",
+  "handler": "updateRecurringInvoice",
+  "at": "finance/recurring_invoices.go:310",
+  "routeperm": [
+   "finance.recurring_invoices_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/recurring-invoices/run-due",
+  "route": "finance/recurring_invoices.go:76",
+  "handler": "runDueRecurringInvoices",
+  "at": "finance/recurring_invoices.go:420",
+  "routeperm": [
+   "finance.recurring_invoices_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/recurring-invoices/{id}",
+  "route": "finance/recurring_invoices.go:77",
+  "handler": "softDeleteRecurringInvoice",
+  "at": "finance/recurring_invoices.go:682",
+  "routeperm": [
+   "finance.recurring_invoices_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/bank-match-rules",
+  "route": "finance/bank_match_rules.go:35",
+  "handler": "createBankMatchRule",
+  "at": "finance/bank_match_rules.go:81",
+  "routeperm": [
+   "finance.bank_reconciliation"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/bank-match-rules/{id}",
+  "route": "finance/bank_match_rules.go:36",
+  "handler": "patchBankMatchRule",
+  "at": "finance/bank_match_rules.go:114",
+  "routeperm": [
+   "finance.bank_reconciliation"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/bank-match-rules/{id}",
+  "route": "finance/bank_match_rules.go:37",
+  "handler": "deleteBankMatchRule",
+  "at": "finance/bank_match_rules.go:146",
+  "routeperm": [
+   "finance.bank_reconciliation"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/recurring-expenses",
+  "route": "finance/recurring_expenses.go:51",
+  "handler": "createRecurringExpense",
+  "at": "finance/recurring_expenses.go:105",
+  "routeperm": [
+   "finance.recurring_expenses_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/recurring-expenses/{id}",
+  "route": "finance/recurring_expenses.go:52",
+  "handler": "updateRecurringExpense",
+  "at": "finance/recurring_expenses.go:164",
+  "routeperm": [
+   "finance.recurring_expenses_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/recurring-expenses/{id}",
+  "route": "finance/recurring_expenses.go:54",
+  "handler": "deleteRecurringExpense",
+  "at": "finance/recurring_expenses.go:219",
+  "routeperm": [
+   "finance.recurring_expenses_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/statutory/taxpayer-profile",
+  "route": "finance/statutory.go:67",
+  "handler": "patchTaxpayerProfile",
+  "at": "finance/statutory.go:100",
+  "routeperm": [
+   "finance.statutory_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/statutory/document-series",
+  "route": "finance/statutory.go:71",
+  "handler": "createDocumentSeries",
+  "at": "finance/statutory.go:224",
+  "routeperm": [
+   "finance.statutory_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/statutory/document-series/{id}",
+  "route": "finance/statutory.go:72",
+  "handler": "patchDocumentSeries",
+  "at": "finance/statutory.go:267",
+  "routeperm": [
+   "finance.statutory_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/bank-transfers",
+  "route": "finance/bank_register.go:44",
+  "handler": "createBankTransfer",
+  "at": "finance/bank_register.go:314",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/credit-notes",
+  "route": "finance/credit_notes.go:80",
+  "handler": "createCreditNote",
+  "at": "finance/credit_notes.go:261",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/credit-notes/from-sales-return/{returnId}",
+  "route": "finance/credit_notes.go:81",
+  "handler": "createCreditNoteFromSalesReturn",
+  "at": "finance/credit_notes.go:786",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/credit-notes/backfill-journals",
+  "route": "finance/credit_notes.go:82",
+  "handler": "backfillCreditNoteJournals",
+  "at": "finance/credit_notes.go:689",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/credit-notes/{id}",
+  "route": "finance/credit_notes.go:85",
+  "handler": "updateCreditNote",
+  "at": "finance/credit_notes.go:347",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/credit-notes/{id}/post",
+  "route": "finance/credit_notes.go:86",
+  "handler": "postCreditNote",
+  "at": "finance/credit_notes.go:405",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/credit-notes/{id}/apply",
+  "route": "finance/credit_notes.go:87",
+  "handler": "applyCreditNote",
+  "at": "finance/credit_notes.go:439",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/credit-notes/{id}/convert-to-cash",
+  "route": "finance/credit_notes.go:88",
+  "handler": "convertCreditNoteToCash",
+  "at": "finance/credit_notes.go:531",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/credit-notes/{id}/cancel",
+  "route": "finance/credit_notes.go:89",
+  "handler": "cancelCreditNote",
+  "at": "finance/credit_notes.go:638",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Delete",
+  "path": "/credit-notes/{id}",
+  "route": "finance/credit_notes.go:91",
+  "handler": "softDeleteCreditNote",
+  "at": "finance/credit_notes.go:632",
+  "routeperm": [
+   "finance.credit_notes_write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Post",
+  "path": "/payment-vouchers/{id}/post-journal",
+  "route": "finance/payment_voucher_approval.go:59",
+  "handler": "postPaymentVoucherJournal",
+  "at": "finance/payment_voucher_approval.go:62",
+  "routeperm": [
+   "finance.payment_vouchers"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "finance",
+  "method": "Patch",
+  "path": "/official-receipts/{id}/journal",
+  "route": "finance/receipt_journal.go:90",
+  "handler": "saveReceiptJournal",
+  "at": "finance/receipt_journal.go:213",
+  "routeperm": [
+   "finance.official_receipts"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "operations",
+  "method": "Post",
+  "path": "/automation-rules",
+  "route": "operations/automation_rules.go:54",
+  "handler": "createAutomationRule",
+  "at": "operations/automation_rules.go:133",
+  "routeperm": [
+   "operations.automation"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Patch",
+  "path": "/automation-rules/{id}",
+  "route": "operations/automation_rules.go:55",
+  "handler": "patchAutomationRule",
+  "at": "operations/automation_rules.go:176",
+  "routeperm": [
+   "operations.automation"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Delete",
+  "path": "/automation-rules/{id}",
+  "route": "operations/automation_rules.go:56",
+  "handler": "deleteAutomationRule",
+  "at": "operations/automation_rules.go:236",
+  "routeperm": [
+   "operations.automation"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Post",
+  "path": "/work-items",
+  "route": "operations/work_items.go:95",
+  "handler": "createWorkItem",
+  "at": "operations/work_items.go:281",
+  "routeperm": [
+   "operations.work_items_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Post",
+  "path": "/meetings",
+  "route": "operations/work_items.go:96",
+  "handler": "createAllHandsMeeting",
+  "at": "operations/meetings.go:29",
+  "routeperm": [
+   "operations.work_items_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [
+   "tu.IsTenantOwner"
+  ],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Patch",
+  "path": "/work-items/{id}",
+  "route": "operations/work_items.go:98",
+  "handler": "patchWorkItem",
+  "at": "operations/work_items.go:362",
+  "routeperm": [
+   "operations.work_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Post",
+  "path": "/work-items/{id}/create-quotation",
+  "route": "operations/work_items.go:99",
+  "handler": "createQuotationFromWorkItem",
+  "at": "operations/quotation_link.go:24",
+  "routeperm": [
+   "operations.create_quotation"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "operations",
+  "method": "Post",
+  "path": "/work-items/{id}/links",
+  "route": "operations/links.go:60",
+  "handler": "createWorkItemLink",
+  "at": "operations/links.go:85",
+  "routeperm": [
+   "operations.work_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Delete",
+  "path": "/work-items/{id}/links/{linkId}",
+  "route": "operations/links.go:61",
+  "handler": "deleteWorkItemLink",
+  "at": "operations/links.go:152",
+  "routeperm": [
+   "operations.work_items"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Post",
+  "path": "/workspaces",
+  "route": "operations/workspaces.go:48",
+  "handler": "createWorkspace",
+  "at": "operations/workspaces.go:137",
+  "routeperm": [
+   "operations.workspaces_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Patch",
+  "path": "/workspaces/{id}",
+  "route": "operations/workspaces.go:50",
+  "handler": "patchWorkspace",
+  "at": "operations/workspaces.go:255",
+  "routeperm": [
+   "operations.workspaces"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Post",
+  "path": "/packs",
+  "route": "operations/packs.go:64",
+  "handler": "createPack",
+  "at": "operations/packs.go:176",
+  "routeperm": [
+   "operations.packs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "validatePackWrite"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Post",
+  "path": "/packs/{id}/clone",
+  "route": "operations/packs.go:65",
+  "handler": "clonePack",
+  "at": "operations/packs.go:224",
+  "routeperm": [
+   "operations.packs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Patch",
+  "path": "/packs/{id}",
+  "route": "operations/packs.go:66",
+  "handler": "patchPack",
+  "at": "operations/packs.go:290",
+  "routeperm": [
+   "operations.packs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "validatePackWrite"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "operations",
+  "method": "Delete",
+  "path": "/packs/{id}",
+  "route": "operations/packs.go:67",
+  "handler": "deletePack",
+  "at": "operations/packs.go:355",
+  "routeperm": [
+   "operations.packs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/modifier-groups",
+  "route": "pos/modifiers.go:66",
+  "handler": "createModifierGroup",
+  "at": "pos/modifiers.go:183",
+  "routeperm": [
+   "pos.manage"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Patch",
+  "path": "/modifier-groups/{id}",
+  "route": "pos/modifiers.go:67",
+  "handler": "updateModifierGroup",
+  "at": "pos/modifiers.go:213",
+  "routeperm": [
+   "pos.manage"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Delete",
+  "path": "/modifier-groups/{id}",
+  "route": "pos/modifiers.go:68",
+  "handler": "deleteModifierGroup",
+  "at": "pos/modifiers.go:244",
+  "routeperm": [
+   "pos.manage"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/modifier-groups/{id}/modifiers",
+  "route": "pos/modifiers.go:69",
+  "handler": "createModifier",
+  "at": "pos/modifiers.go:262",
+  "routeperm": [
+   "pos.manage"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Patch",
+  "path": "/modifiers/{id}",
+  "route": "pos/modifiers.go:70",
+  "handler": "updateModifier",
+  "at": "pos/modifiers.go:298",
+  "routeperm": [
+   "pos.manage"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Delete",
+  "path": "/modifiers/{id}",
+  "route": "pos/modifiers.go:71",
+  "handler": "deleteModifier",
+  "at": "pos/modifiers.go:325",
+  "routeperm": [
+   "pos.manage"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/sessions",
+  "route": "pos/sessions.go:181",
+  "handler": "openSession",
+  "at": "pos/sessions.go:273",
+  "routeperm": [
+   "pos.sessions"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [
+   "branchiso.AssertCommercialLocationAccess",
+   "branchiso.HTTPStatus"
+  ],
+  "loc": true
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/sessions/{id}/close",
+  "route": "pos/sessions.go:183",
+  "handler": "closeSession",
+  "at": "pos/sessions.go:345",
+  "routeperm": [
+   "pos.sessions"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/sessions/{id}/switch-location",
+  "route": "pos/sessions.go:184",
+  "handler": "switchSessionLocation",
+  "at": "pos/sessions.go:380",
+  "routeperm": [
+   "pos.sessions"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [
+   "branchiso.AssertCommercialLocationAccess",
+   "branchiso.HTTPStatus"
+  ],
+  "loc": true
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/sessions/{id}/cart-lines",
+  "route": "pos/sessions.go:186",
+  "handler": "addCartLine",
+  "at": "pos/sessions.go:507",
+  "routeperm": [
+   "pos.checkout"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "pos",
+  "method": "Patch",
+  "path": "/sessions/{id}/cart-lines/{lineId}",
+  "route": "pos/sessions.go:187",
+  "handler": "patchCartLine",
+  "at": "pos/sessions.go:648",
+  "routeperm": [
+   "pos.checkout"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Delete",
+  "path": "/sessions/{id}/cart-lines/{lineId}",
+  "route": "pos/sessions.go:188",
+  "handler": "deleteCartLine",
+  "at": "pos/sessions.go:719",
+  "routeperm": [
+   "pos.checkout"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/sessions/{id}/checkout",
+  "route": "pos/sessions.go:189",
+  "handler": "checkoutSession",
+  "at": "pos/sessions.go:737",
+  "routeperm": [
+   "pos.checkout"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "pos",
+  "method": "Put",
+  "path": "/settings",
+  "route": "pos/settings.go:70",
+  "handler": "putPosSettings",
+  "at": "pos/settings.go:156",
+  "routeperm": [
+   "pos.manage"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/sessions/{id}/hold",
+  "route": "pos/ops.go:78",
+  "handler": "holdCart",
+  "at": "pos/ops.go:89",
+  "routeperm": [
+   "pos.checkout"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/held-orders/{id}/resume",
+  "route": "pos/ops.go:80",
+  "handler": "resumeHeldOrder",
+  "at": "pos/ops.go:176",
+  "routeperm": [
+   "pos.checkout"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Delete",
+  "path": "/held-orders/{id}",
+  "route": "pos/ops.go:81",
+  "handler": "deleteHeldOrder",
+  "at": "pos/ops.go:256",
+  "routeperm": [
+   "pos.checkout"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "pos",
+  "method": "Post",
+  "path": "/sessions/{id}/cash-movements",
+  "route": "pos/ops.go:82",
+  "handler": "addCashMovement",
+  "at": "pos/ops.go:273",
+  "routeperm": [
+   "pos.checkout"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "shipping",
+  "method": "Post",
+  "path": "/orders",
+  "route": "shipping/routes.go:23",
+  "handler": "createShippingOrder",
+  "at": "shipping/shipping_orders.go:111",
+  "routeperm": [
+   "shipping_order.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "shipping",
+  "method": "Post",
+  "path": "/orders/from-lines",
+  "route": "shipping/routes.go:24",
+  "handler": "createShippingOrderFromLines",
+  "at": "shipping/shipping_from_lines.go:30",
+  "routeperm": [
+   "shipping_order.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "shipping",
+  "method": "Patch",
+  "path": "/orders/{id}",
+  "route": "shipping/routes.go:25",
+  "handler": "patchShippingOrder",
+  "at": "shipping/shipping_orders.go:166",
+  "routeperm": [
+   "shipping_order.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "shipping",
+  "method": "Delete",
+  "path": "/orders/{id}",
+  "route": "shipping/routes.go:26",
+  "handler": "deleteShippingOrder",
+  "at": "shipping/shipping_orders.go:197",
+  "routeperm": [
+   "shipping_order.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "shipping",
+  "method": "Post",
+  "path": "/trips",
+  "route": "shipping/routes.go:32",
+  "handler": "createDeliveryTrip",
+  "at": "shipping/delivery_trips.go:94",
+  "routeperm": [
+   "delivery_trip.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "shipping",
+  "method": "Patch",
+  "path": "/trips/{id}",
+  "route": "shipping/routes.go:33",
+  "handler": "patchDeliveryTrip",
+  "at": "shipping/delivery_trips.go:134",
+  "routeperm": [
+   "delivery_trip.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "shipping",
+  "method": "Delete",
+  "path": "/trips/{id}",
+  "route": "shipping/routes.go:34",
+  "handler": "deleteDeliveryTrip",
+  "at": "shipping/delivery_trips.go:165",
+  "routeperm": [
+   "delivery_trip.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "shipping",
+  "method": "Post",
+  "path": "/shipping-rules",
+  "route": "shipping/shipping_rules.go:43",
+  "handler": "createShippingRule",
+  "at": "shipping/shipping_rules.go:76",
+  "routeperm": [
+   "shipping_order.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "shipping",
+  "method": "Patch",
+  "path": "/shipping-rules/{id}",
+  "route": "shipping/shipping_rules.go:44",
+  "handler": "patchShippingRule",
+  "at": "shipping/shipping_rules.go:110",
+  "routeperm": [
+   "shipping_order.write"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Post",
+  "path": "/supplier-quotations",
+  "route": "purchaseorder/supplier_quotations.go:82",
+  "handler": "createSupplierQuotation",
+  "at": "purchaseorder/supplier_quotations.go:205",
+  "routeperm": [
+   "purchase_order.supplier_quotations_create"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Patch",
+  "path": "/supplier-quotations/{id}",
+  "route": "purchaseorder/supplier_quotations.go:83",
+  "handler": "updateSupplierQuotation",
+  "at": "purchaseorder/supplier_quotations.go:287",
+  "routeperm": [
+   "purchase_order.supplier_quotations_create"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Delete",
+  "path": "/supplier-quotations/{id}",
+  "route": "purchaseorder/supplier_quotations.go:84",
+  "handler": "deleteSupplierQuotation",
+  "at": "purchaseorder/supplier_quotations.go:381",
+  "routeperm": [
+   "purchase_order.supplier_quotations_create"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Patch",
+  "path": "/supplier-quotations/{id}/status",
+  "route": "purchaseorder/supplier_quotations.go:85",
+  "handler": "patchSupplierQuotationStatus",
+  "at": "purchaseorder/supplier_quotations.go:409",
+  "routeperm": [
+   "purchase_order.supplier_quotations_create"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Post",
+  "path": "/purchase-orders",
+  "route": "purchaseorder/purchase_orders.go:198",
+  "handler": "createPurchaseOrder",
+  "at": "purchaseorder/purchase_orders.go:592",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Post",
+  "path": "/purchase-orders/from-purchase-request/{prId}",
+  "route": "purchaseorder/purchase_orders.go:199",
+  "handler": "createFromPurchaseRequest",
+  "at": "purchaseorder/purchase_orders.go:700",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Post",
+  "path": "/purchase-orders/from-supplier-quotation/{sqId}",
+  "route": "purchaseorder/purchase_orders.go:200",
+  "handler": "createFromSupplierQuotation",
+  "at": "purchaseorder/purchase_orders.go:741",
+  "routeperm": [
+   "purchase_order.purchase_orders_from_quote"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeExistingPurchaseOrder"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Patch",
+  "path": "/purchase-orders/{id}/confirm",
+  "route": "purchaseorder/purchase_orders.go:205",
+  "handler": "confirmPurchaseOrder",
+  "at": "purchaseorder/purchase_orders.go:1193",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Patch",
+  "path": "/purchase-orders/{id}/unconfirm",
+  "route": "purchaseorder/purchase_orders.go:206",
+  "handler": "unconfirmPurchaseOrder",
+  "at": "purchaseorder/purchase_orders.go:1293",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Patch",
+  "path": "/purchase-orders/{id}",
+  "route": "purchaseorder/purchase_orders.go:207",
+  "handler": "updatePurchaseOrder",
+  "at": "purchaseorder/purchase_orders.go:1054",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Delete",
+  "path": "/purchase-orders/{id}",
+  "route": "purchaseorder/purchase_orders.go:208",
+  "handler": "deletePurchaseOrder",
+  "at": "purchaseorder/purchase_orders.go:1372",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Post",
+  "path": "/purchase-returns",
+  "route": "purchaseorder/purchase_returns.go:42",
+  "handler": "createPurchaseReturn",
+  "at": "purchaseorder/purchase_returns.go:112",
+  "routeperm": [
+   "purchase_order.purchase_returns_submit"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Post",
+  "path": "/purchase-returns/{id}/submit",
+  "route": "purchaseorder/purchase_returns.go:43",
+  "handler": "submitPurchaseReturn",
+  "at": "purchaseorder/purchase_returns.go:199",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Post",
+  "path": "/rfq",
+  "route": "purchaseorder/rfq.go:63",
+  "handler": "createRFQ",
+  "at": "purchaseorder/rfq.go:327",
+  "routeperm": [
+   "purchase_order.rfq_create"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [
+   "branchiso.ErrForbiddenLocation",
+   "branchiso.ErrIsolationClosed"
+  ],
+  "loc": true
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Post",
+  "path": "/rfq/from-purchase-request/{prId}",
+  "route": "purchaseorder/rfq.go:64",
+  "handler": "createRFQFromPurchaseRequest",
+  "at": "purchaseorder/rfq.go:433",
+  "routeperm": [
+   "purchase_order.rfq_create"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "writeExistingRFQ"
+  ],
+  "flags": [],
+  "branch": [
+   "branchiso.ErrForbiddenLocation",
+   "branchiso.ErrIsolationClosed"
+  ],
+  "loc": false
+ },
+ {
+  "mod": "purchaseorder",
+  "method": "Patch",
+  "path": "/rfq/{id}/status",
+  "route": "purchaseorder/rfq.go:65",
+  "handler": "patchRFQStatus",
+  "at": "purchaseorder/rfq.go:643",
+  "routeperm": [
+   "purchase_order.rfq_create"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "quotation",
+  "method": "Post",
+  "path": "/currencies",
+  "route": "quotation/currencies.go:42",
+  "handler": "createCurrency",
+  "at": "quotation/currencies.go:123",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quotation",
+  "method": "Patch",
+  "path": "/currencies/{id}",
+  "route": "quotation/currencies.go:43",
+  "handler": "updateCurrency",
+  "at": "quotation/currencies.go:175",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quotation",
+  "method": "Delete",
+  "path": "/currencies/{id}",
+  "route": "quotation/currencies.go:44",
+  "handler": "deleteCurrency",
+  "at": "quotation/currencies.go:231",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quotation",
+  "method": "Post",
+  "path": "/quotations",
+  "route": "quotation/quotations.go:168",
+  "handler": "createQuotation",
+  "at": "quotation/quotations.go:456",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "quotation",
+  "method": "Patch",
+  "path": "/quotations/{id}/progress-status",
+  "route": "quotation/quotations.go:173",
+  "handler": "patchQuotationProgressStatus",
+  "at": "quotation/quotation_print.go:284",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quotation",
+  "method": "Patch",
+  "path": "/quotations/{id}",
+  "route": "quotation/quotations.go:175",
+  "handler": "updateQuotation",
+  "at": "quotation/quotations.go:563",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "quotation",
+  "method": "Delete",
+  "path": "/quotations/{id}",
+  "route": "quotation/quotations.go:176",
+  "handler": "deleteQuotation",
+  "at": "quotation/quotations.go:668",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quotation",
+  "method": "Post",
+  "path": "/tax-types",
+  "route": "quotation/tax_types.go:50",
+  "handler": "createTaxType",
+  "at": "quotation/tax_types.go:134",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quotation",
+  "method": "Patch",
+  "path": "/tax-types/{id}",
+  "route": "quotation/tax_types.go:52",
+  "handler": "updateTaxType",
+  "at": "quotation/tax_types.go:184",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "quotation",
+  "method": "Delete",
+  "path": "/tax-types/{id}",
+  "route": "quotation/tax_types.go:53",
+  "handler": "deleteTaxType",
+  "at": "quotation/tax_types.go:220",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Patch",
+  "path": "/settings",
+  "route": "services/routes.go:15",
+  "handler": "patchSettings",
+  "at": "services/settings.go:48",
+  "routeperm": [
+   "services.settings"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/types",
+  "route": "services/routes.go:17",
+  "handler": "createType",
+  "at": "services/settings.go:128",
+  "routeperm": [
+   "services.settings"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Patch",
+  "path": "/types/{id}",
+  "route": "services/routes.go:18",
+  "handler": "patchType",
+  "at": "services/settings.go:161",
+  "routeperm": [
+   "services.settings"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/transitions",
+  "route": "services/routes.go:20",
+  "handler": "createTransition",
+  "at": "services/settings.go:224",
+  "routeperm": [
+   "services.settings"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/checklists",
+  "route": "services/routes.go:22",
+  "handler": "createChecklistTemplate",
+  "at": "services/settings.go:284",
+  "routeperm": [
+   "services.settings"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/requests",
+  "route": "services/routes.go:26",
+  "handler": "createRequest",
+  "at": "services/requests.go:151",
+  "routeperm": [
+   "services.requests"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Patch",
+  "path": "/requests/{id}",
+  "route": "services/routes.go:27",
+  "handler": "patchRequest",
+  "at": "services/requests.go:239",
+  "routeperm": [
+   "services.requests"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Delete",
+  "path": "/requests/{id}",
+  "route": "services/routes.go:28",
+  "handler": "deleteRequest",
+  "at": "services/requests.go:294",
+  "routeperm": [
+   "services.requests"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/requests/{id}/convert",
+  "route": "services/routes.go:29",
+  "handler": "convertRequest",
+  "at": "services/requests.go:327",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/jobs",
+  "route": "services/routes.go:33",
+  "handler": "createJob",
+  "at": "services/jobs.go:285",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Patch",
+  "path": "/jobs/{id}",
+  "route": "services/routes.go:34",
+  "handler": "patchJob",
+  "at": "services/jobs.go:323",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Patch",
+  "path": "/jobs/{id}/status",
+  "route": "services/routes.go:35",
+  "handler": "patchJobStatus",
+  "at": "services/jobs.go:372",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/jobs/{id}/confirm",
+  "route": "services/routes.go:36",
+  "handler": "confirmJob",
+  "at": "services/jobs.go:449",
+  "routeperm": [
+   "services.jobs_confirm"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/jobs/{id}/reopen",
+  "route": "services/routes.go:37",
+  "handler": "reopenJob",
+  "at": "services/jobs.go:561",
+  "routeperm": [
+   "services.jobs_reopen"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Delete",
+  "path": "/jobs/{id}",
+  "route": "services/routes.go:38",
+  "handler": "deleteJob",
+  "at": "services/jobs.go:606",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/jobs/from-sales-order/{salesOrderId}",
+  "route": "services/routes.go:39",
+  "handler": "jobFromSalesOrder",
+  "at": "services/jobs.go:639",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/jobs/{id}/tasks",
+  "route": "services/routes.go:42",
+  "handler": "createTask",
+  "at": "services/work.go:47",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Patch",
+  "path": "/tasks/{id}",
+  "route": "services/routes.go:43",
+  "handler": "patchTask",
+  "at": "services/work.go:89",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/jobs/{id}/assignments",
+  "route": "services/routes.go:45",
+  "handler": "createAssignment",
+  "at": "services/work.go:142",
+  "routeperm": [
+   "services.schedule"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/jobs/{id}/time-entries",
+  "route": "services/routes.go:46",
+  "handler": "createTimeEntry",
+  "at": "services/work.go:194",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Patch",
+  "path": "/checklist-results/{id}",
+  "route": "services/routes.go:48",
+  "handler": "patchChecklistResult",
+  "at": "services/work.go:272",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/jobs/{id}/materials",
+  "route": "services/routes.go:50",
+  "handler": "createMaterial",
+  "at": "services/work.go:336",
+  "routeperm": [
+   "services.jobs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/equipment",
+  "route": "services/routes.go:57",
+  "handler": "createEquipment",
+  "at": "services/equipment.go:53",
+  "routeperm": [
+   "services.equipment"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Patch",
+  "path": "/equipment/{id}",
+  "route": "services/routes.go:58",
+  "handler": "patchEquipment",
+  "at": "services/equipment.go:148",
+  "routeperm": [
+   "services.equipment"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/equipment/{id}/ownership",
+  "route": "services/routes.go:59",
+  "handler": "correctOwnership",
+  "at": "services/equipment.go:227",
+  "routeperm": [
+   "services.equipment_correct"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/load-slips",
+  "route": "services/routes.go:64",
+  "handler": "createSlip",
+  "at": "services/slips.go:119",
+  "routeperm": [
+   "services.releases"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/load-slips/{id}/submit",
+  "route": "services/routes.go:65",
+  "handler": "submitSlip",
+  "at": "services/slips.go:226",
+  "routeperm": [
+   "services.releases"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/load-slips/{id}/approve",
+  "route": "services/routes.go:66",
+  "handler": "approveSlip",
+  "at": "services/slips.go:230",
+  "routeperm": [
+   "services.releases_approve"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/load-slips/{id}/dispatch",
+  "route": "services/routes.go:67",
+  "handler": "dispatchSlip",
+  "at": "services/slips.go:258",
+  "routeperm": [
+   "services.releases"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "authorizeSlipDispatch"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/load-slips/{id}/receive",
+  "route": "services/routes.go:68",
+  "handler": "receiveSlip",
+  "at": "services/slips.go:295",
+  "routeperm": [
+   "services.releases"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [
+   "authorizeSlipReceive"
+  ],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Post",
+  "path": "/load-slips/{id}/release",
+  "route": "services/routes.go:69",
+  "handler": "releaseSlip",
+  "at": "services/slips.go:339",
+  "routeperm": [
+   "services.releases"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "services",
+  "method": "Delete",
+  "path": "/load-slips/{id}",
+  "route": "services/routes.go:70",
+  "handler": "deleteSlip",
+  "at": "services/slips.go:471",
+  "routeperm": [
+   "services.releases"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "jobcosting",
+  "method": "Post",
+  "path": "/timesheets",
+  "route": "jobcosting/timesheets.go:47",
+  "handler": "createTimesheet",
+  "at": "jobcosting/timesheets.go:115",
+  "routeperm": [
+   "job_costing.timesheets"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "jobcosting",
+  "method": "Post",
+  "path": "/projects",
+  "route": "jobcosting/projects.go:57",
+  "handler": "createProject",
+  "at": "jobcosting/projects.go:145",
+  "routeperm": [
+   "job_costing.projects_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "jobcosting",
+  "method": "Patch",
+  "path": "/projects/{id}",
+  "route": "jobcosting/projects.go:59",
+  "handler": "patchProject",
+  "at": "jobcosting/projects.go:187",
+  "routeperm": [
+   "job_costing.projects"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "jobcosting",
+  "method": "Post",
+  "path": "/projects/{id}/budget-lines",
+  "route": "jobcosting/budget.go:55",
+  "handler": "createBudgetLine",
+  "at": "jobcosting/budget.go:81",
+  "routeperm": [
+   "job_costing.budget"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "jobcosting",
+  "method": "Patch",
+  "path": "/budget-lines/{id}",
+  "route": "jobcosting/budget.go:56",
+  "handler": "patchBudgetLine",
+  "at": "jobcosting/budget.go:124",
+  "routeperm": [
+   "job_costing.budget"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "jobcosting",
+  "method": "Delete",
+  "path": "/budget-lines/{id}",
+  "route": "jobcosting/budget.go:57",
+  "handler": "deleteBudgetLine",
+  "at": "jobcosting/budget.go:161",
+  "routeperm": [
+   "job_costing.budget"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "fixedassets",
+  "method": "Post",
+  "path": "/depreciation-runs",
+  "route": "fixedassets/depreciation.go:49",
+  "handler": "createDepreciationRun",
+  "at": "fixedassets/depreciation.go:110",
+  "routeperm": [
+   "fixed_assets.depreciation_runs"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "fixedassets",
+  "method": "Post",
+  "path": "/assets",
+  "route": "fixedassets/assets.go:71",
+  "handler": "createAsset",
+  "at": "fixedassets/assets.go:163",
+  "routeperm": [
+   "fixed_assets.assets_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "fixedassets",
+  "method": "Patch",
+  "path": "/assets/{id}",
+  "route": "fixedassets/assets.go:73",
+  "handler": "patchAsset",
+  "at": "fixedassets/assets.go:210",
+  "routeperm": [
+   "fixed_assets.assets"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "booking",
+  "method": "Post",
+  "path": "/resources",
+  "route": "booking/routes.go:97",
+  "handler": "createResource",
+  "at": "booking/routes.go:140",
+  "routeperm": [
+   "booking.resources"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "booking",
+  "method": "Patch",
+  "path": "/resources/{id}",
+  "route": "booking/routes.go:98",
+  "handler": "updateResource",
+  "at": "booking/routes.go:175",
+  "routeperm": [
+   "booking.resources"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "booking",
+  "method": "Post",
+  "path": "/services",
+  "route": "booking/routes.go:101",
+  "handler": "createService",
+  "at": "booking/routes.go:234",
+  "routeperm": [
+   "booking.services"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "booking",
+  "method": "Patch",
+  "path": "/services/{id}",
+  "route": "booking/routes.go:102",
+  "handler": "updateService",
+  "at": "booking/routes.go:272",
+  "routeperm": [
+   "booking.services"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": false
+ },
+ {
+  "mod": "booking",
+  "method": "Post",
+  "path": "/bookings",
+  "route": "booking/routes.go:106",
+  "handler": "createBooking",
+  "at": "booking/routes.go:400",
+  "routeperm": [
+   "booking.bookings_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "booking",
+  "method": "Patch",
+  "path": "/bookings/{id}",
+  "route": "booking/routes.go:107",
+  "handler": "updateBooking",
+  "at": "booking/routes.go:461",
+  "routeperm": [
+   "booking.bookings"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "booking",
+  "method": "Post",
+  "path": "/bookings/{id}/to-quotation",
+  "route": "booking/routes.go:108",
+  "handler": "bookingToQuotation",
+  "at": "booking/to_quotation.go:37",
+  "routeperm": [
+   "booking.bookings"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "deliveryreceipt",
+  "method": "Post",
+  "path": "/delivery-receipts",
+  "route": "deliveryreceipt/routes.go:15",
+  "handler": "createDeliveryReceipt",
+  "at": "deliveryreceipt/delivery_receipts.go:272",
+  "routeperm": [
+   "sales_order.delivery_receipts_new"
+  ],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ },
+ {
+  "mod": "deliveryreceipt",
+  "method": "Post",
+  "path": "/delivery-receipts/{id}/post",
+  "route": "deliveryreceipt/routes.go:16",
+  "handler": "postDeliveryReceipt",
+  "at": "deliveryreceipt/delivery_receipts.go:398",
+  "routeperm": [],
+  "groupperm": [],
+  "handlerperm": [],
+  "help": [],
+  "flags": [],
+  "branch": [],
+  "loc": true
+ }
+]

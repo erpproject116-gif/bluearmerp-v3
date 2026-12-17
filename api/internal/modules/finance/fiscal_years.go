@@ -39,9 +39,9 @@ type fiscalYearBody struct {
 
 func registerFiscalYearRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/fiscal-years", listFiscalYears(pool))
-	r.Post("/fiscal-years", createFiscalYear(pool))
-	r.Post("/fiscal-years/{id}/close", closeFiscalYear(pool))
-	r.Post("/fiscal-years/{id}/reopen", reopenFiscalYear(pool))
+	r.With(auth.RequirePermission("finance.fiscal_years", auth.AccessWrite)).Post("/fiscal-years", createFiscalYear(pool))
+	r.With(auth.RequirePermission("finance.fiscal_years", auth.AccessWrite)).Post("/fiscal-years/{id}/close", closeFiscalYear(pool))
+	r.With(auth.RequirePermission("finance.fiscal_years", auth.AccessWrite)).Post("/fiscal-years/{id}/reopen", reopenFiscalYear(pool))
 	r.Get("/fiscal-settings", getFiscalSettings(pool))
 	registerFiscalPeriodRoutes(r, pool)
 }

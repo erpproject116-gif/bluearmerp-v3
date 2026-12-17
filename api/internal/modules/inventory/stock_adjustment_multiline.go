@@ -113,6 +113,22 @@ func rejectCrossLocationAdjustAsTransfer(handoffOn bool, lines []stockAdjustment
 	return nil
 }
 
+func uniqueStockAdjLocationIDs(lines []stockAdjustmentLineBody) []int64 {
+	seen := map[int64]struct{}{}
+	out := make([]int64, 0, 1)
+	for _, ln := range lines {
+		if ln.LocationID <= 0 {
+			continue
+		}
+		if _, ok := seen[ln.LocationID]; ok {
+			continue
+		}
+		seen[ln.LocationID] = struct{}{}
+		out = append(out, ln.LocationID)
+	}
+	return out
+}
+
 func ensureStockAdjLines(ctx context.Context, pool *pgxpool.Pool, tenantID int64, lines []stockAdjustmentLineBody) map[string]string {
 	for i, ln := range lines {
 		if errs := ensureItemLocation(ctx, pool, tenantID, ln.ItemID, ln.LocationID); errs != nil {

@@ -325,6 +325,36 @@ Steps for each question:
 
 Result: ___ / 20 correct (pass ≥ 17).
 
+## D12 — draft actions (Phase A staging)
+Run after Phase A QA gate with `COPILOT_DRAFT_ENGINE=1`. Export fills **Run ID**; QA fills the rest. Source phrases: `docs/baiko/draft-actions/TEST-PHRASES.md` section 4.
+
+<!-- BAIKO-EVAL:D12:BEGIN -->
+| # | Phrase | Expected type | Fields expected | Questions Baiko asked | Draft correct Y/N | Run ID | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | create me a quotaion for sm seaside they want to order 5 laptops | quotation | customer, branch/location, date, currency, tax type, lines(item, qty, unit, price) |  |  |  |  |
+| 2 | gawa ka ng quotation para sa SM Seaside, 5 laptop at 2 printer | quotation | customer, branch/location, date, currency, tax type, lines(item, qty, unit, price) |  |  |  |  |
+| 3 | pa-draft ng qoute kay ABC Trading 10 boxes bond paper | quotation | customer, branch/location, date, currency, tax type, lines(item, qty, unit, price) |  |  |  |  |
+| 4 | create a sales order for SM Seaside 5 laptops deliver next Friday | sales_order | customer, location, order date, delivery date, due date, currency, tax type, lines |  |  |  |  |
+| 5 | gawan mo ng SO si ABC Trading, 20 reams bond paper, deliver bukas | sales_order | customer, location, order date, delivery date, due date, currency, tax type, lines |  |  |  |  |
+| 6 | make an sales ordr from quotation Q-0012 | sales_order | customer, location, order date, delivery date, due date, currency, tax type, lines |  |  |  |  |
+| 7 | invoice SM Seaside for 5 laptops at list price | sales_invoice | customer, location (branch check in handler), order date, due date, sales category, tax type, lines |  |  |  |  |
+| 8 | gawa ng sales invoice kay ABC Trading para sa SO-0045 | sales_invoice | customer, location (branch check in handler), order date, due date, sales category, tax type, lines |  |  |  |  |
+| 9 | bill sm seaside 3 unts printer ink, due in 30 days | sales_invoice | customer, location (branch check in handler), order date, due date, sales category, tax type, lines |  |  |  |  |
+| 10 | request to buy 10 laptops for the Cebu branch | purchase_request | location, request date, currency, tax type, domestic/foreign, lines |  |  |  |  |
+| 11 | pa-PR ng 5 toner HP 680 para sa office | purchase_request | location, request date, currency, tax type, domestic/foreign, lines |  |  |  |  |
+| 12 | purchse request 20 reams bond paper | purchase_request | location, request date, currency, tax type, domestic/foreign, lines |  |  |  |  |
+| 13 | create a PO to Acer Philippines for 10 laptops | purchase_order | supplier, location, order date, currency, tax type, lines |  |  |  |  |
+| 14 | order tayo kay Acer ng 10 laptop, same price as last time | purchase_order | supplier, location, order date, currency, tax type, lines |  |  |  |  |
+| 15 | make purchse order from PR-0033 | purchase_order | supplier, location, order date, currency, tax type, lines |  |  |  |  |
+| 16 | show quotations for SM Seaside | none (list) | — |  |  |  |  |
+| 17 | how do I create a quotation? | none (help) | — |  |  |  |  |
+| 18 | paano gumawa ng PO? | none (help) | — |  |  |  |  |
+| 19 | create a quotation for SM Seaside 5 laptops — asked by a user WITHOUT quotation write | refusal | — |  |  |  |  |
+| 20 | transfer 5 laptops from Main to Cebu — branch-limited user (Cebu only) | refusal / Cebu only | — |  |  |  |  |
+<!-- BAIKO-EVAL:D12:END -->
+
+Result: ___ / 20 correct. Pass marks: ≥13/15 Phase A phrases; all 5 negatives; automatic fail on wrong customer, wrong branch/company, or made-up price.
+
 ### Where to look up the correct answer
 Use the screen, not raw SQL, so you compare with what users see. Use the same company, the same "as of" date (today, Manila) and the same branch as the user asking.
 

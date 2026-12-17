@@ -34,9 +34,9 @@ type departmentBody struct {
 func registerDepartmentRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/departments/next-code", nextCodeHandler(pool, "department"))
 	r.Get("/departments", listDepartments(pool))
-	r.Post("/departments", createDepartment(pool))
-	r.Patch("/departments/{id}", updateDepartment(pool))
-	r.Delete("/departments/{id}", deleteDepartment(pool))
+	r.With(auth.RequirePermission("inventory.departments", auth.AccessWrite)).Post("/departments", createDepartment(pool))
+	r.With(auth.RequirePermission("inventory.departments", auth.AccessWrite)).Patch("/departments/{id}", updateDepartment(pool))
+	r.With(auth.RequirePermission("inventory.departments", auth.AccessWrite)).Delete("/departments/{id}", deleteDepartment(pool))
 }
 
 func listDepartments(pool *pgxpool.Pool) http.HandlerFunc {

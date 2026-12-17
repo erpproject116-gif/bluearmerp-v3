@@ -99,11 +99,15 @@ func runExport(ctx context.Context, pool *pgxpool.Pool, tenantID int64, userID *
 
 	p41 := baikoeval.RenderP41Markdown(clips)
 	d10 := baikoeval.RenderD10Markdown(runs)
+	d12Phrases := baikoeval.FillD12RunIDs(baikoeval.DefaultD12Phrases(), runs)
+	d12 := baikoeval.RenderD12Markdown(d12Phrases)
 	report := strings.Builder{}
 	report.WriteString("## P4.1 voice clips (export)\n\n")
 	report.WriteString(p41)
 	report.WriteString("\n## D10 questions (export)\n\n")
 	report.WriteString(d10)
+	report.WriteString("\n## D12 draft actions (export)\n\n")
+	report.WriteString(d12)
 	body := report.String()
 
 	if writePreflight {
@@ -125,7 +129,7 @@ func runExport(ctx context.Context, pool *pgxpool.Pool, tenantID int64, userID *
 		if err != nil {
 			return fmt.Errorf("read PREFLIGHT.md: %w", err)
 		}
-		updated := baikoeval.ReplacePreflightBlocks(string(raw), p41, d10)
+		updated := baikoeval.ReplacePreflightBlocksWithD12(string(raw), p41, d10, d12)
 		if err := os.WriteFile(path, []byte(updated), 0o644); err != nil {
 			return err
 		}

@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/copilot/draftengine"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/helpassistant"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/llm"
@@ -42,14 +43,22 @@ type askResult struct {
 	Entities    []EntityRef      `json:"entities,omitempty"`
 	Model       string           `json:"model,omitempty"`
 	SessionID   *int64           `json:"session_id,omitempty"`
-	Clarify     *ClarifyPayload  `json:"clarify,omitempty"`
-	Sources     []agentSource    `json:"sources,omitempty"`
-	Steps       []askStepEvent   `json:"steps,omitempty"`
-	RunID       *int64           `json:"run_id,omitempty"`
-	Usage       *askRunUsage     `json:"usage,omitempty"`
-	Remember    []string         `json:"remember_hints,omitempty"`
+	Clarify      *ClarifyPayload   `json:"clarify,omitempty"`
+	PendingDraft *pendingDraftHint `json:"pending_draft,omitempty"`
+	Sources      []agentSource     `json:"sources,omitempty"`
+	Steps        []askStepEvent    `json:"steps,omitempty"`
+	RunID        *int64            `json:"run_id,omitempty"`
+	Usage        *askRunUsage      `json:"usage,omitempty"`
+	Remember     []string          `json:"remember_hints,omitempty"`
 
 	tokenUsage llm.Usage `json:"-"`
+}
+
+// pendingDraftHint tells the UI a collecting/confirming draft is still open.
+type pendingDraftHint struct {
+	TypeKey   string `json:"type_key"`
+	TypeLabel string `json:"type_label"`
+	Stage     string `json:"stage"`
 }
 
 type agentSource struct {
@@ -188,9 +197,8 @@ func toolsForQuery(query string, entities []EntityRef) []struct {
 	if len(out) == 0 {
 		if len(entities) > 0 {
 			add("lookup_entities", map[string]any{"q": query, "entities": entities})
-		} else {
-			add("get_financial_health", nil)
 		}
+		// No silent get_financial_health fallback — askOps uses UnsureSuggestionsMessage when empty.
 	}
 	return out
 }
@@ -338,6 +346,47 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		var result askResult
+		if draftengine.DraftEngineEnabled() {
+			// Pipeline step 0: continue a collecting/confirming draft before new intent.
+			if turn, ok := tryAskDraftTurn(r.Context(), pool, tu, query, pathname, body); ok {
+				result = finalizeAskResult(r.Context(), pool, tu, turn)
+				result = attachAskRunRecord(r.Context(), pool, tu, result.Mode, result, started, maskLevel)
+				if streaming {
+					emitAskResultEvents(sink, result, usageMapFromResult(result))
+					return
+				}
+				response.OK(w, result, "OK")
+				return
+			}
+			if r0, ok := draftengine.RefusePayrollEmployeePOS(query); ok {
+				result = draftRefuseResult(r.Context(), pool, tu, body, pathname, query, r0)
+				result = finalizeAskResult(r.Context(), pool, tu, result)
+				result = attachAskRunRecord(r.Context(), pool, tu, result.Mode, result, started, maskLevel)
+				if streaming {
+					emitAskResultEvents(sink, result, usageMapFromResult(result))
+					return
+				}
+				response.OK(w, result, "OK")
+				return
+			}
+			gate := draftengine.GateIntent(query, nil)
+			switch gate.Kind {
+			case draftengine.IntentDraft:
+				result = askDraftGate(r.Context(), pool, tu, query, pathname, body, gate)
+				result = finalizeAskResult(r.Context(), pool, tu, result)
+				result = attachAskRunRecord(r.Context(), pool, tu, result.Mode, result, started, maskLevel)
+				if streaming {
+					emitAskResultEvents(sink, result, usageMapFromResult(result))
+					return
+				}
+				response.OK(w, result, "OK")
+				return
+			case draftengine.IntentHelp:
+				mode = "docs"
+			case draftengine.IntentQuestion:
+				mode = "ops"
+			}
+		}
 		switch mode {
 		case "docs":
 			result = askDocs(r.Context(), pool, tu, cfg, query, pathname, body)
@@ -373,8 +422,11 @@ func finalizeAskResult(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUs
 		if len(r.ActionDraft.Evidence) == 0 {
 			r.ActionDraft.Evidence = evidenceFromTools(r.Tools, r.Sources)
 		}
-		if id, err := StoreActionDraft(ctx, pool, tu, r.SessionID, *r.ActionDraft, r.ActionDraft.Reason); err == nil && id != "" {
-			r.ActionDraft.DraftID = id
+		// Skip insert when the draft row already exists (e.g. pending-turn → ready).
+		if strings.TrimSpace(r.ActionDraft.DraftID) == "" {
+			if id, err := StoreActionDraft(ctx, pool, tu, r.SessionID, *r.ActionDraft, r.ActionDraft.Reason); err == nil && id != "" {
+				r.ActionDraft.DraftID = id
+			}
 		}
 	}
 	return r
@@ -570,6 +622,18 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		specs = append(specs, toolSpec{Name: s.Name, Args: s.Args})
 	}
 	specs = filterToolSpecsForUser(tu, specs)
+	if len(specs) == 0 {
+		msg := draftengine.UnsureSuggestionsMessage()
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{
+			Mode:     "ops",
+			Message:  msg,
+			UsedAI:   false,
+			Entities: entities,
+			SessionID: sid,
+			Steps:    []askStepEvent{{Kind: "notice", Label: "No matching tool"}},
+		}
+	}
 	var steps []askStepEvent
 	for i, s := range specs {
 		seq := i + 1

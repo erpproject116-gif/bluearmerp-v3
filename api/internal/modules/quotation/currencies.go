@@ -39,9 +39,9 @@ const defaultPesoSign = "₱"
 
 func registerCurrencyRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/currencies", listCurrencies(pool))
-	r.Post("/currencies", createCurrency(pool))
-	r.Patch("/currencies/{id}", updateCurrency(pool))
-	r.Delete("/currencies/{id}", deleteCurrency(pool))
+	r.With(auth.RequirePermission("quotation.currencies", auth.AccessWrite)).Post("/currencies", createCurrency(pool))
+	r.With(auth.RequirePermission("quotation.currencies", auth.AccessWrite)).Patch("/currencies/{id}", updateCurrency(pool))
+	r.With(auth.RequirePermission("quotation.currencies", auth.AccessWrite)).Delete("/currencies/{id}", deleteCurrency(pool))
 }
 
 func resolveCurrencySymbol(code, symbol string) string {

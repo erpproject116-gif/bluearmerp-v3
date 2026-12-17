@@ -12,6 +12,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/inventory"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/branchiso"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/taxcalc"
 )
 
@@ -71,6 +72,9 @@ func CreateFromSalesOrder(ctx context.Context, pool *pgxpool.Pool, tu auth.Tenan
 		if errors.Is(err, pgx.ErrNoRows) {
 			return 0, ErrSalesOrderNotFound
 		}
+		return 0, err
+	}
+	if err := branchiso.AssertCommercialLocationAccess(ctx, pool, tu, locationID); err != nil {
 		return 0, err
 	}
 

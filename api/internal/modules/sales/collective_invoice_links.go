@@ -19,8 +19,8 @@ type linkSalesBody struct {
 }
 
 func registerCollectiveInvoiceLinkRoutes(r chi.Router, pool *pgxpool.Pool) {
-	r.Post("/collective-invoices/{id}/link-sales", linkCollectiveInvoiceSales(pool))
-	r.Post("/collective-invoices/{id}/unlink-sales", unlinkCollectiveInvoiceSales(pool))
+	r.With(auth.RequirePermission("sales.collective_invoice_list", auth.AccessWrite)).Post("/collective-invoices/{id}/link-sales", linkCollectiveInvoiceSales(pool))
+	r.With(auth.RequirePermission("sales.collective_invoice_list", auth.AccessWrite)).Post("/collective-invoices/{id}/unlink-sales", unlinkCollectiveInvoiceSales(pool))
 }
 
 func linkCollectiveInvoiceSales(pool *pgxpool.Pool) http.HandlerFunc {

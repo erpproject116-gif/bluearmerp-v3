@@ -47,10 +47,10 @@ type taxPreviewBody struct {
 func registerTaxTypeRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/tax-types/next-code", nextTaxTypeCode(pool))
 	r.Get("/tax-types", listTaxTypes(pool))
-	r.Post("/tax-types", createTaxType(pool))
+	r.With(auth.RequirePermission("quotation.tax_types", auth.AccessWrite)).Post("/tax-types", createTaxType(pool))
 	r.Post("/tax-types/{id}/preview", previewTaxType(pool))
-	r.Patch("/tax-types/{id}", updateTaxType(pool))
-	r.Delete("/tax-types/{id}", deleteTaxType(pool))
+	r.With(auth.RequirePermission("quotation.tax_types", auth.AccessWrite)).Patch("/tax-types/{id}", updateTaxType(pool))
+	r.With(auth.RequirePermission("quotation.tax_types", auth.AccessWrite)).Delete("/tax-types/{id}", deleteTaxType(pool))
 }
 
 func nextTaxTypeCode(pool *pgxpool.Pool) http.HandlerFunc {

@@ -83,9 +83,9 @@ func registerFollowUpTaskRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Post("/follow-up-tasks/summaries", batchFollowUpTaskSummaries(pool))
 	r.Get("/follow-up-tasks/{id}", getFollowUpTask(pool))
 	r.Get("/follow-up-tasks", listFollowUpTasks(pool))
-	r.Post("/follow-up-tasks", createFollowUpTask(pool))
-	r.Patch("/follow-up-tasks/{id}", patchFollowUpTask(pool))
-	r.Patch("/follow-up-tasks/{id}/stage", patchFollowUpTaskStage(pool))
+	r.With(auth.RequirePermission("crm.follow_up_tasks", auth.AccessWrite)).Post("/follow-up-tasks", createFollowUpTask(pool))
+	r.With(auth.RequirePermission("crm.follow_up_tasks", auth.AccessWrite)).Patch("/follow-up-tasks/{id}", patchFollowUpTask(pool))
+	r.With(auth.RequirePermission("crm.follow_up_tasks", auth.AccessWrite)).Patch("/follow-up-tasks/{id}/stage", patchFollowUpTaskStage(pool))
 }
 
 func scanFollowUpTask(scanner interface{ Scan(dest ...any) error }) (FollowUpTask, error) {

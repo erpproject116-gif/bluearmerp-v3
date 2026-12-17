@@ -181,24 +181,24 @@ func registerSalesOrderRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/sales-orders/quotation-lines/open", listOpenQuotationLines(pool))
 	r.Get("/sales-orders/release-queue", listReleaseQueue(pool))
 	r.With(auth.RequirePermission("sales_order.release_undo", auth.AccessRead)).Get("/sales-orders/recent-releases", listRecentReleases(pool))
-	r.Post("/sales-orders/releases", postReleases(pool))
+	r.With(auth.RequirePermission("sales_order.sales_orders_release", auth.AccessWrite)).Post("/sales-orders/releases", postReleases(pool))
 	r.With(auth.RequirePermission("sales_order.release_undo", "write")).Post("/sales-orders/releases/{releaseLineId}/undo", undoRelease(pool))
 	r.Get("/sales-orders/status-report/export", exportSalesOrderStatusReport(pool))
 	r.Get("/sales-orders/status-report", listSalesOrderStatusReport(pool))
 	r.Get("/sales-orders/outstanding-report/export", exportSalesOrderOutstandingReport(pool))
 	r.Get("/sales-orders/outstanding-report", listSalesOrderOutstandingReport(pool))
 	r.Get("/sales-orders", listSalesOrders(pool))
-	r.Post("/sales-orders", createSalesOrder(pool))
+	r.With(auth.RequirePermission("sales_order.sales_orders_new", auth.AccessWrite)).Post("/sales-orders", createSalesOrder(pool))
 	r.Get("/sales-orders/{id}/print", getSalesOrderPrint(pool))
 	r.Get("/sales-orders/{id}/pdf", getSalesOrderPDF(pool))
 	r.With(auth.RequirePermission("comms.send", auth.AccessWrite)).Post("/sales-orders/{id}/send-email", postSalesOrderSendEmail(pool))
 	r.Get("/sales-orders/{id}/created-slips", getCreatedSlips(pool))
-	r.Patch("/sales-orders/{id}/progress-status", patchSalesOrderProgressStatus(pool))
+	r.With(auth.RequirePermission("sales_order.sales_orders_status", auth.AccessWrite)).Patch("/sales-orders/{id}/progress-status", patchSalesOrderProgressStatus(pool))
 	r.Post("/sales-orders/{id}/attachments", uploadSalesOrderAttachment(pool))
 	r.Get("/sales-orders/{id}/attachments", listSalesOrderAttachments(pool))
 	r.Get("/sales-orders/{id}", getSalesOrder(pool))
-	r.Patch("/sales-orders/{id}", updateSalesOrder(pool))
-	r.Delete("/sales-orders/{id}", deleteSalesOrder(pool))
+	r.With(auth.RequirePermission("sales_order.sales_orders", auth.AccessWrite)).Patch("/sales-orders/{id}", updateSalesOrder(pool))
+	r.With(auth.RequirePermission("sales_order.sales_orders", auth.AccessWrite)).Delete("/sales-orders/{id}", deleteSalesOrder(pool))
 }
 
 func previewSalesOrderSequences(pool *pgxpool.Pool) http.HandlerFunc {
@@ -520,6 +520,11 @@ func createSalesOrder(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, errs)
 			return
 		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
+			return
+		}
 
 		policy, err := processpolicy.Load(r.Context(), pool, tu.TenantID)
 		if err != nil {
@@ -692,6 +697,11 @@ func updateSalesOrder(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		if errs := validateSalesOrderBody(body, false); errs != nil {
 			response.Validation(w, errs)
+			return
+		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
 			return
 		}
 

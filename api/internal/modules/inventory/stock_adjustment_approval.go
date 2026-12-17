@@ -17,6 +17,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/approval"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/branchiso"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/customfields"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/fiscalyear"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/httputil"
@@ -65,13 +66,13 @@ type stockAdjActionRow struct {
 }
 
 func registerStockAdjustmentApprovalRoutes(r chi.Router, pool *pgxpool.Pool) {
-	r.Post("/stock-adjustments/draft", saveStockAdjustmentDraft(pool))
+	r.With(auth.RequirePermission("inventory.stock_movements", auth.AccessWrite)).Post("/stock-adjustments/draft", saveStockAdjustmentDraft(pool))
 	r.Get("/stock-adjustment-requests", listStockAdjustmentRequests(pool))
 	r.Get("/stock-adjustment-requests/{id}", getStockAdjustmentRequest(pool))
-	r.Post("/stock-adjustment-requests/{id}/submit", submitStockAdjustmentRequest(pool))
+	r.With(auth.RequirePermission("inventory.stock_movements", auth.AccessWrite)).Post("/stock-adjustment-requests/{id}/submit", submitStockAdjustmentRequest(pool))
 	r.Post("/stock-adjustment-requests/{id}/approve", approveStockAdjustmentRequest(pool))
 	r.Post("/stock-adjustment-requests/{id}/reject", rejectStockAdjustmentRequest(pool))
-	r.Post("/stock-adjustment-requests/{id}/comments", commentStockAdjustmentRequest(pool))
+	r.With(auth.RequirePermission("inventory.stock_movements", auth.AccessWrite)).Post("/stock-adjustment-requests/{id}/comments", commentStockAdjustmentRequest(pool))
 	registerStockAdjustmentAttachmentRoutes(r, pool)
 }
 
@@ -277,6 +278,13 @@ func createStockAdjustment(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, errs)
 			return
 		}
+		for _, locID := range uniqueStockAdjLocationIDs(lines) {
+			if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, locID); err != nil {
+				code, msg, errCode := branchiso.HTTPStatus(err)
+				response.Err(w, code, msg, errCode)
+				return
+			}
+		}
 		if ferrs := fiscalyear.FieldErrorIfClosed(r.Context(), pool, tu.TenantID, time.Now(), "date"); ferrs != nil {
 			response.Validation(w, ferrs)
 			return
@@ -356,6 +364,13 @@ func saveStockAdjustmentDraft(pool *pgxpool.Pool) http.HandlerFunc {
 		if errs := ensureStockAdjLines(r.Context(), pool, tu.TenantID, lines); errs != nil {
 			response.Validation(w, errs)
 			return
+		}
+		for _, locID := range uniqueStockAdjLocationIDs(lines) {
+			if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, locID); err != nil {
+				code, msg, errCode := branchiso.HTTPStatus(err)
+				response.Err(w, code, msg, errCode)
+				return
+			}
 		}
 		reason := strings.TrimSpace(body.Reason)
 		first := lines[0]

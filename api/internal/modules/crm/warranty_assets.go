@@ -52,10 +52,10 @@ const warrantyAssetSelect = `
 
 func registerWarrantyAssetRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/warranty-assets", listWarrantyAssets(pool))
-	r.Patch("/warranty-assets/bulk", bulkPatchWarrantyAssets(pool))
+	r.With(auth.RequirePermission("crm.warranty_assets", auth.AccessWrite)).Patch("/warranty-assets/bulk", bulkPatchWarrantyAssets(pool))
 	r.Get("/warranty-assets/{id}", getWarrantyAsset(pool))
-	r.Patch("/warranty-assets/{id}", patchWarrantyAsset(pool))
-	r.Post("/warranty-assets/sync-from-sales/{sales_id}", syncWarrantyFromSales(pool))
+	r.With(auth.RequirePermission("crm.warranty_assets", auth.AccessWrite)).Patch("/warranty-assets/{id}", patchWarrantyAsset(pool))
+	r.With(auth.RequirePermission("crm.warranty_assets", auth.AccessWrite)).Post("/warranty-assets/sync-from-sales/{sales_id}", syncWarrantyFromSales(pool))
 }
 
 func scanWarrantyAsset(scanner interface{ Scan(dest ...any) error }) (WarrantyAsset, error) {

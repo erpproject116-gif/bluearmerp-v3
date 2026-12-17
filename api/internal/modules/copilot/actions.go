@@ -49,6 +49,7 @@ func postApproveAction(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		var draft actionDraft
+		var draftExpiresAt time.Time
 		settings := LoadSettings(r.Context(), pool, tu.TenantID)
 
 		if draftID != "" {
@@ -71,6 +72,7 @@ func postApproveAction(pool *pgxpool.Pool) http.HandlerFunc {
 				return
 			}
 			draft = draftToAction(stored)
+			draftExpiresAt = stored.ExpiresAt
 			body.SessionID = stored.SessionID
 		} else {
 			if !settings.LegacyBodyApproveEnabled {
@@ -92,6 +94,12 @@ func postApproveAction(pool *pgxpool.Pool) http.HandlerFunc {
 		if scopeMsg, scopeCode := recheckDraftPayloadScope(r.Context(), pool, tu, draft); scopeMsg != "" {
 			auditActionEx(r, pool, tu, body.SessionID, draftID, draft, "denied", "denied_scope", map[string]any{"error": scopeMsg})
 			response.Err(w, http.StatusForbidden, scopeMsg, scopeCode)
+			return
+		}
+
+		if engMsg, engCode, engAudit := recheckEngineDraftApprove(r.Context(), pool, tu, draftExpiresAt, draft); engMsg != "" {
+			auditActionEx(r, pool, tu, body.SessionID, draftID, draft, "denied", engAudit, map[string]any{"error": engMsg})
+			response.Err(w, engineApproveStatus(engCode), engMsg, engCode)
 			return
 		}
 

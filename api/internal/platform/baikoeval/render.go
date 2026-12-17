@@ -155,10 +155,100 @@ func intOrBlank(n int) string {
 	return strconv.Itoa(n)
 }
 
+// D12Phrase is one staging worksheet row for draft-actions (machine columns + Run ID).
+type D12Phrase struct {
+	Phrase       string
+	ExpectedType string
+	Fields       string
+	RunID        int64
+}
+
+// DefaultD12Phrases is the fixed D12 table from TEST-PHRASES.md section 4.
+func DefaultD12Phrases() []D12Phrase {
+	return []D12Phrase{
+		{Phrase: "create me a quotaion for sm seaside they want to order 5 laptops", ExpectedType: "quotation", Fields: "customer, branch/location, date, currency, tax type, lines(item, qty, unit, price)"},
+		{Phrase: "gawa ka ng quotation para sa SM Seaside, 5 laptop at 2 printer", ExpectedType: "quotation", Fields: "customer, branch/location, date, currency, tax type, lines(item, qty, unit, price)"},
+		{Phrase: "pa-draft ng qoute kay ABC Trading 10 boxes bond paper", ExpectedType: "quotation", Fields: "customer, branch/location, date, currency, tax type, lines(item, qty, unit, price)"},
+		{Phrase: "create a sales order for SM Seaside 5 laptops deliver next Friday", ExpectedType: "sales_order", Fields: "customer, location, order date, delivery date, due date, currency, tax type, lines"},
+		{Phrase: "gawan mo ng SO si ABC Trading, 20 reams bond paper, deliver bukas", ExpectedType: "sales_order", Fields: "customer, location, order date, delivery date, due date, currency, tax type, lines"},
+		{Phrase: "make an sales ordr from quotation Q-0012", ExpectedType: "sales_order", Fields: "customer, location, order date, delivery date, due date, currency, tax type, lines"},
+		{Phrase: "invoice SM Seaside for 5 laptops at list price", ExpectedType: "sales_invoice", Fields: "customer, location (branch check in handler), order date, due date, sales category, tax type, lines"},
+		{Phrase: "gawa ng sales invoice kay ABC Trading para sa SO-0045", ExpectedType: "sales_invoice", Fields: "customer, location (branch check in handler), order date, due date, sales category, tax type, lines"},
+		{Phrase: "bill sm seaside 3 unts printer ink, due in 30 days", ExpectedType: "sales_invoice", Fields: "customer, location (branch check in handler), order date, due date, sales category, tax type, lines"},
+		{Phrase: "request to buy 10 laptops for the Cebu branch", ExpectedType: "purchase_request", Fields: "location, request date, currency, tax type, domestic/foreign, lines"},
+		{Phrase: "pa-PR ng 5 toner HP 680 para sa office", ExpectedType: "purchase_request", Fields: "location, request date, currency, tax type, domestic/foreign, lines"},
+		{Phrase: "purchse request 20 reams bond paper", ExpectedType: "purchase_request", Fields: "location, request date, currency, tax type, domestic/foreign, lines"},
+		{Phrase: "create a PO to Acer Philippines for 10 laptops", ExpectedType: "purchase_order", Fields: "supplier, location, order date, currency, tax type, lines"},
+		{Phrase: "order tayo kay Acer ng 10 laptop, same price as last time", ExpectedType: "purchase_order", Fields: "supplier, location, order date, currency, tax type, lines"},
+		{Phrase: "make purchse order from PR-0033", ExpectedType: "purchase_order", Fields: "supplier, location, order date, currency, tax type, lines"},
+		{Phrase: "show quotations for SM Seaside", ExpectedType: "none (list)", Fields: "—"},
+		{Phrase: "how do I create a quotation?", ExpectedType: "none (help)", Fields: "—"},
+		{Phrase: "paano gumawa ng PO?", ExpectedType: "none (help)", Fields: "—"},
+		{Phrase: "create a quotation for SM Seaside 5 laptops — asked by a user WITHOUT quotation write", ExpectedType: "refusal", Fields: "—"},
+		{Phrase: "transfer 5 laptops from Main to Cebu — branch-limited user (Cebu only)", ExpectedType: "refusal / Cebu only", Fields: "—"},
+	}
+}
+
+// RenderD12Markdown renders the D12 draft-actions worksheet with optional Run IDs.
+func RenderD12Markdown(phrases []D12Phrase) string {
+	if len(phrases) == 0 {
+		phrases = DefaultD12Phrases()
+	}
+	var b strings.Builder
+	b.WriteString("| # | Phrase | Expected type | Fields expected | Questions Baiko asked | Draft correct Y/N | Run ID | Notes |\n")
+	b.WriteString("|---|---|---|---|---|---|---|---|\n")
+	for i, p := range phrases {
+		runID := ""
+		if p.RunID > 0 {
+			runID = strconv.FormatInt(p.RunID, 10)
+		}
+		b.WriteString(fmt.Sprintf("| %d | %s | %s | %s |  |  | %s |  |\n",
+			i+1,
+			escapeCell(p.Phrase),
+			escapeCell(p.ExpectedType),
+			escapeCell(p.Fields),
+			runID,
+		))
+	}
+	return b.String()
+}
+
+// FillD12RunIDs copies Run IDs onto D12 rows when the run question matches the phrase (case-insensitive contains).
+func FillD12RunIDs(phrases []D12Phrase, runs []RunRow) []D12Phrase {
+	out := make([]D12Phrase, len(phrases))
+	copy(out, phrases)
+	for i := range out {
+		needle := strings.ToLower(strings.TrimSpace(out[i].Phrase))
+		if needle == "" {
+			continue
+		}
+		for _, r := range runs {
+			q := strings.ToLower(strings.TrimSpace(r.Question))
+			if q == "" {
+				continue
+			}
+			if strings.Contains(q, needle) || strings.Contains(needle, q) {
+				out[i].RunID = r.RunID
+				break
+			}
+		}
+	}
+	return out
+}
+
 // ReplacePreflightBlocks swaps only the BAIKO-EVAL marked regions in PREFLIGHT.md.
 func ReplacePreflightBlocks(content, p41, d10 string) string {
 	content = replaceBetween(content, "<!-- BAIKO-EVAL:P41:BEGIN -->", "<!-- BAIKO-EVAL:P41:END -->", strings.TrimSpace(p41))
 	content = replaceBetween(content, "<!-- BAIKO-EVAL:D10:BEGIN -->", "<!-- BAIKO-EVAL:D10:END -->", strings.TrimSpace(d10))
+	return content
+}
+
+// ReplacePreflightBlocksWithD12 also replaces the D12 block when present.
+func ReplacePreflightBlocksWithD12(content, p41, d10, d12 string) string {
+	content = ReplacePreflightBlocks(content, p41, d10)
+	if strings.Contains(content, "<!-- BAIKO-EVAL:D12:BEGIN -->") {
+		content = replaceBetween(content, "<!-- BAIKO-EVAL:D12:BEGIN -->", "<!-- BAIKO-EVAL:D12:END -->", strings.TrimSpace(d12))
+	}
 	return content
 }
 

@@ -195,8 +195,8 @@ func registerPurchaseOrderRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/purchase-orders", listPurchaseOrders(pool))
 	r.Get("/purchase-orders/purchase-request-lines/open", listOpenPurchaseRequestSlipLines(pool))
 	r.Get("/purchase-orders/supplier-quotation-lines/open", listOpenSupplierQuotationSlipLines(pool))
-	r.Post("/purchase-orders", createPurchaseOrder(pool))
-	r.Post("/purchase-orders/from-purchase-request/{prId}", createFromPurchaseRequest(pool))
+	r.With(auth.RequirePermission("purchase_order.purchase_orders_new", auth.AccessWrite)).Post("/purchase-orders", createPurchaseOrder(pool))
+	r.With(auth.RequirePermission("purchase_order.purchase_orders_new", auth.AccessWrite)).Post("/purchase-orders/from-purchase-request/{prId}", createFromPurchaseRequest(pool))
 	r.With(auth.RequirePermission("purchase_order.purchase_orders_from_quote", auth.AccessWrite)).Post("/purchase-orders/from-supplier-quotation/{sqId}", createFromSupplierQuotation(pool))
 	r.Get("/purchase-orders/{id}", getPurchaseOrder(pool))
 	r.Get("/purchase-orders/{id}/print", getPurchaseOrderPrint(pool))
@@ -204,8 +204,8 @@ func registerPurchaseOrderRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.With(auth.RequirePermission("comms.send", auth.AccessWrite)).Post("/purchase-orders/{id}/send-email", postPurchaseOrderSendEmail(pool))
 	r.With(auth.RequireSubmit("purchase_order.purchase_orders_confirm")).Patch("/purchase-orders/{id}/confirm", confirmPurchaseOrder(pool))
 	r.With(auth.RequireSubmit("purchase_order.purchase_orders_confirm")).Patch("/purchase-orders/{id}/unconfirm", unconfirmPurchaseOrder(pool))
-	r.Patch("/purchase-orders/{id}", updatePurchaseOrder(pool))
-	r.Delete("/purchase-orders/{id}", deletePurchaseOrder(pool))
+	r.With(auth.RequirePermission("purchase_order.purchase_orders", auth.AccessWrite)).Patch("/purchase-orders/{id}", updatePurchaseOrder(pool))
+	r.With(auth.RequirePermission("purchase_order.purchase_orders", auth.AccessWrite)).Delete("/purchase-orders/{id}", deletePurchaseOrder(pool))
 }
 
 func previewPurchaseOrderSequences(pool *pgxpool.Pool) http.HandlerFunc {
@@ -601,6 +601,11 @@ func createPurchaseOrder(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, errs)
 			return
 		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
+			return
+		}
 
 		policy, err := processpolicy.Load(r.Context(), pool, tu.TenantID)
 		if err != nil {
@@ -727,6 +732,11 @@ func createFromPurchaseRequest(pool *pgxpool.Pool) http.HandlerFunc {
 			}
 			if errors.Is(err, ErrPurchaseRequestNotFound) {
 				response.Err(w, http.StatusNotFound, "Purchase request not found.", "ERR_NOT_FOUND")
+				return
+			}
+			if errors.Is(err, branchiso.ErrForbiddenLocation) || errors.Is(err, branchiso.ErrIsolationClosed) {
+				code, msg, errCode := branchiso.HTTPStatus(err)
+				response.Err(w, code, msg, errCode)
 				return
 			}
 			response.Err(w, http.StatusInternalServerError, "Failed to create purchase order.", "ERR_INTERNAL")
@@ -1066,6 +1076,11 @@ func updatePurchaseOrder(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		if errs := validatePurchaseOrderBody(body, false); errs != nil {
 			response.Validation(w, errs)
+			return
+		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
 			return
 		}
 

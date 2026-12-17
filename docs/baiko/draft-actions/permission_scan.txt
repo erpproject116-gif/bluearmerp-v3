@@ -1,0 +1,504 @@
+UNCHECKED salesorder Post /sales-orders/releases | salesorder/sales_orders.go:184 | salesorder/releases.go:153 | [] | loc
+checked   salesorder Post /sales-orders/releases/{releaseLineId}/undo | salesorder/sales_orders.go:185 | salesorder/releases.go:394 | ['sales_order.release_undo'] | loc
+UNCHECKED salesorder Post /sales-orders | salesorder/sales_orders.go:191 | salesorder/sales_orders.go:511 | ['writeQuotationSlipsForSalesOrder'] | loc
+UNCHECKED salesorder Patch /sales-orders/{id}/progress-status | salesorder/sales_orders.go:196 | salesorder/sales_order_print.go:83 | [] | 
+UNCHECKED salesorder Patch /sales-orders/{id} | salesorder/sales_orders.go:200 | salesorder/sales_orders.go:680 | [] | loc
+UNCHECKED salesorder Delete /sales-orders/{id} | salesorder/sales_orders.go:201 | salesorder/sales_orders.go:864 | [] | 
+UNCHECKED purchaserequest Post /purchase-requests | purchaserequest/purchase_requests.go:191 | purchaserequest/purchase_requests.go:555 | [] | loc
+UNCHECKED purchaserequest Post /purchase-requests/from-sales-order/{soId} | purchaserequest/purchase_requests.go:192 | purchaserequest/purchase_requests.go:984 | [] | 
+UNCHECKED purchaserequest Patch /purchase-requests/{id}/progress-status | purchaserequest/purchase_requests.go:195 | purchaserequest/purchase_request_print.go:78 | [] | 
+UNCHECKED purchaserequest Patch /purchase-requests/{id}/send-status | purchaserequest/purchase_requests.go:196 | purchaserequest/purchase_request_print.go:128 | [] | 
+UNCHECKED purchaserequest Patch /purchase-requests/{id} | purchaserequest/purchase_requests.go:199 | purchaserequest/purchase_requests.go:647 | [] | loc
+UNCHECKED purchaserequest Delete /purchase-requests/{id} | purchaserequest/purchase_requests.go:200 | purchaserequest/purchase_requests.go:794 | [] | 
+checked   purchaserequest Post /purchase-requests/{id}/submit-for-approval | purchaserequest/purchase_request_approval.go:35 | purchaserequest/purchase_request_approval.go:41 | ['purchase_request'] | 
+UNCHECKED purchaserequest Post /purchase-requests/{id}/approve | purchaserequest/purchase_request_approval.go:36 | purchaserequest/purchase_request_approval.go:102 | ['HasPermission'] | 
+UNCHECKED purchaserequest Post /purchase-requests/{id}/reject | purchaserequest/purchase_request_approval.go:37 | purchaserequest/purchase_request_approval.go:141 | ['HasPermission'] | 
+checked   wms Post /scheduled-receipts | wms/routes.go:13 | wms/scheduled_receipts.go:85 | ['wms.write'] | 
+checked   wms Post /scheduled-receipts/{id}/process | wms/routes.go:14 | wms/scheduled_receipts.go:121 | ['wms.write'] | 
+checked   sales Post /commission-rules | sales/commission.go:74 | sales/commission.go:112 | ['sales.commission_write'] | 
+checked   sales Post /commission-accruals/{id}/mark-paid | sales/commission.go:76 | sales/commission.go:222 | ['sales.commission_write'] | 
+checked   sales Post /commission-accruals/post-gl | sales/commission.go:77 | sales/commission.go:248 | ['sales.commission_write'] | 
+checked   sales Put /commission-accounting | sales/commission.go:79 | sales/commission.go:337 | ['sales.commission_write'] | 
+UNCHECKED sales Post /collective-invoices/{id}/link-sales | sales/collective_invoice_links.go:22 | sales/collective_invoice_links.go:26 | [] | 
+UNCHECKED sales Post /collective-invoices/{id}/unlink-sales | sales/collective_invoice_links.go:23 | sales/collective_invoice_links.go:30 | [] | 
+checked   sales Post /{id}/submit-for-approval | sales/sales_approval.go:24 | sales/sales_approval.go:29 | ['sales'] | 
+UNCHECKED sales Post /{id}/approve | sales/sales_approval.go:25 | sales/sales_approval.go:82 | ['HasPermission'] | 
+UNCHECKED sales Post /{id}/reject | sales/sales_approval.go:26 | sales/sales_approval.go:125 | ['HasPermission'] | 
+UNCHECKED sales Put /holds/{slot} | sales/sales_holds.go:43 | sales/sales_holds.go:80 | [] | loc
+UNCHECKED sales Delete /holds/{slot} | sales/sales_holds.go:44 | sales/sales_holds.go:147 | [] | 
+checked   sales Post /categories | sales/sales_categories.go:35 | sales/sales_categories.go:74 | ['sales.sales_categories'] | 
+checked   sales Patch /categories/{id} | sales/sales_categories.go:36 | sales/sales_categories.go:117 | ['sales.sales_categories'] | 
+UNCHECKED sales Post /collective-invoices | sales/collective_invoices.go:68 | sales/collective_invoices.go:335 | [] | 
+UNCHECKED sales Post /collective-invoices/auto-batch | sales/collective_invoices.go:69 | sales/collective_invoices.go:386 | [] | 
+UNCHECKED sales Patch /collective-invoices/{id}/receivable-no | sales/collective_invoices.go:76 | sales/collective_invoices.go:538 | [] | 
+UNCHECKED sales Patch /collective-invoices/{id}/status | sales/collective_invoices.go:77 | sales/collective_invoices.go:473 | [] | 
+checked   sales Post /sales-returns | sales/sales_return_docs.go:44 | sales/sales_return_docs.go:83 | ['sales.sales_returns_new'] | 
+UNCHECKED sales Post /sales-returns/{id}/submit | sales/sales_return_docs.go:45 | sales/sales_return_docs.go:187 | [] | loc
+UNCHECKED sales Patch /price-batch/lines | sales/sales.go:196 | sales/sales_price_batch.go:206 | [] | 
+UNCHECKED sales Post / | sales/sales.go:198 | sales/sales.go:531 | ['writeSalesOrderSlipsForSales'] | branchiso.AssertCommercialLocationAccess,branchiso.HTTPStatus
+UNCHECKED sales Patch /{id}/progress-status | sales/sales.go:203 | sales/sales_print.go:138 | [] | loc
+UNCHECKED sales Patch /{id}/invoicing-status | sales/sales.go:204 | sales/sales_print.go:253 | [] | 
+UNCHECKED sales Put /{id}/invoice | sales/sales.go:206 | sales/invoice.go:103 | [] | 
+checked   sales Post /{id}/void | sales/sales.go:207 | sales/invoice.go:232 | ['sales.sales'] | 
+UNCHECKED sales Patch /{id} | sales/sales.go:209 | sales/sales.go:760 | [] | branchiso.AssertCommercialLocationAccess,branchiso.HTTPStatus
+UNCHECKED sales Delete /{id} | sales/sales.go:210 | sales/sales.go:996 | [] | 
+checked   sales Post /{id}/return-lines | sales/sales.go:211 | sales/sales_returns.go:22 | ['sales.sales_return'] | 
+checked   goodsreceipt Post /goods-receipts | goodsreceipt/routes.go:14 | goodsreceipt/goods_receipts.go:469 | ['purchase_order.goods_receipts'] | loc
+checked   goodsreceipt Post /goods-receipts/{id}/serials | goodsreceipt/routes.go:15 | goodsreceipt/goods_receipts.go:624 | ['purchase_order.goods_receipts'] | 
+checked   goodsreceipt Post /goods-receipts/{id}/serials/batch | goodsreceipt/routes.go:16 | goodsreceipt/goods_receipts.go:691 | ['purchase_order.goods_receipts'] | 
+checked   goodsreceipt Post /goods-receipts/{id}/scan | goodsreceipt/routes.go:18 | goodsreceipt/unified_scan.go:90 | ['purchase_order.goods_receipts'] | 
+checked   goodsreceipt Delete /goods-receipts/{id}/serials/{serialId} | goodsreceipt/routes.go:19 | goodsreceipt/goods_receipts.go:757 | ['purchase_order.goods_receipts'] | 
+checked   goodsreceipt Post /goods-receipts/{id}/lots | goodsreceipt/routes.go:20 | goodsreceipt/goods_receipts.go:832 | ['purchase_order.goods_receipts'] | 
+checked   goodsreceipt Post /goods-receipts/{id}/lots/batch | goodsreceipt/routes.go:21 | goodsreceipt/goods_receipts.go:953 | ['purchase_order.goods_receipts'] | 
+checked   goodsreceipt Post /goods-receipts/{id}/containers/batch | goodsreceipt/routes.go:22 | goodsreceipt/goods_receipts.go:1034 | ['purchase_order.goods_receipts'] | 
+UNCHECKED goodsreceipt Post /goods-receipts/{id}/post | goodsreceipt/routes.go:23 | goodsreceipt/goods_receipts.go:1119 | [] | loc
+checked   goodsreceipt Post /goods-receipts/{id}/reverse | goodsreceipt/routes.go:24 | goodsreceipt/goods_receipts.go:1595 | ['purchase_order.goods_receipts_reverse'] | loc
+checked   hr Post /pay-periods/{id}/lock | hr/payroll_depth.go:20 | hr/payroll_depth.go:29 | ['hr.payroll_runs'] | 
+checked   hr Post /pay-periods/{id}/unlock | hr/payroll_depth.go:21 | hr/payroll_depth.go:50 | ['hr.payroll_runs'] | 
+UNCHECKED hr Put /hr/apply/{code}/draft | hr/applications.go:36 | hr/applications.go:169 | [] | 
+UNCHECKED hr Post /hr/apply/{code} | hr/applications.go:38 | hr/applications.go:238 | [] | 
+checked   hr Patch /applications/{id} | hr/applications.go:47 | hr/applications.go:674 | ['hr.employees'] | 
+checked   hr Post /applications/{id}/comments | hr/applications.go:48 | hr/applications.go:718 | ['hr.employees'] | 
+checked   hr Post /applicant-segments | hr/applications.go:51 | hr/applications.go:777 | ['hr.employees'] | 
+checked   hr Post /applicant-segments/{id}/actions/delete | hr/applications.go:52 | hr/applications.go:806 | ['hr.employees'] | 
+checked   hr Post /remittances/build | hr/remittance.go:66 | hr/remittance.go:165 | ['hr.remittances'] | 
+checked   hr Patch /remittances/{id} | hr/remittance.go:67 | hr/remittance.go:353 | ['hr.remittances'] | 
+checked   hr Post /absence-alerts/{id}/acknowledge | hr/absenteeism.go:51 | hr/absenteeism.go:97 | ['hr.attendance'] | 
+checked   hr Patch /absence-alerts/{id} | hr/absenteeism.go:52 | hr/absenteeism.go:116 | ['hr.attendance'] | 
+checked   hr Post /absence-alerts/{id}/files | hr/absenteeism.go:53 | hr/absenteeism.go:145 | ['hr.attendance'] | 
+checked   hr Post /absence-alerts/evaluate | hr/absenteeism.go:54 | hr/absenteeism.go:196 | ['hr.attendance'] | 
+checked   hr Post /leave-types | hr/leave.go:77 | hr/leave.go:117 | ['hr.leave'] | 
+checked   hr Patch /leave-types/{id} | hr/leave.go:78 | hr/leave.go:146 | ['hr.leave'] | 
+checked   hr Post /leave-balances/accrue | hr/leave.go:81 | hr/leave.go:260 | ['hr.leave'] | 
+checked   hr Post /leave-balances/adjust | hr/leave.go:82 | hr/leave.go:348 | ['hr.leave'] | 
+checked   hr Post /leave-requests | hr/leave.go:86 | hr/leave.go:512 | ['hr.leave'] | 
+checked   hr Post /leave-requests/{id}/files | hr/leave.go:87 | hr/leave.go:612 | ['hr.leave'] | 
+checked   hr Post /leave-requests/{id}/approve | hr/leave.go:88 | hr/leave.go:691 | ['hr.leave'] | 
+checked   hr Post /leave-requests/{id}/reject | hr/leave.go:89 | hr/leave.go:746 | ['hr.leave'] | 
+checked   hr Post /leave-requests/{id}/cancel | hr/leave.go:90 | hr/leave.go:792 | ['hr.leave'] | 
+checked   hr Post /payslips/{id}/share-link | hr/payslip_share.go:37 | hr/payslip_share.go:63 | ['hr.payroll_runs'] | 
+checked   hr Post /sample-data | hr/sample_data.go:81 | hr/sample_data.go:115 | ['hr.sample_data'] | 
+checked   hr Post /sample-data/retract | hr/sample_data.go:82 | hr/sample_data.go:142 | ['hr.sample_data'] | 
+checked   hr Post /holidays | hr/attendance.go:63 | hr/attendance.go:112 | ['hr.attendance'] | 
+checked   hr Delete /holidays/{id} | hr/attendance.go:64 | hr/attendance.go:166 | ['hr.attendance'] | 
+checked   hr Post /cutoffs | hr/attendance.go:67 | hr/attendance.go:214 | ['hr.attendance'] | 
+checked   hr Post /cutoffs/quincenas | hr/attendance.go:68 | hr/attendance.go:273 | ['hr.attendance'] | 
+checked   hr Post /dtr | hr/attendance.go:73 | hr/attendance.go:391 | ['hr.attendance'] | 
+checked   hr Delete /dtr/{id} | hr/attendance.go:74 | hr/attendance.go:480 | ['hr.attendance'] | 
+checked   hr Post /workplace-problems | hr/relations.go:31 | hr/relations.go:83 | ['hr.employees'] | 
+checked   hr Patch /workplace-problems/{id} | hr/relations.go:32 | hr/relations.go:165 | ['hr.employees'] | 
+checked   hr Post /workplace-problems/{id}/files | hr/relations.go:33 | hr/relations.go:132 | ['hr.employees'] | 
+checked   hr Patch /worker-requests/{id} | hr/relations.go:35 | hr/relations.go:229 | ['hr.employees'] | 
+checked   hr Post /client-violations | hr/relations.go:37 | hr/relations.go:324 | ['hr.employees'] | 
+UNCHECKED hr Post /ess/requests | hr/relations.go:42 | hr/relations.go:265 | [] | 
+checked   hr Post /performance/reviews/client | hr/relations.go:369 | hr/relations.go:372 | ['hr.performance'] | 
+checked   hr Post /employees | hr/employees.go:151 | hr/employees.go:255 | ['hr.employees_new'] | 
+checked   hr Post /employees/actions/bulk-delete | hr/employees.go:152 | hr/employees.go:628 | ['hr.employees'] | 
+checked   hr Post /employees/actions/bulk-restore | hr/employees.go:153 | hr/employees.go:632 | ['hr.employees'] | 
+checked   hr Patch /employees/{id} | hr/employees.go:156 | hr/employees.go:333 | ['hr.employees'] | 
+checked   hr Post /employees/{id}/actions/delete | hr/employees.go:157 | hr/employees.go:576 | ['hr.employees'] | 
+checked   hr Post /employees/{id}/actions/restore | hr/employees.go:158 | hr/employees.go:604 | ['hr.employees'] | 
+checked   hr Post /company-records | hr/company_records.go:28 | hr/company_records.go:65 | ['hr.employees'] | 
+checked   hr Put /public-links | hr/public_links.go:29 | hr/public_links.go:62 | ['hr.employees'] | 
+checked   hr Post /hire-onboarding/cases | hr/hire_onboarding.go:48 | hr/hire_onboarding.go:147 | ['hr.onboarding'] | 
+checked   hr Post /hire-onboarding/tasks/{id}/complete | hr/hire_onboarding.go:49 | hr/hire_onboarding.go:224 | ['hr.onboarding'] | 
+UNCHECKED hr Post /ess/leave-requests | hr/ess.go:29 | hr/ess.go:202 | [] | 
+UNCHECKED hr Post /ess/discipline/{id}/acknowledge | hr/ess.go:31 | hr/ess.go:258 | [] | 
+UNCHECKED hr Post /ess/learning/{id}/attempt | hr/ess.go:34 | hr/learning.go:273 | [] | 
+UNCHECKED hr Patch /ess/reviews/{id} | hr/ess.go:36 | hr/ess.go:391 | [] | 
+UNCHECKED hr Post /ess/punches | hr/ess.go:39 | hr/ess.go:524 | [] | 
+UNCHECKED hr Put /ess/punch-pin | hr/ess.go:40 | hr/ess.go:594 | [] | 
+checked   hr Post /performance/cycles | hr/performance.go:51 | hr/performance.go:80 | ['hr.performance'] | 
+checked   hr Post /performance/cycles/{id}/assign | hr/performance.go:52 | hr/performance.go:116 | ['hr.performance'] | 
+checked   hr Patch /performance/reviews/{id} | hr/performance.go:54 | hr/performance.go:198 | ['hr.performance'] | 
+checked   hr Post /performance/reviews/{id}/acknowledge | hr/performance.go:55 | hr/performance.go:267 | ['hr.performance'] | 
+checked   hr Post /performance/reviews/{id}/store-201 | hr/performance.go:56 | hr/performance.go:313 | ['hr.performance'] | 
+checked   hr Post /discipline/cases | hr/discipline.go:101 | hr/discipline.go:197 | ['hr.discipline'] | 
+checked   hr Post /discipline/cases/{id}/files | hr/discipline.go:102 | hr/discipline.go:619 | ['hr.discipline'] | 
+checked   hr Post /discipline/cases/{id}/include-pay-item | hr/discipline.go:103 | hr/discipline.go:264 | ['hr.discipline'] | 
+checked   hr Post /discipline/cases/{id}/advance | hr/discipline.go:104 | hr/discipline.go:328 | ['hr.discipline'] | 
+checked   hr Post /discipline/cases/{id}/render-letter | hr/discipline.go:105 | hr/discipline.go:392 | ['hr.discipline'] | 
+checked   hr Post /clients | hr/clients.go:22 | hr/clients.go:156 | ['hr.employees'] | 
+checked   hr Post /clients/{id}/sites | hr/clients.go:23 | hr/clients.go:238 | ['hr.employees'] | 
+checked   hr Post /payroll-runs | hr/payroll.go:79 | hr/payroll.go:258 | ['hr.payroll_runs'] | 
+checked   hr Post /learning/courses | hr/learning.go:58 | hr/learning.go:90 | ['hr.learning'] | 
+checked   hr Post /learning/courses/{id}/questions | hr/learning.go:60 | hr/learning.go:151 | ['hr.learning'] | 
+checked   hr Post /learning/assignments | hr/learning.go:61 | hr/learning.go:177 | ['hr.learning'] | 
+checked   hr Post /learning/assignments/{id}/attempt | hr/learning.go:64 | hr/learning.go:273 | ['hr.learning'] | 
+checked   hr Post /departments | hr/departments.go:30 | hr/departments.go:59 | ['hr.employees'] | 
+checked   hr Post /assignments | hr/assignments.go:22 | hr/assignments.go:188 | ['hr.employees'] | 
+checked   hr Patch /assignments/{id} | hr/assignments.go:23 | hr/assignments.go:150 | ['hr.employees'] | 
+checked   hr Post /job-orders | hr/agency.go:36 | hr/agency.go:101 | ['hr.employees'] | 
+checked   hr Post /job-postings | hr/agency.go:38 | hr/agency.go:1089 | ['hr.employees'] | 
+checked   hr Post /manpower-requests | hr/agency.go:40 | hr/agency.go:172 | ['hr.employees'] | 
+checked   hr Patch /manpower-requests/{id} | hr/agency.go:41 | hr/agency.go:208 | ['hr.employees'] | 
+checked   hr Post /manpower-requests/{id}/publish-opening | hr/agency.go:42 | hr/agency.go:1134 | ['hr.employees'] | 
+checked   hr Post /client-time | hr/agency.go:44 | hr/agency.go:275 | ['hr.employees'] | 
+checked   hr Post /client-time/{id}/accept | hr/agency.go:45 | hr/agency.go:320 | ['hr.employees'] | 
+checked   hr Post /client-bills | hr/agency.go:47 | hr/agency.go:380 | ['hr.employees'] | loc
+checked   hr Post /clients/{id}/portal-users | hr/agency.go:51 | hr/agency.go:544 | ['hr.employees'] | 
+checked   hr Post /portal-users/{id}/resend-invite | hr/agency.go:53 | hr/agency.go:612 | ['hr.employees'] | 
+checked   hr Post /portal-users/{id}/revoke | hr/agency.go:54 | hr/agency.go:658 | ['hr.employees'] | 
+checked   hr Post /clearances | hr/agency.go:56 | hr/agency.go:884 | ['hr.employees'] | 
+checked   hr Post /clearances/{id}/release | hr/agency.go:57 | hr/agency.go:911 | ['hr.employees'] | 
+checked   hr Patch /employee-documents/{id}/expiry | hr/agency.go:59 | hr/agency.go:998 | ['hr.employees'] | 
+checked   hr Patch /employee-documents/{id}/visibility | hr/agency.go:60 | hr/agency.go:1025 | ['hr.employees'] | 
+checked   hr Post /employees/{id}/documents | hr/employee_docs.go:38 | hr/employee_docs.go:78 | ['hr.employee_docs'] | 
+checked   hr Delete /employee-documents/{id} | hr/employee_docs.go:40 | hr/employee_docs.go:246 | ['hr.employee_docs'] | 
+UNCHECKED hr Patch /manpower-mode | hr/manpower_mode.go:19 | hr/manpower_mode.go:49 | [] | 
+UNCHECKED hr Patch /hr-manpower-mode | hr/manpower_mode.go:25 | hr/manpower_mode.go:49 | [] | 
+checked   hr Post /pay-item-types | hr/pay_items.go:50 | hr/pay_items.go:109 | ['hr.pay_items'] | 
+checked   hr Patch /pay-item-types/{id} | hr/pay_items.go:51 | hr/pay_items.go:172 | ['hr.pay_items'] | 
+checked   hr Post /employees/{id}/pay-items | hr/pay_items.go:54 | hr/pay_items.go:257 | ['hr.pay_items'] | 
+checked   hr Patch /employee-pay-items/{id} | hr/pay_items.go:55 | hr/pay_items.go:305 | ['hr.pay_items'] | 
+checked   hr Delete /employee-pay-items/{id} | hr/pay_items.go:56 | hr/pay_items.go:345 | ['hr.pay_items'] | 
+checked   hr Post /special-runs/thirteenth | hr/special_runs.go:51 | hr/special_runs.go:138 | ['hr.special_runs'] | 
+checked   hr Post /special-runs/final-pay | hr/special_runs.go:53 | hr/special_runs.go:289 | ['hr.special_runs'] | 
+checked   hr Post /biometrics/punches | hr/biometrics.go:35 | hr/biometrics.go:38 | ['hr.attendance'] | 
+UNCHECKED crm Patch /notifications/{id}/read | crm/notifications.go:34 | crm/notifications.go:140 | [] | 
+UNCHECKED crm Post /notifications/read-all | crm/notifications.go:35 | crm/notifications.go:161 | [] | 
+UNCHECKED crm Post /leads | crm/leads.go:81 | crm/leads.go:152 | [] | 
+UNCHECKED crm Patch /leads/{id} | crm/leads.go:83 | crm/leads.go:213 | [] | 
+UNCHECKED crm Post /leads/{id}/convert-to-quotation | crm/leads.go:84 | crm/leads.go:250 | [] | loc
+UNCHECKED crm Post /opportunities | crm/leads.go:87 | crm/leads.go:515 | [] | 
+UNCHECKED crm Patch /opportunities/{id} | crm/leads.go:89 | crm/leads.go:577 | [] | 
+UNCHECKED crm Post /crm/jobs/evaluate-alerts | crm/routes.go:11 | crm/job_evaluator.go:30 | [] | 
+UNCHECKED crm Patch /{id} | crm/routes.go:37 | crm/alert_rules.go:81 | [] | 
+UNCHECKED crm Post /follow-up-tasks/summaries | crm/follow_up_tasks.go:83 | crm/follow_up_task_summary.go:39 | [] | 
+UNCHECKED crm Post /follow-up-tasks | crm/follow_up_tasks.go:86 | crm/follow_up_tasks.go:299 | [] | 
+UNCHECKED crm Patch /follow-up-tasks/{id} | crm/follow_up_tasks.go:87 | crm/follow_up_tasks.go:359 | ['tu.CanAccessPicRecord', 'tu.CanViewAllCRM'] | 
+UNCHECKED crm Patch /follow-up-tasks/{id}/stage | crm/follow_up_tasks.go:88 | crm/follow_up_tasks.go:428 | ['tu.CanAccessPicRecord', 'tu.CanViewAllCRM'] | 
+UNCHECKED crm Patch /warranty-assets/bulk | crm/warranty_assets.go:55 | crm/warranty_assets.go:260 | [] | 
+UNCHECKED crm Patch /warranty-assets/{id} | crm/warranty_assets.go:57 | crm/warranty_assets.go:322 | [] | 
+UNCHECKED inventory Post /partners | inventory/partners.go:95 | inventory/partners.go:209 | [] | 
+UNCHECKED inventory Post /partners/actions/bulk-delete | inventory/partners.go:96 | inventory/master_lifecycle.go:89 | [] | 
+UNCHECKED inventory Post /partners/actions/bulk-restore | inventory/partners.go:97 | inventory/master_lifecycle.go:93 | [] | 
+UNCHECKED inventory Patch /partners/{id} | inventory/partners.go:98 | inventory/partners.go:262 | [] | 
+UNCHECKED inventory Post /partners/{id}/restore | inventory/partners.go:99 | inventory/master_lifecycle.go:69 | [] | 
+UNCHECKED inventory Delete /partners/{id} | inventory/partners.go:100 | inventory/partners.go:314 | [] | 
+UNCHECKED inventory Post /stock-adjustments/draft | inventory/stock_adjustment_approval.go:68 | inventory/stock_adjustment_approval.go:336 | ['HasPermission'] | loc
+UNCHECKED inventory Post /stock-adjustment-requests/{id}/submit | inventory/stock_adjustment_approval.go:71 | inventory/stock_adjustment_approval.go:697 | [] | 
+UNCHECKED inventory Post /stock-adjustment-requests/{id}/approve | inventory/stock_adjustment_approval.go:72 | inventory/stock_adjustment_approval.go:771 | [] | loc
+UNCHECKED inventory Post /stock-adjustment-requests/{id}/reject | inventory/stock_adjustment_approval.go:73 | inventory/stock_adjustment_approval.go:867 | [] | 
+UNCHECKED inventory Post /stock-adjustment-requests/{id}/comments | inventory/stock_adjustment_approval.go:74 | inventory/stock_adjustment_approval.go:931 | [] | 
+checked   inventory Post /item-categories | inventory/item_categories.go:38 | inventory/item_categories.go:77 | ['inventory.item_categories'] | 
+checked   inventory Patch /item-categories/{id} | inventory/item_categories.go:39 | inventory/item_categories.go:128 | ['inventory.item_categories'] | 
+UNCHECKED inventory Post /pack-sessions | inventory/pack_sessions.go:100 | inventory/pack_sessions.go:201 | [] | loc
+UNCHECKED inventory Post /pack-sessions/{id}/scans/batch | inventory/pack_sessions.go:101 | inventory/pack_sessions.go:246 | [] | 
+UNCHECKED inventory Post /pack-sessions/{id}/complete | inventory/pack_sessions.go:102 | inventory/pack_sessions.go:308 | [] | 
+UNCHECKED inventory Post /product-bundles | inventory/product_bundles.go:65 | inventory/product_bundles.go:200 | [] | 
+UNCHECKED inventory Patch /product-bundles/{id} | inventory/product_bundles.go:66 | inventory/product_bundles.go:248 | [] | 
+UNCHECKED inventory Delete /product-bundles/{id} | inventory/product_bundles.go:67 | inventory/product_bundles.go:298 | [] | 
+UNCHECKED inventory Post /stock-entries/{id}/receive-transfer | inventory/stock_transfer_handoff.go:30 | inventory/stock_transfer_handoff.go:232 | [] | branchiso.CanOperateTransfer,branchiso.CanReceiveTransfer,branchiso.CommercialLocationIDs,branchiso.EnsureInTransitLocation
+checked   inventory Post /stock-entries | inventory/stock_entries.go:138 | inventory/stock_entries.go:524 | ['inventory.stock_entries'] | branchiso.CanOperateTransfer
+checked   inventory Patch /stock-entries/{id} | inventory/stock_entries.go:139 | inventory/stock_entries.go:618 | ['inventory.stock_entries'] | loc
+checked   inventory Delete /stock-entries/{id} | inventory/stock_entries.go:140 | inventory/stock_entries.go:711 | ['inventory.stock_entries'] | 
+UNCHECKED inventory Post /stock-entries/{id}/post | inventory/stock_entries.go:141 | inventory/stock_entries.go:726 | [] | loc
+checked   inventory Post /units | inventory/units.go:53 | inventory/units.go:118 | ['inventory.items'] | 
+checked   inventory Patch /units/{id} | inventory/units.go:54 | inventory/units.go:159 | ['inventory.items'] | 
+checked   inventory Post /unit-conversions | inventory/units.go:56 | inventory/units.go:237 | ['inventory.units'] | 
+checked   inventory Delete /unit-conversions/{id} | inventory/units.go:57 | inventory/units.go:286 | ['inventory.units'] | 
+UNCHECKED inventory Post /items | inventory/items.go:93 | inventory/items.go:183 | [] | 
+UNCHECKED inventory Post /items/actions/bulk-delete | inventory/items.go:94 | inventory/master_lifecycle.go:89 | [] | 
+UNCHECKED inventory Post /items/actions/bulk-restore | inventory/items.go:95 | inventory/master_lifecycle.go:93 | [] | 
+UNCHECKED inventory Post /items/actions/bulk-tracking | inventory/items.go:96 | inventory/bulk_tracking.go:32 | [] | 
+checked   inventory Patch /items/bulk | inventory/items.go:97 | inventory/items_bulk_edit.go:31 | ['inventory.items_bulk_edit'] | 
+UNCHECKED inventory Patch /items/{id} | inventory/items.go:98 | inventory/items.go:305 | [] | 
+UNCHECKED inventory Post /items/{id}/restore | inventory/items.go:99 | inventory/master_lifecycle.go:69 | [] | 
+UNCHECKED inventory Delete /items/{id} | inventory/items.go:100 | inventory/items.go:445 | [] | 
+UNCHECKED inventory Post /locations | inventory/locations.go:45 | inventory/locations.go:101 | [] | 
+UNCHECKED inventory Post /locations/actions/bulk-delete | inventory/locations.go:46 | inventory/master_lifecycle.go:89 | [] | 
+UNCHECKED inventory Post /locations/actions/bulk-restore | inventory/locations.go:47 | inventory/master_lifecycle.go:93 | [] | 
+UNCHECKED inventory Patch /locations/{id} | inventory/locations.go:48 | inventory/locations.go:138 | [] | 
+UNCHECKED inventory Post /locations/{id}/restore | inventory/locations.go:49 | inventory/master_lifecycle.go:69 | [] | 
+UNCHECKED inventory Delete /locations/{id} | inventory/locations.go:50 | inventory/locations.go:175 | [] | 
+checked   inventory Post /price-lists | inventory/price_lists.go:28 | inventory/price_lists.go:60 | ['inventory.price_lists'] | 
+checked   inventory Put /price-lists/{id}/items | inventory/price_lists.go:29 | inventory/price_lists.go:140 | ['inventory.price_list_items'] | 
+UNCHECKED inventory Post /departments | inventory/departments.go:37 | inventory/departments.go:81 | [] | 
+UNCHECKED inventory Patch /departments/{id} | inventory/departments.go:38 | inventory/departments.go:114 | [] | 
+UNCHECKED inventory Delete /departments/{id} | inventory/departments.go:39 | inventory/departments.go:145 | [] | 
+UNCHECKED inventory Post /projects | inventory/projects.go:37 | inventory/projects.go:81 | [] | 
+UNCHECKED inventory Patch /projects/{id} | inventory/projects.go:38 | inventory/projects.go:118 | [] | 
+UNCHECKED inventory Delete /projects/{id} | inventory/projects.go:39 | inventory/projects.go:149 | [] | 
+UNCHECKED inventory Post /repair-registrations | inventory/repair_registrations.go:84 | inventory/repair_registrations.go:242 | [] | 
+UNCHECKED inventory Patch /repair-registrations/{id} | inventory/repair_registrations.go:86 | inventory/repair_registrations.go:303 | [] | 
+UNCHECKED inventory Delete /repair-registrations/{id} | inventory/repair_registrations.go:87 | inventory/repair_registrations.go:361 | [] | 
+UNCHECKED inventory Post /repair-registrations/{id}/convert-to-repair-order | inventory/repair_registrations.go:88 | inventory/repair_registrations.go:365 | [] | loc
+UNCHECKED inventory Post /serial-units/resolve-scan | inventory/serial.go:83 | inventory/resolve_scan.go:22 | [] | loc
+UNCHECKED inventory Post /serial-units/resolve-scan/batch | inventory/serial.go:84 | inventory/resolve_scan_batch.go:25 | [] | loc
+UNCHECKED inventory Post /serial-units/transfer | inventory/serial.go:85 | inventory/serial.go:687 | [] | loc
+UNCHECKED inventory Post /serial-units/register | inventory/serial.go:86 | inventory/serial_register.go:27 | [] | loc
+UNCHECKED inventory Post /serial-units/adjustments | inventory/serial.go:90 | inventory/serial_adjustment.go:290 | [] | 
+checked   inventory Post /serial-units/adjustment-requests/{id}/approve | inventory/serial.go:91 | inventory/serial_adjustment.go:401 | [['inventory.serial_adjustment', 'Write']] | 
+checked   inventory Post /serial-units/adjustment-requests/{id}/reject | inventory/serial.go:92 | inventory/serial_adjustment.go:493 | [['inventory.serial_adjustment', 'Write']] | 
+UNCHECKED inventory Patch /serial-units/{id}/warranty | inventory/serial.go:93 | inventory/serial_warranty.go:56 | [] | loc
+UNCHECKED inventory Patch /serial-units/{id} | inventory/serial.go:94 | inventory/serial_manage.go:22 | [] | 
+UNCHECKED inventory Post /serial-units/{id}/archive | inventory/serial.go:95 | inventory/serial_manage.go:80 | [] | 
+UNCHECKED inventory Post /lot-batches/adjustments | inventory/serial.go:100 | inventory/lot_adjustment.go:193 | [] | loc
+UNCHECKED inventory Post /lot-batches/register | inventory/serial.go:101 | inventory/lot_adjustment.go:348 | [] | loc
+UNCHECKED inventory Post /containers | inventory/containers.go:128 | inventory/containers.go:262 | [] | loc
+UNCHECKED inventory Patch /containers/{id} | inventory/containers.go:129 | inventory/containers.go:307 | [] | 
+UNCHECKED inventory Post /containers/{id}/open | inventory/containers.go:130 | inventory/containers.go:341 | [] | 
+UNCHECKED inventory Post /stock-adjustments | inventory/stock_movements.go:43 | inventory/stock_adjustment_approval.go:259 | [] | loc
+UNCHECKED inventory Post /items/{id}/image | inventory/item_images.go:26 | inventory/item_images.go:37 | [] | 
+UNCHECKED inventory Post /items/search | inventory/item_search.go:119 | inventory/item_search.go:122 | [] | loc
+UNCHECKED inventory Patch /repair-orders/{id}/progress-status | inventory/repair_orders.go:108 | inventory/repair_order_status.go:355 | ['writePartStockError'] | loc
+UNCHECKED inventory Post /repair-orders | inventory/repair_orders.go:110 | inventory/repair_orders.go:391 | ['writePartStockError'] | loc
+UNCHECKED inventory Patch /repair-orders/{id} | inventory/repair_orders.go:111 | inventory/repair_orders.go:512 | ['writePartStockError'] | loc
+UNCHECKED inventory Delete /repair-orders/{id} | inventory/repair_orders.go:112 | inventory/repair_orders.go:668 | [] | 
+checked   manufacturing Post /boms | manufacturing/routes.go:16 | manufacturing/boms.go:232 | ['manufacturing.boms'] | loc
+checked   manufacturing Patch /boms/{id} | manufacturing/routes.go:17 | manufacturing/boms.go:336 | ['manufacturing.boms'] | loc
+checked   manufacturing Delete /boms/{id} | manufacturing/routes.go:18 | manufacturing/boms.go:423 | ['manufacturing.boms'] | 
+checked   manufacturing Post /boms/actions/bulk-deactivate | manufacturing/routes.go:19 | manufacturing/bulk.go:23 | ['manufacturing.boms_bulk'] | 
+checked   manufacturing Post /waste-reasons | manufacturing/routes.go:22 | manufacturing/waste_reasons.go:64 | ['manufacturing.boms'] | 
+checked   manufacturing Patch /waste-reasons/{id} | manufacturing/routes.go:23 | manufacturing/waste_reasons.go:105 | ['manufacturing.boms'] | 
+checked   manufacturing Delete /waste-reasons/{id} | manufacturing/routes.go:24 | manufacturing/waste_reasons.go:145 | ['manufacturing.boms'] | 
+checked   manufacturing Post /work-orders/from-sales-order/{soId} | manufacturing/routes.go:28 | manufacturing/wo_so_link.go:221 | ['manufacturing.work_orders'] | 
+checked   manufacturing Put /work-orders/{id}/cost-input | manufacturing/routes.go:34 | manufacturing/accounting.go:45 | ['manufacturing.work_orders'] | 
+checked   manufacturing Put /work-orders/{id}/cost-posting | manufacturing/routes.go:36 | manufacturing/production_costs.go:370 | ['manufacturing.work_orders'] | 
+checked   manufacturing Post /work-orders | manufacturing/routes.go:38 | manufacturing/work_orders.go:309 | ['manufacturing.work_orders'] | loc
+checked   manufacturing Patch /work-orders/{id} | manufacturing/routes.go:39 | manufacturing/work_orders.go:387 | ['manufacturing.work_orders'] | loc
+checked   manufacturing Post /work-orders/{id}/issue-serials | manufacturing/routes.go:40 | manufacturing/wo_trace.go:106 | ['manufacturing.work_orders'] | loc
+checked   manufacturing Post /work-orders/{id}/issue-lots | manufacturing/routes.go:41 | manufacturing/wo_trace.go:209 | ['manufacturing.work_orders'] | loc
+checked   manufacturing Delete /work-orders/{id}/issue-serials/{lineId} | manufacturing/routes.go:42 | manufacturing/wo_trace.go:596 | ['manufacturing.work_orders'] | loc
+checked   manufacturing Delete /work-orders/{id}/issue-lots/{lineId} | manufacturing/routes.go:43 | manufacturing/wo_trace.go:539 | ['manufacturing.work_orders'] | loc
+checked   manufacturing Post /work-orders/{id}/output-serials/batch | manufacturing/routes.go:44 | manufacturing/wo_trace.go:651 | ['manufacturing.work_orders'] | 
+checked   manufacturing Post /work-orders/{id}/output-lots/batch | manufacturing/routes.go:45 | manufacturing/wo_trace.go:705 | ['manufacturing.work_orders'] | 
+checked   manufacturing Delete /work-orders/{id}/output-lots/{lotId} | manufacturing/routes.go:48 | manufacturing/wo_trace.go:1285 | ['manufacturing.work_orders'] | loc
+checked   manufacturing Delete /work-orders/{id}/output-serials/{serialId} | manufacturing/routes.go:49 | manufacturing/wo_trace.go:1359 | ['manufacturing.work_orders'] | loc
+UNCHECKED manufacturing Post /work-orders/{id}/release | manufacturing/routes.go:50 | manufacturing/work_orders.go:466 | [] | 
+UNCHECKED manufacturing Post /work-orders/{id}/revert-draft | manufacturing/routes.go:51 | manufacturing/work_orders.go:490 | [] | loc
+UNCHECKED manufacturing Post /work-orders/{id}/complete | manufacturing/routes.go:52 | manufacturing/work_orders.go:550 | [] | loc
+UNCHECKED manufacturing Post /work-orders/{id}/reverse | manufacturing/routes.go:53 | manufacturing/reversal.go:37 | [] | 
+checked   manufacturing Post /work-orders/actions/bulk-cancel | manufacturing/routes.go:54 | manufacturing/bulk.go:60 | ['manufacturing.work_orders_bulk'] | 
+checked   manufacturing Post /work-orders/actions/bulk-release | manufacturing/routes.go:55 | manufacturing/bulk.go:98 | ['manufacturing.work_orders_bulk'] | 
+checked   quality Post /ncrs | quality/routes.go:14 | quality/ncrs.go:144 | ['quality.ncrs'] | 
+checked   quality Patch /ncrs/{id} | quality/routes.go:15 | quality/ncrs.go:184 | ['quality.ncrs'] | 
+checked   quality Delete /ncrs/{id} | quality/routes.go:16 | quality/ncrs.go:237 | ['quality.ncrs'] | 
+checked   quality Patch /goods-receipts/{id}/inspection | quality/routes.go:18 | quality/gr_inspection.go:22 | ['quality.gr_inspection'] | 
+checked   quality Patch /work-orders/{id}/inspection | quality/routes.go:19 | quality/wo_inspection.go:24 | ['quality.wo_inspection'] | 
+checked   quality Post /capa | quality/routes.go:22 | quality/capa.go:63 | ['quality.capa_write'] | 
+checked   quality Post /qc-requests | quality/routes.go:25 | quality/qc_requests.go:119 | ['quality.qc_requests'] | 
+checked   quality Patch /qc-requests/{id} | quality/routes.go:26 | quality/qc_requests.go:183 | ['quality.qc_requests'] | 
+checked   companybudget Post /budgets | companybudget/routes.go:18 | companybudget/budgets.go:60 | ['finance.budget_write'] | 
+checked   companybudget Patch /budgets/{id} | companybudget/routes.go:19 | companybudget/budget_export.go:17 | ['finance.budget_write'] | 
+checked   companybudget Post /budgets/{id}/lines | companybudget/routes.go:21 | companybudget/budget_lines.go:70 | ['finance.budget_write'] | 
+checked   finance Post /retainer-invoices | finance/retainers.go:58 | finance/retainers.go:110 | ['finance.retainers_write'] | 
+checked   finance Patch /retainer-invoices/{id} | finance/retainers.go:59 | finance/retainers.go:167 | ['finance.retainers_write'] | 
+checked   finance Post /retainer-invoices/{id}/post | finance/retainers.go:60 | finance/retainers.go:210 | ['finance.retainers_write'] | 
+checked   finance Post /retainer-invoices/{id}/record-payment | finance/retainers.go:61 | finance/retainers.go:246 | ['finance.retainers_write'] | 
+checked   finance Post /retainer-invoices/{id}/apply | finance/retainers.go:62 | finance/retainers.go:335 | ['finance.retainers_write'] | 
+checked   finance Post /retainer-invoices/{id}/cancel | finance/retainers.go:63 | finance/retainers.go:449 | ['finance.retainers_write'] | 
+checked   finance Delete /retainer-invoices/{id} | finance/retainers.go:65 | finance/retainers.go:443 | ['finance.retainers_write'] | 
+checked   finance Post /contracts/{id}/milestones | finance/contract_milestones.go:47 | finance/contract_milestones.go:141 | ['finance.contract_write'] | 
+checked   finance Post /landed-costs | finance/landed_cost.go:36 | finance/landed_cost.go:69 | ['finance.landed_cost_write'] | 
+checked   finance Post /landed-costs/{id}/post | finance/landed_cost.go:37 | finance/landed_cost.go:102 | ['finance.landed_cost_write'] | 
+UNCHECKED finance Post /fiscal-periods/{id}/close | finance/fiscal_periods.go:37 | finance/fiscal_periods.go:123 | [] | 
+UNCHECKED finance Post /fiscal-periods/{id}/reopen | finance/fiscal_periods.go:38 | finance/fiscal_periods.go:160 | [] | 
+checked   finance Post /checks | finance/checks.go:41 | finance/checks.go:75 | ['finance.check_write'] | 
+checked   finance Patch /checks/{id}/status | finance/checks.go:42 | finance/checks.go:125 | ['finance.check_write'] | 
+UNCHECKED finance Post /bank-reconciliation/match | finance/bank_reconciliation.go:81 | finance/bank_reconciliation.go:567 | [] | 
+UNCHECKED finance Post /finance/jobs/run-recurring-expenses | finance/recurring_expenses_job.go:24 | finance/recurring_expenses_job.go:27 | [] | 
+checked   finance Put /statutory/2550/adjustments | finance/bir_statutory_s2.go:110 | finance/bir_statutory_s2.go:539 | ['finance.statutory_write'] | 
+UNCHECKED finance Post /supplier-invoices | finance/supplier_invoices.go:527 | finance/supplier_invoices.go:1211 | [] | loc
+UNCHECKED finance Put /supplier-invoices/{id}/invoice | finance/supplier_invoices.go:529 | finance/purchase_invoice.go:108 | [] | 
+UNCHECKED finance Patch /supplier-invoices/{id} | finance/supplier_invoices.go:536 | finance/supplier_invoices.go:1563 | [] | loc
+UNCHECKED finance Patch /supplier-invoices/{id}/progress-status | finance/supplier_invoices.go:537 | finance/supplier_invoices.go:1788 | [] | 
+UNCHECKED finance Delete /supplier-invoices/{id} | finance/supplier_invoices.go:538 | finance/supplier_invoices.go:1336 | [] | 
+checked   finance Post /payment-vouchers | finance/payment_vouchers.go:76 | finance/payment_vouchers.go:440 | ['finance.payment_vouchers_new'] | 
+checked   finance Delete /payment-vouchers/{id} | finance/payment_vouchers.go:78 | finance/payment_vouchers.go:600 | ['finance.payment_vouchers'] | 
+UNCHECKED finance Post /bank-accounts | finance/bank_accounts.go:71 | finance/bank_accounts.go:190 | [] | 
+UNCHECKED finance Patch /bank-accounts/{id} | finance/bank_accounts.go:72 | finance/bank_accounts.go:265 | [] | 
+checked   finance Post /expenses | finance/expenses.go:60 | finance/expenses.go:120 | ['finance.expenses_write'] | 
+checked   finance Patch /expenses/{id} | finance/expenses.go:61 | finance/expenses.go:225 | ['finance.expenses_write'] | 
+checked   finance Post /expenses/{id}/mark-paid | finance/expenses.go:62 | finance/expenses.go:287 | ['finance.expenses_write'] | 
+checked   finance Delete /expenses/{id} | finance/expenses.go:63 | finance/expenses.go:364 | ['finance.expenses_write'] | 
+checked   finance Post /statutory/2307-certificates | finance/bir_statutory.go:90 | finance/bir_statutory.go:171 | ['finance.statutory_write'] | 
+checked   finance Post /statutory/2307-certificates/{id}/issue | finance/bir_statutory.go:93 | finance/bir_statutory.go:282 | ['finance.statutory_write'] | 
+checked   finance Post /statutory/2307-certificates/{id}/void | finance/bir_statutory.go:94 | finance/bir_statutory.go:304 | ['finance.statutory_write'] | 
+checked   finance Post /year-end-close | finance/year_end_close.go:26 | finance/year_end_close.go:66 | ['finance.fiscal_years'] | 
+checked   finance Post /official-receipts | finance/official_receipts.go:80 | finance/official_receipts.go:411 | ['finance.official_receipts_new'] | 
+checked   finance Patch /official-receipts/{id} | finance/official_receipts.go:82 | finance/official_receipts.go:539 | ['finance.official_receipts'] | 
+checked   finance Delete /official-receipts/{id} | finance/official_receipts.go:83 | finance/official_receipts.go:616 | ['finance.official_receipts'] | 
+checked   finance Post /contracts | finance/contracts.go:45 | finance/contracts.go:79 | ['finance.contract_write'] | 
+checked   finance Post /withholding-codes | finance/withholding.go:46 | finance/withholding.go:130 | ['finance.withholding_write'] | 
+checked   finance Patch /withholding-codes/{id} | finance/withholding.go:47 | finance/withholding.go:170 | ['finance.withholding_write'] | 
+checked   finance Delete /withholding-codes/{id} | finance/withholding.go:48 | finance/withholding.go:214 | ['finance.withholding_write'] | 
+UNCHECKED finance Post /fiscal-years | finance/fiscal_years.go:42 | finance/fiscal_years.go:82 | [] | 
+UNCHECKED finance Post /fiscal-years/{id}/close | finance/fiscal_years.go:43 | finance/fiscal_years.go:144 | [] | 
+UNCHECKED finance Post /fiscal-years/{id}/reopen | finance/fiscal_years.go:44 | finance/fiscal_years.go:179 | [] | 
+checked   finance Post /notes | finance/notes.go:40 | finance/notes.go:72 | ['finance.note_write'] | 
+UNCHECKED finance Post /finance/jobs/bill-contract-milestones | finance/contract_billing_job.go:33 | finance/contract_billing_job.go:38 | [] | 
+UNCHECKED finance Post /finance/jobs/run-recurring-invoices | finance/contract_billing_job.go:34 | finance/contract_billing_job.go:204 | [] | 
+UNCHECKED finance Post /accounts/coa-replace-requests | finance/coa_replace.go:23 | finance/coa_replace.go:42 | ['tu.IsPlatformSuperadmin', 'tu.IsTenantOwner'] | 
+UNCHECKED finance Post /accounts/coa-replace-requests/{id}/approve | finance/coa_replace.go:24 | finance/coa_replace.go:185 | [] | 
+UNCHECKED finance Post /accounts/coa-replace-requests/{id}/reject | finance/coa_replace.go:25 | finance/coa_replace.go:189 | [] | 
+checked   finance Post /vendor-credits | finance/vendor_credits.go:83 | finance/vendor_credits.go:266 | ['finance.vendor_credits_write'] | 
+checked   finance Post /vendor-credits/backfill-journals | finance/vendor_credits.go:84 | finance/vendor_credits.go:684 | ['finance.vendor_credits_write'] | 
+checked   finance Patch /vendor-credits/{id} | finance/vendor_credits.go:87 | finance/vendor_credits.go:350 | ['finance.vendor_credits_write'] | 
+checked   finance Post /vendor-credits/{id}/post | finance/vendor_credits.go:88 | finance/vendor_credits.go:412 | ['finance.vendor_credits_write'] | 
+checked   finance Post /vendor-credits/{id}/apply | finance/vendor_credits.go:89 | finance/vendor_credits.go:446 | ['finance.vendor_credits_write'] | 
+checked   finance Post /vendor-credits/{id}/convert-to-cash | finance/vendor_credits.go:90 | finance/vendor_credits.go:538 | ['finance.vendor_credits_write'] | 
+checked   finance Post /vendor-credits/{id}/cancel | finance/vendor_credits.go:91 | finance/vendor_credits.go:633 | ['finance.vendor_credits_write'] | 
+checked   finance Delete /vendor-credits/{id} | finance/vendor_credits.go:93 | finance/vendor_credits.go:627 | ['finance.vendor_credits_write'] | 
+checked   finance Post /supplier-invoices/{id}/submit-for-approval | finance/supplier_invoice_approval.go:24 | finance/supplier_invoice_approval.go:29 | ['finance.supplier_invoices'] | 
+UNCHECKED finance Post /supplier-invoices/{id}/approve | finance/supplier_invoice_approval.go:25 | finance/supplier_invoice_approval.go:82 | ['HasPermission'] | 
+UNCHECKED finance Post /supplier-invoices/{id}/reject | finance/supplier_invoice_approval.go:26 | finance/supplier_invoice_approval.go:124 | ['HasPermission'] | 
+UNCHECKED finance Post /accounts | finance/accounts.go:55 | finance/accounts.go:160 | [] | 
+UNCHECKED finance Post /accounts/ensure-purchase-cogs | finance/accounts.go:57 | finance/accounts.go:431 | [] | 
+UNCHECKED finance Post /accounts/ensure-grni | finance/accounts.go:58 | finance/accounts.go:540 | [] | 
+UNCHECKED finance Patch /accounts/defaults | finance/accounts.go:60 | finance/accounts.go:656 | [] | 
+UNCHECKED finance Patch /accounts/{id} | finance/accounts.go:63 | finance/accounts.go:219 | [] | 
+UNCHECKED finance Delete /accounts/{id} | finance/accounts.go:64 | finance/accounts.go:280 | [] | 
+UNCHECKED finance Post /accounts/{id}/restore | finance/accounts.go:65 | finance/accounts.go:340 | [] | 
+checked   finance Post /receivables/apply | finance/open_payments.go:100 | finance/open_payments.go:453 | ['finance.official_receipts_new'] | 
+checked   finance Post /payables/apply | finance/open_payments.go:101 | finance/open_payments.go:539 | ['finance.payment_vouchers_new'] | 
+checked   finance Post /journal-entries | finance/journal_entries.go:87 | finance/journal_entries.go:225 | ['finance.journal_entries_new'] | 
+checked   finance Put /journal-entries/{id} | finance/journal_entries.go:88 | finance/journal_entries.go:298 | ['finance.journal_entries_new'] | 
+UNCHECKED finance Post /journal-entries/{id}/post | finance/journal_entries.go:89 | finance/journal_entries.go:386 | [] | 
+UNCHECKED finance Post /journal-entries/{id}/reverse | finance/journal_entries.go:90 | finance/journal_entries.go:439 | [] | 
+checked   finance Post /journal-entries/{id}/archive | finance/journal_entries.go:91 | finance/journal_entries.go:538 | ['finance.journal_entries_new'] | 
+checked   finance Post /journal-entries/{id}/unarchive | finance/journal_entries.go:92 | finance/journal_entries.go:573 | ['finance.journal_entries_new'] | 
+checked   finance Post /recurring-invoices | finance/recurring_invoices.go:73 | finance/recurring_invoices.go:220 | ['finance.recurring_invoices_write'] | 
+checked   finance Patch /recurring-invoices/{id} | finance/recurring_invoices.go:74 | finance/recurring_invoices.go:310 | ['finance.recurring_invoices_write'] | 
+checked   finance Post /recurring-invoices/run-due | finance/recurring_invoices.go:76 | finance/recurring_invoices.go:420 | ['finance.recurring_invoices_write'] | 
+checked   finance Delete /recurring-invoices/{id} | finance/recurring_invoices.go:77 | finance/recurring_invoices.go:682 | ['finance.recurring_invoices_write'] | 
+checked   finance Post /bank-match-rules | finance/bank_match_rules.go:35 | finance/bank_match_rules.go:81 | ['finance.bank_reconciliation'] | 
+checked   finance Patch /bank-match-rules/{id} | finance/bank_match_rules.go:36 | finance/bank_match_rules.go:114 | ['finance.bank_reconciliation'] | 
+checked   finance Delete /bank-match-rules/{id} | finance/bank_match_rules.go:37 | finance/bank_match_rules.go:146 | ['finance.bank_reconciliation'] | 
+checked   finance Post /recurring-expenses | finance/recurring_expenses.go:51 | finance/recurring_expenses.go:105 | ['finance.recurring_expenses_write'] | 
+checked   finance Patch /recurring-expenses/{id} | finance/recurring_expenses.go:52 | finance/recurring_expenses.go:164 | ['finance.recurring_expenses_write'] | 
+checked   finance Delete /recurring-expenses/{id} | finance/recurring_expenses.go:54 | finance/recurring_expenses.go:219 | ['finance.recurring_expenses_write'] | 
+checked   finance Patch /statutory/taxpayer-profile | finance/statutory.go:67 | finance/statutory.go:100 | ['finance.statutory_write'] | 
+checked   finance Post /statutory/document-series | finance/statutory.go:71 | finance/statutory.go:224 | ['finance.statutory_write'] | 
+checked   finance Patch /statutory/document-series/{id} | finance/statutory.go:72 | finance/statutory.go:267 | ['finance.statutory_write'] | 
+UNCHECKED finance Post /bank-transfers | finance/bank_register.go:44 | finance/bank_register.go:314 | [] | 
+checked   finance Post /credit-notes | finance/credit_notes.go:80 | finance/credit_notes.go:261 | ['finance.credit_notes_write'] | 
+checked   finance Post /credit-notes/from-sales-return/{returnId} | finance/credit_notes.go:81 | finance/credit_notes.go:786 | ['finance.credit_notes_write'] | 
+checked   finance Post /credit-notes/backfill-journals | finance/credit_notes.go:82 | finance/credit_notes.go:689 | ['finance.credit_notes_write'] | 
+checked   finance Patch /credit-notes/{id} | finance/credit_notes.go:85 | finance/credit_notes.go:347 | ['finance.credit_notes_write'] | 
+checked   finance Post /credit-notes/{id}/post | finance/credit_notes.go:86 | finance/credit_notes.go:405 | ['finance.credit_notes_write'] | 
+checked   finance Post /credit-notes/{id}/apply | finance/credit_notes.go:87 | finance/credit_notes.go:439 | ['finance.credit_notes_write'] | 
+checked   finance Post /credit-notes/{id}/convert-to-cash | finance/credit_notes.go:88 | finance/credit_notes.go:531 | ['finance.credit_notes_write'] | 
+checked   finance Post /credit-notes/{id}/cancel | finance/credit_notes.go:89 | finance/credit_notes.go:638 | ['finance.credit_notes_write'] | 
+checked   finance Delete /credit-notes/{id} | finance/credit_notes.go:91 | finance/credit_notes.go:632 | ['finance.credit_notes_write'] | 
+checked   finance Post /payment-vouchers/{id}/post-journal | finance/payment_voucher_approval.go:59 | finance/payment_voucher_approval.go:62 | ['finance.payment_vouchers'] | 
+checked   finance Patch /official-receipts/{id}/journal | finance/receipt_journal.go:90 | finance/receipt_journal.go:213 | ['finance.official_receipts'] | loc
+checked   operations Post /automation-rules | operations/automation_rules.go:54 | operations/automation_rules.go:133 | ['operations.automation'] | 
+checked   operations Patch /automation-rules/{id} | operations/automation_rules.go:55 | operations/automation_rules.go:176 | ['operations.automation'] | 
+checked   operations Delete /automation-rules/{id} | operations/automation_rules.go:56 | operations/automation_rules.go:236 | ['operations.automation'] | 
+checked   operations Post /work-items | operations/work_items.go:95 | operations/work_items.go:281 | ['operations.work_items_new'] | 
+checked   operations Post /meetings | operations/work_items.go:96 | operations/meetings.go:29 | ['operations.work_items_new'] | 
+checked   operations Patch /work-items/{id} | operations/work_items.go:98 | operations/work_items.go:362 | ['operations.work_items'] | 
+checked   operations Post /work-items/{id}/create-quotation | operations/work_items.go:99 | operations/quotation_link.go:24 | ['operations.create_quotation'] | loc
+checked   operations Post /work-items/{id}/links | operations/links.go:60 | operations/links.go:85 | ['operations.work_items'] | 
+checked   operations Delete /work-items/{id}/links/{linkId} | operations/links.go:61 | operations/links.go:152 | ['operations.work_items'] | 
+checked   operations Post /workspaces | operations/workspaces.go:48 | operations/workspaces.go:137 | ['operations.workspaces_new'] | 
+checked   operations Patch /workspaces/{id} | operations/workspaces.go:50 | operations/workspaces.go:255 | ['operations.workspaces'] | 
+checked   operations Post /packs | operations/packs.go:64 | operations/packs.go:176 | ['operations.packs'] | 
+checked   operations Post /packs/{id}/clone | operations/packs.go:65 | operations/packs.go:224 | ['operations.packs'] | 
+checked   operations Patch /packs/{id} | operations/packs.go:66 | operations/packs.go:290 | ['operations.packs'] | 
+checked   operations Delete /packs/{id} | operations/packs.go:67 | operations/packs.go:355 | ['operations.packs'] | 
+checked   pos Post /modifier-groups | pos/modifiers.go:66 | pos/modifiers.go:183 | ['pos.manage'] | 
+checked   pos Patch /modifier-groups/{id} | pos/modifiers.go:67 | pos/modifiers.go:213 | ['pos.manage'] | 
+checked   pos Delete /modifier-groups/{id} | pos/modifiers.go:68 | pos/modifiers.go:244 | ['pos.manage'] | 
+checked   pos Post /modifier-groups/{id}/modifiers | pos/modifiers.go:69 | pos/modifiers.go:262 | ['pos.manage'] | 
+checked   pos Patch /modifiers/{id} | pos/modifiers.go:70 | pos/modifiers.go:298 | ['pos.manage'] | 
+checked   pos Delete /modifiers/{id} | pos/modifiers.go:71 | pos/modifiers.go:325 | ['pos.manage'] | 
+checked   pos Post /sessions | pos/sessions.go:181 | pos/sessions.go:273 | ['pos.sessions'] | branchiso.AssertCommercialLocationAccess,branchiso.HTTPStatus
+checked   pos Post /sessions/{id}/close | pos/sessions.go:183 | pos/sessions.go:345 | ['pos.sessions'] | loc
+checked   pos Post /sessions/{id}/switch-location | pos/sessions.go:184 | pos/sessions.go:380 | ['pos.sessions'] | branchiso.AssertCommercialLocationAccess,branchiso.HTTPStatus
+checked   pos Post /sessions/{id}/cart-lines | pos/sessions.go:186 | pos/sessions.go:507 | ['pos.checkout'] | loc
+checked   pos Patch /sessions/{id}/cart-lines/{lineId} | pos/sessions.go:187 | pos/sessions.go:648 | ['pos.checkout'] | 
+checked   pos Delete /sessions/{id}/cart-lines/{lineId} | pos/sessions.go:188 | pos/sessions.go:719 | ['pos.checkout'] | 
+checked   pos Post /sessions/{id}/checkout | pos/sessions.go:189 | pos/sessions.go:737 | ['pos.checkout'] | loc
+checked   pos Put /settings | pos/settings.go:70 | pos/settings.go:156 | ['pos.manage'] | loc
+checked   pos Post /sessions/{id}/hold | pos/ops.go:78 | pos/ops.go:89 | ['pos.checkout'] | 
+checked   pos Post /held-orders/{id}/resume | pos/ops.go:80 | pos/ops.go:176 | ['pos.checkout'] | 
+checked   pos Delete /held-orders/{id} | pos/ops.go:81 | pos/ops.go:256 | ['pos.checkout'] | 
+checked   pos Post /sessions/{id}/cash-movements | pos/ops.go:82 | pos/ops.go:273 | ['pos.checkout'] | 
+checked   shipping Post /orders | shipping/routes.go:23 | shipping/shipping_orders.go:111 | ['shipping_order.write'] | loc
+checked   shipping Post /orders/from-lines | shipping/routes.go:24 | shipping/shipping_from_lines.go:30 | ['shipping_order.write'] | loc
+checked   shipping Patch /orders/{id} | shipping/routes.go:25 | shipping/shipping_orders.go:166 | ['shipping_order.write'] | loc
+checked   shipping Delete /orders/{id} | shipping/routes.go:26 | shipping/shipping_orders.go:197 | ['shipping_order.write'] | 
+checked   shipping Post /trips | shipping/routes.go:32 | shipping/delivery_trips.go:94 | ['delivery_trip.write'] | 
+checked   shipping Patch /trips/{id} | shipping/routes.go:33 | shipping/delivery_trips.go:134 | ['delivery_trip.write'] | 
+checked   shipping Delete /trips/{id} | shipping/routes.go:34 | shipping/delivery_trips.go:165 | ['delivery_trip.write'] | 
+checked   shipping Post /shipping-rules | shipping/shipping_rules.go:43 | shipping/shipping_rules.go:76 | ['shipping_order.write'] | 
+checked   shipping Patch /shipping-rules/{id} | shipping/shipping_rules.go:44 | shipping/shipping_rules.go:110 | ['shipping_order.write'] | 
+checked   purchaseorder Post /supplier-quotations | purchaseorder/supplier_quotations.go:82 | purchaseorder/supplier_quotations.go:205 | ['purchase_order.supplier_quotations_create'] | 
+checked   purchaseorder Patch /supplier-quotations/{id} | purchaseorder/supplier_quotations.go:83 | purchaseorder/supplier_quotations.go:287 | ['purchase_order.supplier_quotations_create'] | 
+checked   purchaseorder Delete /supplier-quotations/{id} | purchaseorder/supplier_quotations.go:84 | purchaseorder/supplier_quotations.go:381 | ['purchase_order.supplier_quotations_create'] | 
+checked   purchaseorder Patch /supplier-quotations/{id}/status | purchaseorder/supplier_quotations.go:85 | purchaseorder/supplier_quotations.go:409 | ['purchase_order.supplier_quotations_create'] | 
+UNCHECKED purchaseorder Post /purchase-orders | purchaseorder/purchase_orders.go:198 | purchaseorder/purchase_orders.go:592 | [] | loc
+UNCHECKED purchaseorder Post /purchase-orders/from-purchase-request/{prId} | purchaseorder/purchase_orders.go:199 | purchaseorder/purchase_orders.go:700 | [] | 
+checked   purchaseorder Post /purchase-orders/from-supplier-quotation/{sqId} | purchaseorder/purchase_orders.go:200 | purchaseorder/purchase_orders.go:741 | ['purchase_order.purchase_orders_from_quote'] | loc
+UNCHECKED purchaseorder Patch /purchase-orders/{id}/confirm | purchaseorder/purchase_orders.go:205 | purchaseorder/purchase_orders.go:1193 | [] | 
+UNCHECKED purchaseorder Patch /purchase-orders/{id}/unconfirm | purchaseorder/purchase_orders.go:206 | purchaseorder/purchase_orders.go:1293 | [] | 
+UNCHECKED purchaseorder Patch /purchase-orders/{id} | purchaseorder/purchase_orders.go:207 | purchaseorder/purchase_orders.go:1054 | [] | loc
+UNCHECKED purchaseorder Delete /purchase-orders/{id} | purchaseorder/purchase_orders.go:208 | purchaseorder/purchase_orders.go:1372 | [] | 
+checked   purchaseorder Post /purchase-returns | purchaseorder/purchase_returns.go:42 | purchaseorder/purchase_returns.go:112 | ['purchase_order.purchase_returns_submit'] | 
+UNCHECKED purchaseorder Post /purchase-returns/{id}/submit | purchaseorder/purchase_returns.go:43 | purchaseorder/purchase_returns.go:199 | [] | 
+checked   purchaseorder Post /rfq | purchaseorder/rfq.go:63 | purchaseorder/rfq.go:327 | ['purchase_order.rfq_create'] | branchiso.ErrForbiddenLocation,branchiso.ErrIsolationClosed
+checked   purchaseorder Post /rfq/from-purchase-request/{prId} | purchaseorder/rfq.go:64 | purchaseorder/rfq.go:433 | ['purchase_order.rfq_create'] | branchiso.ErrForbiddenLocation,branchiso.ErrIsolationClosed
+checked   purchaseorder Patch /rfq/{id}/status | purchaseorder/rfq.go:65 | purchaseorder/rfq.go:643 | ['purchase_order.rfq_create'] | loc
+UNCHECKED quotation Post /currencies | quotation/currencies.go:42 | quotation/currencies.go:123 | [] | 
+UNCHECKED quotation Patch /currencies/{id} | quotation/currencies.go:43 | quotation/currencies.go:175 | [] | 
+UNCHECKED quotation Delete /currencies/{id} | quotation/currencies.go:44 | quotation/currencies.go:231 | [] | 
+UNCHECKED quotation Post /quotations | quotation/quotations.go:168 | quotation/quotations.go:456 | [] | loc
+UNCHECKED quotation Patch /quotations/{id}/progress-status | quotation/quotations.go:173 | quotation/quotation_print.go:284 | [] | 
+UNCHECKED quotation Patch /quotations/{id} | quotation/quotations.go:175 | quotation/quotations.go:563 | [] | loc
+UNCHECKED quotation Delete /quotations/{id} | quotation/quotations.go:176 | quotation/quotations.go:668 | [] | 
+UNCHECKED quotation Post /tax-types | quotation/tax_types.go:50 | quotation/tax_types.go:134 | [] | 
+UNCHECKED quotation Patch /tax-types/{id} | quotation/tax_types.go:52 | quotation/tax_types.go:184 | [] | 
+UNCHECKED quotation Delete /tax-types/{id} | quotation/tax_types.go:53 | quotation/tax_types.go:220 | [] | 
+checked   services Patch /settings | services/routes.go:15 | services/settings.go:48 | ['services.settings'] | 
+checked   services Post /types | services/routes.go:17 | services/settings.go:128 | ['services.settings'] | 
+checked   services Patch /types/{id} | services/routes.go:18 | services/settings.go:161 | ['services.settings'] | 
+checked   services Post /transitions | services/routes.go:20 | services/settings.go:224 | ['services.settings'] | 
+checked   services Post /checklists | services/routes.go:22 | services/settings.go:284 | ['services.settings'] | 
+checked   services Post /requests | services/routes.go:26 | services/requests.go:151 | ['services.requests'] | loc
+checked   services Patch /requests/{id} | services/routes.go:27 | services/requests.go:239 | ['services.requests'] | 
+checked   services Delete /requests/{id} | services/routes.go:28 | services/requests.go:294 | ['services.requests'] | 
+checked   services Post /requests/{id}/convert | services/routes.go:29 | services/requests.go:327 | ['services.jobs'] | loc
+checked   services Post /jobs | services/routes.go:33 | services/jobs.go:285 | ['services.jobs'] | loc
+checked   services Patch /jobs/{id} | services/routes.go:34 | services/jobs.go:323 | ['services.jobs'] | 
+checked   services Patch /jobs/{id}/status | services/routes.go:35 | services/jobs.go:372 | ['services.jobs'] | 
+checked   services Post /jobs/{id}/confirm | services/routes.go:36 | services/jobs.go:449 | ['services.jobs_confirm'] | 
+checked   services Post /jobs/{id}/reopen | services/routes.go:37 | services/jobs.go:561 | ['services.jobs_reopen'] | 
+checked   services Delete /jobs/{id} | services/routes.go:38 | services/jobs.go:606 | ['services.jobs'] | 
+checked   services Post /jobs/from-sales-order/{salesOrderId} | services/routes.go:39 | services/jobs.go:639 | ['services.jobs'] | loc
+checked   services Post /jobs/{id}/tasks | services/routes.go:42 | services/work.go:47 | ['services.jobs'] | 
+checked   services Patch /tasks/{id} | services/routes.go:43 | services/work.go:89 | ['services.jobs'] | 
+checked   services Post /jobs/{id}/assignments | services/routes.go:45 | services/work.go:142 | ['services.schedule'] | 
+checked   services Post /jobs/{id}/time-entries | services/routes.go:46 | services/work.go:194 | ['services.jobs'] | 
+checked   services Patch /checklist-results/{id} | services/routes.go:48 | services/work.go:272 | ['services.jobs'] | 
+checked   services Post /jobs/{id}/materials | services/routes.go:50 | services/work.go:336 | ['services.jobs'] | 
+checked   services Post /equipment | services/routes.go:57 | services/equipment.go:53 | ['services.equipment'] | loc
+checked   services Patch /equipment/{id} | services/routes.go:58 | services/equipment.go:148 | ['services.equipment'] | 
+checked   services Post /equipment/{id}/ownership | services/routes.go:59 | services/equipment.go:227 | ['services.equipment_correct'] | loc
+checked   services Post /load-slips | services/routes.go:64 | services/slips.go:119 | ['services.releases'] | loc
+checked   services Post /load-slips/{id}/submit | services/routes.go:65 | services/slips.go:226 | ['services.releases'] | 
+checked   services Post /load-slips/{id}/approve | services/routes.go:66 | services/slips.go:230 | ['services.releases_approve'] | 
+checked   services Post /load-slips/{id}/dispatch | services/routes.go:67 | services/slips.go:258 | ['services.releases'] | loc
+checked   services Post /load-slips/{id}/receive | services/routes.go:68 | services/slips.go:295 | ['services.releases'] | loc
+checked   services Post /load-slips/{id}/release | services/routes.go:69 | services/slips.go:339 | ['services.releases'] | loc
+checked   services Delete /load-slips/{id} | services/routes.go:70 | services/slips.go:471 | ['services.releases'] | 
+checked   jobcosting Post /timesheets | jobcosting/timesheets.go:47 | jobcosting/timesheets.go:115 | ['job_costing.timesheets'] | 
+checked   jobcosting Post /projects | jobcosting/projects.go:57 | jobcosting/projects.go:145 | ['job_costing.projects_new'] | 
+checked   jobcosting Patch /projects/{id} | jobcosting/projects.go:59 | jobcosting/projects.go:187 | ['job_costing.projects'] | 
+checked   jobcosting Post /projects/{id}/budget-lines | jobcosting/budget.go:55 | jobcosting/budget.go:81 | ['job_costing.budget'] | 
+checked   jobcosting Patch /budget-lines/{id} | jobcosting/budget.go:56 | jobcosting/budget.go:124 | ['job_costing.budget'] | 
+checked   jobcosting Delete /budget-lines/{id} | jobcosting/budget.go:57 | jobcosting/budget.go:161 | ['job_costing.budget'] | 
+checked   fixedassets Post /depreciation-runs | fixedassets/depreciation.go:49 | fixedassets/depreciation.go:110 | ['fixed_assets.depreciation_runs'] | 
+checked   fixedassets Post /assets | fixedassets/assets.go:71 | fixedassets/assets.go:163 | ['fixed_assets.assets_new'] | 
+checked   fixedassets Patch /assets/{id} | fixedassets/assets.go:73 | fixedassets/assets.go:210 | ['fixed_assets.assets'] | 
+checked   booking Post /resources | booking/routes.go:97 | booking/routes.go:140 | ['booking.resources'] | 
+checked   booking Patch /resources/{id} | booking/routes.go:98 | booking/routes.go:175 | ['booking.resources'] | 
+checked   booking Post /services | booking/routes.go:101 | booking/routes.go:234 | ['booking.services'] | 
+checked   booking Patch /services/{id} | booking/routes.go:102 | booking/routes.go:272 | ['booking.services'] | 
+checked   booking Post /bookings | booking/routes.go:106 | booking/routes.go:400 | ['booking.bookings_new'] | loc
+checked   booking Patch /bookings/{id} | booking/routes.go:107 | booking/routes.go:461 | ['booking.bookings'] | loc
+checked   booking Post /bookings/{id}/to-quotation | booking/routes.go:108 | booking/to_quotation.go:37 | ['booking.bookings'] | loc
+checked   deliveryreceipt Post /delivery-receipts | deliveryreceipt/routes.go:15 | deliveryreceipt/delivery_receipts.go:272 | ['sales_order.delivery_receipts_new'] | loc
+UNCHECKED deliveryreceipt Post /delivery-receipts/{id}/post | deliveryreceipt/routes.go:16 | deliveryreceipt/delivery_receipts.go:398 | [] | loc

@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/branchiso"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 )
 
@@ -40,8 +41,8 @@ type upsertSalesHoldBody struct {
 
 func registerSalesHoldRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/holds", listSalesHolds(pool))
-	r.Put("/holds/{slot}", upsertSalesHold(pool))
-	r.Delete("/holds/{slot}", deleteSalesHold(pool))
+	r.With(auth.RequirePermission("sales.sales_new", auth.AccessWrite)).Put("/holds/{slot}", upsertSalesHold(pool))
+	r.With(auth.RequirePermission("sales.sales_new", auth.AccessWrite)).Delete("/holds/{slot}", deleteSalesHold(pool))
 }
 
 func listSalesHolds(pool *pgxpool.Pool) http.HandlerFunc {
@@ -93,6 +94,13 @@ func upsertSalesHold(pool *pgxpool.Pool) http.HandlerFunc {
 		if body.Payload == nil {
 			response.Validation(w, map[string]string{"payload": "Hold payload is required."})
 			return
+		}
+		if body.LocationID != nil && *body.LocationID > 0 {
+			if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, *body.LocationID); err != nil {
+				code, msg, errCode := branchiso.HTTPStatus(err)
+				response.Err(w, code, msg, errCode)
+				return
+			}
 		}
 		holdType := body.HoldType
 		if holdType == "" {

@@ -54,6 +54,7 @@ export type CopilotAskResult = {
   model?: string;
   session_id?: number;
   clarify?: { question: string; choices: string[] } | null;
+  pending_draft?: { type_key: string; type_label: string; stage: string } | null;
   sources?: Array<{ label: string; tool?: string; detail?: string; href?: string }>;
   steps?: Array<{ kind: string; label: string; detail?: string; tool?: string }>;
   run_id?: number;

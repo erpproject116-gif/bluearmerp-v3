@@ -1,0 +1,1430 @@
+[
+ {
+  "mod": "quotation",
+  "path": "/quotations",
+  "route": "quotation/quotations.go:168",
+  "perm": [],
+  "inperm": [],
+  "handler": "createQuotation",
+  "at": "quotation/quotations.go:456",
+  "req": [
+   "currency_id",
+   "location_id",
+   "order_date",
+   "partner_id",
+   "progress_status",
+   "tax_type_id"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [
+   "completed",
+   "unconfirmed"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "salesorder",
+  "path": "/sales-orders",
+  "route": "salesorder/sales_orders.go:191",
+  "perm": [],
+  "inperm": [],
+  "handler": "createSalesOrder",
+  "at": "salesorder/sales_orders.go:511",
+  "req": [
+   "conversion",
+   "currency_id",
+   "delivery_date",
+   "due_date",
+   "lines",
+   "location_id",
+   "order_date",
+   "partner_id",
+   "progress_status",
+   "tax_type_id"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [
+   "completed",
+   "unconfirmed"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "deliveryreceipt",
+  "path": "/delivery-receipts",
+  "route": "deliveryreceipt/routes.go:15",
+  "perm": [
+   [
+    "sales_order.delivery_receipts_new",
+    "\"write\""
+   ]
+  ],
+  "inperm": [],
+  "handler": "createDeliveryReceipt",
+  "at": "deliveryreceipt/delivery_receipts.go:272",
+  "req": [
+   "delivery_date",
+   "lines",
+   "sales_order_id"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "sales",
+  "path": "/",
+  "route": "sales/sales.go:198",
+  "perm": [],
+  "inperm": [],
+  "handler": "createSale",
+  "at": "sales/sales.go:531",
+  "req": [
+   "due_date",
+   "lines",
+   "order_date",
+   "sales_category",
+   "tax_type_id"
+  ],
+  "lines": true,
+  "branch": [
+   "branchiso.AssertCommercialLocationAccess",
+   "branchiso.HTTPStatus"
+  ],
+  "loc": true,
+  "status": [
+   "completed"
+  ],
+  "gl": true
+ },
+ {
+  "mod": "sales",
+  "path": "/sales-returns",
+  "route": "sales/sales_return_docs.go:44",
+  "perm": [
+   [
+    "sales.sales_returns_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createSalesReturn",
+  "at": "sales/sales_return_docs.go:83",
+  "req": [],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "sales",
+  "path": "/collective-invoices",
+  "route": "sales/collective_invoices.go:68",
+  "perm": [],
+  "inperm": [],
+  "handler": "createCollectiveInvoice",
+  "at": "sales/collective_invoices.go:335",
+  "req": [
+   "invoice_date",
+   "sales_ids"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/credit-notes",
+  "route": "finance/credit_notes.go:80",
+  "perm": [
+   [
+    "finance.credit_notes_write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createCreditNote",
+  "at": "finance/credit_notes.go:261",
+  "req": [
+   "amount_total",
+   "credit_date"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft",
+   "open"
+  ],
+  "gl": true
+ },
+ {
+  "mod": "finance",
+  "path": "/official-receipts",
+  "route": "finance/official_receipts.go:80",
+  "perm": [
+   [
+    "finance.official_receipts_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createOfficialReceipt",
+  "at": "finance/official_receipts.go:411",
+  "req": [
+   "applications",
+   "currency_id",
+   "discount_amount",
+   "partner_id",
+   "payment_method",
+   "receipt_date"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/receivables/apply",
+  "route": "finance/open_payments.go:100",
+  "perm": [
+   [
+    "finance.official_receipts_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "applyOpenReceivables",
+  "at": "finance/open_payments.go:453",
+  "req": [
+   "applications",
+   "currency_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/recurring-invoices",
+  "route": "finance/recurring_invoices.go:73",
+  "perm": [
+   [
+    "finance.recurring_invoices_write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createRecurringInvoice",
+  "at": "finance/recurring_invoices.go:220",
+  "req": [
+   "amount",
+   "frequency",
+   "name",
+   "next_run_date"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "purchaserequest",
+  "path": "/purchase-requests",
+  "route": "purchaserequest/purchase_requests.go:191",
+  "perm": [],
+  "inperm": [],
+  "handler": "createPurchaseRequest",
+  "at": "purchaserequest/purchase_requests.go:555",
+  "req": [
+   "currency_id",
+   "date_seq",
+   "domestic_foreign",
+   "lines",
+   "location_id",
+   "progress_status",
+   "request_date",
+   "send_status",
+   "tax_type_id"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "purchaseorder",
+  "path": "/rfq",
+  "route": "purchaseorder/rfq.go:63",
+  "perm": [
+   [
+    "purchase_order.rfq_create",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createRFQ",
+  "at": "purchaseorder/rfq.go:327",
+  "req": [
+   "lines"
+  ],
+  "lines": true,
+  "branch": [
+   "branchiso.ErrForbiddenLocation",
+   "branchiso.ErrIsolationClosed"
+  ],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "purchaseorder",
+  "path": "/supplier-quotations",
+  "route": "purchaseorder/supplier_quotations.go:82",
+  "perm": [
+   [
+    "purchase_order.supplier_quotations_create",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createSupplierQuotation",
+  "at": "purchaseorder/supplier_quotations.go:205",
+  "req": [
+   "lines",
+   "partner_id",
+   "quote_date",
+   "rfq_id",
+   "valid_until"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "purchaseorder",
+  "path": "/purchase-orders",
+  "route": "purchaseorder/purchase_orders.go:198",
+  "perm": [],
+  "inperm": [],
+  "handler": "createPurchaseOrder",
+  "at": "purchaseorder/purchase_orders.go:592",
+  "req": [
+   "currency_id",
+   "date_seq",
+   "lines",
+   "location_id",
+   "order_date",
+   "tax_type_id"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "goodsreceipt",
+  "path": "/goods-receipts",
+  "route": "goodsreceipt/routes.go:14",
+  "perm": [
+   [
+    "purchase_order.goods_receipts",
+    "\"write\""
+   ]
+  ],
+  "inperm": [],
+  "handler": "createGoodsReceipt",
+  "at": "goodsreceipt/goods_receipts.go:469",
+  "req": [
+   "location_id",
+   "purchase_order_id",
+   "receipt_date"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [
+   "confirmed",
+   "draft"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "wms",
+  "path": "/scheduled-receipts",
+  "route": "wms/routes.go:13",
+  "perm": [
+   [
+    "wms.write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createScheduledReceipt",
+  "at": "wms/scheduled_receipts.go:85",
+  "req": [
+   "purchase_order_line_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/supplier-invoices",
+  "route": "finance/supplier_invoices.go:527",
+  "perm": [],
+  "inperm": [],
+  "handler": "createSupplierInvoice",
+  "at": "finance/supplier_invoices.go:1211",
+  "req": [
+   "currency_id",
+   "due_date",
+   "invoice_date",
+   "lines",
+   "location_id",
+   "partner_id",
+   "progress_status",
+   "tax_type_id"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [
+   "completed",
+   "unconfirmed"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/landed-costs",
+  "route": "finance/landed_cost.go:36",
+  "perm": [
+   [
+    "finance.landed_cost_write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createLandedCost",
+  "at": "finance/landed_cost.go:69",
+  "req": [
+   "goods_receipt_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/payment-vouchers",
+  "route": "finance/payment_vouchers.go:76",
+  "perm": [
+   [
+    "finance.payment_vouchers_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createPaymentVoucher",
+  "at": "finance/payment_vouchers.go:440",
+  "req": [
+   "applications",
+   "currency_id",
+   "discount_amount",
+   "partner_id",
+   "payment_date",
+   "payment_method"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft",
+   "posted"
+  ],
+  "gl": true
+ },
+ {
+  "mod": "finance",
+  "path": "/payables/apply",
+  "route": "finance/open_payments.go:101",
+  "perm": [
+   [
+    "finance.payment_vouchers_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "applyOpenPayables",
+  "at": "finance/open_payments.go:539",
+  "req": [
+   "applications",
+   "currency_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft",
+   "posted"
+  ],
+  "gl": true
+ },
+ {
+  "mod": "finance",
+  "path": "/vendor-credits",
+  "route": "finance/vendor_credits.go:83",
+  "perm": [
+   [
+    "finance.vendor_credits_write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createVendorCredit",
+  "at": "finance/vendor_credits.go:266",
+  "req": [
+   "amount_total",
+   "credit_date"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft",
+   "open"
+  ],
+  "gl": true
+ },
+ {
+  "mod": "purchaseorder",
+  "path": "/purchase-returns",
+  "route": "purchaseorder/purchase_returns.go:42",
+  "perm": [
+   [
+    "purchase_order.purchase_returns_submit",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createPurchaseReturn",
+  "at": "purchaseorder/purchase_returns.go:112",
+  "req": [],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/stock-entries",
+  "route": "inventory/stock_entries.go:138",
+  "perm": [
+   [
+    "inventory.stock_entries",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createStockEntry",
+  "at": "inventory/stock_entries.go:524",
+  "req": [
+   "entry_date",
+   "entry_type",
+   "from_location_id",
+   "lines",
+   "notes",
+   "to_location_id"
+  ],
+  "lines": true,
+  "branch": [
+   "branchiso.CanOperateTransfer"
+  ],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/stock-adjustments",
+  "route": "inventory/stock_movements.go:43",
+  "perm": [],
+  "inperm": [],
+  "handler": "createStockAdjustment",
+  "at": "inventory/stock_adjustment_approval.go:259",
+  "req": [
+   "lines",
+   "reason"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [
+   "pending_approval"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/stock-adjustments/draft",
+  "route": "inventory/stock_adjustment_approval.go:68",
+  "perm": [],
+  "inperm": [],
+  "handler": "saveStockAdjustmentDraft",
+  "at": "inventory/stock_adjustment_approval.go:336",
+  "req": [
+   "lines",
+   "reason",
+   "status"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [
+   "draft"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/serial-units/transfer",
+  "route": "inventory/serial.go:85",
+  "perm": [],
+  "inperm": [],
+  "handler": "transferSerialUnits",
+  "at": "inventory/serial.go:687",
+  "req": [
+   "serial_unit_ids",
+   "to_location_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "manufacturing",
+  "path": "/boms",
+  "route": "manufacturing/routes.go:16",
+  "perm": [
+   [
+    "manufacturing.boms",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createBom",
+  "at": "manufacturing/boms.go:232",
+  "req": [
+   "bom_code",
+   "bom_name",
+   "bom_type",
+   "direct_labor_cost",
+   "expected_yield_pct_min",
+   "finished_item_id",
+   "inbound_freight_cost",
+   "lines",
+   "output_qty",
+   "output_unit_id",
+   "yield_pct"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "manufacturing",
+  "path": "/work-orders",
+  "route": "manufacturing/routes.go:38",
+  "perm": [
+   [
+    "manufacturing.work_orders",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createWorkOrder",
+  "at": "manufacturing/work_orders.go:309",
+  "req": [
+   "bom_id",
+   "location_id",
+   "order_date",
+   "qty_to_produce",
+   "source_sales_order_line_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "quality",
+  "path": "/ncrs",
+  "route": "quality/routes.go:14",
+  "perm": [
+   [
+    "quality.ncrs",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createNcr",
+  "at": "quality/ncrs.go:144",
+  "req": [
+   "title"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "quality",
+  "path": "/qc-requests",
+  "route": "quality/routes.go:25",
+  "perm": [
+   [
+    "quality.qc_requests",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createQcRequest",
+  "at": "quality/qc_requests.go:119",
+  "req": [
+   "goods_receipt_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "unconfirmed"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/journal-entries",
+  "route": "finance/journal_entries.go:87",
+  "perm": [
+   [
+    "finance.journal_entries_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createJournalEntry",
+  "at": "finance/journal_entries.go:225",
+  "req": [
+   "entry_date",
+   "entry_no",
+   "lines"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft"
+  ],
+  "gl": true
+ },
+ {
+  "mod": "finance",
+  "path": "/expenses",
+  "route": "finance/expenses.go:60",
+  "perm": [
+   [
+    "finance.expenses_write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createExpense",
+  "at": "finance/expenses.go:120",
+  "req": [
+   "amount",
+   "expense_date",
+   "partner_id",
+   "pay_now"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": true
+ },
+ {
+  "mod": "finance",
+  "path": "/recurring-expenses",
+  "route": "finance/recurring_expenses.go:51",
+  "perm": [
+   [
+    "finance.recurring_expenses_write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createRecurringExpense",
+  "at": "finance/recurring_expenses.go:105",
+  "req": [
+   "frequency",
+   "name",
+   "next_due_date"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/bank-transfers",
+  "route": "finance/bank_register.go:44",
+  "perm": [],
+  "inperm": [],
+  "handler": "createBankTransfer",
+  "at": "finance/bank_register.go:314",
+  "req": [
+   "amount",
+   "from_bank_account_id",
+   "to_bank_account_id",
+   "transfer_date"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/contracts",
+  "route": "finance/contracts.go:45",
+  "perm": [
+   [
+    "finance.contract_write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createContract",
+  "at": "finance/contracts.go:79",
+  "req": [
+   "contract_no",
+   "inv_project_id",
+   "job_cost_project_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "fixedassets",
+  "path": "/assets",
+  "route": "fixedassets/assets.go:71",
+  "perm": [
+   [
+    "fixed_assets.assets_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createAsset",
+  "at": "fixedassets/assets.go:163",
+  "req": [
+   "acquisition_cost",
+   "acquisition_date",
+   "asset_code",
+   "asset_name",
+   "salvage_value",
+   "useful_life_months"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "companybudget",
+  "path": "/budgets",
+  "route": "companybudget/routes.go:18",
+  "perm": [
+   [
+    "finance.budget_write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createBudget",
+  "at": "companybudget/budgets.go:60",
+  "req": [
+   "name"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "crm",
+  "path": "/leads",
+  "route": "crm/leads.go:81",
+  "perm": [],
+  "inperm": [],
+  "handler": "createLead",
+  "at": "crm/leads.go:152",
+  "req": [
+   "lead_name"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "new"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "crm",
+  "path": "/opportunities",
+  "route": "crm/leads.go:87",
+  "perm": [],
+  "inperm": [],
+  "handler": "createOpportunity",
+  "at": "crm/leads.go:515",
+  "req": [
+   "expected_close_date",
+   "title"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "crm",
+  "path": "/follow-up-tasks",
+  "route": "crm/follow_up_tasks.go:86",
+  "perm": [],
+  "inperm": [],
+  "handler": "createFollowUpTask",
+  "at": "crm/follow_up_tasks.go:299",
+  "req": [
+   "due_date",
+   "title"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "booking",
+  "path": "/bookings",
+  "route": "booking/routes.go:106",
+  "perm": [
+   [
+    "booking.bookings_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createBooking",
+  "at": "booking/routes.go:400",
+  "req": [
+   "starts_at",
+   "status",
+   "title"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": true,
+  "status": [
+   "scheduled"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "shipping",
+  "path": "/orders",
+  "route": "shipping/routes.go:23",
+  "perm": [
+   [
+    "shipping_order.write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createShippingOrder",
+  "at": "shipping/shipping_orders.go:111",
+  "req": [
+   "partner_id",
+   "status"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "shipping",
+  "path": "/trips",
+  "route": "shipping/routes.go:32",
+  "perm": [
+   [
+    "delivery_trip.write",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createDeliveryTrip",
+  "at": "shipping/delivery_trips.go:94",
+  "req": [
+   "status"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "services",
+  "path": "/jobs",
+  "route": "services/routes.go:33",
+  "perm": [
+   [
+    "services.jobs",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createJob",
+  "at": "services/jobs.go:285",
+  "req": [
+   "job"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "services",
+  "path": "/requests",
+  "route": "services/routes.go:26",
+  "perm": [
+   [
+    "services.requests",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createRequest",
+  "at": "services/requests.go:151",
+  "req": [
+   "coordinator_employee_id",
+   "order_date",
+   "partner_id",
+   "service_type_id",
+   "source"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "services",
+  "path": "/load-slips",
+  "route": "services/routes.go:64",
+  "perm": [
+   [
+    "services.releases",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createSlip",
+  "at": "services/slips.go:119",
+  "req": [
+   "items",
+   "order_date",
+   "slip_type"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "jobcosting",
+  "path": "/timesheets",
+  "route": "jobcosting/timesheets.go:47",
+  "perm": [
+   [
+    "job_costing.timesheets",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createTimesheet",
+  "at": "jobcosting/timesheets.go:115",
+  "req": [
+   "hourly_rate",
+   "hours",
+   "project_id",
+   "work_date"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "operations",
+  "path": "/work-items",
+  "route": "operations/work_items.go:95",
+  "perm": [
+   [
+    "operations.work_items_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createWorkItem",
+  "at": "operations/work_items.go:281",
+  "req": [
+   "column_id",
+   "title",
+   "workspace_id"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "hr",
+  "path": "/employees",
+  "route": "hr/employees.go:151",
+  "perm": [
+   [
+    "hr.employees_new",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createEmployee",
+  "at": "hr/employees.go:255",
+  "req": [
+   "base_salary",
+   "birthdate",
+   "department_id",
+   "employee_no",
+   "full_name",
+   "hire_date"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "hr",
+  "path": "/leave-requests",
+  "route": "hr/leave.go:86",
+  "perm": [
+   [
+    "hr.leave",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createLeaveRequest",
+  "at": "hr/leave.go:512",
+  "req": [
+   "date_from",
+   "days"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft",
+   "submitted"
+  ],
+  "gl": false
+ },
+ {
+  "mod": "hr",
+  "path": "/dtr",
+  "route": "hr/attendance.go:73",
+  "perm": [
+   [
+    "hr.attendance",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "upsertDTR",
+  "at": "hr/attendance.go:391",
+  "req": [
+   "employee_id",
+   "status",
+   "work_date"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "hr",
+  "path": "/payroll-runs",
+  "route": "hr/payroll.go:79",
+  "perm": [
+   [
+    "hr.payroll_runs",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "runPayroll",
+  "at": "hr/payroll.go:258",
+  "req": [
+   "employees",
+   "pay_period_id",
+   "period_end",
+   "period_start"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [
+   "draft",
+   "posted"
+  ],
+  "gl": true
+ },
+ {
+  "mod": "hr",
+  "path": "/special-runs/thirteenth",
+  "route": "hr/special_runs.go:51",
+  "perm": [
+   [
+    "hr.special_runs",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "runThirteenth",
+  "at": "hr/special_runs.go:138",
+  "req": [
+   "employees"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": true
+ },
+ {
+  "mod": "pos",
+  "path": "/sessions",
+  "route": "pos/sessions.go:181",
+  "perm": [
+   [
+    "pos.sessions",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "openSession",
+  "at": "pos/sessions.go:273",
+  "req": [
+   "location_id",
+   "session"
+  ],
+  "lines": false,
+  "branch": [
+   "branchiso.AssertCommercialLocationAccess",
+   "branchiso.HTTPStatus"
+  ],
+  "loc": true,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/partners",
+  "route": "inventory/partners.go:95",
+  "perm": [],
+  "inperm": [],
+  "handler": "createPartner",
+  "at": "inventory/partners.go:209",
+  "req": [
+   "company_name",
+   "partner_kind",
+   "status"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/items",
+  "route": "inventory/items.go:93",
+  "perm": [],
+  "inperm": [],
+  "handler": "createItem",
+  "at": "inventory/items.go:183",
+  "req": [
+   "base_unit_id",
+   "default_shelf_life_days",
+   "item_name"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/price-lists",
+  "route": "inventory/price_lists.go:28",
+  "perm": [
+   [
+    "inventory.price_lists",
+    "auth.AccessWrite"
+   ]
+  ],
+  "inperm": [],
+  "handler": "createPriceList",
+  "at": "inventory/price_lists.go:60",
+  "req": [
+   "name"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/locations",
+  "route": "inventory/locations.go:45",
+  "perm": [],
+  "inperm": [],
+  "handler": "createLocation",
+  "at": "inventory/locations.go:101",
+  "req": [
+   "location_name",
+   "location_type",
+   "production_process"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "inventory",
+  "path": "/product-bundles",
+  "route": "inventory/product_bundles.go:65",
+  "perm": [],
+  "inperm": [],
+  "handler": "createProductBundle",
+  "at": "inventory/product_bundles.go:200",
+  "req": [
+   "bundle_code",
+   "bundle_name",
+   "lines"
+  ],
+  "lines": true,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ },
+ {
+  "mod": "finance",
+  "path": "/accounts",
+  "route": "finance/accounts.go:55",
+  "perm": [],
+  "inperm": [],
+  "handler": "createAccount",
+  "at": "finance/accounts.go:160",
+  "req": [
+   "account_code",
+   "account_name",
+   "account_type",
+   "parent_id",
+   "sort_order"
+  ],
+  "lines": false,
+  "branch": [],
+  "loc": false,
+  "status": [],
+  "gl": false
+ }
+]
