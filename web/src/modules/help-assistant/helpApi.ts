@@ -667,9 +667,27 @@ export async function fetchBaikoBriefing() {
 }
 
 export async function fetchBaikoPrivacy() {
-  return apiFetch<{ acked: boolean; notice: string }>("/api/v1/copilot/me/privacy", {}, { silent: true, background: true });
+  return apiFetch<{ acked: boolean; notice: string; acked_at?: string | null }>(
+    "/api/v1/copilot/me/privacy",
+    {},
+    { silent: true, background: true },
+  );
 }
 
 export async function ackBaikoPrivacy() {
   return apiFetch("/api/v1/copilot/me/privacy", { method: "POST", body: "{}" }, { silent: true });
+}
+
+/** Zip download — must not use apiFetch (JSON-only). */
+export async function downloadBaikoMyData() {
+  const { downloadApiFile } = await import("../../shared/reports/downloadReportCsv");
+  return downloadApiFile("/api/v1/copilot/me/export", "baiko-my-data.zip");
+}
+
+export async function deleteBaikoMyData() {
+  return apiFetch<{ deleted: boolean; audits_kept: boolean }>(
+    "/api/v1/copilot/me/data",
+    { method: "DELETE" },
+    { silent: true },
+  );
 }

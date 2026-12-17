@@ -1,6 +1,7 @@
 import { A, useLocation, useSearchParams } from "@solidjs/router";
 import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { createBaikoVoice } from "./baikoVoice";
+import { BaikoPrivacyGate } from "./baiko/BaikoPrivacyGate";
 import { phoneStarterChips } from "./baikoPhoneChips";
 import { HelpChatThread } from "./HelpChatThread";
 import { useHelpAssistantUi } from "./helpAssistantContext";
@@ -142,6 +143,7 @@ export default function CopilotWorkspacePage() {
       </aside>
 
       <div class="flex min-w-0 flex-1 flex-col bg-white">
+        <BaikoPrivacyGate onDataDeleted={() => assistant().newChat()}>
         <header class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-3 py-2 md:hidden">
           <button
             type="button"
@@ -300,6 +302,7 @@ export default function CopilotWorkspacePage() {
             Guides and live tools only — Baiko will not invent numbers.
           </p>
         </footer>
+        </BaikoPrivacyGate>
       </div>
 
       {/* Phone history bottom sheet (S3.2) */}

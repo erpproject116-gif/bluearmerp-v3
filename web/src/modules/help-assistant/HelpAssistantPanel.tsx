@@ -7,6 +7,7 @@ import {
   searchCopilotEntities,
   type CopilotEntityRef,
 } from "./helpApi";
+import { BaikoPrivacyGate } from "./baiko/BaikoPrivacyGate";
 import { createBaikoVoice } from "./baikoVoice";
 import { HelpChatThread } from "./HelpChatThread";
 import { suggestedPrompts } from "./helpRouteContext";
@@ -389,6 +390,7 @@ export function HelpAssistantPanel(props: {
         </Show>
 
         <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+          <BaikoPrivacyGate onDataDeleted={() => props.assistant.newChat()}>
           <header class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-3 py-2.5 sm:px-4 sm:py-3">
             <div class="flex min-w-0 items-center gap-2">
               <button
@@ -688,6 +690,7 @@ export function HelpAssistantPanel(props: {
               </button>
             </form>
           </footer>
+          </BaikoPrivacyGate>
         </div>
       </section>
       </Portal>

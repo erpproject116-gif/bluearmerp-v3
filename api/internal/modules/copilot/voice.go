@@ -162,6 +162,7 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 		_, _ = pool.Exec(r.Context(), `
 			insert into public.copilot_voice_usage (tenant_id, user_id, seconds, model, est_cost_php)
 			values ($1, $2, $3, $4, $5)`, tu.TenantID, tu.AppUserID, seconds, model, clipPHP)
+		maybeEmitBudgetAlerts(r.Context(), pool, tu.TenantID)
 
 		writeOK(w, map[string]any{
 			"text":    text,

@@ -20,6 +20,9 @@ func getPrivacyAck(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusUnauthorized, "Unauthorized.", "ERR_UNAUTHORIZED")
 			return
 		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
+			return
+		}
 		var at *time.Time
 		_ = pool.QueryRow(r.Context(), `
 			select acked_at from public.copilot_privacy_acks
@@ -43,6 +46,7 @@ func privacyNoticeText() string {
 	return "Baiko may send masked questions, tool results, and short voice clips to Alibaba Cloud Model Studio in the Singapore region (ap-southeast-1) so Qwen can answer. " +
 		"Alibaba states they do not use your data for model training; call data is stored per their Model Studio terms. " +
 		"Nothing is posted in Bluearm until you Approve. You can export or delete your Baiko chats anytime. " +
+		"Deleting your chats removes run records too; approval audits stay, and voice time/cost rows stay for limits and billing (no recording content). " +
 		"More detail: Alibaba Model Studio privacy notice and Singapore region endpoints."
 }
 
@@ -51,6 +55,9 @@ func postPrivacyAck(pool *pgxpool.Pool) http.HandlerFunc {
 		tu, ok := auth.FromContext(r.Context())
 		if !ok {
 			response.Err(w, http.StatusUnauthorized, "Unauthorized.", "ERR_UNAUTHORIZED")
+			return
+		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
 			return
 		}
 		_, err := pool.Exec(r.Context(), `
@@ -71,6 +78,9 @@ func getMeExport(pool *pgxpool.Pool) http.HandlerFunc {
 		tu, ok := auth.FromContext(r.Context())
 		if !ok {
 			response.Err(w, http.StatusUnauthorized, "Unauthorized.", "ERR_UNAUTHORIZED")
+			return
+		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
 			return
 		}
 		payload := map[string]any{
@@ -129,6 +139,32 @@ func getMeExport(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		payload["memory"] = mem
 
+		runs := []map[string]any{}
+		rr, _ := pool.Query(r.Context(), `
+			select id, coalesce(mode,''), coalesce(status,''), coalesce(model,''),
+			       coalesce(steps, 0), coalesce(prompt_tokens, 0), coalesce(completion_tokens, 0),
+			       coalesce(latency_ms, 0), coalesce(est_cost_php, 0), session_id, created_at::text
+			from public.copilot_runs
+			where tenant_id = $1 and user_id = $2
+			order by id desc limit 500`, tu.TenantID, tu.AppUserID)
+		if rr != nil {
+			defer rr.Close()
+			for rr.Next() {
+				var id, steps, pTok, cTok, latency int64
+				var mode, status, model, cAt string
+				var estPHP float64
+				var sessionID *int64
+				if rr.Scan(&id, &mode, &status, &model, &steps, &pTok, &cTok, &latency, &estPHP, &sessionID, &cAt) == nil {
+					runs = append(runs, map[string]any{
+						"id": id, "mode": mode, "status": status, "model": model, "steps": steps,
+						"prompt_tokens": pTok, "completion_tokens": cTok, "latency_ms": latency,
+						"est_cost_php": estPHP, "session_id": sessionID, "created_at": cAt,
+					})
+				}
+			}
+		}
+		payload["runs"] = runs
+
 		raw, _ := json.MarshalIndent(payload, "", "  ")
 		var buf bytes.Buffer
 		zw := zip.NewWriter(&buf)
@@ -149,12 +185,16 @@ func deleteMeData(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusUnauthorized, "Unauthorized.", "ERR_UNAUTHORIZED")
 			return
 		}
+		if !requireCopilotUseRead(w, r, pool, tu) {
+			return
+		}
 		ctx := r.Context()
-		// Keep audits. Delete user sessions (messages cascade if FK), feedback, memory, privacy ack.
+		// Keep audits and voice_usage (seconds/cost only). Runs, sessions (messages cascade), memory, feedback, ack.
+		_, _ = pool.Exec(ctx, `delete from public.copilot_runs where tenant_id = $1 and user_id = $2`, tu.TenantID, tu.AppUserID)
 		_, _ = pool.Exec(ctx, `delete from public.copilot_memory_items where tenant_id = $1 and user_id = $2`, tu.TenantID, tu.AppUserID)
 		_, _ = pool.Exec(ctx, `delete from public.copilot_feedback where tenant_id = $1 and user_id = $2`, tu.TenantID, tu.AppUserID)
 		_, _ = pool.Exec(ctx, `delete from public.copilot_privacy_acks where tenant_id = $1 and user_id = $2`, tu.TenantID, tu.AppUserID)
 		_, _ = pool.Exec(ctx, `delete from public.copilot_sessions where tenant_id = $1 and user_id = $2`, tu.TenantID, tu.AppUserID)
-		writeOK(w, map[string]any{"deleted": true, "audits_kept": true}, "Your Baiko chats and notes were removed. Audit records were kept.")
+		writeOK(w, map[string]any{"deleted": true, "audits_kept": true, "voice_usage_kept": true}, "Your Baiko chats and notes were removed. Approval audits and voice billing rows were kept.")
 	}
 }
