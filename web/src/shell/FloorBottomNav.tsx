@@ -46,7 +46,7 @@ function pathActive(pathname: string, href: string, prefix?: string): boolean {
   return false;
 }
 
-/** Floor-first bottom bar: Home · Production · Stock · Chat · Bell · Baiko (X3). */
+/** Floor-first bottom bar: Home · Production · Stock · Chat · Bell. */
 export function FloorBottomNav() {
   const auth = useAuth();
   const loc = useLocation();
@@ -114,15 +114,6 @@ export function FloorBottomNav() {
         label: "Bell",
         href: "/app/crm/notifications",
         match: (p) => pathActive(p, "/app/crm/notifications", "/app/crm/notifications"),
-      });
-    }
-    // X3 (owner OK 17 Dec 2026): Baiko on the phone floor bar.
-    if (hasPermission(me, "copilot.use", "read") || me?.user?.is_tenant_owner) {
-      list.push({
-        id: "baiko",
-        label: "Baiko",
-        href: "/app/baiko",
-        match: (p) => pathActive(p, "/app/baiko", "/app/baiko"),
       });
     }
     return list;
@@ -196,7 +187,7 @@ function FloorIcon(props: { id: string; active: boolean }) {
       <Show when={props.id === "items"}>
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16v12H4V7zm0 0l2.5-3h11L20 7M8 11h8" />
       </Show>
-      <Show when={props.id === "help" || props.id === "baiko"}>
+      <Show when={props.id === "help"}>
         <path stroke-linecap="round" stroke-linejoin="round" d="M8 10a4 4 0 118 0c0 2-2 2.5-2 4m-2 4h.01" />
       </Show>
       <Show when={props.id === "bills"}>

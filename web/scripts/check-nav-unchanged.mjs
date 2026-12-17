@@ -26,6 +26,7 @@ const PROTECTED = [
   /^web\/src\/theme\.css$/, /^web\/src\/theme-dark-compat\.css$/, /^web\/src\/index\.css$/, /^web\/src\/App\.css$/,
   /^web\/src\/shared\/branding\//, /^web\/src\/shared\/ModuleAccessGate\.tsx$/, /^web\/src\/shared\/auth-context\.tsx$/,
   /^web\/src\/shared\/moduleAccess\.ts$/, /^web\/src\/shared\/permissionCodes\.ts$/,
+  /^web\/vite\.config\.ts$/, /^web\/index\.html$/,
 ];
 const root = execSync("git rev-parse --show-toplevel").toString().trim();
 const changed = execSync(`git diff --name-only ${base}...HEAD`, { cwd: root }).toString().split("\n").filter(Boolean);

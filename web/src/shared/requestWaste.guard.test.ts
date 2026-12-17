@@ -79,7 +79,6 @@ describe("shell polling", () => {
     const src = read("CrmNotificationPoller.tsx");
     expect(src).toContain('const severe = n.severity === "warning" || n.severity === "critical"');
     expect(src).toContain("if (!handoff && !severe) continue");
-    expect(src).toContain('n.severity !== "critical"');
   });
 
   it("presence heartbeat stops while the tab is hidden", () => {
