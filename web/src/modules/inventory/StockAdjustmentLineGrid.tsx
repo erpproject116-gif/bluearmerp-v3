@@ -95,12 +95,109 @@ export function StockAdjustmentLineGrid(props: Props) {
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-text-primary">Adjustment lines</h3>
         <Show when={!props.disabled}>
-          <button type="button" class="rounded border border-stroke px-2 py-1 text-xs hover:bg-slate-50" onClick={addLine}>
+          <button
+            type="button"
+            class="min-h-11 rounded border border-stroke px-3 py-2 text-sm hover:bg-slate-50 sm:min-h-0 sm:px-2 sm:py-1 sm:text-xs"
+            onClick={addLine}
+          >
             + Line
           </button>
         </Show>
       </div>
-      <div class="overflow-x-auto rounded-lg border border-stroke">
+      <ul class="space-y-2 sm:hidden">
+        <Index each={props.lines()}>
+          {(line, idx) => (
+            <li class="rounded-xl border border-stroke bg-panel p-3">
+              <p class="m-0 mb-2 text-sm font-medium text-text-primary">#{line().line_no}</p>
+              <Show when={show("item_id")}>
+                <div class="mb-2">
+                  <p class="mb-1 text-xs text-text-secondary">{header("item_id", "Item")}</p>
+                  <ModalField settings={props.settings} fieldKey="item_id" fallbackLabel="Item" fallbackRequired bare>
+                    {(m) => (
+                      <LookupCombo
+                        label=""
+                        value={() => line().item_label}
+                        selectedId={() => line().item_id}
+                        onInput={(v) => updateLine(idx, { item_label: v })}
+                        onSelect={(o) =>
+                          updateLine(idx, {
+                            item_id: o.id,
+                            item_code: String(o.meta?.item_code ?? ""),
+                            item_label: o.label,
+                            track_serial: o.meta?.track_serial === true,
+                            track_lot: o.meta?.track_lot === true,
+                            qty_delta: "",
+                          })
+                        }
+                        onClear={() =>
+                          updateLine(idx, {
+                            item_id: null,
+                            item_code: "",
+                            item_label: "",
+                            track_serial: false,
+                            track_lot: false,
+                            qty_delta: "",
+                          })
+                        }
+                        fetchOptions={fetchItems}
+                        disabled={props.disabled || m.disabled}
+                      />
+                    )}
+                  </ModalField>
+                </div>
+              </Show>
+              <Show when={show("location_id")}>
+                <div class="mb-2">
+                  <p class="mb-1 text-xs text-text-secondary">{header("location_id", "Location")}</p>
+                  <ModalField settings={props.settings} fieldKey="location_id" fallbackLabel="Location" fallbackRequired bare>
+                    {(m) => (
+                      <LookupCombo
+                        label=""
+                        value={() => line().location_label}
+                        selectedId={() => line().location_id}
+                        onInput={(v) => updateLine(idx, { location_label: v })}
+                        onSelect={(o) => updateLine(idx, { location_id: o.id, location_label: o.label })}
+                        onClear={() => updateLine(idx, { location_id: null, location_label: "" })}
+                        fetchOptions={fetchLocations}
+                        disabled={props.disabled || m.disabled}
+                      />
+                    )}
+                  </ModalField>
+                </div>
+              </Show>
+              <Show when={show("qty_delta")}>
+                <div class="mb-2">
+                  <p class="mb-1 text-xs text-text-secondary">{header("qty_delta", "Quantity change")}</p>
+                  <ModalField settings={props.settings} fieldKey="qty_delta" fallbackLabel="Quantity change" fallbackRequired bare>
+                    {(m) => (
+                      <input
+                        type="number"
+                        step="any"
+                        class={`${inputClass} w-full`}
+                        value={line().qty_delta}
+                        disabled={props.disabled || m.disabled}
+                        placeholder={m.placeholder}
+                        onInput={(e) => updateLine(idx, { qty_delta: e.currentTarget.value })}
+                        {...m.inputProps}
+                      />
+                    )}
+                  </ModalField>
+                </div>
+              </Show>
+              <Show when={!props.disabled && props.lines().length > 1}>
+                <button
+                  type="button"
+                  class="min-h-11 w-full rounded-lg border border-stroke text-sm font-medium text-red-600 hover:bg-slate-50"
+                  onClick={() => removeLine(idx)}
+                >
+                  Remove line
+                </button>
+              </Show>
+            </li>
+          )}
+        </Index>
+      </ul>
+      <div class="hidden overflow-x-auto rounded-lg border border-stroke sm:block">
         <table class="min-w-full text-left text-sm">
           <thead class="bg-slate-50 text-text-secondary">
             <tr>

@@ -118,6 +118,7 @@ export function SalesHoldListModal(props: Props) {
         Park up to 5 draft sales invoices. Save the current form to a slot, or load a held slip back into the grid.
       </p>
       <Show when={!loading()} fallback={<p class="text-sm text-text-secondary">{uiLabel("common.loading")}</p>}>
+        <div class="overflow-x-auto max-w-full min-w-0">
         <table class="min-w-full text-sm">
           <thead class="bg-slate-50 text-left text-xs uppercase text-text-secondary">
             <tr>
@@ -170,6 +171,7 @@ export function SalesHoldListModal(props: Props) {
             </For>
           </tbody>
         </table>
+        </div>
       </Show>
       <div class="mt-4 flex justify-end">
         <button type="button" class={`${inputClass} px-4 py-2 text-sm`} onClick={props.onClose}>

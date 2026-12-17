@@ -217,6 +217,7 @@ export default function SalesReturnsPage() {
       </div>
 
       <Show when={!list.isLoading} fallback={<p class="text-sm text-slate-500">{uiLabel("common.loading")}</p>}>
+        <div class="overflow-x-auto max-w-full min-w-0">
         <table class="min-w-full overflow-hidden rounded-lg border border-slate-200 text-sm">
           <thead class="bg-slate-50">
             <tr>
@@ -272,6 +273,7 @@ export default function SalesReturnsPage() {
             </For>
           </tbody>
         </table>
+        </div>
       </Show>
     </>
   );
@@ -281,8 +283,8 @@ export default function SalesReturnsPage() {
       <SimpleGate fallback={fullList}>{simpleView}</SimpleGate>
 
       <Show when={createOpen()}>
-        <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">
-          <div class="w-full max-w-3xl rounded-2xl border border-stroke bg-white p-6 shadow-xl">
+        <div class="fixed inset-0 z-[55] flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <div class="mb-4 flex items-center justify-between">
               <h2 class="text-lg font-semibold">New Sales Return</h2>
               <button
@@ -316,6 +318,7 @@ export default function SalesReturnsPage() {
               {(d) => (
                 <div class="mt-4">
                   <p class="mb-2 text-sm text-text-secondary">{d().partner_name}</p>
+                  <div class="overflow-x-auto max-w-full min-w-0">
                   <table class="w-full text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase text-text-secondary">
                       <tr>
@@ -384,6 +387,7 @@ export default function SalesReturnsPage() {
                       </For>
                     </tbody>
                   </table>
+                  </div>
                 </div>
               )}
             </Show>

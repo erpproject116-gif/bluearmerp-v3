@@ -192,7 +192,7 @@ export default function JobCostingPage() {
             <Show when={bva.data} fallback={<p class="text-sm text-text-secondary">{uiLabel("common.loading")}</p>}>
               {(data) => (
                 <div>
-                  <div class="mb-3 grid grid-cols-3 gap-4 text-sm">
+                  <div class="mb-3 grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
                     <div>
                       <span class="text-text-secondary">Budget</span>
                       <p class="font-medium">{formatMoney(data().total_budget)}</p>

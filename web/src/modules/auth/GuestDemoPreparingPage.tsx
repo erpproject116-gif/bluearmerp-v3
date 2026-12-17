@@ -62,7 +62,7 @@ export default function GuestDemoPreparingPage() {
   };
 
   return (
-    <div class="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
+    <div class="flex min-h-dvh flex-col items-center justify-center bg-slate-50 px-4 text-center">
       <img src={DEFAULT_BRAND_LOGO_URL} alt="" class="mb-6 h-12 w-auto opacity-90" />
       <h1 class="text-xl font-semibold text-slate-900">Preparing your sample store</h1>
       <p class="mt-2 max-w-md text-sm text-slate-600">

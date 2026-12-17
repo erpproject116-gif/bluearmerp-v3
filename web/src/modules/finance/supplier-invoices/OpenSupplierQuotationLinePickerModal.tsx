@@ -138,8 +138,8 @@ export function OpenSupplierQuotationLinePickerModal(props: Props) {
   return (
     <Show when={props.open}>
       <Portal>
-      <div class={`fixed inset-0 ${modalStackedZ} flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center`} role="dialog" aria-modal="true" aria-label="Load Slip — Supplier Quotation">
-        <div class="w-full max-w-5xl rounded-2xl border border-stroke bg-white shadow-xl">
+      <div class={`fixed inset-0 ${modalStackedZ} flex items-end justify-center overflow-hidden bg-slate-900/50 p-0 sm:items-center sm:overflow-y-auto sm:p-4`} role="dialog" aria-modal="true" aria-label="Load Slip — Supplier Quotation">
+        <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
           <div class="flex items-center justify-between border-b border-stroke px-5 py-3">
             <h2 class="text-lg font-semibold text-text-primary">Load Slip — Supplier Quotation</h2>
             <button type="button" class={modalDismissClass} onClick={() => props.onClose()}>
@@ -162,7 +162,7 @@ export function OpenSupplierQuotationLinePickerModal(props: Props) {
             </p>
           </Show>
 
-          <div class="max-h-[50vh] overflow-auto px-5 py-3">
+          <div class="max-h-[50dvh] overflow-auto px-5 py-3">
             <Show when={data.loading}>
               <p class="text-sm text-text-secondary">Loading supplier quotations…</p>
             </Show>

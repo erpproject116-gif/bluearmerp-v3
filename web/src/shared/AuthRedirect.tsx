@@ -15,7 +15,7 @@ export function needsSignInRedirect(auth: {
 }
 
 export const SessionLoading: ParentComponent = () => (
-  <div class="flex min-h-screen items-center justify-center bg-body p-6">
+  <div class="flex min-h-[100dvh] items-center justify-center bg-body p-6">
     <div class="text-center">
       <img
         src={BOOT_MARK_URL}

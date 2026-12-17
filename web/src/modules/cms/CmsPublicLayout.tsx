@@ -6,7 +6,7 @@ import { useAuth } from "../../shared/auth-context";
 const CmsPublicLayout: ParentComponent = (props) => {
   const auth = useAuth();
   return (
-    <div class="min-h-screen bg-body text-text-primary">
+    <div class="min-h-dvh bg-body text-text-primary">
       <header class="border-b border-stroke bg-white">
         <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <A href="/articles" class="text-base font-semibold tracking-tight text-text-primary">

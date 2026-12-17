@@ -281,7 +281,7 @@ export function FinancialHealthPanel() {
                 CRM
               </A>
             </div>
-            <dl class="grid grid-cols-2 gap-3 text-sm">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div>
                 <dt class="text-xs text-text-secondary">Open quotes value</dt>
                 <dd class="font-semibold">{formatMoney(d()!.pipeline.open_quotations_value)}</dd>

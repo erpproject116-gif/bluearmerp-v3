@@ -520,7 +520,7 @@ export default function LeavePage() {
 
       <Show when={requestOpen()}>
         <div
-          class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+          class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="New leave request"
@@ -529,8 +529,8 @@ export default function LeavePage() {
             if (e.key === "Escape") setRequestOpen(false);
           }}
         >
-          <div class="max-h-[90vh] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="max-h-[min(90dvh,90svh)] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">New leave request</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setRequestOpen(false)}>
                 ✕
@@ -595,7 +595,7 @@ export default function LeavePage() {
                 <CustomFieldsSection entityType="hr_leave_request" values={customValues} onChange={setCustom} />
               </div>
             </div>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setRequestOpen(false)}>
                 Cancel
               </button>
@@ -609,7 +609,7 @@ export default function LeavePage() {
 
       <Show when={accrueOpen()}>
         <div
-          class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+          class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Accrue annual credit?"
@@ -618,8 +618,8 @@ export default function LeavePage() {
             if (e.key === "Escape") setAccrueOpen(false);
           }}
         >
-          <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">Accrue annual credit?</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setAccrueOpen(false)}>
                 ✕
@@ -628,7 +628,7 @@ export default function LeavePage() {
             <p class="text-sm text-text-secondary">
               Adds this year&apos;s leave credits to every eligible employee&apos;s balance. Existing balances are kept.
             </p>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setAccrueOpen(false)}>
                 Cancel
               </button>
@@ -643,7 +643,7 @@ export default function LeavePage() {
       <Show when={reviewOpen() && reviewRow()}>
         {(row) => (
           <div
-            class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+            class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-label={`${labelize(reviewAction())} leave`}
@@ -652,8 +652,8 @@ export default function LeavePage() {
               if (e.key === "Escape") setReviewOpen(false);
             }}
           >
-            <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">
                   {reviewAction() === "approve" ? "Approve leave" : reviewAction() === "reject" ? "Reject leave" : "Cancel leave request"}
                 </h2>
@@ -684,7 +684,7 @@ export default function LeavePage() {
                   rows={3}
                 />
               </label>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setReviewOpen(false)}>
                   Cancel
                 </button>

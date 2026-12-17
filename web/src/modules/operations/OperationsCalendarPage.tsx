@@ -766,7 +766,7 @@ export default function OperationsCalendarPage() {
           All day
         </label>
         <Show when={!allDay()}>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Start time">
               <input
                 type="time"
@@ -822,7 +822,7 @@ export default function OperationsCalendarPage() {
         <Field label="Date">
           <input type="date" class={inputClass} value={meetingDate()} onInput={(e) => setMeetingDate(e.currentTarget.value)} />
         </Field>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Start time">
             <input type="time" class={inputClass} value={meetingStart()} onInput={(e) => setMeetingStart(e.currentTarget.value)} />
           </Field>

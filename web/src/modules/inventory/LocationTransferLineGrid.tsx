@@ -109,12 +109,91 @@ export function LocationTransferLineGrid(props: Props) {
           </p>
         </div>
         <Show when={!props.disabled}>
-          <button type="button" class="rounded border border-stroke px-2 py-1 text-xs hover:bg-slate-50" onClick={addLine}>
+          <button
+            type="button"
+            class="min-h-11 rounded border border-stroke px-3 py-2 text-sm hover:bg-slate-50 sm:min-h-0 sm:px-2 sm:py-1 sm:text-xs"
+            onClick={addLine}
+          >
             + Line
           </button>
         </Show>
       </div>
-      <div class="overflow-x-auto rounded-lg border border-stroke">
+      <ul class="space-y-2 sm:hidden">
+        <Index each={props.lines()}>
+          {(line, index) => (
+            <li class="rounded-xl border border-stroke bg-panel p-3">
+              <p class="m-0 mb-2 text-sm font-medium text-text-primary">#{line().line_no}</p>
+              <Show when={show("item")}>
+                <div class="mb-2">
+                  <p class="mb-1 text-xs text-text-secondary">{col("item", "Item")}</p>
+                  <LookupCombo
+                    label=""
+                    value={() => line().item_label}
+                    selectedId={() => line().item_id}
+                    error={props.errors?.[`lines[${index}].item_id`]}
+                    disabled={props.disabled}
+                    onInput={(v) => updateLine(index, { item_label: v })}
+                    onSelect={(o) => {
+                      const meta = o.meta ?? {};
+                      updateLine(index, {
+                        item_id: o.id,
+                        item_label: o.label,
+                        item_code: String(meta.item_code ?? ""),
+                        item_name: String(meta.item_name ?? ""),
+                        track_serial: Boolean(meta.track_serial),
+                        track_lot: Boolean(meta.track_lot),
+                        serial_policy: String(meta.serial_policy ?? "required"),
+                        lot_policy: String(meta.lot_policy ?? "required"),
+                        serial_unit_ids: [],
+                        serial_labels: "",
+                        lot_batch_id: null,
+                        lot_no: "",
+                      });
+                    }}
+                    onClear={() =>
+                      updateLine(index, {
+                        item_id: null,
+                        item_label: "",
+                        track_serial: false,
+                        track_lot: false,
+                        serial_unit_ids: [],
+                        serial_labels: "",
+                        lot_batch_id: null,
+                        lot_no: "",
+                      })
+                    }
+                    fetchOptions={fetchItems}
+                  />
+                </div>
+              </Show>
+              <Show when={show("qty_out")}>
+                <div class="mb-2">
+                  <p class="mb-1 text-xs text-text-secondary">{col("qty_out", "Quantity out")}</p>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    class={`${inputClass} w-full text-right`}
+                    value={line().qty}
+                    disabled={props.disabled}
+                    onInput={(e) => updateLine(index, { qty: e.currentTarget.value })}
+                  />
+                </div>
+              </Show>
+              <Show when={!props.disabled && props.lines().length > 1}>
+                <button
+                  type="button"
+                  class="min-h-11 w-full rounded-lg border border-stroke text-sm font-medium text-red-600 hover:bg-slate-50"
+                  onClick={() => removeLine(index)}
+                >
+                  Remove line
+                </button>
+              </Show>
+            </li>
+          )}
+        </Index>
+      </ul>
+      <div class="hidden overflow-x-auto rounded-lg border border-stroke sm:block">
         <table class="min-w-full text-left text-sm">
           <thead class="bg-slate-50 text-text-secondary">
             <tr>

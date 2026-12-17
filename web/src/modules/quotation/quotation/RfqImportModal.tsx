@@ -1016,7 +1016,7 @@ export function RfqImportModal(props: Props) {
             {unmatchedCount() > 0 ? ` · ${unmatchedCount()} not in inventory` : ""}
           </span>
         </div>
-        <div class="max-h-[55vh] overflow-auto rounded-lg border-2 border-brand-100 shadow-sm">
+        <div class="max-h-[55dvh] overflow-auto rounded-lg border-2 border-brand-100 shadow-sm">
           <table class="erp-grid w-full text-left text-sm">
             <thead class="sticky top-0 bg-slate-50 text-xs uppercase text-text-secondary">
               <tr>
@@ -1163,7 +1163,7 @@ export function RfqImportModal(props: Props) {
         onCreated={onItemCreated}
       />
 
-      <div class="mt-5 flex justify-end gap-2">
+      <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <button
           type="button"
           class="rounded-lg border border-stroke px-4 py-2 text-sm"

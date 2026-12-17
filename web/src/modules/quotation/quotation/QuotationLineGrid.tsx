@@ -308,14 +308,84 @@ export function QuotationLineGrid(props: Props) {
             Unregistered products are allowed on quotations — type a name/code, or double-click Item Code to pick from inventory.
           </p>
         </div>
-        <button type="button" class="rounded border border-stroke px-2 py-1 text-xs hover:bg-slate-50" onClick={addLine}>
+        <button
+          type="button"
+          class="min-h-11 rounded border border-stroke px-3 py-2 text-sm hover:bg-slate-50 sm:min-h-0 sm:px-2 sm:py-1 sm:text-xs"
+          onClick={addLine}
+        >
           {uiLabel("lines.add_button")}
         </button>
       </div>
       <Show when={!props.taxTypeId()}>
         <p class="mb-2 text-xs text-amber-700">{uiLabel("lines.tax_hint")}</p>
       </Show>
-      <DataTableScroll class="rounded-lg border border-stroke">
+      <ul class="mb-2 space-y-2 sm:hidden">
+        <Index each={props.lines()}>
+          {(line, idx) => (
+            <li class="rounded-xl border border-stroke bg-panel p-3">
+              <div class="mb-2 flex items-start justify-between gap-2">
+                <p class="m-0 text-sm font-medium text-text-primary">#{line().line_no}</p>
+                <p class="m-0 shrink-0 text-sm font-semibold text-text-primary">{formatAmount(parseNum(line().line_total))}</p>
+              </div>
+              <div class="space-y-2">
+                <input
+                  class={`${inputClass} w-full`}
+                  value={line().item_code}
+                  placeholder="Code or tap to search"
+                  title="Type a registered code and Tab/Enter to auto-fill, or double-click to search"
+                  onDblClick={() => openSearch(idx)}
+                  onInput={(e) =>
+                    void updateLine(idx, {
+                      item_code: e.currentTarget.value,
+                      item_id: null,
+                      track_serial: false,
+                      planned_serial_nos: [],
+                    })
+                  }
+                  onBlur={(e) => void resolveItemCode(idx, e.currentTarget.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void resolveItemCode(idx, e.currentTarget.value);
+                    }
+                  }}
+                />
+                <input
+                  class={`${inputClass} w-full`}
+                  value={line().item_name}
+                  placeholder="Product name (required if not in inventory)"
+                  onInput={(e) =>
+                    void updateLine(idx, {
+                      item_name: e.currentTarget.value,
+                      item_id: null,
+                      track_serial: false,
+                      planned_serial_nos: [],
+                    })
+                  }
+                />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <p class="mb-1 text-xs text-text-secondary">Qty</p>
+                    <DecimalInput mode="qty" class={`${inputClass} w-full text-right`} value={line().qty} onValue={(v) => void updateLine(idx, { qty: v })} />
+                  </div>
+                  <div>
+                    <p class="mb-1 text-xs text-text-secondary">Unit price</p>
+                    <DecimalInput class={`${inputClass} w-full text-right`} value={line().unit_price} onValue={(v) => void updateLine(idx, { unit_price: v })} />
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="mt-3 min-h-11 w-full rounded-lg border border-stroke text-sm font-medium text-red-600 hover:bg-slate-50"
+                onClick={() => removeLine(idx)}
+              >
+                Remove line
+              </button>
+            </li>
+          )}
+        </Index>
+      </ul>
+      <DataTableScroll class="hidden sm:block rounded-lg border border-stroke">
         <table class="erp-grid text-xs" style={{ width: `${tableWidth()}px`, "min-width": "100%" }}>
           <thead class="bg-slate-50 text-left uppercase text-text-secondary">
             <tr>

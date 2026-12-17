@@ -113,7 +113,7 @@ export default function PlatformDay1PaymentsPage() {
         </p>
       </Show>
 
-      <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="max-w-full min-w-0 overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table class="min-w-full text-left text-sm">
           <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>

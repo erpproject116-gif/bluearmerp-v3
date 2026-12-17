@@ -75,7 +75,7 @@ export function HistoryLogModal(props: Props) {
           <p class="py-4 text-sm text-text-secondary">No activity recorded yet.</p>
         </Show>
         <Show when={(list.data?.rows.length ?? 0) > 0}>
-          <div class="max-h-[60vh] overflow-auto">
+          <div class="max-h-[60dvh] overflow-auto">
             <table class="w-full text-sm">
               <thead class="sticky top-0 bg-white text-left text-xs uppercase text-text-secondary">
                 <tr class="border-b border-stroke">

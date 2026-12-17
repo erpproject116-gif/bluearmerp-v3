@@ -425,9 +425,9 @@ export default function WorkplaceProblemsPage() {
       </p>
 
       <Show when={modal() === "new"}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="New problem">
-          <div class="max-h-[90vh] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="New problem">
+          <div class="max-h-[min(90dvh,90svh)] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">New problem</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setModal(null)}>
                 ✕
@@ -491,7 +491,7 @@ export default function WorkplaceProblemsPage() {
                 </Field>
               </div>
             </div>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setModal(null)}>
                 Cancel
               </button>
@@ -505,9 +505,9 @@ export default function WorkplaceProblemsPage() {
 
       <Show when={modal() === "assign" && active()}>
         {(row) => (
-          <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Assign owner">
-            <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Assign owner">
+            <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">Assign owner</h2>
                 <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setModal(null)}>
                   ✕
@@ -530,7 +530,7 @@ export default function WorkplaceProblemsPage() {
                   <textarea class={inputClass} rows={3} value={note()} onInput={(e) => setNote(e.currentTarget.value)} />
                 </label>
               </div>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setModal(null)}>
                   Cancel
                 </button>
@@ -545,9 +545,9 @@ export default function WorkplaceProblemsPage() {
 
       <Show when={modal() === "next" && active()}>
         {(row) => (
-          <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Log next step">
-            <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Log next step">
+            <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">Log next step</h2>
                 <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setModal(null)}>
                   ✕
@@ -565,7 +565,7 @@ export default function WorkplaceProblemsPage() {
               <Field label="Target date">
                 <input type="date" class={inputClass} value={target()} onInput={(e) => setTarget(e.currentTarget.value)} />
               </Field>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setModal(null)}>
                   Cancel
                 </button>
@@ -580,9 +580,9 @@ export default function WorkplaceProblemsPage() {
 
       <Show when={modal() === "close" && active()}>
         {(row) => (
-          <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Close problem">
-            <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Close problem">
+            <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">Close problem</h2>
                 <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setModal(null)}>
                   ✕
@@ -603,7 +603,7 @@ export default function WorkplaceProblemsPage() {
                 </span>
                 <textarea class={inputClass} rows={3} value={note()} onInput={(e) => setNote(e.currentTarget.value)} />
               </label>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setModal(null)}>
                   Cancel
                 </button>
@@ -618,9 +618,9 @@ export default function WorkplaceProblemsPage() {
 
       <Show when={modal() === "open" && active()}>
         {(row) => (
-          <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Problem detail">
-            <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Problem detail">
+            <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">
                   <span class="font-mono">{row().case_no}</span> · {row().employee_name}
                 </h2>
@@ -658,7 +658,7 @@ export default function WorkplaceProblemsPage() {
                   </span>
                 </li>
               </ul>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setModal(null)}>
                   Close
                 </button>

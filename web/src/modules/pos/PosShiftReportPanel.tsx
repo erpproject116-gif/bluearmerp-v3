@@ -65,7 +65,7 @@ export function PosShiftReportPanel(props: {
   };
 
   return (
-    <div class="fixed inset-0 z-[70] flex flex-col bg-slate-900/50">
+    <div class="fixed inset-0 z-[70] flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] flex-col overflow-hidden bg-slate-900/50">
       <div class="no-print flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
         <div class="flex gap-1 rounded-lg bg-slate-100 p-1">
           <button

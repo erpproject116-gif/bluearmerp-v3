@@ -355,7 +355,7 @@ export function PaymentVoucherModal(props: Props) {
         </Show>
         <Index each={applications()}>
           {(app, index) => (
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <LookupCombo
                 label="Supplier invoice"
                 value={() => app()?.label ?? ""}
@@ -409,7 +409,7 @@ export function PaymentVoucherModal(props: Props) {
         </div>
         <For each={withholdingLines()}>
           {(_, index) => (
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <Field label="Tax code">
                 <select
                   class={inputClass}

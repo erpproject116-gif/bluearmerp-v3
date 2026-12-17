@@ -522,8 +522,8 @@ export default function ModuleFeaturesPage() {
       </p>
 
       <Show when={confirmOpen() && preview()}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div class="max-h-[80vh] w-full max-w-lg overflow-auto rounded-xl bg-white p-5 shadow-xl">
+        <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex max-h-[min(100dvh,100svh)] w-full max-w-lg flex-col overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <h2 class="text-lg font-semibold text-slate-900">Confirm changes</h2>
             <p class="mt-1 text-sm text-slate-600">
               Saving updates which apps are on and may adjust process rules so hidden steps are not required. Data is

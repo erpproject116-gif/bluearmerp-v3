@@ -19,7 +19,7 @@ export function SaleCompletePanel(props: {
   const [confirmVoid, setConfirmVoid] = createSignal(false);
 
   return (
-    <div class="fixed inset-0 z-[60] flex flex-col bg-white" style={{ "padding-bottom": "env(safe-area-inset-bottom)" }}>
+    <div class="fixed inset-0 z-[60] flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] flex-col overflow-hidden bg-white" style={{ "padding-bottom": "env(safe-area-inset-bottom)" }}>
       <div class="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
         <div class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
           <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">

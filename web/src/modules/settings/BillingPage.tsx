@@ -144,7 +144,8 @@ export default function BillingPage() {
             <Show when={(q.data?.invoices?.length ?? 0) > 0} fallback={
               <p class="mt-2 text-sm text-text-secondary">No invoices yet.</p>
             }>
-              <table class="mt-3 w-full text-left text-sm">
+              <div class="mt-3 overflow-x-auto max-w-full min-w-0">
+              <table class="w-full text-left text-sm">
                 <thead class="text-xs text-text-secondary">
                   <tr>
                     <th class="pb-2">Invoice</th>
@@ -190,6 +191,7 @@ export default function BillingPage() {
                   </For>
                 </tbody>
               </table>
+              </div>
             </Show>
           </div>
 
@@ -199,7 +201,8 @@ export default function BillingPage() {
               <Show when={(paymentsQ.data?.length ?? 0) > 0} fallback={
                 <p class="mt-2 text-sm text-text-secondary">No payments recorded yet.</p>
               }>
-                <table class="mt-3 w-full text-left text-sm">
+                <div class="mt-3 overflow-x-auto max-w-full min-w-0">
+              <table class="w-full text-left text-sm">
                   <thead class="text-xs text-text-secondary">
                     <tr>
                       <th class="pb-2">Date</th>
@@ -221,6 +224,7 @@ export default function BillingPage() {
                     </For>
                   </tbody>
                 </table>
+                </div>
               </Show>
             }>
               <p class="mt-2 text-sm text-text-secondary">Loading payments…</p>

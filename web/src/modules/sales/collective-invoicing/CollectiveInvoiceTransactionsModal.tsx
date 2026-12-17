@@ -72,7 +72,7 @@ export function CollectiveInvoiceTransactionsModal(props: Props) {
       <Show when={loading()}><LoadingText class="text-sm text-text-secondary" as="p" /></Show>
       <Show when={error()}><p class="text-sm text-red-600">{error()}</p></Show>
       <Show when={!loading() && !error()}>
-        <div class="max-h-[60vh] overflow-auto">
+        <div class="max-h-[60dvh] overflow-auto">
           <table class="min-w-full text-sm">
             <thead class="sticky top-0 border-b border-stroke bg-slate-50 text-left text-text-secondary">
               <tr>

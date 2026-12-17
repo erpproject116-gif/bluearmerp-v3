@@ -608,6 +608,7 @@ function NewCuttingOrderWizard() {
               </A>
             </Show>
           </div>
+          <div class="overflow-x-auto max-w-full min-w-0">
           <table class="min-w-full text-left text-sm">
             <thead class="bg-slate-50 text-xs text-text-secondary">
               <tr>
@@ -661,6 +662,7 @@ function NewCuttingOrderWizard() {
               </For>
             </tbody>
           </table>
+          </div>
           <div class="mt-4 grid gap-3 md:grid-cols-2">
             <Field label="Not in the cuts above">
               <div class="flex items-center gap-2">

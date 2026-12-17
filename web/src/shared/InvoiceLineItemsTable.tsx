@@ -29,7 +29,44 @@ export function InvoiceLineItemsTable(props: Props) {
         when={props.lines.length > 0}
         fallback={<p class="px-4 py-3 text-sm text-text-secondary">No line items on this document.</p>}
       >
-        <div class="overflow-x-auto">
+        {/* Phone cards */}
+        <ul class="space-y-2 p-3 sm:hidden">
+          <For each={props.lines}>
+            {(ln) => (
+              <li class="rounded-xl border border-stroke bg-panel p-3 text-sm">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="m-0 font-medium text-text-primary">
+                      #{ln.line_no} · {ln.item_code || "—"}
+                    </p>
+                    <p class="m-0 break-words text-text-secondary">
+                      {ln.item_name}
+                      <Show when={ln.description}>
+                        <span> — {ln.description}</span>
+                      </Show>
+                    </p>
+                  </div>
+                  <p class="m-0 shrink-0 font-semibold text-text-primary">{money(ln.line_total ?? 0)}</p>
+                </div>
+                <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+                  <dt class="text-text-secondary">Qty</dt>
+                  <dd class="m-0 text-right">
+                    {ln.qty ?? 0}
+                    <Show when={hasUnitCode()}> {ln.unit_code || ""}</Show>
+                  </dd>
+                  <dt class="text-text-secondary">Unit (non-VAT)</dt>
+                  <dd class="m-0 text-right">{money(ln.unit_non_vat ?? 0)}</dd>
+                  <dt class="text-text-secondary">Non-VAT total</dt>
+                  <dd class="m-0 text-right">{money(ln.non_vat_total ?? 0)}</dd>
+                  <dt class="text-text-secondary">Tax</dt>
+                  <dd class="m-0 text-right">{money(ln.tax_amount ?? 0)}</dd>
+                </dl>
+              </li>
+            )}
+          </For>
+        </ul>
+        {/* Desktop table */}
+        <div class="hidden overflow-x-auto sm:block">
           <table class="min-w-full text-sm">
             <thead class="bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-text-secondary">
               <tr>

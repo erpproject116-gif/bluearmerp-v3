@@ -264,12 +264,13 @@ export default function SampleDataSettingsPage() {
       </Show>
 
       <Show when={confirmRemove()}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4">
+        <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
           <div
-            class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+            class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl"
             role="dialog"
             aria-labelledby="remove-sample-title"
           >
+            <div class="min-h-0 flex-1 overflow-y-auto p-6">
             <h2 id="remove-sample-title" class="text-lg font-semibold text-slate-900">
               {SAMPLE_DATA_REMOVE_DIALOG.title}
             </h2>
@@ -292,7 +293,8 @@ export default function SampleDataSettingsPage() {
             <p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
               {SAMPLE_DATA_REMOVE_DIALOG.sampleViewAdded}
             </p>
-            <div class="mt-5 flex justify-end gap-2">
+            </div>
+            <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-6 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button
                 type="button"
                 class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium"

@@ -5,7 +5,7 @@ export default function ThankYouActivatedPage() {
   const navigate = useNavigate();
 
   return (
-    <div class="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-6 py-12">
+    <div class="mx-auto flex min-h-[70dvh] max-w-lg flex-col justify-center px-6 py-12">
       <p class="text-xs font-semibold uppercase tracking-wide text-brand-600">Activated</p>
       <h1 class="mt-2 text-2xl font-semibold text-text-primary">Thank you — you’re ready to trade</h1>
       <p class="mt-3 text-sm text-text-secondary">

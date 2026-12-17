@@ -85,7 +85,7 @@ export function ReceivableApplicationModal(props: Props) {
       <Show when={openRecv.loading}>
         <p class="text-sm text-text-secondary">Loading open receivables…</p>
       </Show>
-      <div class="max-h-96 overflow-y-auto rounded border border-stroke">
+      <div class="max-h-96 max-w-full min-w-0 overflow-auto rounded border border-stroke">
         <table class="min-w-full text-sm">
           <thead class="bg-slate-50">
             <tr>
@@ -132,7 +132,7 @@ export function ReceivableApplicationModal(props: Props) {
         </table>
       </div>
       <p class="mt-2 text-sm text-text-secondary">Total applied: {formatPeso(totalApplied())}</p>
-      <div class="mt-4 flex justify-end gap-2">
+      <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <button type="button" class="rounded-lg border border-stroke px-4 py-2 text-sm" onClick={props.onClose}>
           Cancel
         </button>

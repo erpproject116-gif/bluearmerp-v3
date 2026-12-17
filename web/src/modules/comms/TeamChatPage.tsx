@@ -863,7 +863,7 @@ export default function TeamChatPage() {
   };
 
   return (
-    <div class="flex h-[calc(100vh-8rem)] min-h-[28rem] overflow-hidden rounded-xl border border-stroke bg-surface">
+    <div class="flex h-[calc(100dvh-8rem)] min-h-[28rem] overflow-hidden rounded-xl border border-stroke bg-surface">
       <aside
         class={`w-full shrink-0 border-r border-stroke md:w-[260px] ${
           mobileShowThread() && selectedId() ? "hidden md:flex" : "flex"
@@ -1430,8 +1430,8 @@ export default function TeamChatPage() {
       </section>
 
       <Show when={showCreate()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true">
-          <div class="w-full max-w-md rounded-xl border border-stroke bg-white p-4 shadow-lg">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <Show when={showCreate() === "channel" || showCreate() === "group"}>
               <h3 class="mb-3 text-base font-semibold">{showCreate() === "group" ? "New group" : "New channel"}</h3>
               <input
@@ -1534,8 +1534,8 @@ export default function TeamChatPage() {
       </Show>
 
       <Show when={addMembersOpen()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Add members">
-          <div class="w-full max-w-md rounded-xl border border-stroke bg-white p-4 shadow-lg">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Add members">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <h3 class="mb-1 text-base font-semibold">Add members</h3>
             <p class="mb-3 text-xs text-text-secondary">
               {selected()?.type === "channel" ? `# ${selected()?.name}` : selected()?.name}
@@ -1614,11 +1614,14 @@ export default function TeamChatPage() {
       </Show>
 
       <Show when={forwardMsg()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Forward message">
-          <div class="w-full max-w-md rounded-xl border border-stroke bg-white p-4 shadow-lg">
-            <h3 class="mb-3 text-base font-semibold">Forward message</h3>
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Forward message">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="shrink-0 border-b border-stroke px-4 py-3">
+              <h3 class="text-base font-semibold">Forward message</h3>
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
             <select
-              class="mb-3 w-full rounded-lg border border-stroke px-3 py-2 text-sm"
+              class="w-full rounded-lg border border-stroke px-3 py-2 text-sm"
               value={forwardChannelId() ?? ""}
               onChange={(e) => setForwardChannelId(Number(e.currentTarget.value) || null)}
             >
@@ -1629,7 +1632,8 @@ export default function TeamChatPage() {
                 )}
               </For>
             </select>
-            <div class="flex justify-end gap-2">
+            </div>
+            <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="rounded-lg border border-stroke px-3 py-1.5 text-sm" onClick={() => setForwardMsg(null)}>
                 Cancel
               </button>
@@ -1647,9 +1651,12 @@ export default function TeamChatPage() {
       </Show>
 
       <Show when={reminderOpen()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Schedule reminder">
-          <div class="w-full max-w-md rounded-xl border border-stroke bg-white p-4 shadow-lg">
-            <h3 class="mb-3 text-base font-semibold">Schedule reminder</h3>
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Schedule reminder">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="shrink-0 border-b border-stroke px-4 py-3">
+              <h3 class="text-base font-semibold">Schedule reminder</h3>
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
             <label class="mb-1 block text-xs font-medium text-text-secondary" for="chat-rem-title">
               Title
             </label>
@@ -1677,7 +1684,8 @@ export default function TeamChatPage() {
               <input type="checkbox" checked={reminderCrm()} onChange={(e) => setReminderCrm(e.currentTarget.checked)} />
               Also create CRM follow-up task
             </label>
-            <div class="flex justify-end gap-2">
+            </div>
+            <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="rounded-lg border border-stroke px-3 py-1.5 text-sm" onClick={() => setReminderOpen(false)}>
                 Cancel
               </button>
@@ -1694,8 +1702,8 @@ export default function TeamChatPage() {
       </Show>
 
       <Show when={remindersOpen()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Scheduled reminders">
-          <div class="w-full max-w-md rounded-xl border border-stroke bg-white p-4 shadow-lg">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Scheduled reminders">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <h3 class="mb-3 text-base font-semibold">Scheduled reminders</h3>
             <div class="mb-3 max-h-64 space-y-2 overflow-y-auto">
               <For

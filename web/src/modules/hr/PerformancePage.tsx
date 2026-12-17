@@ -385,9 +385,9 @@ export default function PerformancePage() {
       </div>
 
       <Show when={cycleOpen()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="New review cycle">
-          <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="New review cycle">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">New review cycle</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setCycleOpen(false)}>
                 ✕
@@ -404,7 +404,7 @@ export default function PerformancePage() {
                 <input type="date" class={inputClass} value={end()} onInput={(e) => setEnd(e.currentTarget.value)} />
               </Field>
             </div>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setCycleOpen(false)}>
                 Cancel
               </button>
@@ -417,9 +417,9 @@ export default function PerformancePage() {
       </Show>
 
       <Show when={clientOpen()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Add client evaluation">
-          <div class="max-h-[90vh] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Add client evaluation">
+          <div class="max-h-[min(90dvh,90svh)] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">Add client evaluation</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setClientOpen(false)}>
                 ✕
@@ -454,7 +454,7 @@ export default function PerformancePage() {
             <Field label="Notes">
               <textarea class={inputClass} rows={3} value={clientNotes()} onInput={(e) => setClientNotes(e.currentTarget.value)} />
             </Field>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setClientOpen(false)}>
                 Cancel
               </button>
@@ -468,13 +468,13 @@ export default function PerformancePage() {
 
       <Show when={editId() != null}>
         <div
-          class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+          class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Evaluation · LMSI_5"
         >
-          <div class="max-h-[90vh] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="max-h-[min(90dvh,90svh)] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">Evaluation · LMSI_5</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setEditId(null)}>
                 ✕
@@ -503,7 +503,7 @@ export default function PerformancePage() {
               <span>Evaluator sign-off: I confirm this evaluation. The employee signs on My HR.</span>
             </label>
             <p class="hr-muted mt-2 text-xs">Scores never change pay, assignment or status.</p>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setEditId(null)}>
                 Cancel
               </button>
@@ -517,13 +517,13 @@ export default function PerformancePage() {
 
       <Show when={ackId() != null}>
         <div
-          class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+          class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Acknowledge with signature"
         >
-          <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">Acknowledge with signature</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setAckId(null)}>
                 ✕
@@ -536,7 +536,7 @@ export default function PerformancePage() {
               <p class="mb-1 text-xs font-medium text-text-secondary">Draw signature</p>
               <SignaturePad onChange={(url) => setSigUrl(url)} />
             </div>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setAckId(null)}>
                 Cancel
               </button>

@@ -691,7 +691,7 @@ export function SpreadsheetGrid<T extends { id: number }>(props: Props<T>) {
               <p class="text-sm font-medium text-text-secondary">{uiLabel("common.loading")}</p>
             </div>
           </Show>
-          <DataTableScroll maxHeight="calc(100vh - 16rem)">
+          <DataTableScroll maxHeight="calc(100dvh - 16rem)">
           <table
             class="erp-grid text-left text-sm"
             style={{ width: `${tableWidth()}px`, "min-width": "100%" }}

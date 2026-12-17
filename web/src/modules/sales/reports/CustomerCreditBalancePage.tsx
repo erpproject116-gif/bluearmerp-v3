@@ -57,6 +57,7 @@ export default function CustomerCreditBalancePage() {
       </div>
 
       <Show when={!report.isLoading} fallback={<p class="text-sm text-slate-500">{uiLabel("common.loading")}</p>}>
+        <div class="overflow-x-auto max-w-full min-w-0">
         <table class="min-w-full overflow-hidden rounded-lg border border-slate-200 text-sm">
           <thead class="bg-slate-50">
             <tr>
@@ -83,6 +84,7 @@ export default function CustomerCreditBalancePage() {
             </For>
           </tbody>
         </table>
+        </div>
       </Show>
     </div>
   );

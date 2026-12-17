@@ -256,12 +256,12 @@ export default function AbsenteeismPage() {
       <Show when={detail()}>
         {(a) => (
           <div
-            class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+            class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-label={`Absence alert · ${a().employee_name ?? ""}`}
           >
-            <div class="max-h-[90vh] w-full max-w-md overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
+            <div class="max-h-[min(90dvh,90svh)] w-full max-w-md overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
               <div class="mb-3 flex items-center justify-between gap-2">
                 <h2 class="text-sm font-semibold">Absence alert · {a().employee_name}</h2>
                 <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setDetail(null)}>
@@ -308,7 +308,7 @@ export default function AbsenteeismPage() {
                   }}
                 />
               </Field>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setDetail(null)}>
                   Cancel
                 </button>

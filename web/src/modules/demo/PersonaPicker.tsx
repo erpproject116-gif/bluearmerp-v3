@@ -68,12 +68,12 @@ export function PersonaPicker(props: { onClose?: () => void; force?: boolean }) 
   return (
     <Show when={visible()}>
       <div
-        class="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4"
+        class="fixed inset-0 z-[90] flex items-end justify-center overflow-hidden bg-slate-900/50 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="demo-persona-title"
       >
-        <div class="my-8 w-full max-w-5xl rounded-2xl border border-stroke bg-white p-6 shadow-xl sm:p-8">
+        <div class="flex max-h-[min(100dvh,100svh)] w-full max-w-5xl flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl sm:p-8">
           <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
               <AppBrandingMark size="md" />

@@ -88,7 +88,7 @@ export default function OperationsDashboardPage() {
                     return (
                       <div class="space-y-2 text-sm">
                         <p class="text-text-secondary">{data.project_name} ({data.project_code})</p>
-                        <div class="grid grid-cols-3 gap-2">
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                           <div>
                             <p class="text-xs text-text-secondary">Budget</p>
                             <p class="font-medium">{formatMoney(data.total_budget ?? 0)}</p>
@@ -130,7 +130,7 @@ export default function OperationsDashboardPage() {
                   {(() => {
                     const data = widget.data as SummaryData;
                     return (
-                      <div class="grid grid-cols-2 gap-3 text-sm">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                         <div><span class="text-text-secondary">Open</span><p class="text-xl font-semibold">{data.open ?? 0}</p></div>
                         <div><span class="text-text-secondary">In progress</span><p class="text-xl font-semibold">{data.in_progress ?? 0}</p></div>
                         <div><span class="text-text-secondary">Done</span><p class="text-xl font-semibold">{data.done ?? 0}</p></div>
@@ -143,7 +143,7 @@ export default function OperationsDashboardPage() {
                   {(() => {
                     const data = widget.data as RiskData;
                     return (
-                      <div class="grid grid-cols-3 gap-3 text-sm">
+                      <div class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                         <div><span class="text-text-secondary">Overdue</span><p class="text-xl font-semibold text-red-700">{data.overdue ?? 0}</p></div>
                         <div><span class="text-text-secondary">Blocked</span><p class="text-xl font-semibold">{data.blocked ?? 0}</p></div>
                         <div><span class="text-text-secondary">Due 7d</span><p class="text-xl font-semibold">{data.due_7d ?? 0}</p></div>

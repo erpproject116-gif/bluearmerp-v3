@@ -126,13 +126,103 @@ export function EditableLineGrid(props: Props) {
 
   return (
     <div class="col-span-full mt-4">
-      <div class="mb-2 flex items-center justify-between">
+      <div class="mb-2 flex items-center justify-between gap-2">
         <h3 class="text-sm font-semibold text-text-primary">{uiLabel("lines.heading")}</h3>
-        <button type="button" class="rounded-lg border border-stroke px-3 py-1.5 text-sm hover:bg-slate-50" onClick={addRow}>
+        <button
+          type="button"
+          class="min-h-11 rounded-lg border border-stroke px-3 py-1.5 text-base hover:bg-slate-50 sm:min-h-0 sm:text-sm"
+          onClick={addRow}
+        >
           {uiLabel("lines.add_row")}
         </button>
       </div>
-      <DataTableScroll class="rounded-xl border border-stroke">
+      {/* Phone line cards */}
+      <ul class="space-y-3 sm:hidden">
+        <Index each={props.lines()}>
+          {(row, index) => (
+            <li class="rounded-xl border border-stroke bg-panel p-3">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-text-secondary">Line {row().line_no}</span>
+                <Show when={props.lines().length > 1}>
+                  <button
+                    type="button"
+                    class="min-h-11 min-w-11 text-sm font-medium text-red-600"
+                    onClick={() => removeRow(index)}
+                  >
+                    Remove
+                  </button>
+                </Show>
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <label class="block text-sm text-text-secondary">
+                  Item code
+                  <input
+                    class={`${inputClass} mt-1 w-full`}
+                    value={row().item_code}
+                    title="Type a registered code and Tab/Enter to auto-fill, or double-click to search"
+                    onDblClick={() => openPicker(index)}
+                    onInput={(e) => updateRow(index, { item_code: e.currentTarget.value, item_id: null })}
+                    onBlur={(e) => void resolveItemCode(index, e.currentTarget.value)}
+                  />
+                </label>
+                <label class="block text-sm text-text-secondary">
+                  Item name
+                  <input
+                    class={`${inputClass} mt-1 w-full`}
+                    value={row().item_name}
+                    onInput={(e) => updateRow(index, { item_name: e.currentTarget.value })}
+                  />
+                </label>
+                <label class="block text-sm text-text-secondary">
+                  Problem / issue
+                  <input
+                    class={`${inputClass} mt-1 w-full`}
+                    value={row().problem_issue}
+                    onInput={(e) => updateRow(index, { problem_issue: e.currentTarget.value })}
+                  />
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block text-sm text-text-secondary">
+                    Qty
+                    <DecimalInput
+                      mode="qty"
+                      class={`${inputClass} mt-1 w-full`}
+                      value={row().qty}
+                      onValue={(v) => updateRow(index, { qty: v })}
+                    />
+                  </label>
+                  <label class="block text-sm text-text-secondary">
+                    Service charge
+                    <DecimalInput
+                      class={`${inputClass} mt-1 w-full`}
+                      value={row().service_charge}
+                      onValue={(v) => updateRow(index, { service_charge: v })}
+                    />
+                  </label>
+                </div>
+                <label class="block text-sm text-text-secondary">
+                  Serial / lot
+                  <input
+                    class={`${inputClass} mt-1 w-full`}
+                    value={row().serial_lot_no}
+                    onInput={(e) => updateRow(index, { serial_lot_no: e.currentTarget.value })}
+                    onBlur={(e) => void props.onSerialLotBlur?.(index, e.currentTarget.value)}
+                  />
+                </label>
+                <label class="block text-sm text-text-secondary">
+                  Remark
+                  <input
+                    class={`${inputClass} mt-1 w-full`}
+                    value={row().remark}
+                    onInput={(e) => updateRow(index, { remark: e.currentTarget.value })}
+                  />
+                </label>
+              </div>
+            </li>
+          )}
+        </Index>
+      </ul>
+      <DataTableScroll class="hidden rounded-xl border border-stroke sm:block">
         <table class="erp-grid text-left text-sm" style={{ width: `${tableWidth()}px`, "min-width": "100%" }}>
           <thead class="bg-slate-50 text-xs uppercase text-text-secondary">
             <tr>

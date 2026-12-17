@@ -1745,7 +1745,7 @@
 .hr-surface .hr-kb-horizontal .hr-kb-lane {
   flex: 0 0 272px;
   scroll-snap-align: start;
-  max-height: calc(100vh - 210px);
+  max-height: calc(100dvh - 210px);
   display: flex;
   flex-direction: column;
 }

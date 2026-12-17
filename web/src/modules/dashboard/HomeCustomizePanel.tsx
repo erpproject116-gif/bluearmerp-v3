@@ -14,9 +14,9 @@ export function HomeCustomizePanel(props: {
 }) {
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-[70] flex justify-end bg-slate-900/40" onClick={props.onClose}>
+      <div class="fixed inset-0 z-[70] flex items-end justify-end overflow-hidden bg-slate-900/40 sm:items-stretch" onClick={props.onClose}>
         <aside
-          class="flex h-full w-full max-w-md flex-col border-l border-stroke bg-white shadow-xl"
+          class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col border-l border-stroke bg-white shadow-xl sm:h-full sm:max-h-none"
           onClick={(e) => e.stopPropagation()}
         >
           <div class="border-b border-stroke px-5 py-4">
@@ -56,7 +56,7 @@ export function HomeCustomizePanel(props: {
                         <div class="mt-2 flex gap-2 pl-7">
                           <button
                             type="button"
-                            class="rounded border border-stroke px-2 py-0.5 text-xs text-text-secondary disabled:opacity-40"
+                            class="min-h-11 min-w-11 rounded border border-stroke px-2 py-0.5 text-xs text-text-secondary disabled:opacity-40 sm:min-h-0 sm:min-w-0"
                             disabled={idx() <= 1}
                             onClick={() => props.onMove(w.id, -1)}
                           >
@@ -64,7 +64,7 @@ export function HomeCustomizePanel(props: {
                           </button>
                           <button
                             type="button"
-                            class="rounded border border-stroke px-2 py-0.5 text-xs text-text-secondary disabled:opacity-40"
+                            class="min-h-11 min-w-11 rounded border border-stroke px-2 py-0.5 text-xs text-text-secondary disabled:opacity-40 sm:min-h-0 sm:min-w-0"
                             disabled={idx() < 0 || idx() >= props.selected.length - 1}
                             onClick={() => props.onMove(w.id, 1)}
                           >

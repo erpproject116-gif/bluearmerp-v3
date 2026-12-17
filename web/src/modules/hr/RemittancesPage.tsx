@@ -314,9 +314,9 @@ export default function RemittancesPage() {
       </Show>
 
       <Show when={buildOpen()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Generate remittance">
-          <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Generate remittance">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">Generate remittance</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setBuildOpen(false)}>
                 ✕
@@ -346,7 +346,7 @@ export default function RemittancesPage() {
                 </select>
               </Field>
             </div>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setBuildOpen(false)}>
                 Cancel
               </button>
@@ -360,9 +360,9 @@ export default function RemittancesPage() {
 
       <Show when={payOpen() && payTarget()}>
         {(batch) => (
-          <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Mark filed">
-            <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Mark filed">
+            <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">Mark filed?</h2>
                 <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setPayOpen(false)}>
                   ✕
@@ -371,7 +371,7 @@ export default function RemittancesPage() {
               <p class="mb-3 text-sm">
                 {agencyLabel(batch().agency)} · {batch().period_label} · {formatPeso(batch().total_amount)}
               </p>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setPayOpen(false)}>
                   Cancel
                 </button>

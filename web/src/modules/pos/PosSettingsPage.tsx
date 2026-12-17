@@ -221,7 +221,7 @@ function ProductsTab() {
           onInput={(e) => setQ(e.currentTarget.value)}
         />
       </div>
-      <div class="overflow-hidden rounded-xl border border-stroke bg-white">
+      <div class="max-w-full min-w-0 overflow-x-auto rounded-xl border border-stroke bg-white">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-stroke bg-slate-50 text-text-secondary">
             <tr>
@@ -401,7 +401,7 @@ function CategoriesTab() {
   return (
     <div class="grid gap-6 lg:grid-cols-3">
       <div class="lg:col-span-2">
-        <div class="overflow-hidden rounded-xl border border-stroke bg-white">
+        <div class="max-w-full min-w-0 overflow-x-auto rounded-xl border border-stroke bg-white">
           <table class="w-full text-left text-sm">
             <thead class="border-b border-stroke bg-slate-50 text-text-secondary">
               <tr>
@@ -508,7 +508,7 @@ function CategoryRowEdit(props: { row: CategoryRow; onSave: (row: CategoryRow, p
 function LogsTab() {
   const [logs] = createResource(fetchPosLogs);
   return (
-    <div class="overflow-hidden rounded-xl border border-stroke bg-white">
+    <div class="max-w-full min-w-0 overflow-x-auto rounded-xl border border-stroke bg-white">
       <table class="w-full text-left text-sm">
         <thead class="border-b border-stroke bg-slate-50 text-text-secondary">
           <tr>

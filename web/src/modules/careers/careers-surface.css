@@ -1,5 +1,5 @@
 .careers-surface {
-  min-height: 100vh;
+  min-height: 100dvh;
   background: linear-gradient(to bottom, #f8fafc, #fff);
   color: #0f172a;
 }

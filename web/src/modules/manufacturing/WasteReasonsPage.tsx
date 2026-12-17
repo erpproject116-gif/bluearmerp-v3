@@ -165,7 +165,8 @@ export default function WasteReasonsPage() {
         </button>
       </section>
 
-      <section class="rounded-xl border border-stroke bg-white overflow-hidden">
+      <section class="rounded-xl border border-stroke bg-white">
+        <div class="overflow-x-auto max-w-full min-w-0">
         <table class="min-w-full text-left text-sm">
           <thead class="bg-slate-50 text-xs text-text-secondary">
             <tr>
@@ -236,6 +237,7 @@ export default function WasteReasonsPage() {
             </For>
           </tbody>
         </table>
+        </div>
       </section>
     </div>
   );

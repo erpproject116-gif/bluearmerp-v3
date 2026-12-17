@@ -168,7 +168,7 @@ export default function DemoSignupPage() {
   };
 
   return (
-    <div class="flex min-h-screen bg-body">
+    <div class="flex min-h-dvh bg-body">
       <div class="hidden w-1/2 flex-col justify-between bg-brand-600 p-12 text-white lg:flex">
         <div class="flex items-center gap-3">
           <img

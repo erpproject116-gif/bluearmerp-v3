@@ -397,8 +397,8 @@ export default function PlatformCustomersPage() {
       </Show>
 
       <Show when={showModal()}>
-        <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center">
-          <div class="my-4 w-full max-w-md rounded-xl border border-stroke bg-white p-6 shadow-lg sm:my-0">
+        <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-lg sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <h2 class="text-lg font-semibold text-text-primary">Provision workspace (exceptions)</h2>
             <p class="mt-1 text-sm text-text-secondary">
               For manual onboarding, re-provision after wipe, or sales-assisted signup — not the default self-serve trial
@@ -486,7 +486,7 @@ export default function PlatformCustomersPage() {
         <Show when={q.isError} fallback={
           <>
           <div class="overflow-x-auto rounded-xl border border-stroke bg-white">
-            <table class="w-full min-w-[52rem] text-left text-sm">
+            <table class="w-full min-w-0 text-left text-sm sm:min-w-[52rem]">
               <thead class="border-b border-stroke bg-slate-50 text-xs uppercase text-text-secondary">
                 <tr>
                   <th class="px-4 py-3">Company</th>

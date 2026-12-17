@@ -233,7 +233,7 @@ export default function AuthCallbackPage() {
   });
 
   return (
-    <div class="flex min-h-screen items-center justify-center bg-body p-6">
+    <div class="flex min-h-dvh items-center justify-center bg-body p-6">
       <div class="w-full max-w-lg rounded-xl border border-stroke bg-white p-6 shadow-sm">
         <Show
           when={phase() === "recover"}
