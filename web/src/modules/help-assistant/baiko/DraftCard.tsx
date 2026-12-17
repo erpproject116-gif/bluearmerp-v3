@@ -159,7 +159,13 @@ export function DraftCard(props: {
             <p class="baiko-note m-0">This draft expired. Prepare again with fresh data.</p>
           </Show>
           <Show when={evidence().length > 0}>
-            <Button type="button" variant="ghost" size="sm" class="px-0" onClick={() => setShowEvidence(!showEvidence())}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="baiko-evidence-toggle"
+              onClick={() => setShowEvidence(!showEvidence())}
+            >
               {showEvidence() ? "Hide evidence" : "Show evidence"}
             </Button>
             <Show when={showEvidence()}>
@@ -188,24 +194,21 @@ export function DraftCard(props: {
             <Show when={props.compact}>
               <Button
                 type="button"
-                variant="ghost"
-                size="sm"
-                class="min-h-12"
+                variant="secondary"
                 disabled={props.acting}
                 onClick={() => props.onDeny()}
+                aria-label="Deny draft"
               >
                 Deny
               </Button>
               <Button
                 type="button"
                 variant="primary"
-                size="sm"
-                class="min-h-12"
                 disabled={props.acting}
                 onClick={() => props.onApprove()}
                 aria-label={`Approve ${kind()}`}
               >
-                Approve {kind()}
+                Approve
               </Button>
             </Show>
             <Show when={!props.compact}>
@@ -213,7 +216,6 @@ export function DraftCard(props: {
                 type="button"
                 variant="primary"
                 size="sm"
-                class="min-h-11"
                 disabled={props.acting}
                 onClick={() => props.onApprove()}
                 aria-label={`Approve ${kind()}`}
@@ -225,7 +227,6 @@ export function DraftCard(props: {
                   type="button"
                   variant="secondary"
                   size="sm"
-                  class="min-h-11"
                   disabled={props.acting}
                   onClick={() => (props.onEditInModule ? props.onEditInModule() : props.onApprove())}
                 >
@@ -236,9 +237,9 @@ export function DraftCard(props: {
                 type="button"
                 variant="ghost"
                 size="sm"
-                class="min-h-11"
                 disabled={props.acting}
                 onClick={() => props.onDeny()}
+                aria-label="Deny draft"
               >
                 Deny
               </Button>
