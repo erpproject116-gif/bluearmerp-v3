@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/helpassistant"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/aibudget"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/config"
@@ -81,12 +82,13 @@ func generatePage(pool *pgxpool.Pool, cfg config.Config) http.HandlerFunc {
 			response.Err(w, http.StatusTooManyRequests, "Too many generate requests. Please wait a moment.", "ERR_COPILOT_RATE")
 			return
 		}
-		if err := helpassistant.CheckDailyCap(r.Context(), pool, tu.TenantID, hcfg.DailyCap); err != nil {
-			if err == helpassistant.ErrDailyTokenCap {
-				response.Err(w, http.StatusTooManyRequests, "Daily AI token cap reached.", "ERR_COPILOT_CAP")
-				return
-			}
+		lim, lerr := aibudget.LoadLimits(r.Context(), pool, tu.TenantID)
+		if lerr != nil {
 			response.Err(w, http.StatusInternalServerError, "Failed to check AI usage cap.", "ERR_INTERNAL")
+			return
+		}
+		if err := aibudget.Check(r.Context(), pool, tu.TenantID, tu.AppUserID, lim, hcfg.DailyCap); err != nil {
+			response.Err(w, http.StatusTooManyRequests, "Daily AI token cap reached.", "ERR_COPILOT_CAP")
 			return
 		}
 		id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
@@ -123,7 +125,8 @@ func generatePage(pool *pgxpool.Pool, cfg config.Config) http.HandlerFunc {
 			response.Err(w, http.StatusBadGateway, "Generation failed.", "ERR_COPILOT_ACTION")
 			return
 		}
-		helpassistant.RecordUsage(r.Context(), pool, tu.TenantID, helpassistant.UsageOrEstimate(out.Usage, articleSystemPrompt+"\n"+user, out.Content))
+		usage := helpassistant.UsageOrEstimate(out.Usage, articleSystemPrompt+"\n"+user, out.Content)
+		aibudget.RecordTokens(r.Context(), pool, tu.TenantID, tu.AppUserID, hcfg.MediumModel, usage)
 		parsed, verr := validateGeneratedArticle(out.Content, topic)
 		if verr != nil {
 			response.Validation(w, verr)

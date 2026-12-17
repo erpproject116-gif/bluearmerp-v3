@@ -3,6 +3,7 @@ package copilot
 import (
 	"encoding/csv"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -74,6 +75,11 @@ func patchAdminSettings(pool *pgxpool.Pool) http.HandlerFunc {
 		dec.DisallowUnknownFields()
 		if err := dec.Decode(&body); err != nil {
 			response.Validation(w, map[string]string{"body": "Invalid JSON."})
+			return
+		}
+		current := LoadSettings(r.Context(), pool, tu.TenantID)
+		if limitErrs := validateAdminBudgetPatch(body, current); len(limitErrs) > 0 {
+			response.Validation(w, limitErrs)
 			return
 		}
 		// Learning code must never write budgets/safety via feedback paths — this is the only admin write.
@@ -166,20 +172,33 @@ func getAdminUsage(pool *pgxpool.Pool) http.HandlerFunc {
 				}
 			}
 		}
-		voiceRows, _ := pool.Query(r.Context(), `
-			select usage_date::text, coalesce(sum(seconds),0)::bigint
-			from public.copilot_voice_usage
-			where tenant_id = $1 and usage_date >= ((now() at time zone 'Asia/Manila')::date - $2::int)
-			group by usage_date order by usage_date desc`, tu.TenantID, days)
 		voice := []map[string]any{}
-		if voiceRows != nil {
+		voiceLoadErr := ""
+		voiceRows, verr := pool.Query(r.Context(), `
+			select (created_at at time zone 'Asia/Manila')::date::text, coalesce(sum(seconds),0)::bigint
+			from public.copilot_voice_usage
+			where tenant_id = $1
+			  and (created_at at time zone 'Asia/Manila')::date >= ((now() at time zone 'Asia/Manila')::date - $2::int)
+			group by 1 order by 1 desc`, tu.TenantID, days)
+		if verr != nil {
+			log.Printf("copilot admin usage voice: %v", verr)
+			voiceLoadErr = "Couldn't load voice usage."
+		} else {
 			defer voiceRows.Close()
 			for voiceRows.Next() {
 				var d string
 				var sec int64
-				if voiceRows.Scan(&d, &sec) == nil {
-					voice = append(voice, map[string]any{"date": d, "seconds": sec})
+				if err := voiceRows.Scan(&d, &sec); err != nil {
+					log.Printf("copilot admin usage voice scan: %v", err)
+					voiceLoadErr = "Couldn't load voice usage."
+					voice = nil
+					break
 				}
+				voice = append(voice, map[string]any{"date": d, "seconds": sec})
+			}
+			if err := voiceRows.Err(); err != nil {
+				log.Printf("copilot admin usage voice rows: %v", err)
+				voiceLoadErr = "Couldn't load voice usage."
 			}
 		}
 		alertRows, _ := pool.Query(r.Context(), `
@@ -199,9 +218,10 @@ func getAdminUsage(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		s := LoadSettings(r.Context(), pool, tu.TenantID)
 		writeOK(w, map[string]any{
-			"tokens_by_day": tokens,
-			"voice_by_day":  voice,
-			"alerts":        alerts,
+			"tokens_by_day":    tokens,
+			"voice_by_day":     voice,
+			"voice_load_error": voiceLoadErr,
+			"alerts":           alerts,
 			"budgets": map[string]any{
 				"daily_tokens":        s.EffectiveDailyTokenBudget(),
 				"user_daily_tokens":   s.EffectiveUserDailyTokenBudget(),

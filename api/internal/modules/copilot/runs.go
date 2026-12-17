@@ -23,7 +23,7 @@ func insertCopilotRun(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUse
 	if pool == nil || tu.TenantID <= 0 {
 		return 0
 	}
-	php := EstimateTokenCostPHP(usage.PromptTokens, usage.CompletionTokens)
+	php := EstimateTokenCostPHP(model, usage.PromptTokens, usage.CompletionTokens)
 	err := pool.QueryRow(ctx, `
 		insert into public.copilot_runs (
 		  tenant_id, user_id, session_id, mode, status,

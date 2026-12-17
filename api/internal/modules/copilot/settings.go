@@ -98,7 +98,7 @@ func applyLimitDefaults(s *TenantSettings) {
 
 // EffectiveDailyVoiceSeconds returns the company voice budget (never unlimited).
 func (s TenantSettings) EffectiveDailyVoiceSeconds() int {
-	if s.DailyVoiceSecondsBudget == nil {
+	if s.DailyVoiceSecondsBudget == nil || *s.DailyVoiceSecondsBudget <= 0 {
 		return DefaultDailyVoiceSeconds
 	}
 	return *s.DailyVoiceSecondsBudget
@@ -106,7 +106,7 @@ func (s TenantSettings) EffectiveDailyVoiceSeconds() int {
 
 // EffectiveUserDailyVoiceSeconds returns the per-user voice budget (never unlimited).
 func (s TenantSettings) EffectiveUserDailyVoiceSeconds() int {
-	if s.UserDailyVoiceSecondsBudget == nil {
+	if s.UserDailyVoiceSecondsBudget == nil || *s.UserDailyVoiceSecondsBudget <= 0 {
 		return DefaultUserDailyVoiceSeconds
 	}
 	return *s.UserDailyVoiceSecondsBudget
@@ -114,7 +114,7 @@ func (s TenantSettings) EffectiveUserDailyVoiceSeconds() int {
 
 // EffectiveDailyTokenBudget returns the company token budget (never unlimited).
 func (s TenantSettings) EffectiveDailyTokenBudget() int64 {
-	if s.DailyTokenBudget == nil {
+	if s.DailyTokenBudget == nil || *s.DailyTokenBudget <= 0 {
 		return DefaultDailyTokenBudget
 	}
 	return *s.DailyTokenBudget
@@ -122,7 +122,7 @@ func (s TenantSettings) EffectiveDailyTokenBudget() int64 {
 
 // EffectiveUserDailyTokenBudget returns the per-user token budget (never unlimited).
 func (s TenantSettings) EffectiveUserDailyTokenBudget() int64 {
-	if s.UserDailyTokenBudget == nil {
+	if s.UserDailyTokenBudget == nil || *s.UserDailyTokenBudget <= 0 {
 		return DefaultUserDailyTokenBudget
 	}
 	return *s.UserDailyTokenBudget
@@ -130,7 +130,7 @@ func (s TenantSettings) EffectiveUserDailyTokenBudget() int64 {
 
 // EffectiveMonthlyPesoBudget returns the company monthly ₱ budget (never unlimited).
 func (s TenantSettings) EffectiveMonthlyPesoBudget() float64 {
-	if s.MonthlyPesoBudget == nil {
+	if s.MonthlyPesoBudget == nil || *s.MonthlyPesoBudget <= 0 {
 		return DefaultMonthlyPesoBudget
 	}
 	return *s.MonthlyPesoBudget

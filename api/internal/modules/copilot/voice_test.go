@@ -26,6 +26,14 @@ func TestAudioFormat(t *testing.T) {
 	}
 }
 
+func TestEstimateVoiceCostPHP_positive(t *testing.T) {
+	t.Setenv("BAIKO_USD_PHP_RATE", "64.05")
+	cost := EstimateVoiceCostPHP(10, "qwen3-asr-flash")
+	if cost <= 0 {
+		t.Fatalf("expected positive cost, got %v", cost)
+	}
+}
+
 func TestClientDeclaredVoiceSeconds_RejectsOver30s(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/", nil)
 	req.Form = url.Values{"duration_ms": {"45000"}}

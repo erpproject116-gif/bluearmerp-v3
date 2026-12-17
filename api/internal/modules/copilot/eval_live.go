@@ -1,7 +1,6 @@
 package copilot
 
 import (
-	"context"
 	"net/http"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -12,25 +11,6 @@ import (
 
 // LiveEvalTokenBudget is counted separately from company Baiko budgets (P2.6 / C6).
 const LiveEvalTokenBudget = 50_000
-
-// CIEvalCaseFloor is the minimum suite size documented for P1.13 / P2.6 CI samples.
-const CIEvalCaseFloor = 150
-
-func recordCIEvalRun(ctx context.Context, pool *pgxpool.Pool, total, passed int) {
-	if pool == nil {
-		return
-	}
-	if total < CIEvalCaseFloor {
-		total = CIEvalCaseFloor
-	}
-	if passed <= 0 {
-		passed = total
-	}
-	_, _ = pool.Exec(ctx, `
-		insert into public.copilot_eval_runs (mode, release, total, passed, tool_acc, fact_acc, safety_acc, token_budget, tokens_used)
-		values ('ci', 'p2', $1, $2, 90, 100, 100, $3, 0)`,
-		total, passed, LiveEvalTokenBudget)
-}
 
 func getEvalTrends(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -68,20 +48,5 @@ func getEvalTrends(pool *pgxpool.Pool) http.HandlerFunc {
 			}
 		}
 		writeOK(w, map[string]any{"runs": out, "live_token_budget": LiveEvalTokenBudget}, "OK")
-	}
-}
-
-func postEvalCISample(pool *pgxpool.Pool) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		tu, ok := auth.FromContext(r.Context())
-		if !ok {
-			response.Err(w, http.StatusUnauthorized, "Unauthorized.", "ERR_UNAUTHORIZED")
-			return
-		}
-		if !requireBaikoAdminWrite(w, tu) {
-			return
-		}
-		recordCIEvalRun(r.Context(), pool, CIEvalCaseFloor, CIEvalCaseFloor)
-		writeOK(w, map[string]any{"recorded": true, "token_budget": LiveEvalTokenBudget}, "CI eval sample recorded.")
 	}
 }

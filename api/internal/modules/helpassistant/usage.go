@@ -70,8 +70,11 @@ func usageOrEstimate(u llm.Usage, prompt, completion string) llm.Usage {
 }
 
 func checkDailyCap(ctx context.Context, pool *pgxpool.Pool, tenantID int64, capTokens int64) error {
-	if pool == nil || capTokens <= 0 {
-		return nil
+	if pool == nil {
+		return ErrUsageCheck
+	}
+	if capTokens <= 0 {
+		return ErrUsageCheck
 	}
 	today := ManilaUsageDate(time.Now())
 	var total int64

@@ -9,6 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/aibudget"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/llm"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/promptmask"
@@ -105,9 +106,10 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 			body.Hits = body.Hits[:5]
 		}
 
-		var tenantID int64
+		var tenantID, userID int64
 		if tu, ok := auth.FromContext(r.Context()); ok {
 			tenantID = tu.TenantID
+			userID = tu.AppUserID
 			if body.Personalization == nil {
 				body.Personalization = &composePersonalization{}
 			}
@@ -120,7 +122,12 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 			if body.Personalization.BranchID == 0 {
 				body.Personalization.BranchID = tu.ActiveBranchID
 			}
-			if err := checkDailyCap(r.Context(), pool, tenantID, cfg.DailyCap); err != nil {
+			lim, lerr := aibudget.LoadLimits(r.Context(), pool, tenantID)
+			if lerr != nil {
+				response.Err(w, http.StatusInternalServerError, "Could not check Baiko limits.", "ERR_INTERNAL")
+				return
+			}
+			if err := aibudget.Check(r.Context(), pool, tenantID, userID, lim, cfg.DailyCap); err != nil {
 				response.Err(w, http.StatusTooManyRequests, "Baiko AI is paused for today. You can still browse help articles.", "ERR_COPILOT_CAP")
 				return
 			}
@@ -132,7 +139,7 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		if body.Stream {
-			streamCompose(w, r, pool, cfg, tenantID, query, pathname, body)
+			streamCompose(w, r, pool, cfg, tenantID, userID, query, pathname, body)
 			return
 		}
 
@@ -142,7 +149,7 @@ func postCompose(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusBadGateway, helpAIFailMessage(err), "ERR_HELP_AI_FAILED")
 			return
 		}
-		recordUsage(r.Context(), pool, tenantID, usage)
+		aibudget.RecordTokens(r.Context(), pool, tenantID, userID, model, usage)
 		sessionID := persistComposeSession(r.Context(), pool, tenantID, body.SessionID, pathname, query, msg, articleIDs, model, usage, body.Attachments)
 
 		if msg == "" || strings.EqualFold(strings.TrimSpace(msg), "INSUFFICIENT_CONTEXT") {
@@ -183,7 +190,7 @@ func helpAIFailMessage(err error) string {
 	return "Help AI request failed: " + detail
 }
 
-func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, cfg Config, tenantID int64, query, pathname string, body composeBody) {
+func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, cfg Config, tenantID, userID int64, query, pathname string, body composeBody) {
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		// Middleware (e.g. response buffering) may hide Flusher — serve JSON instead of 500.
@@ -194,7 +201,7 @@ func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, c
 			response.Err(w, http.StatusBadGateway, helpAIFailMessage(err), "ERR_HELP_AI_FAILED")
 			return
 		}
-		recordUsage(r.Context(), pool, tenantID, usage)
+		aibudget.RecordTokens(r.Context(), pool, tenantID, userID, model, usage)
 		sessionID := persistComposeSession(r.Context(), pool, tenantID, body.SessionID, pathname, query, msg, articleIDs, model, usage, body.Attachments)
 		if msg == "" || strings.EqualFold(strings.TrimSpace(msg), "INSUFFICIENT_CONTEXT") {
 			response.OK(w, composeResult{
@@ -251,7 +258,7 @@ func streamCompose(w http.ResponseWriter, r *http.Request, pool *pgxpool.Pool, c
 		return
 	}
 	usage := usageOrEstimate(res.Usage, system+"\n"+userPrompt, res.Content)
-	recordUsage(r.Context(), pool, tenantID, usage)
+	aibudget.RecordTokens(r.Context(), pool, tenantID, userID, model, usage)
 	msg := strings.TrimSpace(res.Content)
 	used := msg != "" && !strings.EqualFold(msg, "INSUFFICIENT_CONTEXT")
 	sessionID := persistComposeSession(r.Context(), pool, tenantID, body.SessionID, pathname, query, msg, articleIDs, model, usage, body.Attachments)

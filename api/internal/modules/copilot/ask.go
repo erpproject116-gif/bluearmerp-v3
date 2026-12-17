@@ -506,7 +506,7 @@ func askDocs(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg he
 		}
 		return askResult{Mode: "docs", Message: b.String(), ArticleIDs: articleIDs, Hits: hitMaps, UsedAI: false}
 	}
-	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
+	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, ids, model, usage, body.Attachments...)
 	return askResult{
 		Mode:       "docs",
@@ -531,7 +531,7 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 	if page, ok := insightsPageTool(body.PageFacts); ok {
 		tools := []toolResult{page}
 		msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
-		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
+		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
 		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
 		_ = recordAskRun(ctx, pool, tu, sid, "ops", model, maskLevel, usage, tools, started)
 		return askResult{
@@ -542,7 +542,7 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 
 	// Agent tool-calling loop first; keyword path is the fallback.
 	if agentRes, usage, ok := tryAgentOps(ctx, pool, tu, cfg, query, pathname, body.SessionID, maskLevel, sink); ok {
-		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
+		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, agentRes.Model, usage)
 		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, agentRes.Message, nil, agentRes.Model, usage, body.Attachments...)
 		agentRes.SessionID = sid
 		agentRes.Entities = entities
@@ -585,7 +585,7 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		sink.Emit("step_done", map[string]any{"seq": seq, "ok": tr.OK, "denied": tr.Denied, "label": "Finished " + s.Name})
 	}
 	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
-	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, usage)
+	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
 	runID := recordAskRun(ctx, pool, tu, sid, "ops", model, maskLevel, usage, tools, started)
 	if draft != nil && draft.DraftID != "" && runID > 0 {

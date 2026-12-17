@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -16,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/helpassistant"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/aibudget"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/dashscope"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
@@ -129,6 +131,23 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 			model = defaultASRModel
 		}
 
+		lim := aibudget.LimitsFromValues(
+			s.EffectiveDailyTokenBudget(),
+			s.EffectiveUserDailyTokenBudget(),
+			s.EffectiveMonthlyPesoBudget(),
+			s.EffectiveDailyVoiceSeconds(),
+			s.EffectiveUserDailyVoiceSeconds(),
+		)
+		clipPHP := EstimateVoiceCostPHP(seconds, model)
+		if err := aibudget.CheckMonthPesoBeforeSpend(r.Context(), pool, tu.TenantID, lim, clipPHP); err != nil {
+			if errors.Is(err, aibudget.ErrMonthPeso) {
+				response.Err(w, http.StatusTooManyRequests, "Baiko AI is paused for today. You can still browse help articles.", "ERR_COPILOT_CAP")
+				return
+			}
+			response.Err(w, http.StatusInternalServerError, "Could not check voice limits. Typing still works.", "ERR_INTERNAL")
+			return
+		}
+
 		text, err := transcribeWithDashScope(r.Context(), cfg, model, raw, format)
 		if err != nil {
 			response.Err(w, http.StatusBadGateway, "Could not turn that recording into text. Try typing instead.", "ERR_VOICE_ASR")
@@ -141,8 +160,8 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		_, _ = pool.Exec(r.Context(), `
-			insert into public.copilot_voice_usage (tenant_id, user_id, seconds, model)
-			values ($1, $2, $3, $4)`, tu.TenantID, tu.AppUserID, seconds, model)
+			insert into public.copilot_voice_usage (tenant_id, user_id, seconds, model, est_cost_php)
+			values ($1, $2, $3, $4, $5)`, tu.TenantID, tu.AppUserID, seconds, model, clipPHP)
 
 		writeOK(w, map[string]any{
 			"text":    text,

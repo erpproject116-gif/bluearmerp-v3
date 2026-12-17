@@ -39,7 +39,6 @@ func RegisterRoutes(r chi.Router, pool *pgxpool.Pool) {
 		cr.Get("/admin/prompt-versions", getPromptVersions(pool))
 		cr.Post("/admin/prompt-versions/rollback", postPromptRollback(pool))
 		cr.Get("/admin/eval-trends", getEvalTrends(pool))
-		cr.Post("/admin/eval-ci-sample", postEvalCISample(pool))
 		cr.Get("/admin/monthly-progress", getMonthlyProgress(pool))
 		// Purge moved to RegisterJobRoutes → POST /platform/jobs/copilot-purge (S2.8).
 		registerSessionRoutes(cr, pool)
