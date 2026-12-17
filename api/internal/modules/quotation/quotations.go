@@ -165,15 +165,15 @@ func registerQuotationRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/quotations/outstanding-report/export", exportOutstandingReport(pool))
 	r.Get("/quotations/outstanding-report", listOutstandingReport(pool))
 	r.Get("/quotations", listQuotations(pool))
-	r.Post("/quotations", createQuotation(pool))
+	r.With(auth.RequirePermission("quotation.quotations_new", auth.AccessWrite)).Post("/quotations", createQuotation(pool))
 	r.Get("/quotations/{id}/print", getQuotationPrint(pool))
 	r.Get("/quotations/{id}/pdf", getQuotationPDF(pool))
 	r.With(auth.RequirePermission("comms.send", auth.AccessWrite)).Post("/quotations/{id}/send-email", postQuotationSendEmail(pool))
 	r.Get("/quotations/{id}/created-slips", getCreatedSlips(pool))
-	r.Patch("/quotations/{id}/progress-status", patchQuotationProgressStatus(pool))
+	r.With(auth.RequirePermission("quotation.quotations_status", auth.AccessWrite)).Patch("/quotations/{id}/progress-status", patchQuotationProgressStatus(pool))
 	r.Get("/quotations/{id}", getQuotation(pool))
-	r.Patch("/quotations/{id}", updateQuotation(pool))
-	r.Delete("/quotations/{id}", deleteQuotation(pool))
+	r.With(auth.RequirePermission("quotation.quotations", auth.AccessWrite)).Patch("/quotations/{id}", updateQuotation(pool))
+	r.With(auth.RequirePermission("quotation.quotations", auth.AccessWrite)).Delete("/quotations/{id}", deleteQuotation(pool))
 }
 
 func previewQuotationSequences(pool *pgxpool.Pool) http.HandlerFunc {
@@ -465,6 +465,11 @@ func createQuotation(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, errs)
 			return
 		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
+			return
+		}
 
 		orderDate, err := parseDate(body.OrderDate)
 		if err != nil {
@@ -575,6 +580,11 @@ func updateQuotation(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		if errs := validateQuotationBody(body, false); errs != nil {
 			response.Validation(w, errs)
+			return
+		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
 			return
 		}
 

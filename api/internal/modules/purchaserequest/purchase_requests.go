@@ -188,16 +188,16 @@ func registerPurchaseRequestRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/purchase-requests/open-sales-order-lines", listOpenSalesOrderLinesForPR(pool))
 	r.Get("/purchase-requests/sales-order-lines/open", listOpenSalesOrderSlipLines(pool))
 	r.Get("/purchase-requests", listPurchaseRequests(pool))
-	r.Post("/purchase-requests", createPurchaseRequest(pool))
-	r.Post("/purchase-requests/from-sales-order/{soId}", createPurchaseRequestFromSalesOrder(pool))
+	r.With(auth.RequirePermission("purchase_request.purchase_requests_new", auth.AccessWrite)).Post("/purchase-requests", createPurchaseRequest(pool))
+	r.With(auth.RequirePermission("purchase_request.purchase_requests_new", auth.AccessWrite)).Post("/purchase-requests/from-sales-order/{soId}", createPurchaseRequestFromSalesOrder(pool))
 	r.Get("/purchase-requests/{id}/print", getPurchaseRequestPrint(pool))
 	r.Get("/purchase-requests/{id}/created-slips", getCreatedSlips(pool))
-	r.Patch("/purchase-requests/{id}/progress-status", patchPurchaseRequestProgressStatus(pool))
-	r.Patch("/purchase-requests/{id}/send-status", patchPurchaseRequestSendStatus(pool))
+	r.With(auth.RequirePermission("purchase_request.purchase_requests_status", auth.AccessWrite)).Patch("/purchase-requests/{id}/progress-status", patchPurchaseRequestProgressStatus(pool))
+	r.With(auth.RequirePermission("purchase_request.purchase_requests_status", auth.AccessWrite)).Patch("/purchase-requests/{id}/send-status", patchPurchaseRequestSendStatus(pool))
 	r.Get("/purchase-requests/{id}", getPurchaseRequest(pool))
 	registerPurchaseRequestApprovalRoutes(r, pool)
-	r.Patch("/purchase-requests/{id}", updatePurchaseRequest(pool))
-	r.Delete("/purchase-requests/{id}", deletePurchaseRequest(pool))
+	r.With(auth.RequirePermission("purchase_request.purchase_requests", auth.AccessWrite)).Patch("/purchase-requests/{id}", updatePurchaseRequest(pool))
+	r.With(auth.RequirePermission("purchase_request.purchase_requests", auth.AccessWrite)).Delete("/purchase-requests/{id}", deletePurchaseRequest(pool))
 }
 
 func previewPurchaseRequestSequences(pool *pgxpool.Pool) http.HandlerFunc {
@@ -564,6 +564,11 @@ func createPurchaseRequest(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, errs)
 			return
 		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
+			return
+		}
 
 		requestDate, err := parseDate(body.RequestDate)
 		if err != nil {
@@ -659,6 +664,11 @@ func updatePurchaseRequest(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		if errs := validatePurchaseRequestBody(body, false); errs != nil {
 			response.Validation(w, errs)
+			return
+		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
 			return
 		}
 
@@ -997,6 +1007,11 @@ func createPurchaseRequestFromSalesOrder(pool *pgxpool.Pool) http.HandlerFunc {
 			}
 			if errors.Is(err, ErrSalesOrderNotFound) {
 				response.Err(w, http.StatusNotFound, "Sales order not found.", "ERR_NOT_FOUND")
+				return
+			}
+			if errors.Is(err, branchiso.ErrForbiddenLocation) || errors.Is(err, branchiso.ErrIsolationClosed) {
+				code, msg, errCode := branchiso.HTTPStatus(err)
+				response.Err(w, code, msg, errCode)
 				return
 			}
 			response.Err(w, http.StatusInternalServerError, "Failed to create purchase request.", "ERR_INTERNAL")

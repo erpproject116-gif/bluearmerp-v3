@@ -12,6 +12,7 @@ import (
 	"github.com/bluearm/bluearm-erp-v3/api/internal/modules/inventory"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/branchiso"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/processpolicy"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/taxcalc"
 )
@@ -78,6 +79,9 @@ func CreateFromPurchaseRequest(ctx context.Context, pool *pgxpool.Pool, tu auth.
 		if errors.Is(err, pgx.ErrNoRows) {
 			return 0, ErrPurchaseRequestNotFound
 		}
+		return 0, err
+	}
+	if err := branchiso.AssertCommercialLocationAccess(ctx, pool, tu, prLocationID); err != nil {
 		return 0, err
 	}
 

@@ -524,18 +524,18 @@ func registerSupplierInvoiceRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/supplier-invoices/open-po-lines", listOpenPOLines(pool))
 	r.Get("/supplier-invoices/open-supplier-quotation-lines", listOpenSupplierQuotationInvoiceLines(pool))
 	r.Get("/supplier-invoices", listSupplierInvoices(pool))
-	r.Post("/supplier-invoices", createSupplierInvoice(pool))
+	r.With(auth.RequirePermission("purchases.purchases_new", auth.AccessWrite)).Post("/supplier-invoices", createSupplierInvoice(pool))
 	r.Get("/supplier-invoices/{id}/invoice", getPurchaseInvoice(pool))
-	r.Put("/supplier-invoices/{id}/invoice", putPurchaseInvoice(pool))
+	r.With(auth.RequirePermission("purchases.purchases", auth.AccessWrite)).Put("/supplier-invoices/{id}/invoice", putPurchaseInvoice(pool))
 	r.With(auth.RequirePermission("finance.supplier_invoices", auth.AccessWrite)).
 		Post("/supplier-invoices/{id}/void", voidPurchaseInvoice(pool))
 	r.Get("/supplier-invoices/{id}", getSupplierInvoice(pool))
 	r.Get("/supplier-invoices/{id}/print", getSupplierInvoicePrint(pool))
 	r.Get("/supplier-invoices/{id}/pdf", getSupplierInvoicePDF(pool))
 	r.With(auth.RequirePermission("comms.send", auth.AccessWrite)).Post("/supplier-invoices/{id}/send-email", postSupplierInvoiceSendEmail(pool))
-	r.Patch("/supplier-invoices/{id}", updateSupplierInvoice(pool))
-	r.Patch("/supplier-invoices/{id}/progress-status", patchSupplierInvoiceProgressStatus(pool))
-	r.Delete("/supplier-invoices/{id}", deleteSupplierInvoice(pool))
+	r.With(auth.RequirePermission("purchases.purchases", auth.AccessWrite)).Patch("/supplier-invoices/{id}", updateSupplierInvoice(pool))
+	r.With(auth.RequirePermission("purchases.purchases_status", auth.AccessWrite)).Patch("/supplier-invoices/{id}/progress-status", patchSupplierInvoiceProgressStatus(pool))
+	r.With(auth.RequirePermission("purchases.purchases", auth.AccessWrite)).Delete("/supplier-invoices/{id}", deleteSupplierInvoice(pool))
 	registerSupplierInvoiceApprovalRoutes(r, pool)
 }
 
@@ -1220,6 +1220,11 @@ func createSupplierInvoice(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, errs)
 			return
 		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
+			return
+		}
 		invoiceDate, err := parseDate(body.InvoiceDate)
 		if err != nil {
 			response.Validation(w, map[string]string{"invoice_date": "Invalid date. Use YYYY-MM-DD."})
@@ -1575,6 +1580,11 @@ func updateSupplierInvoice(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		if errs := validateSupplierInvoiceBody(body); errs != nil {
 			response.Validation(w, errs)
+			return
+		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, body.LocationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
 			return
 		}
 		invoiceDate, err := parseDate(body.InvoiceDate)

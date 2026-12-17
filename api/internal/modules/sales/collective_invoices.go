@@ -65,16 +65,16 @@ type patchReceivableNoBody struct {
 
 func registerCollectiveInvoiceRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/collective-invoices", listCollectiveInvoices(pool))
-	r.Post("/collective-invoices", createCollectiveInvoice(pool))
-	r.Post("/collective-invoices/auto-batch", autoBatchCollectiveInvoices(pool))
+	r.With(auth.RequirePermission("sales.collective_invoice_list", auth.AccessWrite)).Post("/collective-invoices", createCollectiveInvoice(pool))
+	r.With(auth.RequirePermission("sales.collective_invoice_list", auth.AccessWrite)).Post("/collective-invoices/auto-batch", autoBatchCollectiveInvoices(pool))
 	r.Get("/collective-invoice-status-report/export", exportCollectiveInvoiceStatusReport(pool))
 	r.Get("/collective-invoice-status-report", listCollectiveInvoiceStatusReport(pool))
 	r.Get("/collective-invoices/{id}/transactions/export", exportCollectiveInvoiceTransactions(pool))
 	r.Get("/collective-invoices/{id}/transactions", listCollectiveInvoiceTransactions(pool))
 	r.Get("/collective-invoices/{id}/print-slip", getCollectiveInvoicePrintSlip(pool))
 	r.Get("/collective-invoices/{id}/print-invoice", getCollectiveInvoicePrintInvoice(pool))
-	r.Patch("/collective-invoices/{id}/receivable-no", patchCollectiveInvoiceReceivableNo(pool))
-	r.Patch("/collective-invoices/{id}/status", patchCollectiveInvoiceStatus(pool))
+	r.With(auth.RequirePermission("sales.collective_invoice_status", auth.AccessWrite)).Patch("/collective-invoices/{id}/receivable-no", patchCollectiveInvoiceReceivableNo(pool))
+	r.With(auth.RequirePermission("sales.collective_invoice_status", auth.AccessWrite)).Patch("/collective-invoices/{id}/status", patchCollectiveInvoiceStatus(pool))
 	r.Get("/collective-invoices/{id}", getCollectiveInvoice(pool))
 }
 
