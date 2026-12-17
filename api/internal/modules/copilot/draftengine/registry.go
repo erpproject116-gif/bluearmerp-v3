@@ -20,6 +20,7 @@ func init() {
 	registerPhaseASales()
 	registerPhaseAPurchasing()
 	registerPhaseBTypes()
+	registerPhaseCCore()
 }
 
 // PhaseBEnabled flips when Phase B is turned on after its staging OK.
@@ -32,6 +33,13 @@ func IsTypeSupported(key string) bool {
 	}
 	if PhaseBEnabled {
 		for _, t := range PhaseBTypes {
+			if t == key {
+				return true
+			}
+		}
+	}
+	if PhaseCEnabled {
+		for _, t := range PhaseCTypes {
 			if t == key {
 				return true
 			}

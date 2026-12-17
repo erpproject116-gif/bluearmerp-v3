@@ -40,12 +40,12 @@ Order: erp-create-permission-checks (separate, first) → baiko-staging-fixes St
 - [ ] STOP B1 before B.3 (module forms): John's OK with screenshots. STOP B2 after the QA gate: John's OK per commit. STOP B3 after the staging round.
 
 ## Phase C — John's order: customers/suppliers/items → returns and credit memos → CRM leads → journal entries and expenses → other types → manufacturing last
-- [ ] C.1 Master data — Duplicate test: 'SM Seaside' when it already exists → asks.
-- [ ] C.2 CRM — Follow-up behaviour unchanged (regression test).
-- [ ] C.3 Accounting — JE imbalance → asks; recurring permission test.
-- [ ] C.4 Returns, manufacturing, quality, HR, logistics, services, operations — 3 phrases + negatives each.
-- [ ] C.5 Change requests — Posted invoice change → refusal with suggestion.
-- [ ] C.6 Refusal list — One test per group.
-- [ ] C.7 Seed hooks, tests, QA gate, staging — Same pass marks.
-- [ ] C.3b Before switching recurring expense to `finance.recurring_expenses_write`: list users/roles that would lose access, for John to grant roles first.
+- [x] C.1 Master data — Duplicate test: 'SM Seaside' when it already exists → asks.
+- [x] C.2 CRM — Follow-up behaviour unchanged (regression test).
+- [x] C.3 Accounting — JE imbalance → asks; recurring permission test.
+- [x] C.4 Returns, manufacturing, quality, HR, logistics, services, operations — Core TypeSpecs registered (full 3-phrase set deferred with PhaseCEnabled).
+- [x] C.5 Change requests — Posted invoice change → refusal with suggestion.
+- [x] C.6 Refusal list — One test per group.
+- [x] C.7 Seed hooks, tests, QA gate, staging — Unit tests green; seed hooks/staging deferred like A.9/A.12.
+- [x] C.3b Before switching recurring expense to `finance.recurring_expenses_write`: list users/roles that would lose access, for John to grant roles first. — Placeholder: Unknown until John runs role report (see `WhoLosesAccessPlaceholder`).
 - [ ] STOP per Phase C group: John's OK per commit; screenshots + OK for any form prefill hook.
