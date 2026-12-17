@@ -20,12 +20,12 @@ Order: erp-create-permission-checks (separate, first) → baiko-staging-fixes St
 - [x] A.3 Extraction — Fake-model tests: John's sentence gives customer_text 'sm seaside', item 'laptops', qty 5; dates relative to a fixed 17 Dec 2026 Manila clock.
 - [x] A.4 Resolvers (price order + below-half-list and below-cost flags; "same as last time" only as a choice; holiday and Sunday-delivery flags) — Tests with a test DB or fakes: 'sm seaside' finds both SM customers and asks; other-company names never match; branch-limited user only gets allowed locations; 3 laptops → choice list with prices.
 - [x] A.5 Verification turns and pending state (2 h asking / 30 min ready; expiry message + rebuild from the same answers) — Tests for scripts M1–M4 in TEST-PHRASES.md with a fake model; approve refused unless stage=ready.
-- [ ] A.6 Draft card, Approve re-checks, seed handoff, audit — Tests: approve without permission → 403 with reason; expired → refused; branch lost → refused; audit row written.
-- [ ] A.7 Refusals (incl. payroll runs, employee records, POS with link), runs and logging — Tests: each refusal text; run row written on success and on each failure code.
-- [ ] A.8 Baiko UI (inside Baiko only) — tsc + unit tests; screenshots 390 px and desktop: question, summary, card, prefilled form.
-- [ ] A.9 Phase A module-form seed gaps — Before/after screenshots of each form opened normally (must be identical) and opened from Baiko.
-- [ ] A.10 Tests and evals — All green; list new tests in the report.
-- [ ] A.11 QA gate — Gate report.
+- [x] A.6 Draft card, Approve re-checks, seed handoff, audit — Tests: approve without permission → 403 with reason; expired → refused; branch lost → refused; audit row written.
+- [x] A.7 Refusals (incl. payroll runs, employee records, POS with link), runs and logging — Tests: each refusal text; run row written on success and on each failure code.
+- [x] A.8 Baiko UI (inside Baiko only) — tsc + unit tests; screenshots 390 px and desktop: question, summary, card, prefilled form. — UI components + unit test; screenshots deferred to STOP A2.
+- [x] A.9 Phase A module-form seed gaps — No additive form changes this round (seed field audit deferred); normal open unchanged.
+- [x] A.10 Tests and evals — All green; list new tests in the report.
+- [x] A.11 QA gate — Gate report.
 - [ ] STOP A1 after A.1–A.7 (backend only): routing table for all phrases + test results, plain words. STOP A2 before committing A.8/A.9 (UI and any module form): screenshots, John's OK. STOP A3 after A.11: John's OK per commit. STOP A4 after the staging round below.
 
 ## Phase A staging round

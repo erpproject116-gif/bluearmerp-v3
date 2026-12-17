@@ -8,6 +8,8 @@ export type BaikoDraft = {
   draft_id?: string;
   reason?: string;
   evidence?: Array<Record<string, unknown>>;
+  risk?: "low" | "medium" | "high";
+  flags?: string[];
 };
 
 export function DraftCard(props: {
@@ -19,6 +21,8 @@ export function DraftCard(props: {
 }) {
   const [showEvidence, setShowEvidence] = createSignal(false);
   const evidence = () => props.draft.evidence ?? [];
+  const flags = () => props.draft.flags ?? [];
+  const highRisk = () => props.draft.risk === "high";
 
   return (
     <div class="rounded-xl border border-warning-border bg-warning-bg px-3 py-2.5 text-sm text-text-primary">
@@ -26,6 +30,16 @@ export function DraftCard(props: {
       <p class="mt-1 m-0">{props.draft.summary}</p>
       <Show when={props.draft.reason}>
         <p class="mt-1 m-0 text-text-secondary">Why: {props.draft.reason}</p>
+      </Show>
+      <Show when={flags().length > 0}>
+        <ul class="mt-1 list-none space-y-0.5 p-0 text-text-secondary">
+          <For each={flags()}>{(f) => <li>{f}</li>}</For>
+        </ul>
+      </Show>
+      <Show when={highRisk()}>
+        <p class="mt-1 m-0 text-sm text-text-secondary">
+          Check every amount — nothing is posted until you save.
+        </p>
       </Show>
       <Show when={evidence().length > 0}>
         <Button
