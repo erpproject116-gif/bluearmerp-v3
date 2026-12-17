@@ -87,8 +87,8 @@ func reverseEntryTx(ctx context.Context, tx pgx.Tx, tenantID, userID, originalID
 	}
 	if _, err := tx.Exec(ctx, `
 		insert into public.fin_journal_entry_lines
-		  (journal_entry_id, line_no, account_id, debit, credit, party_id, remarks)
-		select $1, line_no, account_id, credit, debit, party_id, concat('Reversal: ', coalesce(remarks, ''))
+		  (journal_entry_id, line_no, account_id, debit, credit, party_id, dept_id, project_id, remarks)
+		select $1, line_no, account_id, credit, debit, party_id, dept_id, project_id, concat('Reversal: ', coalesce(remarks, ''))
 		from public.fin_journal_entry_lines
 		where journal_entry_id = $2
 		order by line_no`, reversalID, originalID); err != nil {
