@@ -34,9 +34,9 @@ type projectBody struct {
 func registerProjectRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/projects/next-code", nextCodeHandler(pool, "project"))
 	r.Get("/projects", listProjects(pool))
-	r.Post("/projects", createProject(pool))
-	r.Patch("/projects/{id}", updateProject(pool))
-	r.Delete("/projects/{id}", deleteProject(pool))
+	r.With(auth.RequirePermission("inventory.projects", auth.AccessWrite)).Post("/projects", createProject(pool))
+	r.With(auth.RequirePermission("inventory.projects", auth.AccessWrite)).Patch("/projects/{id}", updateProject(pool))
+	r.With(auth.RequirePermission("inventory.projects", auth.AccessWrite)).Delete("/projects/{id}", deleteProject(pool))
 }
 
 func listProjects(pool *pgxpool.Pool) http.HandlerFunc {

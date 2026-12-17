@@ -42,12 +42,12 @@ func registerLocationRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.With(auth.RequirePermission("inventory.locations", auth.AccessRead)).Get("/locations/import-template", locationImportTemplateHandler())
 	r.With(auth.RequirePermission("inventory.locations", auth.AccessWrite)).Post("/locations/import", locationImportCSVHandler(pool))
 	r.Get("/locations", listLocations(pool))
-	r.Post("/locations", createLocation(pool))
-	r.Post("/locations/actions/bulk-delete", bulkSoftDeleteHandler(pool, "inv_locations", "inventory.location.delete", "inv_location"))
-	r.Post("/locations/actions/bulk-restore", bulkSoftRestoreHandler(pool, "inv_locations", "inventory.location.restore", "inv_location"))
-	r.Patch("/locations/{id}", updateLocation(pool))
-	r.Post("/locations/{id}/restore", softRestoreHandler(pool, "inv_locations", "inventory.location.restore", "inv_location"))
-	r.Delete("/locations/{id}", deleteLocation(pool))
+	r.With(auth.RequirePermission("inventory.locations", auth.AccessWrite)).Post("/locations", createLocation(pool))
+	r.With(auth.RequirePermission("inventory.locations", auth.AccessWrite)).Post("/locations/actions/bulk-delete", bulkSoftDeleteHandler(pool, "inv_locations", "inventory.location.delete", "inv_location"))
+	r.With(auth.RequirePermission("inventory.locations", auth.AccessWrite)).Post("/locations/actions/bulk-restore", bulkSoftRestoreHandler(pool, "inv_locations", "inventory.location.restore", "inv_location"))
+	r.With(auth.RequirePermission("inventory.locations", auth.AccessWrite)).Patch("/locations/{id}", updateLocation(pool))
+	r.With(auth.RequirePermission("inventory.locations", auth.AccessWrite)).Post("/locations/{id}/restore", softRestoreHandler(pool, "inv_locations", "inventory.location.restore", "inv_location"))
+	r.With(auth.RequirePermission("inventory.locations", auth.AccessWrite)).Delete("/locations/{id}", deleteLocation(pool))
 }
 
 func listLocations(pool *pgxpool.Pool) http.HandlerFunc {

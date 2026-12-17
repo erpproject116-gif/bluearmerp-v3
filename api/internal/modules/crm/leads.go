@@ -78,15 +78,15 @@ type opportunityBody struct {
 
 func registerLeadRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/leads", listLeads(pool))
-	r.Post("/leads", createLead(pool))
+	r.With(auth.RequirePermission("crm.leads", auth.AccessWrite)).Post("/leads", createLead(pool))
 	r.Get("/leads/{id}", getLead(pool))
-	r.Patch("/leads/{id}", patchLead(pool))
-	r.Post("/leads/{id}/convert-to-quotation", convertLeadToQuotation(pool))
+	r.With(auth.RequirePermission("crm.leads", auth.AccessWrite)).Patch("/leads/{id}", patchLead(pool))
+	r.With(auth.RequirePermission("crm.leads", auth.AccessWrite)).Post("/leads/{id}/convert-to-quotation", convertLeadToQuotation(pool))
 
 	r.Get("/opportunities", listOpportunities(pool))
-	r.Post("/opportunities", createOpportunity(pool))
+	r.With(auth.RequirePermission("crm.opportunities", auth.AccessWrite)).Post("/opportunities", createOpportunity(pool))
 	r.Get("/opportunities/{id}", getOpportunity(pool))
-	r.Patch("/opportunities/{id}", patchOpportunity(pool))
+	r.With(auth.RequirePermission("crm.opportunities", auth.AccessWrite)).Patch("/opportunities/{id}", patchOpportunity(pool))
 }
 
 func listLeads(pool *pgxpool.Pool) http.HandlerFunc {
@@ -250,6 +250,10 @@ func patchLead(pool *pgxpool.Pool) http.HandlerFunc {
 func convertLeadToQuotation(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tu, _ := auth.FromContext(r.Context())
+		if !tu.HasPermission("quotation.quotations_new", auth.AccessWrite) {
+			response.Err(w, http.StatusForbidden, "You do not have permission for this action.", "ERR_FORBIDDEN")
+			return
+		}
 		id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 		if err != nil {
 			response.Validation(w, map[string]string{"id": "Invalid id."})

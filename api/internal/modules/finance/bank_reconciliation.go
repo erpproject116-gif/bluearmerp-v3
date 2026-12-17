@@ -77,8 +77,8 @@ func registerBankReconciliationRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/bank-reconciliation/unmatched", listUnmatchedPayments(pool))
 	r.Get("/bank-reconciliation/statement-lines", listBankStatementLines(pool))
 	r.Get("/bank-reconciliation/statement-lines/import-template", bankStatementImportTemplateHandler())
-	r.Post("/bank-reconciliation/statement-lines/import", importBankStatementLines(pool))
-	r.Post("/bank-reconciliation/match", matchBankStatementLine(pool))
+	r.With(auth.RequirePermission("finance.bank_reconciliation", auth.AccessWrite)).Post("/bank-reconciliation/statement-lines/import", importBankStatementLines(pool))
+	r.With(auth.RequirePermission("finance.bank_reconciliation", auth.AccessWrite)).Post("/bank-reconciliation/match", matchBankStatementLine(pool))
 	registerBankMatchRuleRoutes(r, pool)
 }
 

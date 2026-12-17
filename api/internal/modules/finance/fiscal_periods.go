@@ -33,9 +33,9 @@ type FiscalPeriod struct {
 
 func registerFiscalPeriodRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/fiscal-periods", listFiscalPeriods(pool))
-	r.Post("/fiscal-years/{id}/generate-periods", generateFiscalPeriods(pool))
-	r.Post("/fiscal-periods/{id}/close", closeFiscalPeriod(pool))
-	r.Post("/fiscal-periods/{id}/reopen", reopenFiscalPeriod(pool))
+	r.With(auth.RequirePermission("finance.fiscal_years", auth.AccessWrite)).Post("/fiscal-years/{id}/generate-periods", generateFiscalPeriods(pool))
+	r.With(auth.RequirePermission("finance.fiscal_years", auth.AccessWrite)).Post("/fiscal-periods/{id}/close", closeFiscalPeriod(pool))
+	r.With(auth.RequirePermission("finance.fiscal_years", auth.AccessWrite)).Post("/fiscal-periods/{id}/reopen", reopenFiscalPeriod(pool))
 }
 
 func listFiscalPeriods(pool *pgxpool.Pool) http.HandlerFunc {

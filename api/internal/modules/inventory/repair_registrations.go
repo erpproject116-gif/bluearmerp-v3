@@ -14,6 +14,7 @@ import (
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/audit"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
+	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/branchiso"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/httputil"
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/response"
 )
@@ -81,11 +82,11 @@ func registerRepairRegistrationRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/repair-registrations/status-report", listRepairRegistrationStatusReport(pool))
 	r.Get("/repair-registrations/consumption-report", listRepairConsumptionReport(pool))
 	r.Get("/repair-registrations", listRepairRegistrations(pool))
-	r.Post("/repair-registrations", createRepairRegistration(pool))
+	r.With(auth.RequirePermission("after_sales.register_repair_new", auth.AccessWrite)).Post("/repair-registrations", createRepairRegistration(pool))
 	r.Get("/repair-registrations/{id}", getRepairRegistration(pool))
-	r.Patch("/repair-registrations/{id}", updateRepairRegistration(pool))
-	r.Delete("/repair-registrations/{id}", deleteRepairRegistration(pool))
-	r.Post("/repair-registrations/{id}/convert-to-repair-order", convertRepairRegistrationToOrder(pool))
+	r.With(auth.RequirePermission("after_sales.register_repair", auth.AccessWrite)).Patch("/repair-registrations/{id}", updateRepairRegistration(pool))
+	r.With(auth.RequirePermission("after_sales.register_repair", auth.AccessWrite)).Delete("/repair-registrations/{id}", deleteRepairRegistration(pool))
+	r.With(auth.RequirePermission("after_sales.repair_orders_new", auth.AccessWrite)).Post("/repair-registrations/{id}/convert-to-repair-order", convertRepairRegistrationToOrder(pool))
 }
 
 func previewRepairRegistrationSequences(pool *pgxpool.Pool) http.HandlerFunc {
@@ -421,6 +422,11 @@ func convertRepairRegistrationToOrder(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		if locationID <= 0 {
 			response.Validation(w, map[string]string{"location_id": "Location is required."})
+			return
+		}
+		if err := branchiso.AssertCommercialLocationAccess(r.Context(), pool, tu, locationID); err != nil {
+			code, msg, errCode := branchiso.HTTPStatus(err)
+			response.Err(w, code, msg, errCode)
 			return
 		}
 

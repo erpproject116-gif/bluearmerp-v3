@@ -41,7 +41,7 @@ type bankTransferBody struct {
 func registerBankRegisterRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/bank-accounts/{id}", getBankAccount(pool))
 	r.Get("/bank-accounts/{id}/register", listBankRegister(pool))
-	r.Post("/bank-transfers", createBankTransfer(pool))
+	r.With(auth.RequirePermission("finance.bank_reconciliation", auth.AccessWrite)).Post("/bank-transfers", createBankTransfer(pool))
 }
 
 func getBankAccount(pool *pgxpool.Pool) http.HandlerFunc {

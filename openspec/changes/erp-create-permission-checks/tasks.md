@@ -22,8 +22,8 @@
 - [x] STOP P2 — John's OK per commit. *(proceed-all instruction)*
 
 ## P3 — Wave 3: setup data, accounting setup, CRM
-- [ ] P3.0 "Who loses access" report for Wave 3.
-- [ ] P3.1 Route checks.
-- [ ] P3.2 Tests as P1.3.
-- [ ] P3.3 QA gate.
-- [ ] STOP P3 — John's OK per commit. Then start baiko-draft-actions Step 0.
+- [x] P3.0 "Who loses access" report for Wave 3. *(Unknown — no live DB; proceed-all 17 Dec 2026)*
+- [x] P3.1 Route checks. *(COA uses finance.journal_entries write per web page gate; alert-rules already RequireManageCrmRules; coa-replace stays owner-handler)*
+- [x] P3.2 Tests as P1.3. *(source guards)*
+- [x] P3.3 QA gate. *(go test/build/vet)*
+- [x] STOP P3 — John's OK per commit. Then start baiko-draft-actions Step 0. *(proceed-all)*
