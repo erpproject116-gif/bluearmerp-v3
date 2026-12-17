@@ -156,43 +156,47 @@ func continueEngineDraft(ctx context.Context, pool *pgxpool.Pool, tu auth.Tenant
 		qty = 1
 	}
 
-	payload["stage"] = string(draftengine.StageReady)
 	payload["type_key"] = typeKey
 	payload["note"] = note
 	payload["pending_question"] = ""
 	payload["choices"] = []any{}
-	summaryParts := []string{spec.Label + " draft"}
+	fields := map[string]draftengine.SourcedValue{}
 	if partnerID > 0 {
 		payload["partner_id"] = partnerID
 		payload["partner_name"] = partnerName
-		summaryParts = append(summaryParts, "for "+partnerName)
+		fields["customer"] = draftengine.SourcedValue{Value: partnerID, Label: partnerName, Source: draftengine.SourceUserPicked}
 	}
+	var lines []map[string]draftengine.SourcedValue
 	if itemID > 0 {
 		payload["lines"] = []any{map[string]any{
 			"item_id": itemID, "item_code": itemCode, "item_name": itemName, "qty": qty,
 		}}
-		summaryParts = append(summaryParts, fmt.Sprintf("%.0f × %s", qty, itemName))
+		payload["item_id"] = itemID
+		payload["item_name"] = itemName
+		payload["qty"] = qty
+		lines = append(lines, map[string]draftengine.SourcedValue{
+			"item": {Value: itemID, Label: itemName, Source: draftengine.SourceUserPicked},
+			"qty":  {Value: qty, Label: fmt.Sprintf("%.0f", qty), Source: draftengine.SourceUserSaid},
+		})
 	}
 	if extracted.ParsedDateOK {
 		payload["delivery_date"] = extracted.ParsedDate.Format("2006-01-02")
+		fields["delivery_date"] = draftengine.SourcedValue{
+			Value: extracted.ParsedDate.Format("2006-01-02"), Label: extracted.ParsedDate.Format("2006-01-02"), Source: draftengine.SourceUserSaid,
+		}
 	}
-	summary := strings.Join(summaryParts, " — ")
-	reason := "Prepared from your answers. Approve opens the form; nothing is saved until you save."
-	if spec.Risk == draftengine.RiskHigh {
-		reason += " Check every amount — nothing is posted until you save."
+	// Spec: confirmation summary before the ready card — wait for "ok".
+	payload["stage"] = string(draftengine.StageConfirming)
+	confirmMsg := draftengine.ConfirmationSummary(fields, lines)
+	if confirmMsg == "" || strings.TrimSpace(confirmMsg) == "Please check:\nReply ok to prepare the draft, or tell me what to change." {
+		confirmMsg = spec.Label + " draft is ready to check. Reply ok to prepare the card, or cancel to drop it."
 	}
-	_ = updateEngineDraftPayload(ctx, pool, tu, d.ID, payload, draftengine.StageReady, summary)
-	ad := draftToAction(d)
-	ad.Payload = payload
-	ad.Summary = summary
-	ad.DraftID = d.ID
-	ad.Reason = reason
-	ad.Type = openDraftType(typeKey)
-	msg := summary + "\n\n" + reason
-	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, userQuery, msg, nil, "", llm.Usage{}, body.Attachments...)
+	_ = updateEngineDraftPayload(ctx, pool, tu, d.ID, payload, draftengine.StageConfirming, confirmMsg)
+	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, userQuery, confirmMsg, nil, "", llm.Usage{}, body.Attachments...)
 	return askResult{
-		Mode: "draft", Message: msg, UsedAI: false, SessionID: sid, ActionDraft: &ad,
-		Steps: []askStepEvent{{Kind: "notice", Label: "draft_turn"}, {Kind: "answer", Label: "Draft ready"}},
+		Mode: "draft", Message: confirmMsg, UsedAI: false, SessionID: sid,
+		PendingDraft: pendingHint(typeKey, string(draftengine.StageConfirming)),
+		Steps:        []askStepEvent{{Kind: "notice", Label: "draft_turn"}, {Kind: "answer", Label: "confirm"}},
 	}
 }
 

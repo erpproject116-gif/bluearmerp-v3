@@ -241,15 +241,27 @@ func tryAskDraftTurn(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser
 
 	if turn.Kind == draftengine.TurnOK {
 		newPayload["stage"] = string(draftengine.StageReady)
-		_ = updateEngineDraftPayload(ctx, pool, tu, d.ID, newPayload, draftengine.StageReady, turn.Message)
+		typeKey := strAny(newPayload["type_key"])
+		summaryParts := []string{"Draft ready"}
+		if name := strAny(newPayload["partner_name"]); name != "" {
+			summaryParts = append(summaryParts, "for "+name)
+		}
+		if name := strAny(newPayload["item_name"]); name != "" {
+			summaryParts = append(summaryParts, name)
+		}
+		summary := strings.Join(summaryParts, " — ")
+		reason := "Prepared from your answers. Approve opens the form; nothing is saved until you save."
+		_ = updateEngineDraftPayload(ctx, pool, tu, d.ID, newPayload, draftengine.StageReady, summary)
 		ad := draftToAction(d)
+		ad.Type = openDraftType(typeKey)
 		ad.Payload = newPayload
-		ad.Summary = turn.Message
+		ad.Summary = summary
 		ad.DraftID = d.ID
-		ad.Reason = "Prepared from your answers. Approve opens the form; nothing is saved until you save."
-		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, turn.Message, nil, "", llm.Usage{}, body.Attachments...)
+		ad.Reason = reason
+		msg := summary + "\n\n" + reason
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
 		return askResult{
-			Mode: "draft", Message: turn.Message, UsedAI: false, SessionID: sid, ActionDraft: &ad,
+			Mode: "draft", Message: msg, UsedAI: false, SessionID: sid, ActionDraft: &ad,
 			Steps: []askStepEvent{{Kind: "notice", Label: "draft_turn"}, {Kind: "answer", Label: "ok"}},
 		}, true
 	}

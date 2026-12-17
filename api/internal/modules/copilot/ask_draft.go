@@ -203,59 +203,61 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 	}
 
 	payload := map[string]any{
-		"stage":    string(draftengine.StageReady),
+		"stage":    string(draftengine.StageConfirming),
 		"type_key": gate.TypeKey,
 		"note":     query,
 	}
-	summaryParts := []string{spec.Label + " draft"}
+	fields := map[string]draftengine.SourcedValue{}
+	var sourcedLines []map[string]draftengine.SourcedValue
 	if len(partnerHits) == 1 {
 		payload["partner_id"] = partnerHits[0].ID
 		payload["partner_name"] = partnerHits[0].Name
-		summaryParts = append(summaryParts, "for "+partnerHits[0].Name)
+		fields["customer"] = draftengine.SourcedValue{Value: partnerHits[0].ID, Label: partnerHits[0].Name, Source: draftengine.SourceRecord}
 	}
 	if len(itemHits) == 1 {
-		line := map[string]any{
-			"item_id":   itemHits[0].ID,
-			"item_code": itemHits[0].Code,
-			"item_name": itemHits[0].Label,
-			"qty":       qty,
+		lineQty := qty
+		if lineQty <= 0 {
+			lineQty = 1.0
 		}
-		if qty <= 0 {
-			line["qty"] = 1.0
-		}
-		payload["lines"] = []any{line}
-		summaryParts = append(summaryParts, fmt.Sprintf("%.0f × %s", line["qty"], itemHits[0].Label))
+		payload["lines"] = []any{map[string]any{
+			"item_id": itemHits[0].ID, "item_code": itemHits[0].Code, "item_name": itemHits[0].Label, "qty": lineQty,
+		}}
+		payload["item_id"] = itemHits[0].ID
+		payload["item_name"] = itemHits[0].Label
+		payload["qty"] = lineQty
+		sourcedLines = append(sourcedLines, map[string]draftengine.SourcedValue{
+			"item": {Value: itemHits[0].ID, Label: itemHits[0].Label, Source: draftengine.SourceRecord},
+			"qty":  {Value: lineQty, Label: fmt.Sprintf("%.0f", lineQty), Source: draftengine.SourceUserSaid},
+		})
 	}
 	if extracted.ParsedDateOK {
 		payload["delivery_date"] = extracted.ParsedDate.Format("2006-01-02")
+		fields["delivery_date"] = draftengine.SourcedValue{
+			Value: extracted.ParsedDate.Format("2006-01-02"), Label: extracted.ParsedDate.Format("2006-01-02"), Source: draftengine.SourceUserSaid,
+		}
 	}
 
-	summary := strings.Join(summaryParts, " — ")
-	reason := "Prepared from your message. Approve opens the form; nothing is saved until you save."
-	if spec.Risk == draftengine.RiskHigh {
-		reason += " Check every amount — nothing is posted until you save."
-	}
-	draft := &actionDraft{
+	confirmMsg := draftengine.ConfirmationSummary(fields, sourcedLines)
+	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, confirmMsg, nil, "", llm.Usage{}, body.Attachments...)
+	draft := actionDraft{
 		Type:    openDraftType(gate.TypeKey),
-		Summary: summary,
+		Summary: confirmMsg,
 		Payload: payload,
-		Reason:  reason,
+		Reason:  "Waiting for ok before the approve card.",
 		Evidence: []map[string]any{
 			{"label": "source", "detail": "user message"},
 			{"label": "type", "detail": gate.TypeKey},
 		},
 	}
-	msg := summary + "\n\n" + reason
-	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, "", llm.Usage{}, body.Attachments...)
+	if id, err := StoreActionDraft(ctx, pool, tu, sid, draft, draft.Reason); err == nil && id != "" {
+		_ = updateEngineDraftPayload(ctx, pool, tu, id, payload, draftengine.StageConfirming, confirmMsg)
+	}
 	return askResult{
-		Mode:        "draft",
-		Message:     msg,
-		UsedAI:      false,
-		SessionID:   sid,
-		ActionDraft: draft,
+		Mode: "draft", Message: confirmMsg, UsedAI: false, SessionID: sid,
+		PendingDraft: pendingHint(gate.TypeKey, string(draftengine.StageConfirming)),
 		Steps: []askStepEvent{
 			{Kind: "notice", Label: "Draft engine"},
-			{Kind: "answer", Label: "Draft ready"},
+			{Kind: "answer", Label: "confirm"},
 		},
 	}
 }
