@@ -106,6 +106,8 @@ type Props = {
   showSupport?: boolean;
   /** Hide the dock while a full-screen overlay (support modal) is open. */
   obscured?: boolean;
+  /** Show "Baiko" word on the help FAB instead of "?" (X1). */
+  baikoLabel?: boolean;
   helpOpen: boolean;
   onHelpClick: () => void;
   onSupportClick: () => void;
@@ -258,13 +260,23 @@ export function FloatingActionDock(props: Props) {
         <button // ui-rules-ignore — FAB uses native button for circular hit target
           type="button"
           data-fab-action="help"
-          class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2"
+          class={`flex h-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 ${
+            props.baikoLabel && !props.helpOpen ? "min-w-12 gap-1.5 px-3 text-sm font-medium" : "w-12"
+          }`}
           aria-label={props.helpOpen ? "Close Baiko" : "Open Baiko"}
           aria-expanded={props.helpOpen}
           title="Baiko (Ctrl+Shift+H)"
           onClick={maybeClick(props.onHelpClick)}
         >
-          <Show when={props.helpOpen} fallback={<span class="text-lg" aria-hidden="true">?</span>}>
+          <Show
+            when={props.helpOpen}
+            fallback={
+              <Show when={props.baikoLabel} fallback={<span class="text-lg" aria-hidden="true">?</span>}>
+                <span aria-hidden="true">Bk</span>
+                <span>Baiko</span>
+              </Show>
+            }
+          >
             <span class="text-lg" aria-hidden="true">✕</span>
           </Show>
         </button>
