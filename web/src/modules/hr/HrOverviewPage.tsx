@@ -1475,22 +1475,24 @@ export default function HrOverviewPage() {
       </Show>
 
       <Show when={customize()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Customize dashboard" tabIndex={-1} onKeyDown={(event) => { if (event.key === "Escape") setCustomize(false); }}>
-          <div class="max-h-[80vh] w-full max-w-md overflow-auto rounded-lg border border-stroke bg-surface p-4">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Customize dashboard" tabIndex={-1} onKeyDown={(event) => { if (event.key === "Escape") setCustomize(false); }}>
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">Customize dashboard</h2>
               <button type="button" class="text-sm" aria-label="Close" onClick={() => setCustomize(false)}>Close</button>
             </div>
-            <p class="mb-3 text-sm text-text-secondary">Show or hide sections on this browser.</p>
-            <For each={WIDGETS}>
-              {([id, label]) => (
-                <label class="mb-1 flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={shown(id)} onChange={(event) => savePref(id, event.currentTarget.checked)} />
-                  {label}
-                </label>
-              )}
-            </For>
-            <button type="button" class="mt-3 text-sm text-brand-700" onClick={() => { setPrefs({}); if (typeof localStorage !== "undefined") localStorage.removeItem(PREF_KEY); }}>Reset</button>
+            <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+              <p class="mb-3 text-sm text-text-secondary">Show or hide sections on this browser.</p>
+              <For each={WIDGETS}>
+                {([id, label]) => (
+                  <label class="mb-1 flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={shown(id)} onChange={(event) => savePref(id, event.currentTarget.checked)} />
+                    {label}
+                  </label>
+                )}
+              </For>
+              <button type="button" class="mt-3 text-sm text-brand-700" onClick={() => { setPrefs({}); if (typeof localStorage !== "undefined") localStorage.removeItem(PREF_KEY); }}>Reset</button>
+            </div>
           </div>
         </div>
       </Show>

@@ -140,7 +140,7 @@ export function OpenTransactionMonitor(props: Props) {
     <Show when={props.open}>
       {/* Portal + stacked z: Load Slip always opens above entity modals (z-[60]). */}
       <Portal>
-      <div class={`fixed inset-0 ${modalStackedZ} flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center`} role="dialog" aria-modal="true" aria-label={props.title}>
+      <div class={`fixed inset-0 ${modalStackedZ} flex items-end justify-center overflow-hidden bg-slate-900/50 p-0 sm:items-center sm:overflow-y-auto sm:p-4`} role="dialog" aria-modal="true" aria-label={props.title}>
         <div class="flex w-full max-w-6xl flex-col rounded-2xl border border-stroke bg-white shadow-xl" style={{ "max-height": "90vh" }}>
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stroke px-5 py-3">
             <div>

@@ -239,6 +239,7 @@ export default function VendorCreditsPage() {
         <Show when={list.isError}>
           <p class="text-sm text-red-600">{(list.error as Error)?.message ?? "Failed to load."}</p>
         </Show>
+        <div class="overflow-x-auto max-w-full min-w-0">
         <table class="min-w-full overflow-hidden rounded-lg border border-stroke text-sm">
           <thead class="bg-slate-50">
             <tr>
@@ -310,6 +311,7 @@ export default function VendorCreditsPage() {
             </For>
           </tbody>
         </table>
+        </div>
       </Show>
     </>
   );
@@ -319,8 +321,8 @@ export default function VendorCreditsPage() {
       <SimpleGate fallback={fullList}>{simpleView}</SimpleGate>
 
       <Show when={createOpen()}>
-        <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">
-          <div class="w-full max-w-lg rounded-2xl border border-stroke bg-white p-6 shadow-xl">
+        <div class="fixed inset-0 z-[55] flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <div class="mb-4 flex items-center justify-between">
               <h2 class="text-lg font-semibold">New Vendor Credit</h2>
               <button type="button" class={modalDismissClass} onClick={resetCreate}>Close</button>
@@ -406,8 +408,8 @@ export default function VendorCreditsPage() {
       </Show>
 
       <Show when={applyOpen()}>
-        <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">
-          <div class="w-full max-w-md rounded-2xl border border-stroke bg-white p-6 shadow-xl">
+        <div class="fixed inset-0 z-[55] flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <div class="mb-4 flex items-center justify-between">
               <h2 class="text-lg font-semibold">Apply {applyOpen()!.credit_no}</h2>
               <button type="button" class={modalDismissClass} onClick={() => setApplyOpen(null)}>Close</button>
@@ -439,8 +441,8 @@ export default function VendorCreditsPage() {
       </Show>
 
       <Show when={refundOpen()}>
-        <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">
-          <div class="w-full max-w-md rounded-2xl border border-stroke bg-white p-6 shadow-xl">
+        <div class="fixed inset-0 z-[55] flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <div class="mb-4 flex items-center justify-between">
               <h2 class="text-lg font-semibold">Convert to cash</h2>
               <button type="button" class={modalDismissClass} onClick={() => setRefundOpen(null)}>Close</button>

@@ -59,7 +59,7 @@ export function ShareToChatModal(props: ShareToChatModalProps) {
   return (
     <Show when={props.open && canChat()}>
       <div
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+        class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-label="Share to Team Chat"
@@ -70,37 +70,41 @@ export function ShareToChatModal(props: ShareToChatModalProps) {
           if (e.key === "Escape") props.onClose();
         }}
       >
-        <div class="w-full max-w-md rounded-xl border border-stroke bg-surface p-4 shadow-lg">
-          <h2 class="text-base font-semibold text-text-primary">Share to Team Chat</h2>
-          <p class="mt-1 text-sm text-text-secondary">{props.label}</p>
-          <label class="mt-3 block text-xs font-medium text-text-secondary" for="share-chat-channel">
-            Conversation
-          </label>
-          <select
-            id="share-chat-channel"
-            class="mt-1 w-full rounded-lg border border-stroke px-2 py-2 text-sm"
-            value={channelId() ?? ""}
-            onChange={(e) => setChannelId(Number(e.currentTarget.value) || null)}
-          >
-            <For each={channels()}>
-              {(ch) => (
-                <option value={ch.id}>
-                  {ch.type === "channel" ? `# ${ch.name}` : ch.name}
-                </option>
-              )}
-            </For>
-          </select>
-          <label class="mt-3 block text-xs font-medium text-text-secondary" for="share-chat-note">
-            Note (optional)
-          </label>
-          <textarea
-            id="share-chat-note"
-            class="mt-1 w-full rounded-lg border border-stroke px-2 py-2 text-sm"
-            rows={3}
-            value={note()}
-            onInput={(e) => setNote(e.currentTarget.value)}
-          />
-          <div class="mt-4 flex justify-end gap-2">
+        <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+          <div class="flex shrink-0 border-b border-stroke px-4 py-3">
+            <h2 class="text-base font-semibold text-text-primary">Share to Team Chat</h2>
+          </div>
+          <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+            <p class="text-sm text-text-secondary">{props.label}</p>
+            <label class="mt-3 block text-xs font-medium text-text-secondary" for="share-chat-channel">
+              Conversation
+            </label>
+            <select
+              id="share-chat-channel"
+              class="mt-1 w-full rounded-lg border border-stroke px-2 py-2 text-sm"
+              value={channelId() ?? ""}
+              onChange={(e) => setChannelId(Number(e.currentTarget.value) || null)}
+            >
+              <For each={channels()}>
+                {(ch) => (
+                  <option value={ch.id}>
+                    {ch.type === "channel" ? `# ${ch.name}` : ch.name}
+                  </option>
+                )}
+              </For>
+            </select>
+            <label class="mt-3 block text-xs font-medium text-text-secondary" for="share-chat-note">
+              Note (optional)
+            </label>
+            <textarea
+              id="share-chat-note"
+              class="mt-1 w-full rounded-lg border border-stroke px-2 py-2 text-sm"
+              rows={3}
+              value={note()}
+              onInput={(e) => setNote(e.currentTarget.value)}
+            />
+          </div>
+          <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
             <button
               type="button"
               class="rounded-lg border border-stroke px-3 py-1.5 text-sm"

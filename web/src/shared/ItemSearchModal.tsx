@@ -166,8 +166,8 @@ export function ItemSearchModal(props: Props) {
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
-        <div class="w-full max-w-4xl rounded-2xl border border-stroke bg-white shadow-xl">
+      <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-slate-900/50 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+        <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-xl sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
           <div class="flex items-center justify-between border-b border-stroke px-5 py-3">
             <h2 class="text-lg font-semibold text-text-primary">Search Item</h2>
             <div class="flex items-center gap-2">
@@ -208,7 +208,7 @@ export function ItemSearchModal(props: Props) {
           </div>
 
           <Show when={tab() === "filters"}>
-            <div class="grid max-h-[60vh] grid-cols-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid max-h-[60dvh] grid-cols-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="Item Code">
                 <input class={inputClass} value={filters().item_code} onInput={(e) => setFilters((f) => ({ ...f, item_code: e.currentTarget.value }))} />
               </Field>
@@ -299,7 +299,7 @@ export function ItemSearchModal(props: Props) {
           </Show>
 
           <Show when={tab() === "results"}>
-            <DataTableScroll class="max-h-[60vh] p-5">
+            <DataTableScroll class="max-h-[60dvh] p-5">
               <Show when={searching()}>
                 <p class="text-sm text-text-secondary">Searching…</p>
               </Show>

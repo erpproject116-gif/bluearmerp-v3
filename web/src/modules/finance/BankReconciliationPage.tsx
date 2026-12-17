@@ -387,17 +387,21 @@ export default function BankReconciliationPage() {
       </div>
 
       <Show when={pendingMatch() && selectedStatementLine()}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div class="w-full max-w-md rounded-xl border border-stroke bg-white p-5 shadow-lg">
-            <h3 class="text-lg font-semibold text-text-primary">Confirm match</h3>
-            <div class="mt-3 space-y-2 text-sm text-text-secondary">
+        <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="shrink-0 border-b border-stroke px-4 py-3">
+              <h3 class="text-lg font-semibold text-text-primary">Confirm match</h3>
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+            <div class="space-y-2 text-sm text-text-secondary">
               <p>Statement: {selectedStatementLine()!.reference_no || selectedStatementLine()!.description || "—"} — {formatMoney(selectedStatementLine()!.amount)}</p>
               <p>Payment: {pendingMatch()!.document_no} — {formatMoney(pendingMatch()!.amount)}</p>
               <Show when={(amountDelta() ?? 0) > 0.01}>
                 <p class="font-medium text-amber-700">Amount difference: {formatMoney(amountDelta()!)}</p>
               </Show>
             </div>
-            <div class="mt-4 flex justify-end gap-2">
+            </div>
+            <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="rounded-lg border border-stroke px-4 py-2 text-sm" onClick={() => setPendingMatch(null)}>Cancel</button>
               <button
                 type="button"

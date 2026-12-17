@@ -94,7 +94,7 @@ export function PortalLayout(props: { children: JSX.Element; title: string; subt
     <Show
       when={token}
       fallback={
-        <div class="flex min-h-screen items-center justify-center">
+        <div class="flex min-h-dvh items-center justify-center">
           <a href="/portal/login" class="text-brand-600 hover:underline">
             Sign in to the portal
           </a>

@@ -32,7 +32,7 @@ export function PosReceiptSlip(props: {
   };
 
   return (
-    <div class="fixed inset-0 z-[70] flex flex-col bg-slate-900/50">
+    <div class="fixed inset-0 z-[70] flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] flex-col overflow-hidden bg-slate-900/50">
       <div class="no-print flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
         <p class="text-sm font-medium text-slate-800">
           {props.reprint ? "Reprint slip" : "Receipt slip"}

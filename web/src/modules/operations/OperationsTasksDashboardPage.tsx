@@ -37,7 +37,7 @@ export default function OperationsTasksDashboardPage() {
               <div class="mb-4 grid gap-4 md:grid-cols-2">
                 <section class="rounded-xl border border-stroke bg-white p-4">
                   <h3 class="mb-3 text-sm font-semibold text-text-primary">By status</h3>
-                  <div class="grid grid-cols-2 gap-2 text-sm">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                     <For each={s().by_status ?? []}>
                       {(row) => (
                         <div>
@@ -50,7 +50,7 @@ export default function OperationsTasksDashboardPage() {
                 </section>
                 <section class="rounded-xl border border-stroke bg-white p-4">
                   <h3 class="mb-3 text-sm font-semibold text-text-primary">By priority</h3>
-                  <div class="grid grid-cols-2 gap-2 text-sm">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                     <For each={s().by_priority ?? []}>
                       {(row) => (
                         <div>

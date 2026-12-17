@@ -202,7 +202,7 @@ export default function BookingCalendarPage() {
       <Show when={view() !== "month"}>
         <div class="overflow-auto rounded-xl border border-stroke bg-white">
           <div
-            class="grid min-w-[720px]"
+            class="grid w-full min-w-0 sm:min-w-[720px]"
             style={{ "grid-template-columns": `64px repeat(${columns().length}, minmax(0, 1fr))` }}
           >
             <div class="sticky top-0 z-20 border-b border-stroke bg-slate-50" />

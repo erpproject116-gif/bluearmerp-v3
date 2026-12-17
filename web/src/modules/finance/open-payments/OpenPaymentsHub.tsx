@@ -20,7 +20,7 @@ export function OpenPaymentsHub(props: Props) {
 
   return (
     <FinanceLayout>
-      <div class="flex min-h-[70vh] gap-0">
+      <div class="flex min-h-[70dvh] gap-0">
         <aside class="w-56 shrink-0 border-r border-stroke bg-slate-50/80 p-3">
           <p class="mb-2 px-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
             {props.side === "ar" ? "Receivable Management" : "Payable Management"}

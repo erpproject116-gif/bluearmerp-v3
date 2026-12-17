@@ -168,6 +168,7 @@ export function RecordCostsModal(props: Props) {
               <input class={inputClass} value={remark()} onInput={(e) => setRemark(e.currentTarget.value)} />
             </Field>
 
+            <div class="overflow-x-auto max-w-full min-w-0">
             <table class="erp-grid min-w-full text-left text-sm">
               <thead class="bg-brand-50 text-xs font-semibold uppercase text-brand-700">
                 <tr>
@@ -184,6 +185,7 @@ export function RecordCostsModal(props: Props) {
                 </tr>
               </tbody>
             </table>
+            </div>
 
             <Show when={fieldErrors().journal || fieldErrors().cost || fieldErrors().cash}>
               <p class="text-sm text-red-600">{fieldErrors().journal ?? fieldErrors().cost ?? fieldErrors().cash}</p>

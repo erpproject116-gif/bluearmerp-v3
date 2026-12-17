@@ -58,8 +58,8 @@ export function SupplierInvoicePickerModal(props: Props) {
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
-        <div class="w-full max-w-2xl rounded-2xl border border-stroke bg-white shadow-xl">
+      <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-slate-900/50 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+        <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-xl sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
           <div class="flex items-center justify-between border-b border-stroke px-5 py-3">
             <h2 class="text-lg font-semibold text-text-primary">Select supplier invoice</h2>
             <button type="button" class={modalDismissClass} onClick={() => props.onClose()}>

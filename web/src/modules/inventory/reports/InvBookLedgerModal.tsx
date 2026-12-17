@@ -222,15 +222,14 @@ export function InvBookLedgerModal(props: Props) {
     <Show when={props.open && props.row}>
       <Portal>
         <div
-          class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-3 sm:p-6"
+          class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/50 p-0 sm:items-center sm:overflow-y-auto sm:p-6"
           role="presentation"
           onClick={(e) => {
             if (e.target === e.currentTarget) props.onClose();
           }}
         >
           <div
-            class="my-2 flex w-full max-w-7xl flex-col rounded-2xl border border-stroke bg-white shadow-xl"
-            style={{ "max-height": "92vh" }}
+            class="flex h-[min(100dvh,100svh)] max-h-[min(92dvh,92svh)] w-full max-w-7xl flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-xl sm:my-2 sm:h-auto sm:rounded-2xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="inv-book-ledger-modal-title"

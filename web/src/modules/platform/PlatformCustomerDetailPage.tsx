@@ -492,9 +492,12 @@ export default function PlatformCustomerDetailPage() {
                 </Show>
 
                 <Show when={openWs()}>
-                  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div class="w-full max-w-md space-y-4 rounded-xl border border-stroke bg-white p-5 shadow-xl">
-                      <h2 class="text-base font-semibold">Open customer workspace</h2>
+                  <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+                    <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-xl sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+                      <div class="shrink-0 border-b border-stroke px-5 py-4">
+                        <h2 class="text-base font-semibold">Open customer workspace</h2>
+                      </div>
+                      <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
                       <p class="text-xs text-text-secondary">
                         Creates an audited support session (60 min, optional +30). Stealth mode (default) skips the
                         owner bell notice and hides the amber remoting strip while you work.
@@ -544,7 +547,8 @@ export default function PlatformCustomerDetailPage() {
                           </span>
                         </span>
                       </label>
-                      <div class="flex justify-end gap-2">
+                      </div>
+                      <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-5 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                         <button
                           type="button"
                           class="rounded-lg border border-stroke px-3 py-1.5 text-sm"
@@ -715,9 +719,12 @@ export default function PlatformCustomerDetailPage() {
                 </Show>
 
                 <Show when={wipeOpen()}>
-                  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div class="w-full max-w-lg space-y-3 rounded-xl border border-stroke bg-white p-6 shadow-lg">
-                      <h2 class="text-lg font-semibold text-red-800">Close &amp; wipe company</h2>
+                  <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+                    <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-stroke bg-white shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+                      <div class="shrink-0 border-b border-stroke px-6 py-4">
+                        <h2 class="text-lg font-semibold text-red-800">Close &amp; wipe company</h2>
+                      </div>
+                      <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-4">
                       <p class="text-sm text-text-secondary">
                         This deletes company{" "}
                         <strong>
@@ -772,7 +779,8 @@ export default function PlatformCustomerDetailPage() {
                           the app.
                         </span>
                       </label>
-                      <div class="flex justify-end gap-2">
+                      </div>
+                      <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-6 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                         <button
                           type="button"
                           class="rounded-lg border border-stroke px-3 py-1.5 text-sm"

@@ -87,7 +87,7 @@ export function LoadSlipMenu(props: Props) {
         </button>
         <Show when={open() && !locked()}>
           <div class="fixed inset-0 z-[55]" onClick={() => setOpen(false)} />
-          <div class="absolute left-0 top-full z-[56] mt-1 max-h-[60vh] w-80 overflow-auto rounded-lg border border-stroke bg-white py-1 shadow-lg">
+          <div class="absolute left-0 top-full z-[56] mt-1 max-h-[60dvh] w-80 max-w-[calc(100vw-2rem)] overflow-auto rounded-lg border border-stroke bg-white py-1 shadow-lg">
             <For each={groups()}>
               {([group, opts]) => (
                 <div class="border-b border-stroke/60 last:border-0">

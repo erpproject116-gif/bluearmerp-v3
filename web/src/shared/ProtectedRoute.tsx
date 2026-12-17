@@ -50,7 +50,7 @@ export const ProtectedRoute: ParentComponent<{ optimistic?: boolean }> = (props)
             <Show
               when={auth.bootstrapError === "forbidden"}
               fallback={
-                <div class="flex min-h-screen items-center justify-center bg-body p-6">
+                <div class="flex min-h-[100dvh] items-center justify-center bg-body p-6">
                   <div class="max-w-lg rounded-xl border border-stroke bg-white p-6 shadow-sm">
                     <p class="text-sm font-medium text-text-primary">Cannot reach the API</p>
                     <p class="mt-2 text-sm text-text-secondary">{networkCopy()}</p>
@@ -86,7 +86,7 @@ export const ProtectedRoute: ParentComponent<{ optimistic?: boolean }> = (props)
                 </div>
               }
             >
-              <div class="flex min-h-screen items-center justify-center bg-body p-6">
+              <div class="flex min-h-[100dvh] items-center justify-center bg-body p-6">
                 <div class="max-w-lg rounded-xl border border-stroke bg-white p-6 shadow-sm">
                   <p class="text-sm font-medium text-text-primary">No company workspace yet</p>
                   <p class="mt-2 text-sm text-text-secondary">

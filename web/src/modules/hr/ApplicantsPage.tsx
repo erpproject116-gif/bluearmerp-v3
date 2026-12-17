@@ -463,7 +463,7 @@ export default function ApplicantsPage() {
           const files = () => row()?.file_count ?? 0;
           return (
             <div
-              class="fixed inset-0 z-[60] flex justify-end bg-black/30"
+              class="fixed inset-0 z-[60] flex items-end justify-end overflow-hidden bg-black/30 p-0 sm:items-stretch sm:justify-end"
               role="dialog"
               aria-modal="true"
               aria-label={`Applicant · ${row()?.full_name ?? "details"}`}
@@ -476,7 +476,7 @@ export default function ApplicantsPage() {
               }}
             >
               <div
-                class="hr-side-panel flex h-full w-full max-w-md flex-col border-l border-stroke bg-surface shadow-xl"
+                class="hr-side-panel flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-xl sm:h-full sm:max-h-none sm:rounded-none sm:border-l sm:border-t-0"
                 style={{ "border-top": `4px solid ${stage().color}` }}
               >
                 <header class="flex items-start justify-between gap-2 border-b border-stroke px-4 py-3">
@@ -510,7 +510,7 @@ export default function ApplicantsPage() {
                       <dt class="text-xs text-text-secondary">Cellphone</dt>
                       <dd>{row()?.cellphone || "—"}</dd>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <dt class="text-xs text-text-secondary">Age</dt>
                         <dd>{age() === null ? "—" : `${age()}d since update`}</dd>

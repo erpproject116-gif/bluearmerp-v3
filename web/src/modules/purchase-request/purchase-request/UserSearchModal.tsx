@@ -40,8 +40,8 @@ export function UserSearchModal(props: Props) {
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
-        <div class="w-full max-w-2xl rounded-2xl border border-stroke bg-white shadow-xl">
+      <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-slate-900/50 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+        <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
           <div class="flex items-center justify-between border-b border-stroke px-5 py-3">
             <h2 class="text-lg font-semibold text-text-primary">Search User</h2>
             <button type="button" class={modalDismissClass} onClick={() => props.onClose()}>
@@ -58,7 +58,7 @@ export function UserSearchModal(props: Props) {
           </Show>
           <Show when={users()}>
             {(rows) => (
-              <DataTableScroll class="max-h-[50vh] border-t border-stroke">
+              <DataTableScroll class="max-h-[50dvh] border-t border-stroke">
                 <table class="erp-grid text-sm" style={{ width: `${tableWidth()}px`, "min-width": "100%" }}>
                   <thead class="bg-slate-50 text-left text-xs uppercase text-text-secondary">
                     <tr>

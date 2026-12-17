@@ -324,8 +324,8 @@ export default function BankingPage() {
       </Show>
 
       <Show when={formOpen()}>
-        <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">
-          <div class="w-full max-w-lg rounded-2xl border border-stroke bg-white p-6 shadow-xl">
+        <div class="fixed inset-0 z-[55] flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <div class="mb-4 flex items-center justify-between">
               <h2 class="text-lg font-semibold">{editing() ? "Edit account" : "Add account"}</h2>
               <button type="button" class={modalDismissClass} onClick={() => setFormOpen(false)}>
@@ -429,7 +429,7 @@ export default function BankingPage() {
                 </For>
               </select>
             </label>
-            <div class="mb-3 grid grid-cols-2 gap-3">
+            <div class="mb-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block text-sm">
                 <span class="text-text-secondary">Opening balance</span>
                 <input

@@ -63,7 +63,7 @@ export function SalesDiscountStatusSaveTemplateModal(props: Props) {
           Saves current sort/subtotal, display options, and page settings for this tenant.
         </p>
       </div>
-      <div class="mt-4 flex justify-end gap-2">
+      <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <button type="button" class="rounded-lg bg-brand-600 px-4 py-2 text-sm text-white disabled:opacity-50" disabled={saving()} onClick={() => void save()}>
           Save
         </button>

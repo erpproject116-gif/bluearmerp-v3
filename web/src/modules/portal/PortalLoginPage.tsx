@@ -87,7 +87,7 @@ export default function PortalLoginPage() {
   };
 
   return (
-    <div class="flex min-h-screen items-center justify-center bg-surface px-4">
+    <div class="flex min-h-dvh items-center justify-center bg-surface px-4">
       <div class="w-full max-w-md rounded-xl border border-stroke bg-white p-8 shadow-sm">
         <h1 class="text-xl font-semibold text-text-primary">Customer Portal</h1>
         <p class="mt-2 text-sm text-text-secondary">

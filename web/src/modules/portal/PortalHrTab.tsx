@@ -167,7 +167,7 @@ function Summary(props: { data: Row | undefined }) {
       <Show when={pipeline().length > 0}>
         <div class="rounded-lg border border-stroke bg-white p-4">
           <p class="mb-3 text-sm font-semibold">Request → hire progress</p>
-          <div class="grid grid-cols-2 gap-3 min-[1024px]:grid-cols-5">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 min-[1024px]:grid-cols-5">
             <For each={pipeline()}>
               {(step) => <Card label={String(step.label ?? "")} value={step.count} />}
             </For>

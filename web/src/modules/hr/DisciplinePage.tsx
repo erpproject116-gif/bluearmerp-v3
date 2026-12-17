@@ -499,13 +499,13 @@ export default function DisciplinePage() {
 
       <Show when={createOpen()}>
         <div
-          class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+          class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="New discipline case"
         >
-          <div class="max-h-[90vh] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="max-h-[min(90dvh,90svh)] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">New discipline case</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setCreateOpen(false)}>
                 ✕
@@ -558,7 +558,7 @@ export default function DisciplinePage() {
                 <input ref={fileInput} class={inputClass} type="file" onChange={(e) => setFile(e.currentTarget.files?.[0] ?? null)} />
               </Field>
             </div>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setCreateOpen(false)}>
                 Cancel
               </button>
@@ -648,13 +648,13 @@ function ClientViolations() {
 
       <Show when={recordOpen()}>
         <div
-          class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+          class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Record client violation"
         >
-          <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">Record client violation</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setRecordOpen(false)}>
                 ✕
@@ -679,7 +679,7 @@ function ClientViolations() {
             <Field label="Description">
               <textarea class={inputClass} rows={3} value={description()} onInput={(e) => setDescription(e.currentTarget.value)} />
             </Field>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setRecordOpen(false)}>
                 Cancel
               </button>

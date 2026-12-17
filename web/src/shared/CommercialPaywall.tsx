@@ -105,7 +105,7 @@ export function CommercialPaywallHost() {
   return (
     <Show when={showPaywall()}>
       <div class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/50 p-4">
-        <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
+        <div class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl">
           <h2 class="text-lg font-semibold text-slate-900">Activate buying &amp; selling</h2>
           <p class="mt-1 text-sm text-slate-600">
             Day 1 setup is complete. Follow these steps — trade does <strong class="font-medium">not</strong> unlock

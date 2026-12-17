@@ -107,7 +107,7 @@ export default function SalesCategoriesPage() {
       <p class="mb-4 text-sm text-text-secondary">
         Tenant lookup values used on sales invoices (replaces hardcoded general/returns).
       </p>
-      <div class="overflow-hidden rounded-xl border border-stroke bg-white">
+      <div class="max-w-full min-w-0 overflow-x-auto rounded-xl border border-stroke bg-white">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-stroke bg-slate-50 text-text-secondary">
             <tr>

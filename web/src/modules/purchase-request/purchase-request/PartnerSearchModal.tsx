@@ -92,8 +92,8 @@ export function PartnerSearchModal(props: Props) {
 
   return (
     <Show when={props.open}>
-      <div class="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
-        <div class="w-full max-w-3xl rounded-2xl border border-stroke bg-white shadow-xl">
+      <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-slate-900/50 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+        <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
           <div class="flex items-center justify-between border-b border-stroke px-5 py-3">
             <h2 class="text-lg font-semibold text-text-primary">Search Partner</h2>
             <button type="button" class={modalDismissClass} onClick={() => props.onClose()}>
@@ -123,7 +123,7 @@ export function PartnerSearchModal(props: Props) {
           </div>
 
           <Show when={tab() === "filters"}>
-            <div class="grid max-h-[60vh] grid-cols-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2">
+            <div class="grid max-h-[60dvh] grid-cols-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2">
               <Field label="Code">
                 <input class={inputClass} value={filters().partner_code} onInput={(e) => setFilters((f) => ({ ...f, partner_code: e.currentTarget.value }))} />
               </Field>
@@ -167,7 +167,7 @@ export function PartnerSearchModal(props: Props) {
             <Show when={searching()}>
               <p class="p-5 text-sm text-text-secondary">Searching…</p>
             </Show>
-            <DataTableScroll class="max-h-[60vh]">
+            <DataTableScroll class="max-h-[60dvh]">
               <table class="erp-grid text-sm" style={{ width: `${tableWidth()}px`, "min-width": "100%" }}>
                 <thead class="bg-slate-50 text-left text-xs uppercase text-text-secondary">
                   <tr>

@@ -87,7 +87,7 @@ export function SalesDiscountStatusSortSubtotalModal(props: Props) {
           Subtotals appear on Sales Amount, Invoicing Amount, and Difference Amount. When subtotal is enabled, all matching rows load (up to 5,000).
         </p>
       </div>
-      <div class="mt-4 flex justify-end gap-2">
+      <div class="flex shrink-0 justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <button
           type="button"
           class="rounded-lg bg-brand-600 px-4 py-2 text-sm text-white"

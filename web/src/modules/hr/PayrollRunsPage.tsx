@@ -229,7 +229,7 @@ export default function PayrollRunsPage() {
       <Show when={runOpen()}>
         <HrTcard class="mb-6 mt-3">
           <div class="p-4">
-            <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">New payroll run</h2>
               <button type="button" class="hr-btn hr-btn-sm" onClick={() => setRunOpen(false)}>
                 Close
@@ -627,9 +627,9 @@ export default function PayrollRunsPage() {
       </Show>
 
       <Show when={postOpen()}>
-        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Post and lock payroll run?">
-          <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-            <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Post and lock payroll run?">
+          <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+            <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
               <h2 class="text-sm font-semibold">Post and lock payroll run?</h2>
               <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setPostOpen(false)}>
                 ✕
@@ -640,7 +640,7 @@ export default function PayrollRunsPage() {
               <input type="checkbox" checked={postConfirm()} onChange={(e) => setPostConfirm(e.currentTarget.checked)} class="mt-0.5" />
               <span>I reviewed exceptions and totals.</span>
             </label>
-            <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
               <button type="button" class="hr-btn" onClick={() => setPostOpen(false)}>
                 Cancel
               </button>

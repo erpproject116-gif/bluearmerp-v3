@@ -89,7 +89,7 @@ export function PosCashDrawerModal(props: {
         </div>
 
         <div class="space-y-3 overflow-auto px-5 py-4">
-          <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+          <div class="grid grid-cols-1 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-3">
             <For each={(["in", "out", "coin_exchange"] as Mode[])}>
               {(m) => (
                 <button

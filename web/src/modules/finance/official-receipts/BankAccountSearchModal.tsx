@@ -39,7 +39,7 @@ export function BankAccountSearchModal(props: Props) {
         <Show when={banks.loading}>
           <LoadingText class="text-sm text-text-secondary" as="p" />
         </Show>
-        <div class="max-h-80 overflow-y-auto rounded border border-stroke">
+        <div class="max-h-80 max-w-full min-w-0 overflow-auto rounded border border-stroke">
           <table class="min-w-full text-sm">
             <thead class="bg-slate-50">
               <tr>

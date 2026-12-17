@@ -278,6 +278,7 @@ export default function ExpensesPage() {
         <Show when={list.isError}>
           <p class="text-sm text-red-600">{(list.error as Error)?.message ?? "Failed to load."}</p>
         </Show>
+        <div class="overflow-x-auto max-w-full min-w-0">
         <table class="min-w-full overflow-hidden rounded-lg border border-stroke text-sm">
           <thead class="bg-slate-50">
             <tr>
@@ -347,6 +348,7 @@ export default function ExpensesPage() {
             </For>
           </tbody>
         </table>
+        </div>
       </Show>
     </>
   );
@@ -356,8 +358,8 @@ export default function ExpensesPage() {
       <SimpleGate fallback={fullList}>{simpleView}</SimpleGate>
 
       <Show when={formOpen()}>
-        <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">
-          <div class="w-full max-w-lg rounded-2xl border border-stroke bg-white p-6 shadow-xl">
+        <div class="fixed inset-0 z-[55] flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+          <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
             <div class="mb-4 flex items-center justify-between">
               <h2 class="text-lg font-semibold">{editing() ? `Edit ${editing()!.expense_no}` : "New expense"}</h2>
               <button type="button" class={modalDismissClass} onClick={() => setFormOpen(false)}>Close</button>
@@ -389,7 +391,7 @@ export default function ExpensesPage() {
               <span class="text-text-secondary">Description</span>
               <input class="mt-1 w-full rounded border border-stroke px-2 py-1.5" value={description()} onInput={(e) => setDescription(e.currentTarget.value)} />
             </label>
-            <div class="mb-3 grid grid-cols-2 gap-3">
+            <div class="mb-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block text-sm">
                 <span class="text-text-secondary">Amount</span>
                 <input type="number" min="0" step="0.01" class="mt-1 w-full rounded border border-stroke px-2 py-1.5" value={amount()} onInput={(e) => setAmount(e.currentTarget.value)} />
@@ -442,8 +444,8 @@ export default function ExpensesPage() {
 
       <Show when={payOpen()}>
         {(row) => (
-          <div class="fixed inset-0 z-[55] flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 sm:items-center">
-            <div class="w-full max-w-md rounded-2xl border border-stroke bg-white p-6 shadow-xl">
+          <div class="fixed inset-0 z-[55] flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4">
+            <div class="flex max-h-[min(100dvh,100svh)] w-full  flex-col overflow-y-auto rounded-t-2xl border border-stroke bg-white p-6 shadow-xl sm:my-4 sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
               <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Pay {row().expense_no}</h2>
                 <button type="button" class={modalDismissClass} onClick={() => setPayOpen(null)}>Close</button>

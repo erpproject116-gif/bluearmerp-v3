@@ -320,9 +320,9 @@ export default function RequestsPage() {
 
       <Show when={mode() === "approve" && active()}>
         {(row) => (
-          <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Approve request?">
-            <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Approve request?">
+            <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">Approve request?</h2>
                 <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setMode(null)}>
                   ✕
@@ -337,7 +337,7 @@ export default function RequestsPage() {
               <Field label="Note (optional)">
                 <textarea class={inputClass} rows={3} value={note()} onInput={(e) => setNote(e.currentTarget.value)} />
               </Field>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setMode(null)}>
                   Cancel
                 </button>
@@ -352,9 +352,9 @@ export default function RequestsPage() {
 
       <Show when={mode() === "reject" && active()}>
         {(row) => (
-          <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Reject request?">
-            <div class="w-full max-w-md rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4" role="dialog" aria-modal="true" aria-label="Reject request?">
+            <div class="flex h-[min(100dvh,100svh)] max-h-[min(100dvh,100svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-stroke bg-surface shadow-lg sm:my-4 sm:h-auto sm:max-h-[min(100dvh,100svh)] sm:rounded-2xl">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">Reject request?</h2>
                 <button type="button" class="hr-btn hr-btn-sm" aria-label="Close" onClick={() => setMode(null)}>
                   ✕
@@ -372,7 +372,7 @@ export default function RequestsPage() {
                 </span>
                 <textarea class={inputClass} rows={3} value={note()} onInput={(e) => setNote(e.currentTarget.value)} />
               </label>
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setMode(null)}>
                   Cancel
                 </button>
@@ -393,13 +393,13 @@ export default function RequestsPage() {
       <Show when={mode() === "kind" && active()}>
         {(row) => (
           <div
-            class="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4"
+            class="fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-black/30 p-0 sm:items-center sm:overflow-y-auto sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-label={`${kindLabel(row().kind)} request · ${row().employee_name}`}
           >
-            <div class="max-h-[90vh] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
-              <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="max-h-[min(90dvh,90svh)] w-full max-w-lg overflow-auto rounded-lg border border-stroke bg-surface p-4 shadow-lg">
+              <div class="flex shrink-0 items-center justify-between gap-2 border-b border-stroke px-4 py-3">
                 <h2 class="text-sm font-semibold">
                   {kindLabel(row().kind)} request · {row().employee_name}
                 </h2>
@@ -477,7 +477,7 @@ export default function RequestsPage() {
                 </div>
               </div>
 
-              <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <div class="flex shrink-0 flex-wrap justify-end gap-2 border-t border-stroke px-4 pt-4" style={{ "padding-bottom": "max(0.75rem, env(safe-area-inset-bottom))" }}>
                 <button type="button" class="hr-btn" onClick={() => setMode(null)}>
                   Cancel
                 </button>

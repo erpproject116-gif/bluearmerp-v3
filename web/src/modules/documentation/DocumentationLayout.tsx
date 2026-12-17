@@ -270,7 +270,7 @@ export function DocumentationNav(props: NavProps) {
 
   return (
     <aside class="w-full shrink-0 lg:w-60 xl:w-64">
-      <div class="lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
+      <div class="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
         <button
           type="button"
           class="mb-3 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-medium text-brand-600 transition hover:bg-brand-50"
@@ -493,7 +493,7 @@ export function KnowledgebaseNav(props: KbNavProps) {
 
   return (
     <aside class="w-full shrink-0 lg:w-60 xl:w-64">
-      <div class="lg:sticky lg:top-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
+      <div class="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
         <button
           type="button"
           class="mb-3 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-medium text-brand-600 transition hover:bg-brand-50"

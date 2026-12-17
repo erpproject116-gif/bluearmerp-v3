@@ -20,7 +20,7 @@ export default function PayslipSharedPage() {
   );
 
   return (
-    <div class="quotation-print min-h-screen bg-slate-100 py-8">
+    <div class="quotation-print min-h-dvh bg-slate-100 py-8">
       <Show when={data.loading}>
         <PrintLoading />
       </Show>

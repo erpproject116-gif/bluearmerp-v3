@@ -1079,7 +1079,7 @@ function PosPageInner(props: PosPageInnerProps = {}) {
 
   return (
     <div
-      class={`flex flex-col text-slate-900 ${shellV2() ? "h-dvh max-h-dvh" : "h-screen"}`}
+      class={`flex flex-col text-slate-900 ${shellV2() ? "h-dvh max-h-dvh" : "h-dvh"}`}
       style={{
         "background-color": theme().surface,
         "--pos-primary": theme().primary,
@@ -1766,8 +1766,8 @@ function PosPageInner(props: PosPageInnerProps = {}) {
       </Show>
 
       <Show when={showClose()}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={() => setShowClose(false)}>
-          <div class="max-h-[90vh] w-full max-w-sm overflow-auto rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4" onClick={() => setShowClose(false)}>
+          <div class="max-h-[min(90dvh,90svh)] w-full max-w-sm overflow-auto rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h3 class="mb-1 text-lg font-semibold">Close shift</h3>
             <p class="mb-4 text-sm text-slate-500">
               Count the drawer and enter closing cash.
@@ -1904,7 +1904,7 @@ function PosPageInner(props: PosPageInnerProps = {}) {
       </Show>
 
       <Show when={showSwitchLoc() && session.data}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={() => !switchingLoc() && setShowSwitchLoc(false)}>
+        <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4" onClick={() => !switchingLoc() && setShowSwitchLoc(false)}>
           <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h3 class="mb-1 text-lg font-semibold">{posLabel("switch_location")}</h3>
             <p class="mb-4 text-sm text-slate-500">{posLabel("switch_location_hint")}</p>
@@ -2119,14 +2119,14 @@ function PaymentModal(props: {
 
   return (
     <div
-      class={`fixed inset-0 z-50 flex bg-slate-900/40 ${props.shellV2 ? "items-end justify-center p-0 sm:items-center sm:p-4" : "items-center justify-center p-4"}`}
+      class={`fixed inset-0 z-50 flex overflow-hidden bg-slate-900/40 ${props.shellV2 ? "items-end justify-center p-0 sm:items-center sm:overflow-y-auto sm:p-4" : "items-end justify-center p-0 sm:items-center sm:overflow-y-auto sm:p-4"}`}
       onClick={props.onCancel}
     >
       <div
         class={`w-full overflow-auto bg-white shadow-xl ${
           props.shellV2
-            ? "max-h-[92dvh] rounded-t-2xl p-5 sm:max-h-[90vh] sm:max-w-md sm:rounded-2xl sm:p-6"
-            : "max-h-[90vh] max-w-sm rounded-2xl p-6"
+            ? "max-h-[92dvh] rounded-t-2xl p-5 sm:max-h-[min(90dvh,90svh)] sm:max-w-md sm:rounded-2xl sm:p-6"
+            : "max-h-[min(90dvh,90svh)] max-w-sm rounded-2xl p-6"
         }`}
         style={props.shellV2 ? { "padding-bottom": "max(1.25rem, env(safe-area-inset-bottom))" } : undefined}
         onClick={(e) => e.stopPropagation()}
@@ -2310,8 +2310,8 @@ function CommissionModal(props: {
   };
 
   return (
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={props.onCancel}>
-      <div class="max-h-[90vh] w-full max-w-md overflow-auto rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4" onClick={props.onCancel}>
+      <div class="max-h-[min(90dvh,90svh)] w-full max-w-md overflow-auto rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h3 class="mb-1 text-lg font-semibold">Commission</h3>
         <p class="mb-3 text-sm text-slate-500">
           Optional. Set % of ticket total or a fixed ₱ for server / TIC. Leave rate blank to skip. Automatic Sales commission
@@ -2340,7 +2340,7 @@ function CommissionModal(props: {
                   </button>
                 </Show>
               </div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select
                   class="rounded-lg border border-slate-300 px-2 py-2 text-sm"
                   value={row().calc_mode}
@@ -2464,8 +2464,8 @@ function DiscountModal(props: {
   };
 
   return (
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={props.onCancel}>
-      <div class="max-h-[90vh] w-full max-w-md overflow-auto rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4" onClick={props.onCancel}>
+      <div class="max-h-[min(90dvh,90svh)] w-full max-w-md overflow-auto rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h3 class="mb-1 text-lg font-semibold">{props.allowGuests === false ? "Discount" : "Discount / Guests"}</h3>
         <Show when={props.allowGuests !== false}>
         <div class="mb-3 flex gap-2">
@@ -2634,7 +2634,7 @@ function CustomerModal(props: { onCancel: () => void; onSelect: (id: number, lab
   };
 
   return (
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={props.onCancel}>
+    <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4" onClick={props.onCancel}>
       <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h3 class="mb-3 text-lg font-semibold">Select customer</h3>
         <LookupCombo
@@ -2689,8 +2689,8 @@ function BillsModal(props: {
   onDelete: (id: number) => void;
 }) {
   return (
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={props.onCancel}>
-      <div class="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4" onClick={props.onCancel}>
+      <div class="flex h-[min(100dvh,100svh)] max-h-[min(80dvh,80svh)] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-h-[min(80dvh,80svh)] sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div class="flex items-center justify-between border-b border-slate-100 p-4">
           <h3 class="text-lg font-semibold">Saved bills</h3>
           <button type="button" class="text-sm text-slate-500 hover:text-slate-800" onClick={props.onCancel}>
@@ -2808,8 +2808,8 @@ function ProductModal(props: {
   );
 
   return (
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={props.onCancel}>
-      <div class="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-900/40 p-0 sm:items-center sm:overflow-y-auto sm:p-4" onClick={props.onCancel}>
+      <div class="flex max-h-[min(85dvh,85svh)] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div class="flex items-start gap-3 border-b border-slate-100 p-4">
           <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100">
             <AuthImage
@@ -2859,7 +2859,7 @@ function ProductModal(props: {
                       <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">Required</span>
                     </Show>
                   </div>
-                  <div class="grid grid-cols-2 gap-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <For each={group.modifiers}>
                       {(m) => {
                         const isSel = () => (selected()[group.id] ?? []).includes(m.id);
@@ -2961,7 +2961,7 @@ function OrderPanel(props: {
   return (
     <aside class={`flex w-80 shrink-0 flex-col border-l border-slate-200 bg-white ${props.class ?? ""}`}>
       <div class="border-b border-slate-100 p-4">
-        <div class="mb-3 grid grid-cols-3 gap-2">
+        <div class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <button type="button" class={actionBtn} onClick={props.onCustomer}>
             <span>{L("customer")}</span>
           </button>
