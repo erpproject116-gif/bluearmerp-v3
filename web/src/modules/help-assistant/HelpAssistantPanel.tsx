@@ -8,6 +8,7 @@ import {
   type CopilotEntityRef,
 } from "./helpApi";
 import { BaikoPrivacyGate } from "./baiko/BaikoPrivacyGate";
+import { PendingDraftStrip } from "./baiko/PendingDraftStrip";
 import { createBaikoVoice } from "./baikoVoice";
 import { HelpChatThread } from "./HelpChatThread";
 import { suggestedPrompts } from "./helpRouteContext";
@@ -506,6 +507,17 @@ export function HelpAssistantPanel(props: {
           </div>
 
           <footer class="relative border-t border-stroke p-3">
+            <Show when={props.assistant.pendingDraft()}>
+              {(p) => (
+                <div class="mb-2">
+                  <PendingDraftStrip
+                    typeLabel={p().typeLabel}
+                    onContinue={() => inputEl?.focus()}
+                    onCancel={() => props.assistant.cancelPendingDraft()}
+                  />
+                </div>
+              )}
+            </Show>
             <Show when={mentionOpen()}>
               <div class="absolute bottom-full left-3 right-3 z-10 mb-1 max-h-56 overflow-y-auto rounded-lg border border-stroke bg-white shadow-lg">
                 <p class="sticky top-0 border-b border-stroke bg-slate-50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-text-secondary">

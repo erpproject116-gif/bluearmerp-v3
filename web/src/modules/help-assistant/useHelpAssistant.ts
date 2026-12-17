@@ -37,6 +37,7 @@ export function useHelpAssistant(getPathname: () => string) {
   const [sessions, setSessions] = createSignal<CopilotSessionSummary[]>([]);
   const [sessionsOpen, setSessionsOpen] = createSignal(false);
   const [maximized, setMaximized] = createSignal(false);
+  const [pendingDraft, setPendingDraft] = createSignal<{ typeLabel: string } | null>(null);
 
   const refreshAIConfig = () => {
     void fetchHelpAIConfig().then((cfg) => setAiEnabled(!!(cfg?.enabled || isBaikoEnabled(cfg))));
@@ -53,6 +54,7 @@ export function useHelpAssistant(getPathname: () => string) {
     setSessionId(undefined);
     setStreamingText("");
     setLiveSteps([]);
+    setPendingDraft(null);
   };
 
   const loadSession = async (id: number) => {
@@ -170,6 +172,13 @@ export function useHelpAssistant(getPathname: () => string) {
             };
             setAiEnabled(true);
             setMessages((prev) => [...prev, { id: nextId(), role: "assistant", reply }]);
+            if (askRes.pending_draft?.type_label) {
+              setPendingDraft({ typeLabel: askRes.pending_draft.type_label });
+            } else if (askRes.action_draft) {
+              setPendingDraft(null);
+            } else if (/dropped that|draft expired/i.test(askRes.message || "")) {
+              setPendingDraft(null);
+            }
             void refreshSessions();
             return;
           }
@@ -223,6 +232,10 @@ export function useHelpAssistant(getPathname: () => string) {
 
   const clear = () => newChat();
 
+  const cancelPendingDraft = () => {
+    ask("cancel");
+  };
+
   return {
     messages,
     busy,
@@ -236,6 +249,8 @@ export function useHelpAssistant(getPathname: () => string) {
     setSessionsOpen,
     maximized,
     setMaximized,
+    pendingDraft,
+    cancelPendingDraft,
     refreshAIConfig,
     refreshSessions,
     ask,

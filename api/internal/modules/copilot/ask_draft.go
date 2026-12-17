@@ -85,6 +85,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 		return askResult{
 			Mode: "draft", Message: extracted.Ask, UsedAI: false, SessionID: sid,
 			Clarify: &ClarifyPayload{Question: extracted.Ask, Choices: []string{}},
+			PendingDraft: pendingHint(gate.TypeKey, string(draftengine.StageCollecting)),
 		}
 	}
 
@@ -110,6 +111,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 			return askResult{
 				Mode: "draft", Message: q, UsedAI: false, SessionID: sid,
 				Clarify: &ClarifyPayload{Question: q, Choices: []string{}},
+				PendingDraft: pendingHint(gate.TypeKey, string(draftengine.StageCollecting)),
 			}
 		}
 		searchKind := kind
@@ -142,6 +144,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 			return askResult{
 				Mode: "draft", Message: question, UsedAI: false, SessionID: sid,
 				Clarify: &ClarifyPayload{Question: question, Choices: labels},
+				PendingDraft: pendingHint(gate.TypeKey, string(draftengine.StageCollecting)),
 			}
 		}
 	}
@@ -183,6 +186,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 			return askResult{
 				Mode: "draft", Message: question, UsedAI: false, SessionID: sid,
 				Clarify: &ClarifyPayload{Question: question, Choices: labels},
+				PendingDraft: pendingHint(gate.TypeKey, string(draftengine.StageCollecting)),
 			}
 		}
 	}
@@ -194,6 +198,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 		return askResult{
 			Mode: "draft", Message: q, UsedAI: false, SessionID: sid,
 			Clarify: &ClarifyPayload{Question: q, Choices: []string{}},
+			PendingDraft: pendingHint(gate.TypeKey, string(draftengine.StageCollecting)),
 		}
 	}
 

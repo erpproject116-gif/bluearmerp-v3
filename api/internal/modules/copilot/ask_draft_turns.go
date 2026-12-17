@@ -209,7 +209,10 @@ func tryAskDraftTurn(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser
 	}
 	if turn.Kind == draftengine.TurnUnrelated {
 		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, turn.Message, nil, "", llm.Usage{}, body.Attachments...)
-		return askResult{Mode: "draft", Message: turn.Message, UsedAI: false, SessionID: sid}, true
+		return askResult{
+			Mode: "draft", Message: turn.Message, UsedAI: false, SessionID: sid,
+			PendingDraft: pendingHint(pending.TypeKey, string(pending.Stage)),
+		}, true
 	}
 
 	newPayload := pendingToPayload(d.Payload, turn.Payload)
@@ -259,11 +262,27 @@ func tryAskDraftTurn(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser
 	}
 
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, turn.Message, nil, "", llm.Usage{}, body.Attachments...)
-	return askResult{
+	res := askResult{
 		Mode: "draft", Message: turn.Message, UsedAI: false, SessionID: sid,
 		Clarify: clarify, ActionDraft: draft,
 		Steps: []askStepEvent{{Kind: "notice", Label: "draft_turn"}, {Kind: "answer", Label: string(turn.Kind)}},
-	}, true
+	}
+	if turn.Payload.Stage == draftengine.StageCollecting || turn.Payload.Stage == draftengine.StageConfirming {
+		res.PendingDraft = pendingHint(turn.Payload.TypeKey, string(turn.Payload.Stage))
+	}
+	return res, true
+}
+
+func pendingHint(typeKey, stage string) *pendingDraftHint {
+	if typeKey == "" {
+		typeKey = "draft"
+	}
+	label := strings.ReplaceAll(typeKey, "_", " ")
+	st := stage
+	if st == "" {
+		st = string(draftengine.StageCollecting)
+	}
+	return &pendingDraftHint{TypeKey: typeKey, TypeLabel: label, Stage: st}
 }
 
 // storeCollectingDraft persists a clarifying draft so the next message can continue.

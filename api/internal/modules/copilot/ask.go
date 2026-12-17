@@ -43,14 +43,22 @@ type askResult struct {
 	Entities    []EntityRef      `json:"entities,omitempty"`
 	Model       string           `json:"model,omitempty"`
 	SessionID   *int64           `json:"session_id,omitempty"`
-	Clarify     *ClarifyPayload  `json:"clarify,omitempty"`
-	Sources     []agentSource    `json:"sources,omitempty"`
-	Steps       []askStepEvent   `json:"steps,omitempty"`
-	RunID       *int64           `json:"run_id,omitempty"`
-	Usage       *askRunUsage     `json:"usage,omitempty"`
-	Remember    []string         `json:"remember_hints,omitempty"`
+	Clarify      *ClarifyPayload   `json:"clarify,omitempty"`
+	PendingDraft *pendingDraftHint `json:"pending_draft,omitempty"`
+	Sources      []agentSource     `json:"sources,omitempty"`
+	Steps        []askStepEvent    `json:"steps,omitempty"`
+	RunID        *int64            `json:"run_id,omitempty"`
+	Usage        *askRunUsage      `json:"usage,omitempty"`
+	Remember     []string          `json:"remember_hints,omitempty"`
 
 	tokenUsage llm.Usage `json:"-"`
+}
+
+// pendingDraftHint tells the UI a collecting/confirming draft is still open.
+type pendingDraftHint struct {
+	TypeKey   string `json:"type_key"`
+	TypeLabel string `json:"type_label"`
+	Stage     string `json:"stage"`
 }
 
 type agentSource struct {
