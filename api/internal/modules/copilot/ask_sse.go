@@ -103,11 +103,15 @@ func emitAskResultEvents(sink askEventSink, res askResult, usage map[string]any)
 	if res.Clarify != nil {
 		status = "clarify"
 	}
-	sink.Emit("run_finished", map[string]any{
-		"status": status,
-		"usage":  usage,
-		"model":  res.Model,
+	finished := map[string]any{
+		"status":         status,
+		"usage":          usage,
+		"model":          res.Model,
 		"prompt_version": OpsSystemPromptVersion,
-		"result": res,
-	})
+		"result":         res,
+	}
+	if res.RunID != nil && *res.RunID > 0 {
+		finished["run_id"] = *res.RunID
+	}
+	sink.Emit("run_finished", finished)
 }

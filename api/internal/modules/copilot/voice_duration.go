@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"math"
-	"strings"
 )
 
 var (
@@ -13,7 +12,7 @@ var (
 	errVoiceSilent             = errors.New("silent recording")
 )
 
-const voiceDurationToleranceSec = 0.5
+const voiceDurationToleranceSec = 1.0
 
 // measureVoiceClip returns duration in whole seconds (ceil) from container headers.
 // Rejects unreadable, over-limit, and (when PCM-decodable) silent clips.
@@ -34,8 +33,13 @@ func measureVoiceClip(raw []byte, contentType, filename string) (seconds int, er
 		if err != nil {
 			return 0, errVoiceDurationUnreadable
 		}
+	case "mp4":
+		dur, err = mp4DurationSeconds(raw)
+		if err != nil {
+			return 0, errVoiceDurationUnreadable
+		}
 	default:
-		// webm / opus / mp4 / unknown — try WebM/EBML Duration or last Timecode.
+		// webm and unknown — WebM/EBML Duration or cluster timecodes + SimpleBlock.
 		dur, err = webmDurationSeconds(raw)
 		if err != nil {
 			return 0, errVoiceDurationUnreadable
@@ -173,38 +177,215 @@ func webmDurationSeconds(raw []byte) (float64, error) {
 	if len(raw) < 4 {
 		return 0, errVoiceDurationUnreadable
 	}
-	// EBML Duration (ID 0x4489) is a float in Info; also track max Timecode (ID 0xE7) + TimecodeScale.
-	scale := 1_000_000.0 // default ns
+	scale := 1_000_000.0
 	var durationNs float64
-	var maxTC uint64
 	foundDur := false
+	var maxEndNs float64
 
-	scanEBML(raw, func(id uint32, val []byte) {
-		switch id {
-		case 0x2AD7B1: // TimecodeScale (uint)
-			if v, ok := ebmlUint(val); ok && v > 0 {
-				scale = float64(v)
+	var walk func(b []byte, clusterTC uint64)
+	walk = func(b []byte, clusterTC uint64) {
+		off := 0
+		for off < len(b) {
+			id, idLen := readVintID(b[off:])
+			if idLen == 0 {
+				off++
+				continue
 			}
-		case 0x4489: // Duration (float)
-			if f, ok := ebmlFloat(val); ok && f > 0 {
-				durationNs = f * scale
-				foundDur = true
+			off += idLen
+			size, sizeLen, unknown := readVintSize(b[off:])
+			if sizeLen == 0 {
+				break
 			}
-		case 0xE7: // Timecode (uint) inside Cluster
-			if v, ok := ebmlUint(val); ok && v > maxTC {
-				maxTC = v
+			off += sizeLen
+			if unknown {
+				continue
 			}
+			if off+size > len(b) {
+				break
+			}
+			val := b[off : off+size]
+			switch id {
+			case 0x2AD7B1: // TimecodeScale
+				if v, ok := ebmlUint(val); ok && v > 0 {
+					scale = float64(v)
+				}
+			case 0x4489: // Duration
+				if f, ok := ebmlFloat(val); ok && f > 0 {
+					durationNs = f * scale
+					foundDur = true
+				}
+			case 0x1F43B675: // Cluster
+				walkClusterChildren(val, scale, 0, &maxEndNs)
+			}
+			// Recurse into Segment / Info / Tracks masters.
+			if id == 0x18538067 || id == 0x1549A966 || id == 0x1C53BB6B {
+				walk(val, clusterTC)
+			}
+			off += size
 		}
-	})
+	}
+	walk(raw, 0)
+
 	if foundDur {
 		return durationNs / 1e9, nil
 	}
-	if maxTC > 0 {
-		return float64(maxTC) * scale / 1e9, nil
+	if maxEndNs > 0 {
+		return maxEndNs / 1e9, nil
 	}
-	// Fallback: reject unreadable rather than guessing from bytes.
-	_ = strings.TrimSpace
 	return 0, errVoiceDurationUnreadable
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func walkClusterChildren(cluster []byte, scale float64, clusterTC uint64, maxEndNs *float64) {
+	off := 0
+	tc := clusterTC
+	for off < len(cluster) {
+		id, idLen := readVintID(cluster[off:])
+		if idLen == 0 {
+			off++
+			continue
+		}
+		off += idLen
+		size, sizeLen, unknown := readVintSize(cluster[off:])
+		if sizeLen == 0 {
+			break
+		}
+		off += sizeLen
+		if unknown {
+			continue
+		}
+		if off+size > len(cluster) {
+			break
+		}
+		val := cluster[off : off+size]
+		switch id {
+		case 0xE7:
+			if v, ok := ebmlUint(val); ok {
+				tc = v
+			}
+		case 0xA3:
+			if rel, ok := simpleBlockRelTC(val); ok {
+				end := float64(tc+uint64(rel)) * scale
+				if end > *maxEndNs {
+					*maxEndNs = end
+				}
+			}
+		}
+		off += size
+	}
+}
+
+// simpleBlockRelTC reads the signed 16-bit timecode relative to the Cluster timecode.
+func simpleBlockRelTC(block []byte) (uint64, bool) {
+	if len(block) < 3 {
+		return 0, false
+	}
+	// Skip track-number vint.
+	trackLen := 1
+	if block[0]&0x80 == 0 {
+		// multi-byte track number — use readVintID style on first byte
+		if l := vintWidth(block[0]); l > 0 {
+			trackLen = l
+		}
+	}
+	if len(block) < trackLen+2 {
+		return 0, false
+	}
+	rel := int16(binary.LittleEndian.Uint16(block[trackLen : trackLen+2]))
+	if rel < 0 {
+		return 0, false
+	}
+	return uint64(rel), true
+}
+
+func vintWidth(first byte) int {
+	mask := byte(0x80)
+	for n := 1; n <= 8; n++ {
+		if first&mask != 0 {
+			return n
+		}
+		mask >>= 1
+	}
+	return 0
+}
+
+func mp4DurationSeconds(raw []byte) (float64, error) {
+	dur, scale, ok := mp4MovieHeaderDuration(raw)
+	if !ok || scale == 0 {
+		return 0, errVoiceDurationUnreadable
+	}
+	return float64(dur) / float64(scale), nil
+}
+
+func mp4MovieHeaderDuration(raw []byte) (duration, timescale uint64, ok bool) {
+	var find func(b []byte, inMoov bool) bool
+	find = func(b []byte, inMoov bool) bool {
+		off := 0
+		for off+8 <= len(b) {
+			sz := int(binary.BigEndian.Uint32(b[off : off+4]))
+			if sz < 8 {
+				return false
+			}
+			typ := string(b[off+4 : off+8])
+			if off+sz > len(b) {
+				break
+			}
+			body := b[off+8 : off+sz]
+			switch {
+			case typ == "moov":
+				if find(body, true) {
+					return true
+				}
+			case typ == "mvhd" && inMoov:
+				d, t, parsed := parseMVHD(body)
+				if parsed {
+					duration, timescale, ok = d, t, true
+					return true
+				}
+			default:
+				if find(body, inMoov) {
+					return true
+				}
+			}
+			off += sz
+		}
+		return false
+	}
+	find(raw, false)
+	return duration, timescale, ok
+}
+
+func parseMVHD(b []byte) (duration, timescale uint64, ok bool) {
+	if len(b) < 20 {
+		return 0, 0, false
+	}
+	ver := b[0]
+	switch ver {
+	case 0:
+		if len(b) < 20 {
+			return 0, 0, false
+		}
+		timescale = uint64(binary.BigEndian.Uint32(b[12:16]))
+		duration = uint64(binary.BigEndian.Uint32(b[16:20]))
+	case 1:
+		if len(b) < 32 {
+			return 0, 0, false
+		}
+		timescale = uint64(binary.BigEndian.Uint32(b[20:24]))
+		duration = binary.BigEndian.Uint64(b[24:32])
+	default:
+		return 0, 0, false
+	}
+	if timescale == 0 {
+		return 0, 0, false
+	}
+	return duration, timescale, true
 }
 
 func scanEBML(raw []byte, visit func(id uint32, val []byte)) {

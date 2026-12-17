@@ -3,7 +3,6 @@ package copilot
 import (
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"testing"
 )
 
@@ -34,10 +33,10 @@ func TestEstimateVoiceCostPHP_positive(t *testing.T) {
 	}
 }
 
-func TestClientDeclaredVoiceSeconds_RejectsOver30s(t *testing.T) {
-	req := httptest.NewRequest(http.MethodPost, "/", nil)
-	req.Form = url.Values{"duration_ms": {"45000"}}
-	if _, ok := clientDeclaredVoiceSeconds(req, 1000); ok {
-		t.Fatal("45s must be rejected")
+func TestMeasureVoiceClip_IgnoresFormDuration(t *testing.T) {
+	// Server must not trust duration_ms; unreadable bytes stay unreadable.
+	_, err := measureVoiceClip([]byte("not-audio"), "audio/webm", "x.webm")
+	if err != errVoiceDurationUnreadable {
+		t.Fatalf("got %v want unreadable", err)
 	}
 }

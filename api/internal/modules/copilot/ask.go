@@ -46,7 +46,10 @@ type askResult struct {
 	Sources     []agentSource    `json:"sources,omitempty"`
 	Steps       []askStepEvent   `json:"steps,omitempty"`
 	RunID       *int64           `json:"run_id,omitempty"`
+	Usage       *askRunUsage     `json:"usage,omitempty"`
 	Remember    []string         `json:"remember_hints,omitempty"`
+
+	tokenUsage llm.Usage `json:"-"`
 }
 
 type agentSource struct {
@@ -280,20 +283,25 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, map[string]string{"query": "Query is too long (max 4000 characters)."})
 			return
 		}
+		started := time.Now()
+		maskLevel := LoadSettings(r.Context(), pool, tu.TenantID).MaskingLevel
+
 		if helpassistant.IsOffTopicERPQuery(query) {
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, askResult{
+			res := attachAskRunRecord(r.Context(), pool, tu, "docs", finalizeAskResult(r.Context(), pool, tu, askResult{
 				Mode:    "docs",
 				Message: helpassistant.OffTopicRefuseMessage,
 				UsedAI:  false,
-			}), "OK")
+			}), started, maskLevel)
+			response.OK(w, res, "OK")
 			return
 		}
 		if IsGreetingOrThanks(query) {
-			response.OK(w, finalizeAskResult(r.Context(), pool, tu, askResult{
+			res := attachAskRunRecord(r.Context(), pool, tu, "greeting", finalizeAskResult(r.Context(), pool, tu, askResult{
 				Mode:    "docs",
 				Message: GreetingFixedReply,
 				UsedAI:  false,
-			}), "OK")
+			}), started, maskLevel)
+			response.OK(w, res, "OK")
 			return
 		}
 		if len(body.Attachments) > 4 {
@@ -343,8 +351,9 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 			result = askOps(r.Context(), pool, tu, cfg, query, pathname, body, entities, sink)
 		}
 		result = finalizeAskResult(r.Context(), pool, tu, result)
+		result = attachAskRunRecord(r.Context(), pool, tu, result.Mode, result, started, maskLevel)
 		if streaming {
-			emitAskResultEvents(sink, result, map[string]any{})
+			emitAskResultEvents(sink, result, usageMapFromResult(result))
 			return
 		}
 		response.OK(w, result, "OK")
@@ -508,7 +517,7 @@ func askDocs(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg he
 	}
 	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, ids, model, usage, body.Attachments...)
-	return askResult{
+	return withTokenUsage(askResult{
 		Mode:       "docs",
 		Message:    strings.TrimSpace(msg),
 		UsedAI:     true,
@@ -516,7 +525,7 @@ func askDocs(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg he
 		Hits:       hitMaps,
 		Model:      model,
 		SessionID:  sid,
-	}
+	}, usage)
 }
 
 func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef, sinks ...askEventSink) askResult {
@@ -525,7 +534,6 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		sink = sinks[0]
 	}
 	maskLevel := LoadSettings(ctx, pool, tu.TenantID).MaskingLevel
-	started := time.Now()
 
 	// Insights page: keep deterministic retell (no agent tool loop).
 	if page, ok := insightsPageTool(body.PageFacts); ok {
@@ -533,11 +541,10 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
 		RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
 		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
-		_ = recordAskRun(ctx, pool, tu, sid, "ops", model, maskLevel, usage, tools, started)
-		return askResult{
+		return withTokenUsage(askResult{
 			Mode: "ops", Message: msg, UsedAI: used, Tools: tools,
 			Entities: entities, Model: model, SessionID: sid,
-		}
+		}, usage)
 	}
 
 	// Agent tool-calling loop first; keyword path is the fallback.
@@ -550,15 +557,8 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 			mem := LoadSessionMemory(ctx, pool, tu, sid)
 			SaveSessionSummary(ctx, pool, tu, sid, RollSummary(mem.Summary, query, agentRes.Message))
 		}
-		runID := recordAskRun(ctx, pool, tu, sid, "ops", agentRes.Model, maskLevel, usage, agentRes.Tools, started)
-		if agentRes.ActionDraft != nil && agentRes.ActionDraft.DraftID != "" && runID > 0 {
-			attachRunIDToDraft(ctx, pool, agentRes.ActionDraft.DraftID, runID)
-		}
-		if runID > 0 {
-			agentRes.RunID = &runID
-		}
 		agentRes.Remember = SuggestRememberPatterns(query, agentRes.Message)
-		return agentRes
+		return withTokenUsage(agentRes, usage)
 	}
 
 	var tools []toolResult
@@ -587,15 +587,7 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 	msg, usage, model, used := summarizeTools(ctx, cfg, query, tools, body.Attachments, maskLevel)
 	RecordTokenBudgets(ctx, pool, tu.TenantID, tu.AppUserID, model, usage)
 	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, msg, nil, model, usage, body.Attachments...)
-	runID := recordAskRun(ctx, pool, tu, sid, "ops", model, maskLevel, usage, tools, started)
-	if draft != nil && draft.DraftID != "" && runID > 0 {
-		attachRunIDToDraft(ctx, pool, draft.DraftID, runID)
-	}
-	var runPtr *int64
-	if runID > 0 {
-		runPtr = &runID
-	}
-	return askResult{
+	return withTokenUsage(askResult{
 		Mode:        "ops",
 		Message:     msg,
 		UsedAI:      used,
@@ -606,9 +598,8 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		Model:       model,
 		SessionID:   sid,
 		Steps:       steps,
-		RunID:       runPtr,
 		Remember:    SuggestRememberPatterns(query, msg),
-	}
+	}, usage)
 }
 
 func askAction(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg helpassistant.Config, query, pathname string, body askBody, entities []EntityRef, rawAtts []helpassistant.ComposeAttachment) askResult {

@@ -10,7 +10,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 
@@ -92,23 +91,18 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 
 		seconds, derr := measureVoiceClip(raw, header.Header.Get("Content-Type"), header.Filename)
 		if derr != nil {
-			// Browser MediaRecorder webm often omits Duration; accept client clock + byte ceiling.
-			if sec, ok := clientDeclaredVoiceSeconds(r, len(raw)); ok {
-				seconds = sec
-			} else {
-				msg := "Could not read that recording length. Keep it under 30 seconds and try again."
-				code := "ERR_VOICE_DURATION"
-				switch derr {
-				case errVoiceTooLong:
-					msg = "Keep voice messages under 30 seconds."
-					code = "ERR_VOICE_TOO_LONG"
-				case errVoiceSilent:
-					msg = "No speech heard. Try again closer to the mic."
-					code = "ERR_VOICE_EMPTY"
-				}
-				response.Err(w, http.StatusBadRequest, msg, code)
-				return
+			msg := "Couldn't read that recording. Please type instead."
+			code := "ERR_VOICE_DURATION"
+			switch derr {
+			case errVoiceTooLong:
+				msg = "Keep voice messages under 30 seconds."
+				code = "ERR_VOICE_TOO_LONG"
+			case errVoiceSilent:
+				msg = "No speech heard. Try again closer to the mic."
+				code = "ERR_VOICE_EMPTY"
 			}
+			response.Err(w, http.StatusBadRequest, msg, code)
+			return
 		}
 
 		tenantUsed, userUsed, uerr := voiceSecondsToday(r.Context(), pool, tu.TenantID, tu.AppUserID)
@@ -170,36 +164,6 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 			"model":   model,
 		}, "OK")
 	}
-}
-
-// clientDeclaredVoiceSeconds accepts duration_ms from the browser only when the
-// container duration is unreadable (common for MediaRecorder webm). Still enforces
-// the 30s hard cap and a byte ceiling so long clips cannot slip through.
-func clientDeclaredVoiceSeconds(r *http.Request, byteLen int) (int, bool) {
-	raw := strings.TrimSpace(r.FormValue("duration_ms"))
-	if raw == "" {
-		return 0, false
-	}
-	ms, err := strconv.Atoi(raw)
-	if err != nil || ms <= 0 {
-		return 0, false
-	}
-	sec := (ms + 999) / 1000
-	if sec > maxVoiceSecondsHard {
-		return 0, false
-	}
-	// ~128 kbps upper bound for 30s ≈ 480 KiB; reject denser blobs for declared short clips.
-	maxBytes := sec * 16_000
-	if maxBytes < 8_000 {
-		maxBytes = 8_000
-	}
-	if byteLen > maxBytes || byteLen > maxVoiceBytes {
-		return 0, false
-	}
-	if sec < 1 {
-		sec = 1
-	}
-	return sec, true
 }
 
 func audioFormat(contentType, filename string) string {

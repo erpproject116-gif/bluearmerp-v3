@@ -40,6 +40,7 @@ Quoted from handoff PLAN (John approved: update worksheet and structured plan):
 - Privacy gate fail-safe; D11 draft until John OK
 - Staging worksheet v2 pass marks: ≥8/10 clips, ≥17/20 answers
 - Also: OpenSpec `openspec/changes/baiko-staging-fixes/` copied into repo (docs)
+- **partial: 2.6 pending** — branch scoping for older Baiko tools not done in this batch; cross-branch safety relies on staging checks until 2.6 lands.
 
 ## Still needed from John
 

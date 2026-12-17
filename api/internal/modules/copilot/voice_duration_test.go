@@ -73,3 +73,34 @@ func TestMeasureVoiceClip_Unreadable(t *testing.T) {
 		t.Fatalf("got %v want unreadable", err)
 	}
 }
+
+func TestMeasureVoiceClip_MP4FiveSeconds(t *testing.T) {
+	raw := makeTestMP4(5, 1000)
+	sec, err := measureVoiceClip(raw, "audio/mp4", "clip.m4a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sec < 4 || sec > 6 {
+		t.Fatalf("seconds=%d", sec)
+	}
+}
+
+func makeTestMP4(durationSec float64, timescale uint32) []byte {
+	dur := uint32(durationSec * float64(timescale))
+	mvhd := make([]byte, 32)
+	mvhd[0] = 0
+	binary.BigEndian.PutUint32(mvhd[12:16], timescale)
+	binary.BigEndian.PutUint32(mvhd[16:20], dur)
+	moov := appendBox("moov", appendBox("mvhd", mvhd))
+	ftyp := appendBox("ftyp", []byte("isom\x00\x00\x02\x00isomiso2"))
+	return append(ftyp, moov...)
+}
+
+func appendBox(typ string, body []byte) []byte {
+	sz := 8 + len(body)
+	buf := make([]byte, sz)
+	binary.BigEndian.PutUint32(buf[0:4], uint32(sz))
+	copy(buf[4:8], typ)
+	copy(buf[8:], body)
+	return buf
+}
