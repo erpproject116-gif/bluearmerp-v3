@@ -27,15 +27,15 @@ Until John answers, implementers use these defaults and label them "plan default
 | D9 | Turn legacy body approve off only after Step 2 safety tests green. Keep flag one release. |
 | X1 | After STOP 2 + John's "go for X1": hide FAB on `/app/baiko`; label "Baiko". |
 | X2 | After STOP 2 + John's "go for X2": PWA shortcut only (`share_target` later). |
-| X3 | Not in this change. |
+| X3 | Owner OK 17 Dec 2026 — Baiko on phone floor bar (`FloorBottomNav`). `check:nav` will flag shell until baseline/exception updated (guard not weakened). |
 | O1 / O2 / D13 | Not in this change. |
 
 ## Still needed from John
 
 | # | Need | Blocks |
 |---|---|---|
-| D10 | 20 real staging questions + Taglish glossary review (≥60) | S4.6, P1.8 |
-| D11 | Someone reads Alibaba Singapore data terms | Final P3.2 privacy wording |
+| D10 | 20 real staging questions + Taglish glossary review (≥60) | S4.6, P1.8, P1.14 — worksheet below; still needs John on staging |
+| D11 | Someone reads Alibaba Singapore data terms | Privacy notice draft updated from public Model Studio docs; **human sign-off still needed** on Related agreements + data retention |
 | D12 | Staging demo sign-in via secure channel (never paste in chat) | Staging Playwright + staging screenshots |
 
 ## Step 0 env checks (16 Dec 2026)
@@ -200,13 +200,58 @@ Remaining P1 code ready for John's OK to commit (do not commit until OK).
 | P4.3 | Voice seconds + 80% alerts on Baiko usage tab |
 | P4.4 | FeedbackBar / DraftCard / chips use 44px targets + aria-live on steps |
 
-### P4.1 Voice preflight (blocked on staging)
+### P4.1 Voice preflight (17 Dec 2026)
 
-| Check | Result |
+Code default ASR model: `qwen3-asr-flash` (`DASHSCOPE_ASR_MODEL` override). Singapore region docs (public):
+
+| Item | Observed from public docs |
 |---|---|
-| Singapore ASR models offered | **Unknown** — no staging DashScope key this session |
-| Taglish accuracy on 10 sample clips | **Not run** — D12 / no customer-free recordings in session |
+| Region | `ap-southeast-1` (Singapore); API keys **not** cross-region |
+| Recommended host | `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com` |
+| Compat host | `dashscope-intl.aliyuncs.com` |
+| ASR family (docs) | Qwen-Audio / Qwen-ASR: e.g. `qwen3-asr-flash`, `qwen3-asr-flash-realtime`, Qwen-Audio-3.1-ASR-Flash |
+| Live inventory in **our** Singapore workspace | **Still needs staging key** — confirm which ASR SKUs are enabled in Model Studio console |
+| Taglish accuracy (10 clips, no customer data) | **Not run** — needs D12 + mic samples |
 
-## X3 NAV LOCK
+Clip checklist (fill when testing):
 
-X3 (Baiko in phone bottom bar / header) requires `web/src/shell/**` edits. **Not implemented** — `check-nav-unchanged` would fail. Needs a separate owner-approved NAV LOCK exception.
+| # | Clip (fake Taglish) | Model | OK? | Notes |
+|---|---|---|---|---|
+| 1 | Magkano cash natin? | | | |
+| 2 | Sino overdue ko this week? | | | |
+| 3 | Ilan stock ng bond paper sa Cebu? | | | |
+| 4 | Meron pa ba HP 680? | | | |
+| 5 | I-check mo yung AR aging. | | | |
+| 6 | Draft follow-up sa top three. | | | |
+| 7 | Sales ngayong buwan vs last month. | | | |
+| 8 | Pending approvals ba? | | | |
+| 9 | Utang nila ilan lahat? | | | |
+| 10 | Salamat, tama na. | | | |
+
+### D10 / P1.14 measurement worksheet
+
+Run on staging with Singapore DashScope. Record tokens/latency; do **not** change D5 limits without John's OK after this table.
+
+| # | Question (EN or Taglish) | Mode | Tools used | Facts OK? | Tokens | Latency | Notes |
+|---|---|---|---|---|---|---|---|
+| 1–20 | *(John fills on staging)* | | | | | | |
+
+Glossary v1 (≥60 terms) still needs John's content OK (file already in repo).
+
+### D11 privacy wording
+
+Public sources read this session:
+
+- [Model Studio privacy notice](https://www.alibabacloud.com/help/en/model-studio/privacy-notice) — SOC 2; states data not used for training; AES-256 in transit; stores call data per related agreements
+- [Singapore region / endpoints](https://www.alibabacloud.com/help/en/model-studio/singapore-regional-access-information) — region = storage location; dedicated workspace host recommended
+- Related: [data retention / ZDR](https://www.alibabacloud.com/help/en/model-studio/data-retention-policy), [related agreements](https://www.alibabacloud.com/help/en/model-studio/related-agreements)
+
+In-app notice updated in `privacy.go` (`privacyNoticeText`). **Still need a person to read Related agreements + retention policy and confirm the UI sentence.**
+
+### X3 (owner OK 17 Dec 2026)
+
+Baiko item on phone floor bottom nav (`FloorBottomNav.tsx`) when `copilot.use` read or tenant owner. Reuses help glyph. **`npm run check:nav` will fail** on this shell file until the NAV LOCK baseline/exception is updated — guard script was not edited.
+
+### Migration 367
+
+Apply with `cd api && go run ./cmd/migrate` when `DATABASE_URL` (or Supabase URL + password) is available. **Not applied this session** — no local Postgres on :54322 and no `.env` / Supabase MCP auth.

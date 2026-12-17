@@ -32,9 +32,18 @@ func getPrivacyAck(pool *pgxpool.Pool) http.HandlerFunc {
 				}
 				return at.Format(time.RFC3339)
 			}(),
-			"notice": "Baiko may send masked questions and tool results to Qwen (Alibaba Cloud Singapore) to answer. Nothing is posted until you Approve. You can export or delete your Baiko chats anytime.",
+			// D11 draft (17 Dec 2026): grounded in Alibaba Model Studio privacy notice + Singapore region docs.
+			// Final sign-off still needs a human read of Related agreements / data retention policy.
+			"notice": privacyNoticeText(),
 		}, "OK")
 	}
+}
+
+func privacyNoticeText() string {
+	return "Baiko may send masked questions, tool results, and short voice clips to Alibaba Cloud Model Studio in the Singapore region (ap-southeast-1) so Qwen can answer. " +
+		"Alibaba states they do not use your data for model training; call data is stored per their Model Studio terms. " +
+		"Nothing is posted in Bluearm until you Approve. You can export or delete your Baiko chats anytime. " +
+		"More detail: Alibaba Model Studio privacy notice and Singapore region endpoints."
 }
 
 func postPrivacyAck(pool *pgxpool.Pool) http.HandlerFunc {
