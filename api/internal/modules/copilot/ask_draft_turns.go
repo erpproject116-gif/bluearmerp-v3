@@ -181,17 +181,15 @@ func tryAskDraftTurn(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser
 	now := time.Now().In(draftengine.ManilaLocation())
 	turn := draftengine.HandleTurn(pending, query, now, d.ExpiresAt)
 
-	// Free-text answer while collecting with no chips (e.g. "Which customer?").
+	// Free-text answer while collecting with no chips (e.g. "Which customer?" / "How many?").
 	if !turn.Expired && turn.Kind == draftengine.TurnUnrelated &&
 		pending.Stage == draftengine.StageCollecting && len(pending.Choices) == 0 {
 		pending.Answers = append(pending.Answers, strings.TrimSpace(query))
 		pending.QuestionCount++
-		pending.PendingQuestion = ""
-		pending.Stage = draftengine.StageConfirming
 		turn = draftengine.TurnResult{
 			Kind:    draftengine.TurnChange,
 			Payload: pending,
-			Message: "Got it. Reply ok to prepare the draft, or cancel to drop it.",
+			Message: "Got it.",
 		}
 	}
 
@@ -224,53 +222,40 @@ func tryAskDraftTurn(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser
 		newPayload["item_id"] = turn.PickedChoice.RefID
 		newPayload["item_name"] = turn.PickedChoice.Label
 	}
-	if turn.Kind == draftengine.TurnChange && len(turn.Payload.Answers) > 0 {
-		last := turn.Payload.Answers[len(turn.Payload.Answers)-1]
-		if _, has := newPayload["partner_id"]; !has && last != "" {
-			newPayload["partner_text"] = last
+	if turn.Kind == draftengine.TurnChange {
+		if sv, ok := turn.Payload.Fields["qty"]; ok {
+			newPayload["qty"] = sv.Value
 		}
-	}
-	summary := d.Summary
-	if turn.Kind == draftengine.TurnOK {
-		summary = turn.Message
-		newPayload["stage"] = string(draftengine.StageReady)
-		turn.Payload.Stage = draftengine.StageReady
-	}
-	_ = updateEngineDraftPayload(ctx, pool, tu, d.ID, newPayload, turn.Payload.Stage, summary)
-
-	var clarify *ClarifyPayload
-	if turn.Payload.PendingQuestion != "" && len(turn.Payload.Choices) > 0 {
-		labels := make([]string, 0, len(turn.Payload.Choices))
-		for _, c := range turn.Payload.Choices {
-			label := c.Label
-			if c.Detail != "" {
-				label = c.Label + " — " + c.Detail
+		if len(turn.Payload.Answers) > 0 {
+			last := turn.Payload.Answers[len(turn.Payload.Answers)-1]
+			pendingQ := strings.ToLower(strAny(d.Payload["pending_question"]))
+			if strings.Contains(pendingQ, "how many") {
+				if qty, ok := draftengine.ParseQty(last); ok {
+					newPayload["qty"] = qty
+				}
+			} else if _, has := newPayload["partner_id"]; !has && last != "" {
+				newPayload["partner_text"] = last
 			}
-			labels = append(labels, label)
 		}
-		clarify = &ClarifyPayload{Question: turn.Payload.PendingQuestion, Choices: labels}
 	}
 
-	var draft *actionDraft
-	if turn.Payload.Stage == draftengine.StageReady {
+	if turn.Kind == draftengine.TurnOK {
+		newPayload["stage"] = string(draftengine.StageReady)
+		_ = updateEngineDraftPayload(ctx, pool, tu, d.ID, newPayload, draftengine.StageReady, turn.Message)
 		ad := draftToAction(d)
 		ad.Payload = newPayload
-		ad.Summary = summary
+		ad.Summary = turn.Message
 		ad.DraftID = d.ID
 		ad.Reason = "Prepared from your answers. Approve opens the form; nothing is saved until you save."
-		draft = &ad
+		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, turn.Message, nil, "", llm.Usage{}, body.Attachments...)
+		return askResult{
+			Mode: "draft", Message: turn.Message, UsedAI: false, SessionID: sid, ActionDraft: &ad,
+			Steps: []askStepEvent{{Kind: "notice", Label: "draft_turn"}, {Kind: "answer", Label: "ok"}},
+		}, true
 	}
 
-	sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, turn.Message, nil, "", llm.Usage{}, body.Attachments...)
-	res := askResult{
-		Mode: "draft", Message: turn.Message, UsedAI: false, SessionID: sid,
-		Clarify: clarify, ActionDraft: draft,
-		Steps: []askStepEvent{{Kind: "notice", Label: "draft_turn"}, {Kind: "answer", Label: string(turn.Kind)}},
-	}
-	if turn.Payload.Stage == draftengine.StageCollecting || turn.Payload.Stage == draftengine.StageConfirming {
-		res.PendingDraft = pendingHint(turn.Payload.TypeKey, string(turn.Payload.Stage))
-	}
-	return res, true
+	// Pick / free-text / qty change → resume resolve on the same draft row.
+	return continueEngineDraft(ctx, pool, tu, body, pathname, query, d, newPayload), true
 }
 
 func pendingHint(typeKey, stage string) *pendingDraftHint {
