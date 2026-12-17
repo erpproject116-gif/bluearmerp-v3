@@ -17,7 +17,7 @@ Order: erp-create-permission-checks (separate, first) → baiko-staging-fixes St
 ## Phase A — shared engine + quotation, sales order, sales invoice, purchase order, purchase request
 - [x] A.1 Intent gate and routing — Unit test: every phrase in TEST-PHRASES.md sections 1–2 routes as expected with a fake model (Phase B/C phrases → 'not supported yet' refusal until their phase).
 - [x] A.2 Registry, values with sources, validation — Tests: registry complete; validation catches qty ≤ 0, missing partner, closed fiscal date (reuse fiscalyear check), disabled module.
-- [ ] A.3 Extraction — Fake-model tests: John's sentence gives customer_text 'sm seaside', item 'laptops', qty 5; dates relative to a fixed 17 Dec 2026 Manila clock.
+- [x] A.3 Extraction — Fake-model tests: John's sentence gives customer_text 'sm seaside', item 'laptops', qty 5; dates relative to a fixed 17 Dec 2026 Manila clock.
 - [ ] A.4 Resolvers (price order + below-half-list and below-cost flags; "same as last time" only as a choice; holiday and Sunday-delivery flags) — Tests with a test DB or fakes: 'sm seaside' finds both SM customers and asks; other-company names never match; branch-limited user only gets allowed locations; 3 laptops → choice list with prices.
 - [ ] A.5 Verification turns and pending state (2 h asking / 30 min ready; expiry message + rebuild from the same answers) — Tests for scripts M1–M4 in TEST-PHRASES.md with a fake model; approve refused unless stage=ready.
 - [ ] A.6 Draft card, Approve re-checks, seed handoff, audit — Tests: approve without permission → 403 with reason; expired → refused; branch lost → refused; audit row written.
