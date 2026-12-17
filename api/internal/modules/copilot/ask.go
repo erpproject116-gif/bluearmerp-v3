@@ -339,6 +339,17 @@ func postAsk(pool *pgxpool.Pool) http.HandlerFunc {
 
 		var result askResult
 		if draftengine.DraftEngineEnabled() {
+			// Pipeline step 0: continue a collecting/confirming draft before new intent.
+			if turn, ok := tryAskDraftTurn(r.Context(), pool, tu, query, pathname, body); ok {
+				result = finalizeAskResult(r.Context(), pool, tu, turn)
+				result = attachAskRunRecord(r.Context(), pool, tu, result.Mode, result, started, maskLevel)
+				if streaming {
+					emitAskResultEvents(sink, result, usageMapFromResult(result))
+					return
+				}
+				response.OK(w, result, "OK")
+				return
+			}
 			if r0, ok := draftengine.RefusePayrollEmployeePOS(query); ok {
 				result = draftRefuseResult(r.Context(), pool, tu, body, pathname, query, r0)
 				result = finalizeAskResult(r.Context(), pool, tu, result)
@@ -403,8 +414,11 @@ func finalizeAskResult(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUs
 		if len(r.ActionDraft.Evidence) == 0 {
 			r.ActionDraft.Evidence = evidenceFromTools(r.Tools, r.Sources)
 		}
-		if id, err := StoreActionDraft(ctx, pool, tu, r.SessionID, *r.ActionDraft, r.ActionDraft.Reason); err == nil && id != "" {
-			r.ActionDraft.DraftID = id
+		// Skip insert when the draft row already exists (e.g. pending-turn → ready).
+		if strings.TrimSpace(r.ActionDraft.DraftID) == "" {
+			if id, err := StoreActionDraft(ctx, pool, tu, r.SessionID, *r.ActionDraft, r.ActionDraft.Reason); err == nil && id != "" {
+				r.ActionDraft.DraftID = id
+			}
 		}
 	}
 	return r

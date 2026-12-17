@@ -81,6 +81,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 	}
 	if extracted.Ask != "" {
 		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, extracted.Ask, nil, "", llm.Usage{}, body.Attachments...)
+		_, _ = storeCollectingDraft(ctx, pool, tu, sid, gate.TypeKey, extracted.Ask, nil, query)
 		return askResult{
 			Mode: "draft", Message: extracted.Ask, UsedAI: false, SessionID: sid,
 			Clarify: &ClarifyPayload{Question: extracted.Ask, Choices: []string{}},
@@ -105,6 +106,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 				q = "Which supplier?"
 			}
 			sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, q, nil, "", llm.Usage{}, body.Attachments...)
+			_, _ = storeCollectingDraft(ctx, pool, tu, sid, gate.TypeKey, q, nil, query)
 			return askResult{
 				Mode: "draft", Message: q, UsedAI: false, SessionID: sid,
 				Clarify: &ClarifyPayload{Question: q, Choices: []string{}},
@@ -136,6 +138,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 				labels = append(labels, label)
 			}
 			sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, question, nil, "", llm.Usage{}, body.Attachments...)
+			_, _ = storeCollectingDraft(ctx, pool, tu, sid, gate.TypeKey, question, choices, query)
 			return askResult{
 				Mode: "draft", Message: question, UsedAI: false, SessionID: sid,
 				Clarify: &ClarifyPayload{Question: question, Choices: labels},
@@ -163,15 +166,20 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 			return askResult{Mode: "draft", Message: msg, UsedAI: false, SessionID: sid}
 		}
 		if len(itemHits) > 1 {
+			itemChoices := make([]draftengine.PendingChoice, 0, len(itemHits))
 			labels := make([]string, 0, len(itemHits))
-			for _, it := range itemHits {
-				labels = append(labels, it.Label)
-				if len(labels) >= 5 {
+			for i, it := range itemHits {
+				if i >= 5 {
 					break
 				}
+				itemChoices = append(itemChoices, draftengine.PendingChoice{
+					Token: fmt.Sprintf("c:%d", i+1), Label: it.Label, RefID: it.ID, RefKind: "item",
+				})
+				labels = append(labels, it.Label)
 			}
 			question := "Which item?"
 			sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, question, nil, "", llm.Usage{}, body.Attachments...)
+			_, _ = storeCollectingDraft(ctx, pool, tu, sid, gate.TypeKey, question, itemChoices, query)
 			return askResult{
 				Mode: "draft", Message: question, UsedAI: false, SessionID: sid,
 				Clarify: &ClarifyPayload{Question: question, Choices: labels},
@@ -182,6 +190,7 @@ func askDraftGate(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, q
 	if qty <= 0 && itemText != "" {
 		q := "How many?"
 		sid := helpassistant.PersistSession(ctx, pool, tu, body.SessionID, pathname, query, q, nil, "", llm.Usage{}, body.Attachments...)
+		_, _ = storeCollectingDraft(ctx, pool, tu, sid, gate.TypeKey, q, nil, query)
 		return askResult{
 			Mode: "draft", Message: q, UsedAI: false, SessionID: sid,
 			Clarify: &ClarifyPayload{Question: q, Choices: []string{}},
