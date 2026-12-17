@@ -19,7 +19,7 @@ Order: erp-create-permission-checks (separate, first) → baiko-staging-fixes St
 - [x] A.2 Registry, values with sources, validation — Tests: registry complete; validation catches qty ≤ 0, missing partner, closed fiscal date (reuse fiscalyear check), disabled module.
 - [x] A.3 Extraction — Fake-model tests: John's sentence gives customer_text 'sm seaside', item 'laptops', qty 5; dates relative to a fixed 17 Dec 2026 Manila clock.
 - [x] A.4 Resolvers (price order + below-half-list and below-cost flags; "same as last time" only as a choice; holiday and Sunday-delivery flags) — Tests with a test DB or fakes: 'sm seaside' finds both SM customers and asks; other-company names never match; branch-limited user only gets allowed locations; 3 laptops → choice list with prices.
-- [ ] A.5 Verification turns and pending state (2 h asking / 30 min ready; expiry message + rebuild from the same answers) — Tests for scripts M1–M4 in TEST-PHRASES.md with a fake model; approve refused unless stage=ready.
+- [x] A.5 Verification turns and pending state (2 h asking / 30 min ready; expiry message + rebuild from the same answers) — Tests for scripts M1–M4 in TEST-PHRASES.md with a fake model; approve refused unless stage=ready.
 - [ ] A.6 Draft card, Approve re-checks, seed handoff, audit — Tests: approve without permission → 403 with reason; expired → refused; branch lost → refused; audit row written.
 - [ ] A.7 Refusals (incl. payroll runs, employee records, POS with link), runs and logging — Tests: each refusal text; run row written on success and on each failure code.
 - [ ] A.8 Baiko UI (inside Baiko only) — tsc + unit tests; screenshots 390 px and desktop: question, summary, card, prefilled form.
