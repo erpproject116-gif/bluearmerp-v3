@@ -3,11 +3,13 @@ package copilot
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/bluearm/bluearm-erp-v3/api/internal/platform/auth"
@@ -376,20 +378,54 @@ func searchItems(ctx context.Context, pool *pgxpool.Pool, tenantID int64, q stri
 }
 
 func searchPartners(ctx context.Context, pool *pgxpool.Pool, tenantID int64, q, kind string, limit int) []EntityRef {
+	out := queryPartners(ctx, pool, tenantID, q, kind, limit, false)
+	// Multi-word: also match when words appear non-contiguously ("sm seaside" → "SM City Seaside").
+	if len(out) == 0 {
+		words := strings.Fields(strings.TrimSpace(q))
+		if len(words) > 1 {
+			out = queryPartners(ctx, pool, tenantID, q, kind, limit, true)
+		}
+	}
+	return out
+}
+
+func queryPartners(ctx context.Context, pool *pgxpool.Pool, tenantID int64, q, kind string, limit int, wordAnd bool) []EntityRef {
 	kindFilter := ""
-	args := []any{tenantID, q, limit}
 	if kind == "customer" {
 		kindFilter = " and partner_kind in ('customer','both')"
 	} else if kind == "vendor" {
 		kindFilter = " and partner_kind in ('vendor','both')"
 	}
-	rows, err := pool.Query(ctx, `
-		select id, partner_code, partner_kind, company_name
-		from public.inv_partners
-		where tenant_id = $1 and deleted_at is null`+kindFilter+`
-		  and (company_name ilike '%' || $2 || '%' or partner_code ilike '%' || $2 || '%' or coalesce(email,'') ilike '%' || $2 || '%')
-		order by company_name
-		limit $3`, args...)
+
+	var rows pgx.Rows
+	var err error
+	if wordAnd {
+		words := strings.Fields(strings.TrimSpace(q))
+		if len(words) == 0 {
+			return nil
+		}
+		args := []any{tenantID}
+		cond := ""
+		for _, w := range words {
+			args = append(args, w)
+			cond += fmt.Sprintf(" and company_name ilike '%%' || $%d || '%%'", len(args))
+		}
+		args = append(args, limit)
+		rows, err = pool.Query(ctx, `
+			select id, partner_code, partner_kind, company_name
+			from public.inv_partners
+			where tenant_id = $1 and deleted_at is null`+kindFilter+cond+`
+			order by company_name
+			limit $`+fmt.Sprintf("%d", len(args)), args...)
+	} else {
+		rows, err = pool.Query(ctx, `
+			select id, partner_code, partner_kind, company_name
+			from public.inv_partners
+			where tenant_id = $1 and deleted_at is null`+kindFilter+`
+			  and (company_name ilike '%' || $2 || '%' or partner_code ilike '%' || $2 || '%' or coalesce(email,'') ilike '%' || $2 || '%')
+			order by company_name
+			limit $3`, tenantID, q, limit)
+	}
 	if err != nil {
 		return nil
 	}
