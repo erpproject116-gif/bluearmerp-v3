@@ -117,6 +117,15 @@ export default defineConfig(({ mode }) => {
           scope: "/",
           theme_color: "#3c50e0",
           background_color: "#ffffff",
+          shortcuts: [
+            {
+              name: "Baiko",
+              short_name: "Baiko",
+              description: "Ask Baiko about your business",
+              url: "/app/baiko",
+              icons: [{ src: "/icons/pwa-192.png", sizes: "192x192" }],
+            },
+          ],
           icons: [
             {
               src: "/icons/pwa-192.png",
