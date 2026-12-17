@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "status": "draft for John review",
+  "create_verbs": [
+    "create", "make", "draft", "prepare", "gawa", "gawan", "pa-draft", "pa-gawa", "new", "add", "open"
+  ],
+  "guard_words": [
+    "how", "paano", "show", "list", "ilan", "magkano", "status", "what", "where", "when", "why", "explain", "help"
+  ],
+  "types": {
+    "quotation": {
+      "nouns": ["quotation", "quote", "qoute", "quotaion", "qt", "qtation"],
+      "typos": ["quotaion", "qoute", "quatation"]
+    },
+    "sales_order": {
+      "nouns": ["sales order", "SO", "sales ordr", "salesorder", "sales-order"],
+      "typos": ["sales ordr", "sale order"]
+    },
+    "sales_invoice": {
+      "nouns": ["sales invoice", "invoice", "SI", "bill", "sales bill"],
+      "typos": ["invoce", "invocie"]
+    },
+    "purchase_request": {
+      "nouns": ["purchase request", "PR", "purchse request", "request to buy", "pa-PR"],
+      "typos": ["purchse request", "pruchase request"]
+    },
+    "purchase_order": {
+      "nouns": ["purchase order", "PO", "purchse order", "order to supplier"],
+      "typos": ["purchse order", "pruchase order"]
+    },
+    "delivery_receipt": {
+      "nouns": ["delivery receipt", "DR", "delivery", "deliver"],
+      "typos": ["delivary receipt"]
+    },
+    "goods_receipt": {
+      "nouns": ["goods receipt", "GR", "receiving", "receive goods"],
+      "typos": ["good receipt"]
+    },
+    "collection": {
+      "nouns": ["collection", "official receipt", "OR", "receive payment", "collect"],
+      "typos": ["oficial receipt"]
+    },
+    "supplier_bill": {
+      "nouns": ["supplier invoice", "supplier bill", "vendor bill", "AP invoice"],
+      "typos": ["suplier invoice"]
+    },
+    "supplier_payment": {
+      "nouns": ["supplier payment", "payment voucher", "PV", "pay supplier"],
+      "typos": ["suplier payment"]
+    },
+    "rfq": {
+      "nouns": ["RFQ", "request for quotation", "supplier RFQ", "ask suppliers"],
+      "typos": ["request for qoute"]
+    },
+    "stock_transfer": {
+      "nouns": ["stock transfer", "transfer stock", "move stock", "location transfer"],
+      "typos": ["stok transfer"]
+    },
+    "stock_adjustment": {
+      "nouns": ["stock adjustment", "adjust stock", "inventory adjustment", "qty fix"],
+      "typos": ["stok adjustment"]
+    },
+    "customer": {
+      "nouns": ["customer", "client", "buyer", "partner customer"],
+      "typos": ["costummer"]
+    },
+    "supplier": {
+      "nouns": ["supplier", "vendor", "seller", "partner supplier"],
+      "typos": ["suplier"]
+    },
+    "item": {
+      "nouns": ["item", "product", "SKU", "part"],
+      "typos": ["itm"]
+    },
+    "lead": {
+      "nouns": ["lead", "prospect", "CRM lead"],
+      "typos": ["leed"]
+    },
+    "journal_entry": {
+      "nouns": ["journal entry", "JE", "manual journal", "GL entry"],
+      "typos": ["jounral entry"]
+    },
+    "expense": {
+      "nouns": ["expense", "petty cash spend", "out-of-pocket", "reimburse"],
+      "typos": ["expence"]
+    },
+    "sales_return": {
+      "nouns": ["sales return", "customer return", "return goods"],
+      "typos": ["sale return"]
+    },
+    "credit_note": {
+      "nouns": ["credit note", "credit memo", "CN"],
+      "typos": ["credit not"]
+    },
+    "follow_up": {
+      "nouns": ["follow-up", "follow up", "CRM task", "callback"],
+      "typos": ["followup"]
+    },
+    "work_order": {
+      "nouns": ["work order", "production order", "WO", "manufacturing order"],
+      "typos": ["work ordr"]
+    }
+  }
+}
