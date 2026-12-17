@@ -7,8 +7,10 @@ import type { HelpChatMessage } from "./helpTypes";
 import { approveAndOpenCopilotDraft } from "../../shared/copilotApproveHandoff";
 import { ClarifyChips } from "./baiko/ClarifyChips";
 import { DraftCard } from "./baiko/DraftCard";
+import { FeedbackBar } from "./baiko/FeedbackBar";
 import { SourcesList } from "./baiko/SourcesList";
 import { StepList, type BaikoStep } from "./baiko/StepList";
+import { confirmBaikoMemory } from "./helpApi";
 
 function AssistantBubble(props: {
   message: Extract<HelpChatMessage, { role: "assistant" }>;
@@ -95,6 +97,12 @@ function AssistantBubble(props: {
             />
           )}
         </Show>
+        <FeedbackBar
+          runId={reply().runId}
+          draftId={reply().actionDraft?.draft_id}
+          rememberHints={reply().rememberHints}
+          onRemember={(text) => void confirmBaikoMemory(text, "user")}
+        />
         <Show when={reply().fallback && reply().suggestions?.length}>
           <div class="flex flex-wrap gap-2">
             <For each={reply().suggestions}>

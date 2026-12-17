@@ -28,7 +28,7 @@ func agentLoopEnabled() bool {
 	}
 }
 
-func agentSystemPrompt() string {
+func agentSystemPrompt(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser) string {
 	base := `Baiko agent (` + OpsSystemPromptVersion + `).
 ` + opsSystemPrompt + `
 
@@ -38,7 +38,13 @@ After tool results, write a short plain Markdown answer for the signed-in user.
 Never invent pesos, quantities, or documents that are not in the tool JSON.
 Always format money with ₱ and thousands separators.`
 	if g := GlossaryPromptBlock(); g != "" {
-		return base + "\n\n" + g
+		base += "\n\n" + g
+	}
+	if cg := CompanyGlossaryBlock(ctx, pool, tu.TenantID); cg != "" {
+		base += "\n\n" + cg
+	}
+	if mem := LoadMemoryBullets(ctx, pool, tu); mem != "" {
+		base += "\n\n" + mem
 	}
 	return base
 }
@@ -120,7 +126,7 @@ func tryAgentOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cf
 
 	res, err := agent.Run(ctx, client, runTool, agent.Input{
 		Query:        userQuery,
-		SystemPrompt: agentSystemPrompt(),
+		SystemPrompt: agentSystemPrompt(ctx, pool, tu),
 		Tools:        tools,
 		Model:        model,
 		Budgets:      budgets,

@@ -45,6 +45,8 @@ type askResult struct {
 	Clarify     *ClarifyPayload  `json:"clarify,omitempty"`
 	Sources     []agentSource    `json:"sources,omitempty"`
 	Steps       []askStepEvent   `json:"steps,omitempty"`
+	RunID       *int64           `json:"run_id,omitempty"`
+	Remember    []string         `json:"remember_hints,omitempty"`
 }
 
 type agentSource struct {
@@ -552,6 +554,10 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		if agentRes.ActionDraft != nil && agentRes.ActionDraft.DraftID != "" && runID > 0 {
 			attachRunIDToDraft(ctx, pool, agentRes.ActionDraft.DraftID, runID)
 		}
+		if runID > 0 {
+			agentRes.RunID = &runID
+		}
+		agentRes.Remember = SuggestRememberPatterns(query, agentRes.Message)
 		return agentRes
 	}
 
@@ -585,6 +591,10 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 	if draft != nil && draft.DraftID != "" && runID > 0 {
 		attachRunIDToDraft(ctx, pool, draft.DraftID, runID)
 	}
+	var runPtr *int64
+	if runID > 0 {
+		runPtr = &runID
+	}
 	return askResult{
 		Mode:        "ops",
 		Message:     msg,
@@ -596,6 +606,8 @@ func askOps(ctx context.Context, pool *pgxpool.Pool, tu auth.TenantUser, cfg hel
 		Model:       model,
 		SessionID:   sid,
 		Steps:       steps,
+		RunID:       runPtr,
+		Remember:    SuggestRememberPatterns(query, msg),
 	}
 }
 

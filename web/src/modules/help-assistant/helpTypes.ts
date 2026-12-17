@@ -56,6 +56,8 @@ export type HelpReply = {
   clarify?: { question: string; choices: string[] } | null;
   sources?: Array<{ label: string; tool?: string; detail?: string; href?: string }>;
   steps?: Array<{ kind: string; label: string; detail?: string; tool?: string }>;
+  runId?: number;
+  rememberHints?: string[];
 };
 
 export type HelpChatMessage =

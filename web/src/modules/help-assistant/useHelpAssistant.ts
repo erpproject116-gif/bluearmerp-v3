@@ -165,6 +165,8 @@ export function useHelpAssistant(getPathname: () => string) {
               clarify: askRes.clarify ?? null,
               sources: askRes.sources,
               steps: askRes.steps,
+              runId: askRes.run_id,
+              rememberHints: askRes.remember_hints,
             };
             setAiEnabled(true);
             setMessages((prev) => [...prev, { id: nextId(), role: "assistant", reply }]);

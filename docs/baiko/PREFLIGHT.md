@@ -188,3 +188,25 @@ Registry now ≥28 named tools. Integration DB tests not run this session.
 ## STOP P1
 
 Remaining P1 code ready for John's OK to commit (do not commit until OK).
+
+## Phase 2–4 notes (17 Dec 2026)
+
+| Task | Result |
+|---|---|
+| P2.1–P2.9 | Migration **367** learning tables; feedback/memory/admin/version/eval/progress APIs; FeedbackBar; ranking dedupe+cap ±1.5; learning safety tests |
+| P3.1–P3.4 | Admin settings/usage/review tabs on Help feedback page; privacy ack/export/delete; briefing endpoint + anomaly hints from Financial Health |
+| P4.1 | Voice Singapore model inventory **still needs staging key** — table placeholder below |
+| P4.2 | Existing voice unit tests kept; no `SpeechRecognition` in web |
+| P4.3 | Voice seconds + 80% alerts on Baiko usage tab |
+| P4.4 | FeedbackBar / DraftCard / chips use 44px targets + aria-live on steps |
+
+### P4.1 Voice preflight (blocked on staging)
+
+| Check | Result |
+|---|---|
+| Singapore ASR models offered | **Unknown** — no staging DashScope key this session |
+| Taglish accuracy on 10 sample clips | **Not run** — D12 / no customer-free recordings in session |
+
+## X3 NAV LOCK
+
+X3 (Baiko in phone bottom bar / header) requires `web/src/shell/**` edits. **Not implemented** — `check-nav-unchanged` would fail. Needs a separate owner-approved NAV LOCK exception.

@@ -56,6 +56,8 @@ export type CopilotAskResult = {
   clarify?: { question: string; choices: string[] } | null;
   sources?: Array<{ label: string; tool?: string; detail?: string; href?: string }>;
   steps?: Array<{ kind: string; label: string; detail?: string; tool?: string }>;
+  run_id?: number;
+  remember_hints?: string[];
 };
 
 export type CopilotEntityRef = {
@@ -602,4 +604,72 @@ const MENTION_HINT = /@\[|[^\S\r\n]@\w|^\s*@/;
 /** Kept for tests / callers; Baiko UI now routes all asks to /copilot/ask when enabled. */
 export function shouldUseCopilotAsk(query: string): boolean {
   return OPS_HINT.test(query) || ACTION_HINT.test(query) || MENTION_HINT.test(query);
+}
+
+export async function postBaikoFeedback(input: {
+  run_id?: number;
+  draft_id?: string;
+  vote: "up" | "down";
+  reason_code?: string;
+  correction?: string;
+}) {
+  return apiFetch<{ id: number }>(
+    "/api/v1/copilot/feedback",
+    { method: "POST", body: JSON.stringify(input) },
+    { silent: true, background: true },
+  );
+}
+
+export async function confirmBaikoMemory(text: string, scope: "user" | "company" = "user") {
+  return apiFetch<{ id: number }>(
+    "/api/v1/copilot/memory",
+    { method: "POST", body: JSON.stringify({ text, scope, confirm: true }) },
+    { silent: true },
+  );
+}
+
+export async function fetchBaikoAdminSettings() {
+  return apiFetch<Record<string, unknown>>("/api/v1/copilot/admin/settings", {}, { silent: true, background: true });
+}
+
+export async function patchBaikoAdminSettings(body: Record<string, unknown>) {
+  return apiFetch<{ saved: boolean }>("/api/v1/copilot/admin/settings", {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchBaikoAdminUsage(days = 14) {
+  return apiFetch<Record<string, unknown>>(`/api/v1/copilot/admin/usage?days=${days}`, {}, { silent: true, background: true });
+}
+
+export async function fetchBaikoAdminFeedback(status = "new") {
+  return apiFetch<{ items: Array<Record<string, unknown>> }>(
+    `/api/v1/copilot/admin/feedback?status=${encodeURIComponent(status)}`,
+    {},
+    { silent: true, background: true },
+  );
+}
+
+export async function patchBaikoAdminFeedback(id: number, review_status: string) {
+  return apiFetch(`/api/v1/copilot/admin/feedback/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ review_status }),
+  });
+}
+
+export async function fetchBaikoBriefing() {
+  return apiFetch<{ enabled: boolean; lines: string[]; hints?: Array<{ kind: string; reason: string; href?: string }> }>(
+    "/api/v1/copilot/briefing",
+    {},
+    { silent: true, background: true },
+  );
+}
+
+export async function fetchBaikoPrivacy() {
+  return apiFetch<{ acked: boolean; notice: string }>("/api/v1/copilot/me/privacy", {}, { silent: true, background: true });
+}
+
+export async function ackBaikoPrivacy() {
+  return apiFetch("/api/v1/copilot/me/privacy", { method: "POST", body: "{}" }, { silent: true });
 }
