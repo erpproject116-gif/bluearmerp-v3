@@ -7,6 +7,25 @@ const SILENCE_MS = 3000;
 const MAX_MS = 30_000;
 const SILENCE_RMS = 0.01;
 
+/** Target bitrate keeps ~30s clips under the 512 KiB upload cap. */
+export const BAIKO_VOICE_BITRATE = 32_000;
+
+/** Prefer webm/ogg on Chromium; Safari/iOS need mp4. */
+export function pickBaikoVoiceMime(
+  isTypeSupported: (mime: string) => boolean = (m) =>
+    typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m),
+  ua: string = typeof navigator !== "undefined" ? navigator.userAgent : "",
+): string {
+  const safariOrIOS = /iPad|iPhone|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrome|CriOS|Edg|Chromium|Android/.test(ua));
+  const candidates = safariOrIOS
+    ? ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm"]
+    : ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/aac"];
+  for (const c of candidates) {
+    if (isTypeSupported(c)) return c;
+  }
+  return "";
+}
+
 export function createBaikoVoice(opts: {
   busy: () => boolean;
   onTranscript: (text: string) => void;
@@ -152,21 +171,10 @@ export function createBaikoVoice(opts: {
         },
       });
       recordedChunks = [];
-      // iOS/Safari: webm is unsupported — prefer mp4/aac first.
-      const mimeCandidates = [
-        "audio/mp4",
-        "audio/aac",
-        "audio/webm;codecs=opus",
-        "audio/webm",
-      ];
-      let mime = "";
-      for (const c of mimeCandidates) {
-        if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(c)) {
-          mime = c;
-          break;
-        }
-      }
-      mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+      const mime = pickBaikoVoiceMime();
+      mediaRecorder = mime
+        ? new MediaRecorder(mediaStream, { mimeType: mime, audioBitsPerSecond: BAIKO_VOICE_BITRATE })
+        : new MediaRecorder(mediaStream, { audioBitsPerSecond: BAIKO_VOICE_BITRATE });
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) recordedChunks.push(e.data);
       };

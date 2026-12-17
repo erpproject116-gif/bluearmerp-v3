@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"strings"
@@ -90,7 +91,8 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		seconds, derr := measureVoiceClip(raw, header.Header.Get("Content-Type"), header.Filename)
-		if derr != nil {
+		unreadable := errors.Is(derr, errVoiceDurationUnreadable)
+		if derr != nil && !unreadable {
 			msg := "Couldn't read that recording. Please type instead."
 			code := "ERR_VOICE_DURATION"
 			switch derr {
@@ -104,17 +106,21 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Err(w, http.StatusBadRequest, msg, code)
 			return
 		}
+		if unreadable {
+			// Reserve full hard cap against daily budgets until ASR reports usage.seconds.
+			seconds = maxVoiceSecondsHard
+		}
 
 		tenantUsed, userUsed, uerr := voiceSecondsToday(r.Context(), pool, tu.TenantID, tu.AppUserID)
 		if uerr != nil {
 			response.Err(w, http.StatusInternalServerError, "Could not check voice limits. Typing still works.", "ERR_INTERNAL")
 			return
 		}
-		if tenantUsed+seconds > s.EffectiveDailyVoiceSeconds() {
+		if voiceWouldExceedCap(tenantUsed, seconds, s.EffectiveDailyVoiceSeconds()) {
 			response.Err(w, http.StatusTooManyRequests, "Company voice limit reached for today. Typing still works.", "ERR_VOICE_CAP")
 			return
 		}
-		if userUsed+seconds > s.EffectiveUserDailyVoiceSeconds() {
+		if voiceWouldExceedCap(userUsed, seconds, s.EffectiveUserDailyVoiceSeconds()) {
 			response.Err(w, http.StatusTooManyRequests, "Your voice limit for today is reached. Typing still works.", "ERR_VOICE_CAP")
 			return
 		}
@@ -142,7 +148,7 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 
-		text, err := transcribeWithDashScope(r.Context(), cfg, model, raw, format)
+		text, asrSec, err := transcribeWithDashScope(r.Context(), cfg, model, raw, format, tu.TenantID)
 		if err != nil {
 			response.Err(w, http.StatusBadGateway, "Could not turn that recording into text. Try typing instead.", "ERR_VOICE_ASR")
 			return
@@ -151,6 +157,18 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 		if text == "" {
 			response.Err(w, http.StatusBadRequest, "No speech heard. Try again closer to the mic.", "ERR_VOICE_EMPTY")
 			return
+		}
+
+		if unreadable {
+			if asrSec > 0 {
+				seconds = asrSec
+			} else {
+				seconds = maxVoiceSecondsHard
+			}
+			if seconds > maxVoiceSecondsHard {
+				seconds = maxVoiceSecondsHard
+			}
+			clipPHP = EstimateVoiceCostPHP(seconds, model)
 		}
 
 		_, _ = pool.Exec(r.Context(), `
@@ -166,6 +184,10 @@ func postVoiceTranscribe(pool *pgxpool.Pool) http.HandlerFunc {
 	}
 }
 
+func voiceWouldExceedCap(used, clip, cap int) bool {
+	return used+clip > cap
+}
+
 func audioFormat(contentType, filename string) string {
 	s := strings.ToLower(contentType + " " + filename)
 	switch {
@@ -179,6 +201,21 @@ func audioFormat(contentType, filename string) string {
 		return "mp4"
 	default:
 		return "webm"
+	}
+}
+
+func audioMIME(format string) string {
+	switch format {
+	case "wav":
+		return "audio/wav"
+	case "mp3":
+		return "audio/mpeg"
+	case "ogg":
+		return "audio/ogg"
+	case "mp4":
+		return "audio/mp4"
+	default:
+		return "audio/webm"
 	}
 }
 
@@ -199,8 +236,13 @@ func voiceSecondsToday(ctx context.Context, pool *pgxpool.Pool, tenantID, userID
 }
 
 type asrChatRequest struct {
-	Model    string        `json:"model"`
-	Messages []asrMessage  `json:"messages"`
+	Model      string       `json:"model"`
+	Messages   []asrMessage `json:"messages"`
+	ASROptions *asrOptions  `json:"asr_options,omitempty"`
+}
+
+type asrOptions struct {
+	EnableITN bool `json:"enable_itn"`
 }
 
 type asrMessage struct {
@@ -209,13 +251,12 @@ type asrMessage struct {
 }
 
 type asrAudioPart struct {
-	Type       string         `json:"type"`
-	InputAudio asrInputAudio  `json:"input_audio"`
+	Type       string        `json:"type"`
+	InputAudio asrInputAudio `json:"input_audio"`
 }
 
 type asrInputAudio struct {
-	Data   string `json:"data"`
-	Format string `json:"format"`
+	Data string `json:"data"`
 }
 
 type asrChatResponse struct {
@@ -224,17 +265,22 @@ type asrChatResponse struct {
 			Content string `json:"content"`
 		} `json:"message"`
 	} `json:"choices"`
+	Usage *struct {
+		Seconds int `json:"seconds"`
+	} `json:"usage"`
 	Error *struct {
+		Code    string `json:"code"`
 		Message string `json:"message"`
 	} `json:"error"`
 }
 
-func transcribeWithDashScope(ctx context.Context, cfg helpassistant.Config, model string, audio []byte, format string) (string, error) {
+func transcribeWithDashScope(ctx context.Context, cfg helpassistant.Config, model string, audio []byte, format string, tenantID int64) (string, int, error) {
 	client := cfg.NewDashScopeClient()
 	if !client.Enabled() {
-		return "", fmt.Errorf("DASHSCOPE_API_KEY not configured")
+		return "", 0, fmt.Errorf("DASHSCOPE_API_KEY not configured")
 	}
 	b64 := base64.StdEncoding.EncodeToString(audio)
+	dataURI := "data:" + audioMIME(format) + ";base64," + b64
 	payload := asrChatRequest{
 		Model: model,
 		Messages: []asrMessage{{
@@ -242,20 +288,20 @@ func transcribeWithDashScope(ctx context.Context, cfg helpassistant.Config, mode
 			Content: []asrAudioPart{{
 				Type: "input_audio",
 				InputAudio: asrInputAudio{
-					Data:   b64,
-					Format: format,
+					Data: dataURI,
 				},
 			}},
 		}},
+		ASROptions: &asrOptions{EnableITN: false},
 	}
 	body, err := json.Marshal(payload)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	base := dashscope.NormalizeBaseURL(client.BaseURL)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/chat/completions", bytes.NewReader(body))
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	req.Header.Set("Authorization", "Bearer "+client.APIKey)
 	req.Header.Set("Content-Type", "application/json")
@@ -263,22 +309,45 @@ func transcribeWithDashScope(ctx context.Context, cfg helpassistant.Config, mode
 	httpClient := &http.Client{Timeout: 60 * time.Second}
 	res, err := httpClient.Do(req)
 	if err != nil {
-		return "", err
+		log.Printf("copilot voice ASR tenant=%d transport_err=1", tenantID)
+		return "", 0, err
 	}
 	defer res.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(res.Body, 2<<20))
-	if res.StatusCode >= 300 {
-		return "", fmt.Errorf("dashscope ASR HTTP %d: %s", res.StatusCode, strings.TrimSpace(string(raw)))
-	}
 	var parsed asrChatResponse
-	if err := json.Unmarshal(raw, &parsed); err != nil {
-		return "", err
+	_ = json.Unmarshal(raw, &parsed)
+	if res.StatusCode >= 300 {
+		code, msg := asrErrorFields(parsed, raw)
+		log.Printf("copilot voice ASR tenant=%d status=%d code=%s msg=%s", tenantID, res.StatusCode, code, truncateASRLog(msg))
+		return "", 0, fmt.Errorf("dashscope ASR HTTP %d", res.StatusCode)
 	}
 	if parsed.Error != nil && parsed.Error.Message != "" {
-		return "", fmt.Errorf("dashscope ASR: %s", parsed.Error.Message)
+		log.Printf("copilot voice ASR tenant=%d status=%d code=%s msg=%s", tenantID, res.StatusCode, parsed.Error.Code, truncateASRLog(parsed.Error.Message))
+		return "", 0, fmt.Errorf("dashscope ASR: %s", parsed.Error.Code)
 	}
 	if len(parsed.Choices) == 0 {
-		return "", fmt.Errorf("dashscope ASR: empty choices")
+		log.Printf("copilot voice ASR tenant=%d status=%d code=empty_choices msg=", tenantID, res.StatusCode)
+		return "", 0, fmt.Errorf("dashscope ASR: empty choices")
 	}
-	return parsed.Choices[0].Message.Content, nil
+	asrSec := 0
+	if parsed.Usage != nil {
+		asrSec = parsed.Usage.Seconds
+	}
+	return parsed.Choices[0].Message.Content, asrSec, nil
+}
+
+func asrErrorFields(parsed asrChatResponse, raw []byte) (code, msg string) {
+	if parsed.Error != nil {
+		return parsed.Error.Code, parsed.Error.Message
+	}
+	msg = strings.TrimSpace(string(raw))
+	return "", msg
+}
+
+func truncateASRLog(s string) string {
+	s = strings.TrimSpace(s)
+	if len(s) > 300 {
+		return s[:300]
+	}
+	return s
 }

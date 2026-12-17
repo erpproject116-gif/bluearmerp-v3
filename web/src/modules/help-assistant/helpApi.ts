@@ -119,7 +119,13 @@ export async function transcribeVoiceClip(
   const token = await getAccessToken();
   if (!token) return null;
   const form = new FormData();
-  const ext = blob.type.includes("wav") ? "wav" : blob.type.includes("mp4") ? "mp4" : "webm";
+  const ext = blob.type.includes("wav")
+    ? "wav"
+    : blob.type.includes("ogg")
+      ? "ogg"
+      : blob.type.includes("mp4") || blob.type.includes("m4a") || blob.type.includes("aac")
+        ? "mp4"
+        : "webm";
   form.append("audio", blob, `baiko-voice.${ext}`);
   if (typeof durationMs === "number" && durationMs > 0) {
     form.append("duration_ms", String(Math.round(durationMs)));

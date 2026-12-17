@@ -2,8 +2,60 @@ package copilot
 
 import (
 	"encoding/binary"
+	"os"
+	"path/filepath"
 	"testing"
 )
+
+func TestMeasureVoiceClip_BrowserWebMFixture(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("testdata", "voice", "webm_opus_5s.webm"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sec, err := measureVoiceClip(raw, "audio/webm", "webm_opus_5s.webm")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sec < 4 || sec > 6 {
+		t.Fatalf("webm seconds=%d want ~5", sec)
+	}
+}
+
+func TestMeasureVoiceClip_BrowserMP4FiveSeconds(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("testdata", "voice", "app_pick_5s.mp4"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sec, err := measureVoiceClip(raw, "audio/mp4", "app_pick_5s.mp4")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sec < 4 || sec > 6 {
+		t.Fatalf("mp4 5s seconds=%d want ~5", sec)
+	}
+}
+
+func TestMeasureVoiceClip_BrowserMP4ThirtyAccepted(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("testdata", "voice", "app_pick_30s.mp4"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sec, err := measureVoiceClip(raw, "audio/mp4", "app_pick_30s.mp4")
+	if err != nil {
+		t.Fatalf("30s fixture should be accepted: %v", err)
+	}
+	if sec < 20 || sec > 30 {
+		t.Fatalf("mp4 30s seconds=%d want 20..30", sec)
+	}
+}
+
+func TestMeasureVoiceClip_Synthetic35sRejected(t *testing.T) {
+	raw := makeToneWAV(35, 8000, 1000)
+	_, err := measureVoiceClip(raw, "audio/wav", "long.wav")
+	if err != errVoiceTooLong {
+		t.Fatalf("got %v want too long", err)
+	}
+}
 
 func makeSilentWAV(seconds float64, sampleRate int) []byte {
 	nSamples := int(seconds * float64(sampleRate))
