@@ -1,0 +1,747 @@
+/* Baiko UI — scoped under .baiko-root. Uses theme tokens only (no hard hex). */
+
+.baiko-root {
+  --baiko-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--color-text-primary);
+}
+
+.baiko-root .baiko-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status pill (model · region · masking) */
+.baiko-root .baiko-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--color-stroke);
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--color-label);
+  background: var(--color-panel);
+}
+.baiko-root .baiko-status-pill .baiko-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--color-success);
+  flex-shrink: 0;
+}
+
+/* User bubble */
+.baiko-root .baiko-user-bubble {
+  align-self: flex-end;
+  max-width: 78%;
+  background: var(--color-brand-600);
+  color: #fff;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.baiko-root .baiko-user-bubble .baiko-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, #000 18%, var(--color-brand-600));
+  font-size: 0.75rem;
+}
+
+/* Baiko answer card */
+.baiko-root .baiko-card {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 42rem;
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.875rem 0.875rem 0.875rem 0.25rem;
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+}
+.baiko-root .baiko-card-h {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--color-stroke);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+.baiko-root .baiko-mark {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 0.375rem;
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.baiko-root .baiko-card-b {
+  padding: 0.75rem 0.875rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Work-log steps */
+.baiko-root .baiko-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 2px solid var(--color-panel-strong);
+  margin-left: 0.375rem;
+}
+.baiko-root .baiko-steps li {
+  position: relative;
+  padding: 0.375rem 0 0.375rem 1rem;
+  font-size: 0.8125rem;
+  display: flex;
+  gap: 0.625rem;
+  align-items: baseline;
+  color: var(--color-text-secondary);
+}
+.baiko-root .baiko-steps li::before {
+  content: "";
+  position: absolute;
+  left: -0.4rem;
+  top: 0.55rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-success);
+}
+.baiko-root .baiko-steps li.baiko-run::before {
+  border-color: var(--color-brand-600);
+  background: var(--color-brand-50);
+  box-shadow: 0 0 0 3px var(--color-brand-50);
+}
+.baiko-root .baiko-steps li.baiko-deny::before {
+  border-color: var(--color-danger);
+}
+.baiko-root .baiko-steps li.baiko-wait::before {
+  border-color: var(--color-panel-strong);
+}
+.baiko-root .baiko-steps .baiko-lbl {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-primary);
+}
+.baiko-root .baiko-steps .baiko-res {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+.baiko-root .baiko-steps .baiko-t {
+  font-family: var(--baiko-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* Streaming caret + skeleton (scoped; not in global motion.css) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes baiko-caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes baiko-skel {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+}
+
+.baiko-root .baiko-caret {
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.9rem;
+  background: var(--color-brand-600);
+  vertical-align: -2px;
+  margin-left: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .baiko-root .baiko-caret {
+    animation: baiko-caret-blink var(--duration-shimmer) step-end infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .baiko-root .baiko-caret {
+    animation: none;
+  }
+}
+
+/* Record chips + sources footer */
+.baiko-root .baiko-ref {
+  font-family: var(--baiko-mono);
+  font-size: 0.75rem;
+  background: var(--color-panel);
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.25rem;
+  padding: 0 0.25rem;
+  color: var(--color-brand-700);
+  text-decoration: none;
+}
+.baiko-root .baiko-src {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  border-top: 1px solid var(--color-stroke);
+  background: var(--color-panel);
+  border-radius: 0 0 0.875rem 0.25rem;
+}
+.baiko-root .baiko-src .baiko-k {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  align-self: center;
+  margin-right: 0.125rem;
+}
+.baiko-root .baiko-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--color-stroke);
+  background: var(--color-surface);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+.baiko-root .baiko-chip b {
+  font-family: var(--baiko-mono);
+  font-weight: 500;
+  color: var(--color-brand-700);
+}
+
+/* Draft slip */
+.baiko-root .baiko-slip {
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.baiko-root .baiko-slip.baiko-expired {
+  opacity: 0.65;
+  filter: grayscale(0.3);
+}
+.baiko-root .baiko-slip .baiko-sh {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--color-panel);
+  border-bottom: 1px dashed var(--color-stroke-strong, var(--color-panel-strong));
+  flex-wrap: wrap;
+}
+.baiko-root .baiko-slip .baiko-kind {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand-700);
+}
+.baiko-root .baiko-slip .baiko-draftno {
+  font-family: var(--baiko-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+.baiko-root .baiko-slip .baiko-exp {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+}
+.baiko-root .baiko-slip .baiko-sb {
+  padding: 0.75rem 0.875rem;
+  display: grid;
+  gap: 0.625rem;
+}
+.baiko-root .baiko-kv {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+}
+.baiko-root .baiko-kv dt {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+.baiko-root .baiko-kv dd {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+.baiko-root .baiko-why {
+  border-left: 3px solid var(--color-brand-600);
+  background: var(--color-brand-50);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  font-size: 0.8125rem;
+}
+.baiko-root .baiko-why .baiko-why-h {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand-700);
+  margin-bottom: 0.125rem;
+}
+.baiko-root .baiko-note {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+.baiko-root .baiko-acts {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.625rem 0.875rem;
+  border-top: 1px solid var(--color-stroke);
+  flex-wrap: wrap;
+}
+.baiko-root .baiko-acts.baiko-phone {
+  flex-direction: column;
+}
+.baiko-root .baiko-acts.baiko-phone > * {
+  width: 100%;
+  min-height: 48px;
+}
+.baiko-root .baiko-receipt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.75rem;
+  background: var(--color-panel);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+.baiko-root .baiko-mini {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.375rem;
+}
+.baiko-root .baiko-mini li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* Clarify options */
+.baiko-root .baiko-clar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.baiko-root .baiko-opt {
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-surface);
+  font-size: 0.8125rem;
+  text-align: left;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+.baiko-root .baiko-opt:hover,
+.baiko-root .baiko-opt:focus-visible {
+  border-color: var(--color-brand-600);
+  box-shadow: 0 0 0 3px var(--color-brand-50);
+  outline: none;
+}
+.baiko-root .baiko-opt small {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  margin-top: 0.125rem;
+}
+
+/* Feedback */
+.baiko-root .baiko-fb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  flex-wrap: wrap;
+}
+.baiko-root .baiko-memory {
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  background: var(--color-panel);
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* Composer */
+.baiko-root .baiko-comp {
+  border-top: 1px solid var(--color-stroke);
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+}
+.baiko-root .baiko-comp-box {
+  max-width: 48rem;
+  margin: 0 auto;
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.875rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+}
+.baiko-root .baiko-comp-in {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  resize: none;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  padding: 0.375rem 0;
+  min-height: 2.5rem;
+}
+.baiko-root .baiko-comp-in:focus {
+  outline: none;
+}
+.baiko-root .baiko-comp-in:focus-visible {
+  outline: none;
+}
+.baiko-root .baiko-comp-box:focus-within {
+  border-color: var(--color-brand-600);
+  box-shadow: 0 0 0 3px var(--color-brand-50);
+}
+.baiko-root .baiko-qbtn {
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 0.625rem;
+  border: 1px solid var(--color-stroke);
+  display: grid;
+  place-items: center;
+  color: var(--color-label);
+  background: var(--color-surface);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.baiko-root .baiko-qbtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.baiko-root .baiko-qbtn:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+.baiko-root .baiko-qbtn.baiko-send {
+  background: var(--color-brand-600);
+  border-color: var(--color-brand-600);
+  color: #fff;
+}
+.baiko-root .baiko-qbtn.baiko-stop {
+  background: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+  color: var(--color-surface);
+}
+.baiko-root .baiko-qbtn.baiko-rec {
+  background: var(--color-brand-600);
+  border-color: var(--color-brand-600);
+  color: #fff;
+}
+.baiko-root .baiko-ctx-row {
+  max-width: 48rem;
+  margin: 0.375rem auto 0;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.baiko-root .baiko-ctx {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--color-label);
+  background: var(--color-panel);
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.5rem;
+}
+
+/* History */
+.baiko-root .baiko-hist-grp {
+  padding: 0.625rem 0.875rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+.baiko-root .baiko-hist-item {
+  display: block;
+  width: 100%;
+  margin: 0 0.25rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-primary);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  min-height: 44px;
+}
+.baiko-root .baiko-hist-item:hover,
+.baiko-root .baiko-hist-item:focus-visible {
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+  outline: none;
+}
+.baiko-root .baiko-hist-item.baiko-on {
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+  font-weight: 500;
+}
+.baiko-root .baiko-hist-sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+  margin-top: 0.125rem;
+}
+
+/* Sheets */
+.baiko-root .baiko-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-text-primary) 35%, transparent);
+  z-index: 20;
+}
+.baiko-root .baiko-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--color-surface);
+  border-radius: 1.125rem 1.125rem 0 0;
+  box-shadow: 0 -8px 30px color-mix(in srgb, var(--color-text-primary) 18%, transparent);
+  padding: 0.5rem 1rem 1.25rem;
+  z-index: 21;
+  max-height: 70dvh;
+  display: flex;
+  flex-direction: column;
+}
+.baiko-root .baiko-sheet .baiko-grab {
+  width: 2.375rem;
+  height: 0.25rem;
+  border-radius: 0.125rem;
+  background: var(--color-panel-strong);
+  margin: 0.125rem auto 0.625rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .baiko-root .baiko-sheet {
+    transition: none;
+  }
+}
+
+/* Briefing / empty */
+.baiko-root .baiko-brief {
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.75rem;
+  background: var(--color-panel);
+  padding: 0.875rem 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.baiko-root .baiko-quick {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  padding: 0 0 0.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+.baiko-root .baiko-quick .baiko-chip {
+  white-space: nowrap;
+  padding: 0.375rem 0.7rem;
+  font-size: 0.75rem;
+  min-height: 44px;
+}
+
+/* Banners / skeleton */
+.baiko-root .baiko-banner {
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+}
+.baiko-root .baiko-banner.warn {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning-border);
+}
+.baiko-root .baiko-banner.bad {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger-border);
+}
+.baiko-root .baiko-banner.info {
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+  border: 1px solid var(--color-stroke);
+}
+.baiko-root .baiko-skel {
+  height: 0.625rem;
+  border-radius: 0.3125rem;
+  background: linear-gradient(
+    90deg,
+    var(--color-panel) 0%,
+    var(--color-panel-strong) 50%,
+    var(--color-panel) 100%
+  );
+  background-size: 200% 100%;
+  margin: 0.4rem 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .baiko-root .baiko-skel {
+    animation: baiko-skel var(--duration-shimmer) var(--ease-standard) infinite;
+  }
+}
+
+/* Admin polish inside help-feedback (also under .baiko-root when wrapped) */
+.baiko-root .baiko-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+}
+.baiko-root .baiko-kpi {
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--color-surface);
+}
+.baiko-root .baiko-kpi .baiko-v {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.baiko-root .baiko-kpi .baiko-k {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+.baiko-root .baiko-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.375rem;
+  height: 7rem;
+  border-bottom: 1px solid var(--color-stroke);
+  padding-bottom: 2px;
+}
+.baiko-root .baiko-bars i {
+  flex: 1;
+  background: var(--color-brand-100);
+  border-radius: 0.2rem 0.2rem 0 0;
+  min-height: 2px;
+  display: block;
+}
+.baiko-root .baiko-bars i.baiko-cap {
+  background: var(--color-brand-600);
+}
+.baiko-root .baiko-set-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--color-panel-strong);
+}
+.baiko-root .baiko-set-row:last-child {
+  border: 0;
+}
+.baiko-root .baiko-set-row .baiko-l {
+  flex: 1;
+  min-width: 0;
+}
+.baiko-root .baiko-set-row .baiko-l b {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8125rem;
+}
+.baiko-root .baiko-set-row .baiko-l span {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+.baiko-root .baiko-seg {
+  display: inline-flex;
+  border: 1px solid var(--color-stroke);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.baiko-root .baiko-seg button {
+  padding: 0.3rem 0.625rem;
+  font-size: 0.75rem;
+  border: 0;
+  border-right: 1px solid var(--color-stroke);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  min-height: 36px;
+}
+.baiko-root .baiko-seg button:last-child {
+  border-right: 0;
+}
+.baiko-root .baiko-seg button.baiko-on {
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+  font-weight: 500;
+}
+.baiko-root .baiko-seg button:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: -2px;
+}
+
+/* Phone composer tweaks */
+@media (max-width: 767px) {
+  .baiko-root .baiko-user-bubble {
+    max-width: 86%;
+  }
+  .baiko-root .baiko-comp {
+    padding: 0.5rem 0.625rem 0.875rem;
+  }
+  .baiko-root .baiko-comp-box {
+    border-radius: 1.375rem;
+    padding: 0.375rem;
+  }
+  .baiko-root .baiko-qbtn {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 1.25rem;
+  }
+  .baiko-root .baiko-kpis {
+    grid-template-columns: 1fr;
+  }
+}

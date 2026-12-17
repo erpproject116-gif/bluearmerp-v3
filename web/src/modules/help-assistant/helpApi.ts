@@ -79,6 +79,8 @@ export type CopilotActionDraft = {
   draft_id?: string;
   reason?: string;
   evidence?: Array<Record<string, unknown>>;
+  expires_at?: string;
+  required_permission?: string;
 };
 
 export type CopilotAskStreamHandlers = {
@@ -119,7 +121,13 @@ export async function transcribeVoiceClip(
   const token = await getAccessToken();
   if (!token) return null;
   const form = new FormData();
-  const ext = blob.type.includes("wav") ? "wav" : blob.type.includes("mp4") ? "mp4" : "webm";
+  const ext = blob.type.includes("wav")
+    ? "wav"
+    : blob.type.includes("ogg")
+      ? "ogg"
+      : blob.type.includes("mp4") || blob.type.includes("m4a") || blob.type.includes("aac")
+        ? "mp4"
+        : "webm";
   form.append("audio", blob, `baiko-voice.${ext}`);
   if (typeof durationMs === "number" && durationMs > 0) {
     form.append("duration_ms", String(Math.round(durationMs)));
@@ -627,6 +635,21 @@ export async function confirmBaikoMemory(text: string, scope: "user" | "company"
     { method: "POST", body: JSON.stringify({ text, scope, confirm: true }) },
     { silent: true },
   );
+}
+
+export type BaikoMemoryItem = {
+  id: number;
+  text: string;
+  scope: string;
+  created_at?: string;
+};
+
+export async function listBaikoMemory() {
+  return apiFetch<{ items: BaikoMemoryItem[] }>("/api/v1/copilot/memory", {}, { silent: true, background: true });
+}
+
+export async function deleteBaikoMemory(id: number) {
+  return apiFetch(`/api/v1/copilot/memory/${id}`, { method: "DELETE" }, { silent: true });
 }
 
 export async function fetchBaikoAdminSettings() {

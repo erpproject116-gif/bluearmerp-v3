@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For, Show, createMemo } from "solid-js";
 
 export type BaikoStep = {
   seq?: number;
@@ -7,31 +7,49 @@ export type BaikoStep = {
   detail?: string;
   tool?: string;
   running?: boolean;
+  /** elapsed for this step, e.g. "0.4s" */
+  elapsed?: string;
 };
 
-export function StepList(props: { steps: BaikoStep[]; elapsedLabel?: string }) {
+function stepClass(step: BaikoStep): string {
+  const kind = (step.kind || "").toLowerCase();
+  if (step.running || kind === "running" || kind === "run") return "baiko-run";
+  if (kind === "denied" || kind === "deny" || kind === "permission" || kind === "error") return "baiko-deny";
+  if (kind === "waiting" || kind === "wait" || kind === "clarify") return "baiko-wait";
+  return "";
+}
+
+export function StepList(props: { steps: BaikoStep[]; elapsedLabel?: string; title?: string }) {
+  const done = createMemo(() => props.steps.filter((s) => !s.running && stepClass(s) !== "baiko-wait").length);
+  const total = createMemo(() => props.steps.length);
+  const header = createMemo(() => {
+    const base = props.title || "Working on it";
+    const n = total();
+    if (n <= 0) return base;
+    const parts = [`${base} · ${done()} of ${n} steps`];
+    if (props.elapsedLabel) parts.push(props.elapsedLabel);
+    return parts.join(" · ");
+  });
+
   return (
     <Show when={props.steps.length > 0}>
-      <div class="rounded-xl border border-stroke bg-surface px-3 py-2.5" aria-live="polite">
+      <div aria-live="polite">
         <div class="mb-1.5 flex items-center gap-2 text-sm text-text-secondary">
-          <span class="font-medium text-text-primary">Working on it</span>
-          <Show when={props.elapsedLabel}>
-            <span class="ml-auto tabular-nums">{props.elapsedLabel}</span>
-          </Show>
+          <span class="font-medium text-text-primary">{header()}</span>
         </div>
-        <ol class="m-0 list-none space-y-1.5 p-0">
+        <ol class="baiko-steps">
           <For each={props.steps}>
-            {(step, i) => (
-              <li
-                class={`flex items-start gap-2 text-sm ${step.running ? "text-text-primary" : "text-text-secondary"}`}
-              >
-                <span class="mt-0.5 tabular-nums text-text-secondary">{(step.seq ?? i() + 1)}.</span>
-                <span class="min-w-0 flex-1">
+            {(step) => (
+              <li class={stepClass(step)}>
+                <span class="baiko-lbl">
                   <span class={step.running ? "font-medium" : ""}>{step.label}</span>
                   <Show when={step.detail}>
-                    <span class="mt-0.5 block text-text-secondary">{step.detail}</span>
+                    <span class="baiko-res mt-0.5 block">{step.detail}</span>
                   </Show>
                 </span>
+                <Show when={step.elapsed}>
+                  <span class="baiko-t">{step.elapsed}</span>
+                </Show>
               </li>
             )}
           </For>

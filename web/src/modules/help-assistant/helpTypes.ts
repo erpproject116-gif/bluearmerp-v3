@@ -50,6 +50,8 @@ export type HelpReply = {
     draft_id?: string;
     reason?: string;
     evidence?: Array<Record<string, unknown>>;
+    expires_at?: string;
+    required_permission?: string;
   } | null;
   sessionId?: number;
   mode?: string;
