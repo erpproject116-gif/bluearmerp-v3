@@ -42,7 +42,16 @@ export type Opportunity = {
   notes?: string | null;
 };
 
-export type LeadListParams = { page: number; pageSize: number; q?: string; status?: string };
+/** Interim fixed source codes stored in crm_leads.source (varchar). */
+export const LEAD_SOURCE_OPTIONS = [
+  { value: "manual", label: "Manual" },
+  { value: "referral", label: "Referral" },
+  { value: "walk_in", label: "Walk-in" },
+  { value: "web", label: "Web" },
+  { value: "facebook", label: "Facebook" },
+] as const;
+
+export type LeadListParams = { page: number; pageSize: number; q?: string; status?: string; source?: string };
 export type OpportunityListParams = { page: number; pageSize: number; q?: string; stage?: string };
 
 export function useLeads(params: () => LeadListParams) {
@@ -51,6 +60,7 @@ export function useLeads(params: () => LeadListParams) {
     const qs = new URLSearchParams({ page: String(p.page), pageSize: String(p.pageSize) });
     if (p.q) qs.set("q", p.q);
     if (p.status) qs.set("status", p.status);
+    if (p.source) qs.set("source", p.source);
     return {
       queryKey: ["crm-leads", p],
       queryFn: async () => {

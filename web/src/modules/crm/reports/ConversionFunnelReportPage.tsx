@@ -2,7 +2,7 @@ import { createSignal, For, onMount, Show } from "solid-js";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
 import { ReportHeader } from "../../../shared/reports/bi/ReportHeader";
 import { DateInput } from "../../../shared/DateInput";
-import { Field } from "../../../shared/SpreadsheetGrid";
+import { Field, inputClass } from "../../../shared/SpreadsheetGrid";
 import { useAuth } from "../../../shared/auth-context";
 import { getAccessToken } from "../../../shared/api";
 import { simpleReportsEnabled } from "../../../shared/uiMode";
@@ -10,7 +10,10 @@ import {
   conversionFunnelExportUrl,
   useConversionFunnelReport,
   type ConversionFunnelFilters,
+  type ConversionFunnelRow,
 } from "../../../shared/useCrmReports";
+import { LEAD_SOURCE_OPTIONS } from "../../../shared/useCrmLeads";
+import { Button, DataTable } from "../../../ui";
 import { CrmLayout } from "../CrmLayout";
 
 function defaultFilters(): ConversionFunnelFilters {
@@ -71,28 +74,31 @@ export default function ConversionFunnelReportPage() {
 
   return (
     <CrmLayout>
-      
-        <Show when={simpleReportsEnabled()}>
+      <Show when={simpleReportsEnabled()}>
         <div class="rpt-root mb-4">
           <ReportHeader
             title="Conversion funnel"
             period="Date range you set"
-            basis="Quotes through sales"
+            basis="Leads through sales"
             scope="All branches"
           />
-          <p class="rpt-note">
-            {String(report.data?.rows.length ?? 0)} funnel stages — same rows as the table.
-          </p>
+          <p class="rpt-note">{String(report.data?.rows.length ?? 0)} funnel stages — same rows as the table.</p>
           <div class="rpt-kpi-row">
-            <KpiCard label="Stages" value={String(report.data?.rows.length ?? 0)} meaning="Stages this report already returns." />
+            <KpiCard
+              label="Stages"
+              value={String(report.data?.rows.length ?? 0)}
+              meaning="Stages this report already returns."
+            />
           </div>
         </div>
-        </Show>
-      
+      </Show>
+
       <section class="rounded-xl border border-stroke bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-text-primary">Conversion funnel</h2>
-        <p class="text-sm text-text-secondary">Quotes → sales orders → released → sales — Search (F8).</p>
-        <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <p class="text-sm text-text-secondary">
+          Leads → qualified → converted → quotes → sales orders → sales — Search (F8).
+        </p>
+        <div class="mt-4 grid gap-4 md:grid-cols-3">
           <Field label="Date from">
             <DateInput
               value={draft().date_from ?? ""}
@@ -105,55 +111,60 @@ export default function ConversionFunnelReportPage() {
               onInput={(e) => setDraft((f) => ({ ...f, date_to: e.currentTarget.value || undefined }))}
             />
           </Field>
+          <Field label="Lead source">
+            <select // ui-rules-ignore
+              class={inputClass}
+              value={draft().source ?? ""}
+              onChange={(e) => setDraft((f) => ({ ...f, source: e.currentTarget.value || undefined }))}
+            >
+              <option value="">All sources</option>
+              <For each={LEAD_SOURCE_OPTIONS}>{(o) => <option value={o.value}>{o.label}</option>}</For>
+            </select>
+          </Field>
         </div>
         <div class="mt-4 flex gap-2">
-          <button type="button" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white" onClick={search}>
+          <Button variant="primary" onClick={search}>
             Search (F8)
-          </button>
-          <button
-            type="button"
-            class="rounded-lg border border-stroke px-4 py-2 text-sm"
+          </Button>
+          <Button
+            variant="secondary"
             onClick={() => {
               setDraft(defaultFilters());
               setSubmitted(null);
             }}
           >
             Reset
-          </button>
+          </Button>
         </div>
       </section>
 
       <Show when={submitted()}>
-        <section class="mt-6 rounded-xl border border-stroke bg-white shadow-sm">
-          <div class="border-b border-stroke px-5 py-4 text-center">
+        <section class="mt-6 rounded-xl border border-stroke bg-white p-4 shadow-sm">
+          <div class="mb-3 border-b border-stroke px-1 pb-3 text-center">
             <h2 class="text-xl font-bold">Conversion funnel</h2>
             <p class="text-sm text-text-secondary">{auth.me?.tenant.company_name}</p>
           </div>
-          <div class="overflow-x-auto p-4">
-            <table class="erp-grid min-w-full text-left text-sm">
-              <thead class="bg-brand-50 text-xs font-semibold uppercase text-brand-700">
-                <tr>
-                  <th class="px-3 py-2">Stage</th>
-                  <th class="px-3 py-2 text-right">Count</th>
-                </tr>
-              </thead>
-              <tbody>
-                <For each={report.data?.rows ?? []}>
-                  {(row) => (
-                    <tr class="border-t border-stroke/60">
-                      <td class="px-3 py-2">{row.label}</td>
-                      <td class="px-3 py-2 text-right font-medium">{row.count}</td>
-                    </tr>
-                  )}
-                </For>
-              </tbody>
-            </table>
-          </div>
-          <div class="flex items-center justify-between border-t border-stroke px-5 py-3 text-sm">
+          <DataTable<ConversionFunnelRow>
+            loading={report.isFetching}
+            rows={report.data?.rows ?? []}
+            rowKey={(row) => row.stage}
+            emptyTitle="No funnel data"
+            emptyMessage="No leads or documents in this range."
+            columns={[
+              { key: "label", header: "Stage", render: (row) => row.label },
+              {
+                key: "count",
+                header: "Count",
+                class: "text-right",
+                render: (row) => <span class="font-medium">{row.count}</span>,
+              },
+            ]}
+          />
+          <div class="mt-3 flex items-center justify-between border-t border-stroke pt-3 text-sm">
             <span>Generated {generatedAt().toLocaleString()}</span>
-            <button type="button" class="rounded border border-stroke px-3 py-1" onClick={() => void downloadCsv()}>
+            <Button size="sm" variant="secondary" onClick={() => void downloadCsv()}>
               Export CSV
-            </button>
+            </Button>
           </div>
         </section>
       </Show>

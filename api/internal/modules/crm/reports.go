@@ -26,6 +26,8 @@ func registerReportRoutes(r chi.Router, pool *pgxpool.Pool) {
 	r.Get("/item-demand/export", exportItemDemand(pool))
 	r.Get("/conversion-funnel", conversionFunnel(pool))
 	r.Get("/conversion-funnel/export", exportConversionFunnel(pool))
+	r.Get("/leads-by-source", listLeadsBySource(pool))
+	r.Get("/leads-by-source/export", exportLeadsBySource(pool))
 	r.Get("/low-stock", listLowStock(pool))
 	r.Get("/low-stock/export", exportLowStock(pool))
 	r.Get("/expired-quotations", listExpiredQuotations(pool))
@@ -335,11 +337,16 @@ func exportItemDemand(pool *pgxpool.Pool) http.HandlerFunc {
 	}
 }
 
-type conversionFunnelData struct {
-	Quotations      int64 `json:"quotations"`
-	SalesOrders     int64 `json:"sales_orders"`
-	ReleasedLines   int64 `json:"released_lines"`
-	Sales           int64 `json:"sales"`
+type conversionFunnelRow struct {
+	Stage string `json:"stage"`
+	Label string `json:"label"`
+	Count int64  `json:"count"`
+}
+
+type leadsBySourceRow struct {
+	Source string `json:"source"`
+	Status string `json:"status"`
+	Count  int64  `json:"count"`
 }
 
 func conversionFunnel(pool *pgxpool.Pool) http.HandlerFunc {
@@ -350,32 +357,109 @@ func conversionFunnel(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, dateErrs)
 			return
 		}
-		data, err := queryConversionFunnel(r.Context(), pool, tu.TenantID, dateFrom, dateTo)
+		source := strings.TrimSpace(r.URL.Query().Get("source"))
+		rows, err := queryConversionFunnel(r.Context(), pool, tu.TenantID, dateFrom, dateTo, source)
 		if err != nil {
 			response.Err(w, http.StatusInternalServerError, "Failed to load funnel.", "ERR_INTERNAL")
 			return
 		}
-		response.OK(w, data, "OK")
+		response.OK(w, rows, "OK")
 	}
 }
 
-func queryConversionFunnel(ctx context.Context, pool *pgxpool.Pool, tenantID int64, dateFrom, dateTo *time.Time) (conversionFunnelData, error) {
-	var d conversionFunnelData
-	dateFilter := ""
-	args := []any{tenantID}
+func queryConversionFunnel(ctx context.Context, pool *pgxpool.Pool, tenantID int64, dateFrom, dateTo *time.Time, source string) ([]conversionFunnelRow, error) {
+	leadArgs := []any{tenantID}
+	leadDate := ""
+	n := 2
 	if dateFrom != nil && dateTo != nil {
-		dateFilter = " and order_date >= $2::date and order_date <= $3::date"
-		args = append(args, *dateFrom, *dateTo)
+		leadDate = fmt.Sprintf(" and (l.created_at at time zone 'Asia/Manila')::date >= $%d::date and (l.created_at at time zone 'Asia/Manila')::date <= $%d::date", n, n+1)
+		leadArgs = append(leadArgs, *dateFrom, *dateTo)
+		n += 2
 	}
-	_ = pool.QueryRow(ctx, fmt.Sprintf(`select count(*) from public.quo_quotations where tenant_id = $1 and deleted_at is null%s`, dateFilter), args...).Scan(&d.Quotations)
-	_ = pool.QueryRow(ctx, fmt.Sprintf(`select count(*) from public.so_sales_orders where tenant_id = $1 and deleted_at is null%s`, dateFilter), args...).Scan(&d.SalesOrders)
-	_ = pool.QueryRow(ctx, `
-		select count(distinct rl.sales_order_line_id) from public.so_sales_order_release_lines rl
-		join public.so_sales_order_lines ln on ln.id = rl.sales_order_line_id
-		join public.so_sales_orders so on so.id = ln.sales_order_id
-		where so.tenant_id = $1 and so.deleted_at is null`, tenantID).Scan(&d.ReleasedLines)
-	_ = pool.QueryRow(ctx, fmt.Sprintf(`select count(*) from public.sa_sales where tenant_id = $1 and deleted_at is null%s`, dateFilter), args...).Scan(&d.Sales)
-	return d, nil
+	leadSource := ""
+	if source != "" {
+		leadSource = fmt.Sprintf(" and l.source = $%d", n)
+		leadArgs = append(leadArgs, source)
+	}
+
+	countLead := func(extra string) (int64, error) {
+		var c int64
+		q := fmt.Sprintf(`select count(*) from public.crm_leads l where l.tenant_id = $1%s%s%s`, leadDate, leadSource, extra)
+		err := pool.QueryRow(ctx, q, leadArgs...).Scan(&c)
+		return c, err
+	}
+
+	leads, err := countLead("")
+	if err != nil {
+		return nil, err
+	}
+	qualified, err := countLead(" and l.status in ('qualified','converted')")
+	if err != nil {
+		return nil, err
+	}
+	converted, err := countLead(" and l.status = 'converted'")
+	if err != nil {
+		return nil, err
+	}
+
+	docArgs := []any{tenantID}
+	docDate := ""
+	dn := 2
+	if dateFrom != nil && dateTo != nil {
+		docDate = fmt.Sprintf(" and order_date >= $%d::date and order_date <= $%d::date", dn, dn+1)
+		docArgs = append(docArgs, *dateFrom, *dateTo)
+		dn += 2
+	}
+
+	var quotations, salesOrders, sales int64
+	if source == "" {
+		if err := pool.QueryRow(ctx, fmt.Sprintf(`select count(*) from public.quo_quotations where tenant_id = $1 and deleted_at is null%s`, docDate), docArgs...).Scan(&quotations); err != nil {
+			return nil, err
+		}
+		if err := pool.QueryRow(ctx, fmt.Sprintf(`select count(*) from public.so_sales_orders where tenant_id = $1 and deleted_at is null%s`, docDate), docArgs...).Scan(&salesOrders); err != nil {
+			return nil, err
+		}
+		if err := pool.QueryRow(ctx, fmt.Sprintf(`select count(*) from public.sa_sales where tenant_id = $1 and deleted_at is null%s`, docDate), docArgs...).Scan(&sales); err != nil {
+			return nil, err
+		}
+	} else {
+		srcArg := append([]any{}, docArgs...)
+		srcN := dn
+		srcArg = append(srcArg, source)
+		qSQL := fmt.Sprintf(`
+			select count(*) from public.quo_quotations q
+			join public.crm_leads l on l.id = q.lead_id and l.tenant_id = q.tenant_id
+			where q.tenant_id = $1 and q.deleted_at is null and l.source = $%d%s`, srcN, strings.ReplaceAll(docDate, "order_date", "q.order_date"))
+		if err := pool.QueryRow(ctx, qSQL, srcArg...).Scan(&quotations); err != nil {
+			return nil, err
+		}
+		soSQL := fmt.Sprintf(`
+			select count(*) from public.so_sales_orders so
+			join public.quo_quotations q on q.id = so.source_quotation_id and q.tenant_id = so.tenant_id
+			join public.crm_leads l on l.id = q.lead_id and l.tenant_id = q.tenant_id
+			where so.tenant_id = $1 and so.deleted_at is null and l.source = $%d%s`, srcN, strings.ReplaceAll(docDate, "order_date", "so.order_date"))
+		if err := pool.QueryRow(ctx, soSQL, srcArg...).Scan(&salesOrders); err != nil {
+			return nil, err
+		}
+		saSQL := fmt.Sprintf(`
+			select count(*) from public.sa_sales s
+			join public.so_sales_orders so on so.id = s.source_sales_order_id and so.tenant_id = s.tenant_id
+			join public.quo_quotations q on q.id = so.source_quotation_id and q.tenant_id = so.tenant_id
+			join public.crm_leads l on l.id = q.lead_id and l.tenant_id = q.tenant_id
+			where s.tenant_id = $1 and s.deleted_at is null and l.source = $%d%s`, srcN, strings.ReplaceAll(docDate, "order_date", "s.order_date"))
+		if err := pool.QueryRow(ctx, saSQL, srcArg...).Scan(&sales); err != nil {
+			return nil, err
+		}
+	}
+
+	return []conversionFunnelRow{
+		{Stage: "leads", Label: "Leads", Count: leads},
+		{Stage: "qualified", Label: "Qualified", Count: qualified},
+		{Stage: "converted", Label: "Converted", Count: converted},
+		{Stage: "quotations", Label: "Quotations", Count: quotations},
+		{Stage: "sales_orders", Label: "Sales orders", Count: salesOrders},
+		{Stage: "sales", Label: "Sales", Count: sales},
+	}, nil
 }
 
 func exportConversionFunnel(pool *pgxpool.Pool) http.HandlerFunc {
@@ -386,7 +470,8 @@ func exportConversionFunnel(pool *pgxpool.Pool) http.HandlerFunc {
 			response.Validation(w, dateErrs)
 			return
 		}
-		data, err := queryConversionFunnel(r.Context(), pool, tu.TenantID, dateFrom, dateTo)
+		source := strings.TrimSpace(r.URL.Query().Get("source"))
+		rows, err := queryConversionFunnel(r.Context(), pool, tu.TenantID, dateFrom, dateTo, source)
 		if err != nil {
 			response.Err(w, http.StatusInternalServerError, "Failed to export.", "ERR_INTERNAL")
 			return
@@ -395,10 +480,83 @@ func exportConversionFunnel(pool *pgxpool.Pool) http.HandlerFunc {
 		w.Header().Set("Content-Disposition", `attachment; filename="conversion-funnel.csv"`)
 		cw := csv.NewWriter(w)
 		_ = cw.Write([]string{"Stage", "Count"})
-		_ = cw.Write([]string{"Quotations", strconv.FormatInt(data.Quotations, 10)})
-		_ = cw.Write([]string{"Sales Orders", strconv.FormatInt(data.SalesOrders, 10)})
-		_ = cw.Write([]string{"Released Lines", strconv.FormatInt(data.ReleasedLines, 10)})
-		_ = cw.Write([]string{"Sales", strconv.FormatInt(data.Sales, 10)})
+		for _, row := range rows {
+			_ = cw.Write([]string{row.Label, strconv.FormatInt(row.Count, 10)})
+		}
+		cw.Flush()
+	}
+}
+
+func listLeadsBySource(pool *pgxpool.Pool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		tu, _ := auth.FromContext(r.Context())
+		dateFrom, dateTo, dateErrs := parseOptionalDateRange(r)
+		if dateErrs != nil {
+			response.Validation(w, dateErrs)
+			return
+		}
+		rows, err := queryLeadsBySource(r.Context(), pool, tu.TenantID, dateFrom, dateTo)
+		if err != nil {
+			response.Err(w, http.StatusInternalServerError, "Failed to load leads by source.", "ERR_INTERNAL")
+			return
+		}
+		response.OK(w, rows, "OK")
+	}
+}
+
+func queryLeadsBySource(ctx context.Context, pool *pgxpool.Pool, tenantID int64, dateFrom, dateTo *time.Time) ([]leadsBySourceRow, error) {
+	args := []any{tenantID}
+	where := "tenant_id = $1"
+	n := 2
+	if dateFrom != nil && dateTo != nil {
+		where += fmt.Sprintf(" and (created_at at time zone 'Asia/Manila')::date >= $%d::date and (created_at at time zone 'Asia/Manila')::date <= $%d::date", n, n+1)
+		args = append(args, *dateFrom, *dateTo)
+	}
+	q := fmt.Sprintf(`
+		select coalesce(nullif(trim(source), ''), 'manual') as source, status, count(*)::bigint
+		from public.crm_leads
+		where %s
+		group by 1, 2
+		order by 1, 2`, where)
+	rows, err := pool.Query(ctx, q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []leadsBySourceRow
+	for rows.Next() {
+		var row leadsBySourceRow
+		if err := rows.Scan(&row.Source, &row.Status, &row.Count); err != nil {
+			return nil, err
+		}
+		out = append(out, row)
+	}
+	if out == nil {
+		out = []leadsBySourceRow{}
+	}
+	return out, rows.Err()
+}
+
+func exportLeadsBySource(pool *pgxpool.Pool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		tu, _ := auth.FromContext(r.Context())
+		dateFrom, dateTo, dateErrs := parseOptionalDateRange(r)
+		if dateErrs != nil {
+			response.Validation(w, dateErrs)
+			return
+		}
+		rows, err := queryLeadsBySource(r.Context(), pool, tu.TenantID, dateFrom, dateTo)
+		if err != nil {
+			response.Err(w, http.StatusInternalServerError, "Failed to export.", "ERR_INTERNAL")
+			return
+		}
+		w.Header().Set("Content-Type", "text/csv")
+		w.Header().Set("Content-Disposition", `attachment; filename="leads-by-source.csv"`)
+		cw := csv.NewWriter(w)
+		_ = cw.Write([]string{"Source", "Status", "Count"})
+		for _, row := range rows {
+			_ = cw.Write([]string{row.Source, row.Status, strconv.FormatInt(row.Count, 10)})
+		}
 		cw.Flush()
 	}
 }

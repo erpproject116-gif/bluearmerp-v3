@@ -127,6 +127,7 @@ export function useItemDemandReport(params: () => CrmReportParams<ItemDemandFilt
 export type ConversionFunnelFilters = {
   date_from?: string;
   date_to?: string;
+  source?: string;
 };
 
 export type ConversionFunnelRow = {
@@ -154,10 +155,46 @@ export function useConversionFunnelReport(params: () => CrmReportParams<Conversi
       queryFn: async () => {
         const res = await apiFetch<ConversionFunnelRow[]>(`/api/v1/crm/reports/conversion-funnel?${qs}`);
         if (!res.success) throw new Error(res.message ?? "Failed to load report");
+        const rows = Array.isArray(res.data) ? res.data : [];
         return {
-          rows: res.data ?? [],
-          total: res.meta?.total ?? 0,
+          rows,
+          total: res.meta?.total ?? rows.length,
         };
+      },
+      staleTime: 15_000,
+    };
+  });
+}
+
+// --- Leads by source ---
+
+export type LeadsBySourceFilters = {
+  date_from?: string;
+  date_to?: string;
+};
+
+export type LeadsBySourceRow = {
+  source: string;
+  status: string;
+  count: number;
+};
+
+export function leadsBySourceExportUrl(filters: LeadsBySourceFilters): string {
+  return `/api/v1/crm/reports/leads-by-source/export?${reportQs(filters as Record<string, string | number | null | undefined>).toString()}`;
+}
+
+export function useLeadsBySourceReport(params: () => CrmReportParams<LeadsBySourceFilters>) {
+  return createQuery(() => {
+    const p = params();
+    const qs = reportQs(p.filters as Record<string, string | number | null | undefined>);
+    return {
+      queryKey: ["crm-report-leads-by-source", p],
+      enabled: p.enabled,
+      queryFn: async () => {
+        const res = await apiFetch<LeadsBySourceRow[]>(`/api/v1/crm/reports/leads-by-source?${qs}`);
+        if (!res.success) throw new Error(res.message ?? "Failed to load report");
+        const rows = Array.isArray(res.data) ? res.data : [];
+        return { rows, total: rows.length };
       },
       staleTime: 15_000,
     };
@@ -303,6 +340,7 @@ export function useInvalidateCrmReports() {
     void client.invalidateQueries({ queryKey: ["crm-report-customer-quotations"] });
     void client.invalidateQueries({ queryKey: ["crm-report-item-demand"] });
     void client.invalidateQueries({ queryKey: ["crm-report-conversion-funnel"] });
+    void client.invalidateQueries({ queryKey: ["crm-report-leads-by-source"] });
     void client.invalidateQueries({ queryKey: ["crm-report-low-stock"] });
     void client.invalidateQueries({ queryKey: ["crm-report-expired-quotations"] });
     void client.invalidateQueries({ queryKey: ["crm-alert-rules"] });
