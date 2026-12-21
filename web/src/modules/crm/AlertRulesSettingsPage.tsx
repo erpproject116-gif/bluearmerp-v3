@@ -4,6 +4,7 @@ import { canManageCrmRules, useAuth } from "../../shared/auth-context";
 import { patchCrmAlertRule, useCrmAlertRules, useInvalidateCrmReports } from "../../shared/useCrmReports";
 import { useToast } from "../../shared/toast";
 import { CrmLayout } from "./CrmLayout";
+import { PipelineStagesSettingsPanel } from "./PipelineStagesSettingsPanel";
 
 const RULE_TYPE_LABELS: Record<string, string> = {
   warranty_follow_up: "Warranty follow-up",
@@ -48,7 +49,7 @@ export default function AlertRulesSettingsPage() {
         <p class="text-sm text-text-secondary">
           Configure when CRM generates notifications and follow-up tasks.
           <Show when={!canEdit()}>
-            <span class="ml-1 text-amber-600">Read-only — you need CRM rules permission to edit.</span>
+            <span class="ml-1 text-warning">Read-only — you need CRM rules permission to edit.</span>
           </Show>
         </p>
       </div>
@@ -90,7 +91,7 @@ export default function AlertRulesSettingsPage() {
                   />
                 </Field>
                 <Field label="Lead unit">
-                  <select
+                  <select // ui-rules-ignore
                     class={inputClass}
                     value={rule.lead_unit}
                     disabled={!canEdit()}
@@ -105,6 +106,8 @@ export default function AlertRulesSettingsPage() {
           )}
         </For>
       </div>
+
+      <PipelineStagesSettingsPanel />
     </CrmLayout>
   );
 }

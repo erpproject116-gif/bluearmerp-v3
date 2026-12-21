@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
 import { A } from "@solidjs/router";
 import { EntityModal, Field, SpreadsheetGrid, inputClass } from "../../shared/SpreadsheetGrid";
 import { hasPermission, useAuth } from "../../shared/auth-context";
@@ -12,8 +12,74 @@ import {
   useOperationsAutomationRules,
   type AutomationRule,
 } from "../../shared/useOperations";
+import { Button } from "../../ui/Button";
 import { OperationsLayout } from "./OperationsLayout";
 import { OperationsWorkspaceSelector, useOperationsWorkspace } from "./operationsWorkspace";
+
+const TRIGGER_OPTIONS = [
+  { value: "work_item.created", label: "Work item created" },
+  { value: "work_item.column_changed", label: "Column changed" },
+  { value: "work_item.status_changed", label: "Status changed" },
+  { value: "work_item.quotation_created", label: "Work item → quotation" },
+  { value: "workspace.created", label: "Workspace created" },
+  { value: "booking.created", label: "Booking created" },
+  { value: "booking.status_changed", label: "Booking status changed" },
+  { value: "crm.follow_up.created", label: "CRM follow-up created" },
+  { value: "crm.follow_up.updated", label: "CRM follow-up updated" },
+  { value: "crm.follow_up.stage_changed", label: "CRM follow-up stage changed" },
+  { value: "crm.alert.created", label: "CRM alert created" },
+  { value: "crm.lead.created", label: "Lead created" },
+  { value: "quotation.created", label: "Quotation created" },
+  { value: "finance.official_receipt.created", label: "Official receipt (payment) created" },
+] as const;
+
+const ACTION_OPTIONS = [
+  { value: "notify", label: "Notify (Activity Log)" },
+  { value: "log", label: "Log event" },
+  { value: "set_status", label: "Set status (work item only)" },
+  { value: "set_priority", label: "Set priority (work item only)" },
+  { value: "email", label: "Email (requires mail configured)" },
+] as const;
+
+const STATUS_OPTIONS = [
+  { value: "open", label: "Open" },
+  { value: "in_progress", label: "In progress" },
+  { value: "done", label: "Done" },
+  { value: "blocked", label: "Blocked" },
+] as const;
+
+const PRIORITY_OPTIONS = [
+  { value: "low", label: "Low" },
+  { value: "normal", label: "Normal" },
+  { value: "high", label: "High" },
+  { value: "urgent", label: "Urgent" },
+] as const;
+
+function ChoiceGroup(props: {
+  label: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Field label={props.label}>
+      <div class="flex flex-wrap gap-2" role="group" aria-label={props.label}>
+        <For each={[...props.options]}>
+          {(opt) => (
+            <Button
+              type="button"
+              size="sm"
+              variant={props.value === opt.value ? "primary" : "secondary"}
+              onClick={() => props.onChange(opt.value)}
+            >
+              {opt.label}
+            </Button>
+          )}
+        </For>
+      </div>
+    </Field>
+  );
+}
 
 export default function OperationsAutomationPage() {
   const auth = useAuth();
@@ -22,6 +88,7 @@ export default function OperationsAutomationPage() {
   const { workspaceId } = useOperationsWorkspace();
   const canWrite = () => hasPermission(auth.me, "operations.automation", "write");
   const [modalOpen, setModalOpen] = createSignal(false);
+  const [deleteTarget, setDeleteTarget] = createSignal<AutomationRule | null>(null);
   const [ruleName, setRuleName] = createSignal("");
   const [triggerEvent, setTriggerEvent] = createSignal("work_item.created");
   const [actionType, setActionType] = createSignal("notify");
@@ -30,6 +97,7 @@ export default function OperationsAutomationPage() {
   const [setStatus, setSetStatus] = createSignal("done");
   const [setPriority, setSetPriority] = createSignal("high");
   const [saving, setSaving] = createSignal(false);
+  const [deleting, setDeleting] = createSignal(false);
 
   const { page, setPage, pageSize, setPageSize } = useListState("rule_name", 25);
   const rules = useOperationsAutomationRules(() => ({
@@ -101,13 +169,17 @@ export default function OperationsAutomationPage() {
     invalidateRules();
   };
 
-  const removeRule = async (rule: AutomationRule) => {
-    if (!confirm(`Delete rule "${rule.rule_name}"?`)) return;
+  const confirmDelete = async () => {
+    const rule = deleteTarget();
+    if (!rule) return;
+    setDeleting(true);
     const res = await deleteAutomationRule(rule.id);
+    setDeleting(false);
     if (!res.success) {
       toast.warning(res.message ?? "Could not delete rule.");
       return;
     }
+    setDeleteTarget(null);
     invalidateRules();
     toast.success("Rule deleted.");
   };
@@ -117,19 +189,16 @@ export default function OperationsAutomationPage() {
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <OperationsWorkspaceSelector allowAll />
         <Show when={canWrite()}>
-          <button
-            type="button"
-            class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
-            onClick={openNew}
-          >
+          <Button type="button" variant="primary" onClick={openNew}>
             + Rule
-          </button>
+          </Button>
         </Show>
       </div>
 
       <p class="mb-3 text-sm text-text-secondary">
         <strong class="font-medium text-text-primary">Lite rules</strong> only (notify, log, email, set work-item
-        status/priority) — not a workflow canvas and not Make/GHL parity. Multi-step CRM recipes:{" "}
+        status/priority) — not a workflow canvas and not Make/GHL parity. Includes lead, quotation, and official
+        receipt creates. Overdue-invoice triggers need a scheduler and are not available yet. Multi-step CRM recipes:{" "}
         <A href="/app/crm/workflows" class="font-medium text-brand-600 hover:underline">
           CRM → Workflows
         </A>
@@ -148,7 +217,7 @@ export default function OperationsAutomationPage() {
       </p>
 
       <Show when={rules.isError}>
-        <p class="mb-3 text-sm text-red-600">
+        <p class="mb-3 text-sm text-danger">
           {(rules.error as Error)?.message ?? "Failed to load automation rules."}
         </p>
       </Show>
@@ -169,12 +238,12 @@ export default function OperationsAutomationPage() {
             render: (r) => (
               <Show when={canWrite()}>
                 <div class="flex gap-2">
-                  <button type="button" class="text-xs text-brand-600 hover:underline" onClick={() => void toggleActive(r)}>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => void toggleActive(r)}>
                     {r.is_active ? "Disable" : "Enable"}
-                  </button>
-                  <button type="button" class="text-xs text-red-600 hover:underline" onClick={() => void removeRule(r)}>
+                  </Button>
+                  <Button type="button" size="sm" variant="danger" onClick={() => setDeleteTarget(r)}>
                     Delete
-                  </button>
+                  </Button>
                 </div>
               </Show>
             ),
@@ -190,7 +259,8 @@ export default function OperationsAutomationPage() {
         codeKey="rule_name"
         nameKey="rule_name"
         page={page()}
-        pageSize={pageSize()} onPageSizeChange={setPageSize}
+        pageSize={pageSize()}
+        onPageSizeChange={setPageSize}
         total={rules.data?.total ?? 0}
         onPageChange={setPage}
       />
@@ -205,30 +275,13 @@ export default function OperationsAutomationPage() {
         <Field label="Rule name">
           <input class={inputClass} value={ruleName()} onInput={(e) => setRuleName(e.currentTarget.value)} />
         </Field>
-        <Field label="Trigger event">
-          <select class={inputClass} value={triggerEvent()} onChange={(e) => setTriggerEvent(e.currentTarget.value)}>
-            <option value="work_item.created">Work item created</option>
-            <option value="work_item.column_changed">Column changed</option>
-            <option value="work_item.status_changed">Status changed</option>
-            <option value="work_item.quotation_created">Quotation created</option>
-            <option value="workspace.created">Workspace created</option>
-            <option value="booking.created">Booking created</option>
-            <option value="booking.status_changed">Booking status changed</option>
-            <option value="crm.follow_up.created">CRM follow-up created</option>
-            <option value="crm.follow_up.updated">CRM follow-up updated</option>
-            <option value="crm.follow_up.stage_changed">CRM follow-up stage changed</option>
-            <option value="crm.alert.created">CRM alert created</option>
-          </select>
-        </Field>
-        <Field label="Action type">
-          <select class={inputClass} value={actionType()} onChange={(e) => setActionType(e.currentTarget.value)}>
-            <option value="notify">Notify (Activity Log)</option>
-            <option value="log">Log event</option>
-            <option value="set_status">Set status (work item only)</option>
-            <option value="set_priority">Set priority (work item only)</option>
-            <option value="email">Email (requires mail configured)</option>
-          </select>
-        </Field>
+        <ChoiceGroup
+          label="Trigger event"
+          value={triggerEvent()}
+          options={TRIGGER_OPTIONS}
+          onChange={setTriggerEvent}
+        />
+        <ChoiceGroup label="Action type" value={actionType()} options={ACTION_OPTIONS} onChange={setActionType} />
         <Show when={actionType() === "notify" || actionType() === "log" || actionType() === "email"}>
           <Field label="Message">
             <input class={inputClass} value={message()} onInput={(e) => setMessage(e.currentTarget.value)} />
@@ -245,25 +298,24 @@ export default function OperationsAutomationPage() {
           </Field>
         </Show>
         <Show when={actionType() === "set_status"}>
-          <Field label="Status">
-            <select class={inputClass} value={setStatus()} onChange={(e) => setSetStatus(e.currentTarget.value)}>
-              <option value="open">Open</option>
-              <option value="in_progress">In progress</option>
-              <option value="done">Done</option>
-              <option value="blocked">Blocked</option>
-            </select>
-          </Field>
+          <ChoiceGroup label="Status" value={setStatus()} options={STATUS_OPTIONS} onChange={setSetStatus} />
         </Show>
         <Show when={actionType() === "set_priority"}>
-          <Field label="Priority">
-            <select class={inputClass} value={setPriority()} onChange={(e) => setSetPriority(e.currentTarget.value)}>
-              <option value="low">Low</option>
-              <option value="normal">Normal</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
-          </Field>
+          <ChoiceGroup label="Priority" value={setPriority()} options={PRIORITY_OPTIONS} onChange={setSetPriority} />
         </Show>
+      </EntityModal>
+
+      <EntityModal
+        open={deleteTarget() != null}
+        title="Delete rule?"
+        onClose={() => setDeleteTarget(null)}
+        onSave={() => void confirmDelete()}
+        saving={deleting()}
+        singleColumn
+      >
+        <p class="text-sm text-text-secondary">
+          Delete rule “{deleteTarget()?.rule_name ?? ""}”? This cannot be undone.
+        </p>
       </EntityModal>
     </OperationsLayout>
   );

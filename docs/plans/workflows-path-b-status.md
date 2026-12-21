@@ -13,9 +13,15 @@
 | 8 Marketing | B-MARKETING-IN false | **Skipped** |
 | 9 Baiko draft-assist code | Assist copy only; no Emit→LLM | **Passed** (docs/UI; no silent agent) |
 | 10 Regression | No frozen package edits | **Passed** this session (touched CRM web, platform, docs, `.env.example` only) |
+| L+H lite triggers | `crm.lead.created`, `quotation.created`, `finance.official_receipt.created` | **Passed** (code 2026-12-15) — overdue-invoice scheduler still deferred |
 
 ## Do not claim
 
 - Production Workflows engine live
 - GHL / Make / Activepieces parity
 - Step 2 Done
+- Overdue-invoice lite trigger (needs scheduler — not shipped)
+- Tenant public API keys / partner OpenAPI as a product surface
+- Native mobile app (PWA is the phone install path)
+- Low-code app builder
+- In-app e-signature (vault/SOP only; Documenso-style glue deferred until a named paid workflow)
