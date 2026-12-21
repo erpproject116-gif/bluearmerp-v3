@@ -28,18 +28,20 @@ type trialBalanceRow struct {
 }
 
 type generalLedgerRow struct {
-	EntryDate      string  `json:"entry_date"`
-	EntryNo        string  `json:"entry_no"`
-	AccountCode    string  `json:"account_code"`
-	AccountName    string  `json:"account_name"`
-	Debit          float64 `json:"debit"`
-	Credit         float64 `json:"credit"`
-	PartyName      string  `json:"party_name,omitempty"`
-	Remarks        string  `json:"remarks,omitempty"`
-	JournalEntryID int64   `json:"journal_entry_id"`
-	SourceType     string  `json:"source_type,omitempty"`
-	SourceID       int64   `json:"source_id,omitempty"`
-	SourceNo       string  `json:"source_no,omitempty"`
+	EntryDate       string  `json:"entry_date"`
+	EntryNo         string  `json:"entry_no"`
+	AccountCode     string  `json:"account_code"`
+	AccountName     string  `json:"account_name"`
+	Debit           float64 `json:"debit"`
+	Credit          float64 `json:"credit"`
+	PartyName       string  `json:"party_name,omitempty"`
+	DepartmentName  string  `json:"department_name,omitempty"`
+	DeptID          *int64  `json:"dept_id,omitempty"`
+	Remarks         string  `json:"remarks,omitempty"`
+	JournalEntryID  int64   `json:"journal_entry_id"`
+	SourceType      string  `json:"source_type,omitempty"`
+	SourceID        int64   `json:"source_id,omitempty"`
+	SourceNo        string  `json:"source_no,omitempty"`
 }
 
 type trialBalanceListPayload struct {
@@ -207,24 +209,33 @@ func exportTrialBalance(pool *pgxpool.Pool) http.HandlerFunc {
 	}
 }
 
-func generalLedgerSQL(tenantID int64, dateFrom, dateTo *time.Time) (string, []any) {
+func generalLedgerSQL(tenantID int64, dateFrom, dateTo *time.Time, deptID *int64) (string, []any) {
 	args := []any{tenantID}
 	where := "je.tenant_id = $1 and je.status = 'posted'"
 	n := 2
 	if dateFrom != nil && dateTo != nil {
 		where += fmt.Sprintf(" and je.entry_date >= $%d::date and je.entry_date <= $%d::date", n, n+1)
 		args = append(args, *dateFrom, *dateTo)
+		n += 2
+	}
+	if deptID != nil {
+		where += fmt.Sprintf(" and l.dept_id = $%d", n)
+		args = append(args, *deptID)
 	}
 	q := fmt.Sprintf(`
 		select je.entry_date::text, je.entry_no,
 		  a.account_code, a.account_name,
 		  l.debit::float8, l.credit::float8,
-		  coalesce(p.company_name, ''), coalesce(l.remarks, ''),
+		  coalesce(p.company_name, ''),
+		  coalesce(d.department_name, ''),
+		  l.dept_id,
+		  coalesce(l.remarks, ''),
 		  je.id
 		from public.fin_journal_entry_lines l
 		join public.fin_journal_entries je on je.id = l.journal_entry_id
 		join public.fin_accounts a on a.id = l.account_id
 		left join public.inv_partners p on p.id = l.party_id
+		left join public.hr_departments d on d.id = l.dept_id and d.tenant_id = je.tenant_id
 		where %s`, where)
 	return q, args
 }
@@ -249,7 +260,8 @@ func listGeneralLedger(pool *pgxpool.Pool) http.HandlerFunc {
 			p.Order = "desc"
 		}
 		offset := httputil.Offset(p)
-		base, args := generalLedgerSQL(tu.TenantID, dateFrom, dateTo)
+		deptID, _ := optionalInt64Query(r, "dept_id")
+		base, args := generalLedgerSQL(tu.TenantID, dateFrom, dateTo, deptID)
 		countQ := fmt.Sprintf("select count(*) from (%s) sub", base)
 		var total int64
 		if err := pool.QueryRow(r.Context(), countQ, args...).Scan(&total); err != nil {
@@ -268,7 +280,7 @@ func listGeneralLedger(pool *pgxpool.Pool) http.HandlerFunc {
 		for rows.Next() {
 			var row generalLedgerRow
 			if err := rows.Scan(&row.EntryDate, &row.EntryNo, &row.AccountCode, &row.AccountName,
-				&row.Debit, &row.Credit, &row.PartyName, &row.Remarks, &row.JournalEntryID); err != nil {
+				&row.Debit, &row.Credit, &row.PartyName, &row.DepartmentName, &row.DeptID, &row.Remarks, &row.JournalEntryID); err != nil {
 				response.Err(w, http.StatusInternalServerError, "Failed to read report.", "ERR_INTERNAL")
 				return
 			}
@@ -296,7 +308,8 @@ func exportGeneralLedger(pool *pgxpool.Pool) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		base, args := generalLedgerSQL(tu.TenantID, dateFrom, dateTo)
+		deptID, _ := optionalInt64Query(r, "dept_id")
+		base, args := generalLedgerSQL(tu.TenantID, dateFrom, dateTo, deptID)
 		q := fmt.Sprintf("select * from (%s) sub order by entry_date desc, entry_no asc limit %d", base, reports.ExportMaxRows)
 		rows, err := pool.Query(r.Context(), q, args...)
 		if err != nil {
@@ -308,7 +321,7 @@ func exportGeneralLedger(pool *pgxpool.Pool) http.HandlerFunc {
 		for rows.Next() {
 			var row generalLedgerRow
 			if err := rows.Scan(&row.EntryDate, &row.EntryNo, &row.AccountCode, &row.AccountName,
-				&row.Debit, &row.Credit, &row.PartyName, &row.Remarks, &row.JournalEntryID); err != nil {
+				&row.Debit, &row.Credit, &row.PartyName, &row.DepartmentName, &row.DeptID, &row.Remarks, &row.JournalEntryID); err != nil {
 				response.Err(w, http.StatusInternalServerError, "Failed to read report.", "ERR_INTERNAL")
 				return
 			}
@@ -325,11 +338,12 @@ func exportGeneralLedger(pool *pgxpool.Pool) http.HandlerFunc {
 		w.Header().Set("Content-Type", "text/csv")
 		w.Header().Set("Content-Disposition", `attachment; filename="general-ledger.csv"`)
 		cw := csv.NewWriter(w)
-		_ = cw.Write([]string{"Date", "Entry No", "Account", "Account Name", "Debit", "Credit", "Party", "Remarks", "Source No"})
+		_ = cw.Write([]string{"Date", "Entry No", "Account", "Account Name", "Debit", "Credit", "Party", "Department", "Remarks", "Source No"})
 		for _, row := range out {
 			_ = cw.Write([]string{
 				row.EntryDate, row.EntryNo, row.AccountCode, row.AccountName,
-				fmt.Sprintf("%.4f", row.Debit), fmt.Sprintf("%.4f", row.Credit), row.PartyName, row.Remarks, row.SourceNo,
+				fmt.Sprintf("%.4f", row.Debit), fmt.Sprintf("%.4f", row.Credit),
+				row.PartyName, row.DepartmentName, row.Remarks, row.SourceNo,
 			})
 		}
 		cw.Flush()

@@ -13,6 +13,7 @@ import { formatMoney } from "../../../shared/money";
 import { useAuth } from "../../../shared/auth-context";
 import { DrillNumber } from "../../../shared/reports/bi/DrillNumber";
 import { KpiCard } from "../../../shared/reports/bi/KpiCard";
+import { useHrDepartments } from "../../../shared/useHr";
 
 function ledgerTraceHref(row: GeneralLedgerRow): string {
   const je = row.journal_entry_id ?? 0;
@@ -30,6 +31,7 @@ function ledgerTraceHref(row: GeneralLedgerRow): string {
 
 export default function GeneralLedgerReportPage() {
   const auth = useAuth();
+  const departments = useHrDepartments();
   const defaults = defaultReportDateRange();
   const [submitted, setSubmitted] = createSignal(true);
   const [page, setPage] = createSignal(1);
@@ -109,6 +111,24 @@ export default function GeneralLedgerReportPage() {
             </div>
           </div>
         }
+        filterExtra={
+          <label class="flex flex-col gap-1 text-sm">
+            <span class="text-muted">Department</span>
+            <select
+              class="rounded-lg border border-stroke bg-surface px-3 py-2 text-sm"
+              value={filters().dept_id ?? ""}
+              onChange={(e) => {
+                const v = e.currentTarget.value;
+                setFilters((f) => ({ ...f, dept_id: v || undefined }));
+              }}
+            >
+              <option value="">All departments</option>
+              <For each={departments.data ?? []}>
+                {(d) => <option value={String(d.id)}>{d.department_name}</option>}
+              </For>
+            </select>
+          </label>
+        }
         onSearch={search}
         onReset={() => {
           setFilters(defaults);
@@ -131,6 +151,7 @@ export default function GeneralLedgerReportPage() {
               <th class="px-3 py-2 text-right">Debit</th>
               <th class="px-3 py-2 text-right">Credit</th>
               <th class="px-3 py-2">Party</th>
+              <th class="px-3 py-2">Department</th>
               <th class="px-3 py-2">Remarks</th>
             </tr>
           </thead>
@@ -158,6 +179,7 @@ export default function GeneralLedgerReportPage() {
                     </A>
                   </td>
                   <td class="px-3 py-2">{row.party_name ?? ""}</td>
+                  <td class="px-3 py-2">{row.department_name ?? ""}</td>
                   <td class="px-3 py-2">{row.remarks ?? ""}</td>
                 </tr>
               )}
@@ -171,7 +193,7 @@ export default function GeneralLedgerReportPage() {
                 </td>
                 <td class="px-3 py-2 text-right tabular-nums">{formatMoney(pageTotals().debit)}</td>
                 <td class="px-3 py-2 text-right tabular-nums">{formatMoney(pageTotals().credit)}</td>
-                <td class="px-3 py-2" colspan={2} />
+                <td class="px-3 py-2" colspan={3} />
               </tr>
             </tfoot>
           </Show>

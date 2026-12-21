@@ -465,9 +465,11 @@ func postPayrollAccrualJE(ctx context.Context, tx pgx.Tx, tenantID, periodID int
 		has2051 = true
 	}
 
-	lines := []ledger.PostingLine{
-		{AccountCode: "5210", Debit: totalGross, Remarks: "Payroll salaries"},
+	salaryByDept, err := loadPayrollGrossByHRDept(ctx, tx, tenantID, periodID)
+	if err != nil {
+		return 0, err
 	}
+	lines := payrollSalaryExpenseLines(salaryByDept, totalGross)
 	if totalEmployer > 0 {
 		lines = append(lines, ledger.PostingLine{AccountCode: "5110", Debit: totalEmployer, Remarks: "Employer SSS/PHIC/HDMF"})
 		lines = append(lines, ledger.PostingLine{AccountCode: "2050", Credit: totalEmployer, Remarks: "Employer contributions payable"})
@@ -526,13 +528,80 @@ func postPayrollAccrualJE(ctx context.Context, tx pgx.Tx, tenantID, periodID int
 			return 0, fmt.Errorf("account %s not found", ln.AccountCode)
 		}
 		if _, err := tx.Exec(ctx, `
-			insert into public.fin_journal_entry_lines (journal_entry_id, line_no, account_id, debit, credit, remarks)
-			values ($1,$2,$3,$4,$5,$6)`, entryID, lineNo, accountID, ln.Debit, ln.Credit, ln.Remarks); err != nil {
+			insert into public.fin_journal_entry_lines (journal_entry_id, line_no, account_id, debit, credit, dept_id, remarks)
+			values ($1,$2,$3,$4,$5,$6,$7)`, entryID, lineNo, accountID, ln.Debit, ln.Credit, ln.DeptID, ln.Remarks); err != nil {
 			return 0, err
 		}
 		lineNo++
 	}
 	return entryID, nil
+}
+
+// payrollDeptGross is gross pay rolled up by optional HR department.
+type payrollDeptGross struct {
+	DeptID *int64
+	Gross  float64
+}
+
+func loadPayrollGrossByHRDept(ctx context.Context, tx pgx.Tx, tenantID, periodID int64) ([]payrollDeptGross, error) {
+	rows, err := tx.Query(ctx, `
+		select e.department_id, coalesce(sum(ps.gross_pay), 0)::float8
+		from public.hr_payslips ps
+		join public.hr_employees e on e.id = ps.employee_id and e.tenant_id = ps.tenant_id
+		where ps.tenant_id = $1 and ps.pay_period_id = $2
+		group by e.department_id
+		order by e.department_id nulls last`, tenantID, periodID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []payrollDeptGross
+	for rows.Next() {
+		var row payrollDeptGross
+		if err := rows.Scan(&row.DeptID, &row.Gross); err != nil {
+			return nil, err
+		}
+		row.Gross = roundMoney(row.Gross)
+		if row.Gross == 0 {
+			continue
+		}
+		out = append(out, row)
+	}
+	return out, rows.Err()
+}
+
+// payrollSalaryExpenseLines builds 5210 debit lines split by HR department.
+// Falls back to a single unassigned line when the breakdown is empty or does not sum to totalGross.
+func payrollSalaryExpenseLines(byDept []payrollDeptGross, totalGross float64) []ledger.PostingLine {
+	totalGross = roundMoney(totalGross)
+	if totalGross == 0 {
+		return nil
+	}
+	if len(byDept) == 0 {
+		return []ledger.PostingLine{{AccountCode: "5210", Debit: totalGross, Remarks: "Payroll salaries"}}
+	}
+	var sum float64
+	lines := make([]ledger.PostingLine, 0, len(byDept))
+	for _, row := range byDept {
+		sum += row.Gross
+		lines = append(lines, ledger.PostingLine{
+			AccountCode: "5210",
+			Debit:       row.Gross,
+			DeptID:      row.DeptID,
+			Remarks:     "Payroll salaries",
+		})
+	}
+	sum = roundMoney(sum)
+	diff := roundMoney(totalGross - sum)
+	if math.Abs(diff) >= 0.01 {
+		// Keep books balanced to the known totalGross when grouping drifts.
+		lines = append(lines, ledger.PostingLine{
+			AccountCode: "5210",
+			Debit:       diff,
+			Remarks:     "Payroll salaries (dept rounding)",
+		})
+	}
+	return lines
 }
 
 func roundMoney(v float64) float64 {

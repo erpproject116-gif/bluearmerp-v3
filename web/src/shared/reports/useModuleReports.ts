@@ -4,6 +4,8 @@ import { apiFetch } from "../api";
 export type DateRangeFilters = {
   date_from?: string;
   date_to?: string;
+  /** HR department id (`jel.dept_id` → hr_departments). General Ledger only. */
+  dept_id?: string;
 };
 
 export type ReportParams<F> = {
@@ -722,6 +724,8 @@ export type GeneralLedgerRow = {
   debit: number;
   credit: number;
   party_name?: string;
+  department_name?: string;
+  dept_id?: number | null;
   remarks?: string;
   journal_entry_id?: number;
   source_type?: string;

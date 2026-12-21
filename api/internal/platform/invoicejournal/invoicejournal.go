@@ -23,7 +23,9 @@ type Line struct {
 	Debit     float64
 	Credit    float64
 	PartyID   *int64
-	Remark    string
+	// DeptID is optional HR department (fin_journal_entry_lines.dept_id → hr_departments).
+	DeptID *int64
+	Remark string
 }
 
 // EntryStatus returns the journal entry status, or "" when id is nil/zero or missing.
@@ -137,9 +139,9 @@ func SyncTx(ctx context.Context, tx pgx.Tx, tenantID, userID int64, entryDate ti
 		}
 		lineNo++
 		if _, err := tx.Exec(ctx, `
-			insert into public.fin_journal_entry_lines (journal_entry_id, line_no, account_id, debit, credit, party_id, remarks)
-			values ($1,$2,$3,$4,$5,$6,$7)`,
-			jeID, lineNo, ln.AccountID, ln.Debit, ln.Credit, ln.PartyID, nullIfEmpty(ln.Remark)); err != nil {
+			insert into public.fin_journal_entry_lines (journal_entry_id, line_no, account_id, debit, credit, party_id, dept_id, remarks)
+			values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+			jeID, lineNo, ln.AccountID, ln.Debit, ln.Credit, ln.PartyID, ln.DeptID, nullIfEmpty(ln.Remark)); err != nil {
 			return 0, err
 		}
 	}
